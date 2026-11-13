@@ -11787,3 +11787,394 @@ button.secondary.small {
 /* The homepage dropzone is a keyboard-accessible local file picker. */
 button.hero-dropzone { width: 100%; font: inherit; color: inherit; cursor: pointer; text-align: center; }
 button.hero-dropzone:focus-visible { outline: 3px solid #7753ee; outline-offset: 4px; }
+
+/* ── PWA install + Local History drawer ───────────────────────── */
+.pwa-install-btn,
+.local-history-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #d7cfc0;
+  background: #fffaf0;
+  color: #3a3428;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pwa-install-btn:hover,
+.local-history-trigger:hover {
+  background: #fff3d9;
+  border-color: #c9b895;
+}
+.pwa-install-btn.installed {
+  cursor: default;
+  opacity: 0.85;
+  background: #eef8ef;
+  border-color: #b7d8bb;
+  color: #1f6b37;
+}
+.local-history-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: flex-end;
+}
+.local-history-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(28, 24, 18, 0.42);
+  cursor: pointer;
+}
+.local-history-drawer {
+  position: relative;
+  width: min(420px, 100vw);
+  height: 100%;
+  background: #fffdf8;
+  box-shadow: -12px 0 40px rgba(40, 32, 18, 0.18);
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.15rem 1.25rem;
+  overflow: auto;
+}
+.local-history-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+.local-history-head h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+.local-history-head p,
+.local-history-empty {
+  margin: 0;
+  color: #6b6356;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.local-history-close {
+  border: 0;
+  background: transparent;
+  color: #5c5548;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.local-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  flex: 1;
+}
+.local-history-item {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 0.75rem;
+  padding: 0.65rem;
+  border: 1px solid #ebe3d4;
+  border-radius: 12px;
+  background: #fff;
+}
+.local-history-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3eee4;
+  display: grid;
+  place-items: center;
+  color: #8a7f6c;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.local-history-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.local-history-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.local-history-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+.local-history-meta small {
+  color: #7a7162;
+  font-size: 0.75rem;
+}
+.local-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+.local-history-actions a,
+.local-history-actions button {
+  border: 1px solid #d9d0bf;
+  background: #fffaf1;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font: inherit;
+  font-size: 0.75rem;
+  color: #3d362a;
+  cursor: pointer;
+  text-decoration: none;
+}
+.local-history-foot {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #ebe3d4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.local-history-shred {
+  border: 1px solid #e8b4b0;
+  background: #fff1ef;
+  color: #8b2e28;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.local-history-shred:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.local-history-foot a {
+  color: #5b5346;
+  font-size: 0.8rem;
+}
+
+/* ── Workflow chaining + Privacy Seal ─────────────────────────── */
+.post-process-panel {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.85rem;
+}
+.workflow-chain-box,
+.privacy-seal-card {
+  border: 1px solid #e6ddd0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffefb 0%, #faf6ee 100%);
+  padding: 0.9rem 1rem;
+}
+.workflow-chain-head {
+  display: grid;
+  gap: 0.2rem;
+  margin-bottom: 0.7rem;
+}
+.workflow-chain-head strong {
+  font-size: 0.98rem;
+}
+.workflow-chain-head span {
+  color: #6d6558;
+  font-size: 0.84rem;
+}
+.workflow-chain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.workflow-chain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #d4c9b4;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.42rem 0.8rem;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.workflow-chain-btn:hover:not(:disabled) {
+  border-color: #b89f6d;
+  background: #fff8ea;
+}
+.workflow-chain-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.privacy-seal-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+.privacy-seal-badge code {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #3f382d;
+  white-space: normal;
+}
+.privacy-seal-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.privacy-seal-btn {
+  border: 1px solid #d7ceb9;
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.privacy-seal-btn.primary-seal {
+  background: #1f6b37;
+  border-color: #1f6b37;
+  color: #fff;
+}
+
+/* ── Tools directory page ─────────────────────────────────────── */
+.tools-directory-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+.tools-directory-hero h1 {
+  margin: 0 0 0.45rem;
+  font-size: clamp(1.55rem, 3vw, 2.1rem);
+}
+.tools-directory-hero p {
+  margin: 0;
+  color: #5f574a;
+  max-width: 62ch;
+  line-height: 1.55;
+}
+.tools-directory-section {
+  margin-top: 2rem;
+}
+.tools-directory-section h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.2rem;
+}
+.tools-directory-lead {
+  margin: 0 0 0.9rem;
+  color: #6a6255;
+  font-size: 0.94rem;
+}
+.tools-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+.tools-directory-card {
+  display: block;
+  border: 1px solid #e8dfd0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 0.85rem 0.9rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.tools-directory-card:hover {
+  border-color: #c9b38a;
+  transform: translateY(-1px);
+}
+.tools-directory-card.featured {
+  background: linear-gradient(160deg, #fff9ec, #fff);
+  border-color: #e0cfa8;
+}
+.tools-directory-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.35rem;
+}
+.tools-directory-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #7a5a12;
+  background: #f7e7c2;
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+}
+.tools-directory-icon {
+  display: inline-flex;
+  margin-bottom: 0.35rem;
+}
+.tools-directory-cat-block + .tools-directory-cat-block {
+  margin-top: 1.4rem;
+}
+.tools-directory-cat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.tools-directory-cat-link {
+  font-size: 0.85rem;
+  color: #2563eb;
+  text-decoration: none;
+}
+.tools-directory-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.tools-directory-langs a {
+  color: #334155;
+  text-decoration: none;
+  border-bottom: 1px solid #cbd5e1;
+  font-size: 0.88rem;
+}
+
+/* Passport size chart on tool SEO */
+.passport-size-table-wrap {
+  overflow-x: auto;
+  margin: 0.75rem 0 0;
+}
+.passport-size-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.passport-size-table th,
+.passport-size-table td {
+  border: 1px solid #e7ddd0;
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.passport-size-table th {
+  background: #f7f1e6;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .pwa-install-btn,
+  .local-history-trigger {
+    padding: 0.3rem 0.55rem;
+    font-size: 0.7rem;
+  }
+  .header-actions .free-tools {
+    display: none;
+  }
+}

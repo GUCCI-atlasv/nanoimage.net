@@ -7,6 +7,20 @@
 export const URL_LANG_CODES = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'] as const
 export type UrlLangCode = (typeof URL_LANG_CODES)[number]
 
+/**
+ * Core locale prefixes actively indexed in Google Search & sitemap.xml.
+ * Secondary locales remain accessible for users via the language switcher,
+ * but stay out of sitemap/hreflang clusters with `noindex, follow` to prevent
+ * Google "Duplicate, Google chose different canonical" & thin-locale dilution.
+ */
+export const INDEXED_URL_LANGS = ['zh', 'ko', 'ru'] as const
+export type IndexedUrlLangCode = (typeof INDEXED_URL_LANGS)[number]
+
+export function isIndexedUrlLang(urlLang?: string | null): boolean {
+  if (!urlLang || urlLang === 'en') return true
+  return (INDEXED_URL_LANGS as readonly string[]).includes(urlLang)
+}
+
 /** URL prefix → internal LangCode */
 export const URL_TO_LANG: Record<string, string> = {
   zh: 'zh-CN',

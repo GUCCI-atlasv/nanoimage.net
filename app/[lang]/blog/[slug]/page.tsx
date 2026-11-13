@@ -4,7 +4,7 @@ import AppShell from '@/components/AppShell'
 import { blogPosts } from '@/src/data'
 import { URL_TO_LANG } from '@/lib/i18n-utils'
 import { blogLangsFor, isBlogLangAvailable } from '@/lib/blog-langs'
-import { buildAlternates, buildBlogPostingJsonLd, buildOG, buildTwitter, BASE, OG_IMAGE, URL_TO_BCP47, fitTitle } from '@/lib/seo'
+import { buildLocaleRobotsAndAlternates, buildBlogPostingJsonLd, buildOG, buildTwitter, BASE, OG_IMAGE, URL_TO_BCP47, fitTitle } from '@/lib/seo'
 
 export function generateStaticParams() {
   // Only emit localized blog pages that have a real translation.
@@ -34,7 +34,7 @@ export async function generateMetadata(
   return {
     title,
     description,
-    alternates: buildAlternates(canonicalUrl, basePath, blogLangsFor(slug)),
+    ...buildLocaleRobotsAndAlternates({ lang, canonicalUrl, basePath, availableLangs: blogLangsFor(slug) }),
     openGraph: buildOG({ title, description, url: canonicalUrl, image, urlLang: lang }),
     twitter: buildTwitter({ title, description, image }),
   }

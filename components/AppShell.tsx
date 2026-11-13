@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import {
@@ -15,9 +15,16 @@ import {
   CliPage,
   DocsCliPage,
 } from '@/src/App'
+import { ToolsDirectoryPage } from '@/src/components/ToolsDirectoryPage'
 import { tools, blogPosts } from '@/src/data'
 import { privacyPolicy, termsOfUse } from '@/src/legal'
 import { useLangPath } from '@/src/i18n'
+import {
+  consumeWorkflowFiles,
+  peekWorkflowFiles,
+  queueWorkflowFiles,
+  subscribeWorkflowFiles,
+} from '@/src/lib/workflow-chain'
 
 const ToolPage = dynamic(
   () => import('@/src/app-pages/tool-page').then((m) => ({ default: m.ToolPage })),
@@ -26,12 +33,10 @@ const ToolPage = dynamic(
 
 type PendingUpload = { id: number; files: File[] }
 
-// Keep local File objects across AppShell remounts during client navigation.
-let queuedCompressUpload: PendingUpload | null = null
-
 export type AppShellProps =
   | { page: 'home' }
   | { page: 'tool'; toolSlug: string }
+  | { page: 'tools-index' }
   | { page: 'blog-list' }
   | { page: 'blog-post'; blogSlug: string }
   | { page: 'how-it-works' }
@@ -45,11 +50,22 @@ export type AppShellProps =
 export default function AppShell(props: AppShellProps) {
   const router = useRouter()
   const lp = useLangPath()
-  const [pendingCompressUpload, setPendingCompressUpload] = useState<PendingUpload | null>(() => queuedCompressUpload)
+  const currentToolSlug = props.page === 'tool' ? props.toolSlug : undefined
+  const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(() => {
+    const handoff = peekWorkflowFiles(currentToolSlug)
+    return handoff ? { id: handoff.id, files: handoff.files } : null
+  })
+
+  useEffect(() => {
+    const sync = () => {
+      const handoff = peekWorkflowFiles(currentToolSlug)
+      setPendingUpload(handoff ? { id: handoff.id, files: handoff.files } : null)
+    }
+    sync()
+    return subscribeWorkflowFiles(sync)
+  }, [currentToolSlug])
 
   const navigate = useCallback((to: string) => {
-    // Prefix with the active language unless the path is already absolute or
-    // already contains a lang prefix (starts with /zh/, /ja/, etc.)
     const dest = to.startsWith('http') ? to : lp(to)
     router.push(dest)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -57,15 +73,14 @@ export default function AppShell(props: AppShellProps) {
 
   const openCompressWithFiles = useCallback((files: File[]) => {
     if (!files.length) return
-    queuedCompressUpload = { id: Date.now(), files }
-    setPendingCompressUpload(queuedCompressUpload)
+    queueWorkflowFiles(files, 'compress-image', 'home')
     router.push(lp('/compress-image'))
   }, [router, lp])
 
   const clearPendingUpload = useCallback(() => {
-    queuedCompressUpload = null
-    setPendingCompressUpload(null)
-  }, [])
+    consumeWorkflowFiles(currentToolSlug)
+    setPendingUpload(null)
+  }, [currentToolSlug])
 
   const activeTool = props.page === 'tool'
     ? tools.find(t => t.slug === props.toolSlug)
@@ -87,10 +102,11 @@ export default function AppShell(props: AppShellProps) {
             key={activeTool.slug}
             tool={activeTool}
             navigate={navigate}
-            pendingUpload={activeTool.slug === 'compress-image' ? pendingCompressUpload : null}
+            pendingUpload={pendingUpload}
             onPendingUploadConsumed={clearPendingUpload}
           />
         )}
+        {props.page === 'tools-index' && <ToolsDirectoryPage navigate={navigate} />}
         {props.page === 'how-it-works' && <HowItWorksPage navigate={navigate} />}
         {props.page === 'blog-list' && <BlogPage navigate={navigate} />}
         {props.page === 'blog-post' && blogPost && (

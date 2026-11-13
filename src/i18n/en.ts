@@ -1177,6 +1177,12 @@ export const en = {
       description:
         'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
     },
+    'compress-gif-for-discord': {
+      name: 'Compress GIF for Discord (~8MB)',
+      breadcrumbName: 'Discord GIF Compressor',
+      description:
+        'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap locally in your browser. Free, private, zero server uploads.',
+    },
     'meme-generator': { name: 'Meme Generator', description: 'Add meme text to any image instantly.' },
     'image-collage': {
       name: 'Free Image Collage Maker Online',
@@ -1392,6 +1398,51 @@ export const en = {
       'batch-compress': 'Compressing images is not only about saving storage space. It can also improve website speed, reduce bandwidth, and create a better viewing experience across desktop, tablet, and mobile devices.',
     } as Record<string, string>,
     toolSections: {
+      'background-remover': {
+        introTitle: '100% On-Device AI Background Remover — Private & Free',
+        desc: 'Remove backgrounds from portraits, product photos, ID pictures, and pets right inside your browser using the RMBG-1.4 neural network via WebGPU or WebAssembly. Unlike cloud tools that upload your personal photos to remote servers, NanoImage runs every pixel of AI inference on your own device with zero watermarks and zero account prompts.',
+        blocks: [
+          { title: 'Why Client-Side AI Background Removal Matters', body: 'Uploading sensitive headshots, unreleased product prototypes, or family photos to free cloud background removers exposes files to third-party servers. NanoImage downloads the AI weights once, caches them locally in your browser, and processes images completely offline-capable.' },
+          { title: 'Transparent PNG or Solid Color Export', body: 'Download a crisp transparent PNG for design tools, Figma, Shopify, or slides, or composite onto pure white, light blue, or pastel studio backdrops in one click — ready to chain directly into Passport Photo Maker or Compress Image.' },
+        ],
+        howToTitle: 'How to Remove Background from an Image Locally',
+        howToStepNames: ['Select or drop your photo', 'Run on-device AI segmentation', 'Export PNG or chain next edit'],
+        howTo: [
+          'Drop a JPG, PNG, or WebP photo into the workspace (or test instantly with the built-in sample image).',
+          'Wait a moment while RMBG-1.4 isolates the subject locally using WebGPU or WASM.',
+          'Keep Transparent PNG or pick a solid backdrop color, then download or send directly to Passport Photo Maker.',
+        ],
+      },
+      'object-remover': {
+        introTitle: 'Erase Unwanted Objects, Text & Blemishes Locally',
+        desc: 'Clean up distractions, photobombers, wires, dates, or dust spots without uploading your image anywhere. Paint over the target region with an adjustable brush and reconstruct natural background texture directly in browser memory.',
+        blocks: [
+          { title: 'Best Practices for Clean Inpainting', body: 'Extend the brush stroke slightly beyond the object’s shadow or outline so surrounding pixels blend smoothly. For large distractions across complex textures, erase in two or three smaller passes rather than one giant mask.' },
+          { title: 'Private Document & Listing Cleanup', body: 'Ideal for real-estate photos, e-commerce shots, and personal travel pictures that you prefer not to upload to cloud AI servers.' },
+        ],
+        howToTitle: 'How to Erase Objects from Photos in Your Browser',
+        howToStepNames: ['Upload your image', 'Paint over the unwanted object', 'Apply & download full-res PNG'],
+        howTo: [
+          'Select a JPG, PNG, or WebP image from your device.',
+          'Adjust the brush size and paint over the object, person, or mark you want removed.',
+          'Run local reconstruction, preview before and after, and download your clean PNG.',
+        ],
+      },
+      'photo-restore': {
+        introTitle: 'Restore Faded Prints & Colorize Black-and-White Photos On-Device',
+        desc: 'Bring scanned family albums, vintage portraits, and faded prints back to life without sending irreplaceable memories to external cloud servers. Enhance tonal clarity, recover contrast, and optionally colorize monochrome photos 100% in your browser.',
+        blocks: [
+          { title: 'Keep Family Archives Private', body: 'Historical family portraits and personal heirlooms stay strictly on your computer or phone while on-device models restore detail and natural color.' },
+          { title: 'Scanning Tips for Best Restoration', body: 'Scan physical prints at 300–600 DPI without glare, crop out scanner borders first with Crop Image, and run Restore + Colorize for balanced skin tones.' },
+        ],
+        howToTitle: 'How to Restore & Colorize Old Photos Locally',
+        howToStepNames: ['Upload a scanned photo', 'Choose Restore or Colorize', 'Compare & download'],
+        howTo: [
+          'Drop a scanned vintage or black-and-white photo into the tool.',
+          'Select Restore detail, Colorize black-and-white, or both modes together.',
+          'Slide the before/after divider to inspect details and download the restored photo.',
+        ],
+      },
       'passport-photo': {
         introTitle: 'Make Passport, Visa & ID Photos in Seconds',
         desc: 'Need a passport photo without visiting a photo studio? NanoImage Passport Photo Maker helps you create passport, visa, and ID photos online from a regular portrait. Choose a preset, upload your image, align your face with visual guides, select a background, and download a ready-to-use photo. Your photo is processed directly in your browser, so it does not need to be uploaded to a server.',

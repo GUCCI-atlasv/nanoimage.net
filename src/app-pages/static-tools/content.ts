@@ -13,10 +13,16 @@
  * FAQPage JSON-LD stays identical to the visible H2 blocks.
  */
 
-export type StaticToolSlug = 'gif-compressor' | 'png-to-webp' | 'jpg-to-webp' | 'jpg-to-bmp'
+export type StaticToolSlug =
+  | 'gif-compressor'
+  | 'compress-gif-for-discord'
+  | 'png-to-webp'
+  | 'jpg-to-webp'
+  | 'jpg-to-bmp'
 
 export const STATIC_TOOL_SLUGS: ReadonlySet<string> = new Set<StaticToolSlug>([
   'gif-compressor',
+  'compress-gif-for-discord',
   'png-to-webp',
   'jpg-to-webp',
   'jpg-to-bmp',
@@ -74,14 +80,55 @@ export const STATIC_TOOL_COPY: Record<StaticCopyLang, Record<StaticToolSlug, Sta
       ],
       relatedTitle: 'Related tools',
       related: [
+        { path: '/compress-gif-for-discord', label: 'Compress GIF for Discord (~8MB)' },
         { path: '/gif-maker', label: 'GIF Maker' },
         { path: '/blur-image', label: 'Blur Image' },
         { path: '/change-color', label: 'Change Color' },
       ],
       guide: {
         lead: 'Related guide:',
-        path: '/blog/how-to-resize-and-crop-a-gif',
-        label: 'How to resize and crop a GIF without breaking the animation',
+        path: '/blog/compress-gif-for-discord-under-8mb',
+        label: 'How to Compress GIFs for Discord Under 8MB Without Nitro',
+      },
+    },
+    'compress-gif-for-discord': {
+      h1: 'Compress GIF for Discord Under 8MB — Free, No Nitro Needed',
+      intro:
+        'Hit Discord’s “Your files are too powerful” upload wall? This **Discord GIF compressor** pre-locks the **~8MB non-Nitro threshold** (plus 256KB for animated server emojis and 512KB for stickers) and shrinks your GIF **100% locally in your browser**. Tune canvas scale, frame skip, and color palette with instant before/after preview — **zero server uploads**, no watermark, no account. Starting from MP4 video? Convert first with [Video to GIF](/video-to-gif).',
+      badges: BADGES_EN,
+      faqs: [
+        {
+          q: 'What is the Discord GIF size limit without Nitro in 2026?',
+          a: 'Standard non-Nitro Discord chats cap attachments around 8MB–10MB depending on channel boosts, while custom animated server emojis require 256KB or under. Our default **Discord (~8MB)** preset leaves a safe margin so uploads never fail.',
+        },
+        {
+          q: 'How do I compress a 30MB GIF under 8MB without ruining animation?',
+          a: 'Keep the **Discord (~8MB)** preset selected, set Scale to 70–85%, and lower Colors to 128 or 64 before dropping frames. Reducing pixel dimensions and palette colors preserves smooth motion much better than aggressive frame skipping.',
+        },
+        {
+          q: 'Can I shrink an animated Discord PFP, banner, or 256KB emoji here?',
+          a: 'Yes! Switch the Target Size dropdown to **256 KB** for Discord server emojis or **5 MB / Discord (~8MB)** for animated avatars and banners. Need a square avatar crop first? Pair with [Crop Image](/crop-image).',
+        },
+        {
+          q: 'Does NanoImage upload my private gaming clips or memes to a server?',
+          a: 'Never. Decoding (`omggif`) and re-encoding happen strictly inside your browser tab. Your clips stay private on your PC or phone.',
+        },
+        {
+          q: 'Why is my compressed GIF still slightly above target on huge 4K clips?',
+          a: 'Very long 60fps screen recordings carry millions of pixels. Set Frame Skip to `2` (halves frame count while keeping timing) and Scale to `60%` to easily fit under 8MB.',
+        },
+      ],
+      relatedTitle: 'Related Discord & GIF tools',
+      related: [
+        { path: '/gif-compressor', label: 'All-Size GIF Compressor' },
+        { path: '/video-to-gif', label: 'Video to GIF' },
+        { path: '/gif-maker', label: 'GIF Maker' },
+        { path: '/crop-image', label: 'Crop Discord Avatar' },
+      ],
+      guide: {
+        lead: 'Step-by-step tutorial:',
+        path: '/blog/compress-gif-for-discord-under-8mb',
+        label: 'How to Compress GIFs for Discord Under 8MB Without Losing Smoothness',
       },
     },
     'png-to-webp': {
@@ -330,6 +377,42 @@ export const STATIC_TOOL_COPY: Record<StaticCopyLang, Record<StaticToolSlug, Sta
         { path: '/convert-image', label: '格式转换' },
         { path: '/remove-exif', label: '移除 EXIF' },
       ],
+    },
+    'compress-gif-for-discord': {
+      h1: 'Discord GIF 动图压缩（8MB 以内免 Nitro）— 浏览器本地处理',
+      intro:
+        '遇到 Discord 提示文件过大无法发送？本工具默认锁定 **Discord (~8MB)** 安全阈值（同时支持 256KB 服务器动态表情包与 512KB 贴纸上限），**100% 在浏览器本地**为您压缩超大动图。支持自由调节画面缩放、色板颜色数与智能抽帧，不上传服务器、无水印、无需注册。若是 MP4 录屏，可先用 [视频转 GIF](/video-to-gif)。',
+      badges: BADGES_ZH,
+      faqs: [
+        {
+          q: '没有开 Discord Nitro 会员，GIF 最大限制是多少？',
+          a: '普通频道附件上限通常为 8MB～10MB，自定义服务器动态表情（Animated Emoji）则严格限制在 256KB 以内。本页默认选中 Discord (~8MB) 档位，留出安全余量确保一次发送成功。',
+        },
+        {
+          q: '如何把 30MB 的游戏高光 GIF 压进 8MB 且不卡顿？',
+          a: '建议优先将「缩放」调至 70%–85%，并将「颜色数」设为 128 或 64；相比直接大幅抽帧，适当缩小分辨率和色板能在保持丝滑帧率的同时削减 70% 以上体积。',
+        },
+        {
+          q: '可以压缩 Discord 动态头像或 256KB 服务器表情吗？',
+          a: '可以！在目标体积下拉框切换至 **256 KB** 即可专门针对服务器动态 Emoji 压缩；如需先裁剪正方形头像，可配合 [裁剪图片](/crop-image) 使用。',
+        },
+        {
+          q: '压缩私密录屏或表情包会上传云端吗？',
+          a: '绝不上传。GIF 解码与重编码全部在您当前浏览器标签页内完成，断网亦可正常压缩。',
+        },
+      ],
+      relatedTitle: '相关动图与裁剪工具',
+      related: [
+        { path: '/gif-compressor', label: '通用 GIF 压缩器' },
+        { path: '/video-to-gif', label: '视频转 GIF' },
+        { path: '/gif-maker', label: '多图合成 GIF' },
+        { path: '/crop-image', label: '裁剪正方形头像' },
+      ],
+      guide: {
+        lead: '深度教程：',
+        path: '/blog/compress-gif-for-discord-under-8mb',
+        label: '无需 Nitro：如何将超大 GIF 无损压进 Discord 8MB 限制',
+      },
     },
   },
 }

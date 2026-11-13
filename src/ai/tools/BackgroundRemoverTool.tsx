@@ -1,10 +1,12 @@
 'use client'
-import { useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { useCapability } from '../components/CapabilityBanner'
 import { ModelLoader } from '../components/ModelLoader'
 import { DropZone } from '../components/DropZone'
 import { canRunModel, type Capability } from '../lib/capability'
 import { removeBackground, compositeOnColor, type DownloadProgress } from '../lib/runModel'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
+import { consumeWorkflowFiles } from '@/src/lib/workflow-chain'
 
 type Phase = 'idle' | 'loading-model' | 'inferring' | 'done' | 'error'
 type BgMode = 'transparent' | 'color'
@@ -49,9 +51,11 @@ function CapStatusPill({ cap }: { cap: Capability | null }) {
 export function BackgroundRemoverTool({
   modelNote,
   modelSizeMb,
+  navigate,
 }: {
   modelNote: string
   modelSizeMb: number
+  navigate?: (to: string) => void
 }) {
   const cap = useCapability()
   const [phase, setPhase] = useState<Phase>('idle')
@@ -120,6 +124,14 @@ export function BackgroundRemoverTool({
   }
 
   const isDisabled = !cap || !capability?.allowed
+
+  useEffect(() => {
+    if (isDisabled || phase !== 'idle') return
+    const incoming = consumeWorkflowFiles('background-remover')
+    if (incoming?.[0]) {
+      void runFromSource(incoming[0], incoming[0].name)
+    }
+  }, [isDisabled, phase, runFromSource])
 
   return (
     <div>
@@ -288,6 +300,13 @@ export function BackgroundRemoverTool({
               Try another image
             </button>
           </div>
+
+          <PostProcessPanel
+            toolSlug="background-remover"
+            canvas={resultCanvas}
+            fileName={`${sourceName.replace(/\.[^.]+$/, '') || 'result'}-no-bg.png`}
+            navigate={navigate}
+          />
         </div>
       )}
 

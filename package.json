@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/gen-thumbs.mjs",
     "build": "next build",
+    "postbuild": "node scripts/gen-sitemap.mjs",
+    "gen:sitemap": "node scripts/gen-sitemap.mjs",
     "start": "next start",
     "lint": "next lint",
     "deploy": "npm run build && wrangler pages deploy out --project-name nanoimage-net --commit-dirty=true",

@@ -9,6 +9,9 @@ import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon, toolIconMap } from '@/src/shared/tool-icons'
 import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
+import { runConcurrentBatchCompress } from '@/src/lib/batch-worker-pool'
+import { trackBatchDownloadZip } from '@/src/lib/analytics'
 
 const ToolSeoContent = dynamic(() => import('@/src/components/tool-seo').then((m) => ({ default: m.ToolSeoContent })), { ssr: true })
 const ToolFaqSection = dynamic(() => import('@/src/components/tool-seo').then((m) => ({ default: m.ToolFaqSection })), { ssr: true })
@@ -606,6 +609,10 @@ export function ToolPage({
   onPendingUploadConsumed: () => void
 }) {
   const { t } = useI18n()
+  const [activeProcessed, setActiveProcessed] = useState<ProcessedFile | null>(null)
+  useEffect(() => {
+    setActiveProcessed(null)
+  }, [tool.slug])
   const toolsData = t.toolsData as Record<string, { name: string; breadcrumbName?: string }>
   const breadcrumbLabel = getToolBreadcrumbLabel(toolsData, tool.slug, tool.name)
   if (VIDEO_TOOL_SLUGS.has(tool.slug)) {
@@ -613,6 +620,7 @@ export function ToolPage({
       <section className="tool-page video-tool-page">
         {tool.slug === 'video-to-gif' && <VideoToGifPage tool={tool} navigate={navigate} />}
         {tool.slug === 'video-to-mp3' && <VideoToMp3Page tool={tool} navigate={navigate} />}
+        <ToolSeoContent slug={tool.slug} />
         <ToolFaqSection slug={tool.slug} />
       </section>
     )
@@ -621,6 +629,7 @@ export function ToolPage({
     return (
       <section className="tool-page static-tool-page">
         {tool.slug === 'gif-compressor' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
+        {tool.slug === 'compress-gif-for-discord' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} defaultPreset="discord" copySlug="compress-gif-for-discord" />}
         {tool.slug === 'png-to-webp' && <WebpConvertTool tool={tool} mode="png" navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
         {tool.slug === 'jpg-to-webp' && <WebpConvertTool tool={tool} mode="jpg" navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
         {tool.slug === 'jpg-to-bmp' && <BmpConvertTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
@@ -634,6 +643,7 @@ export function ToolPage({
         {tool.slug === 'object-remover' && <ObjectRemoverPage tool={tool} navigate={navigate} />}
         {tool.slug === 'photo-restore' && <PhotoRestorePage tool={tool} navigate={navigate} />}
         {tool.slug === 'smart-crop' && <SmartCropPage tool={tool} navigate={navigate} />}
+        <ToolSeoContent slug={tool.slug} />
         <ToolFaqSection slug={tool.slug} />
       </section>
     )
@@ -651,9 +661,18 @@ export function ToolPage({
           pendingUpload={pendingUpload}
           onPendingUploadConsumed={onPendingUploadConsumed}
           navigate={navigate}
+          onProcessedChange={setActiveProcessed}
         />
       ) : (
         <ComingSoonTool tool={tool} />
+      )}
+      {activeProcessed && !['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'].includes(tool.slug) && (
+        <PostProcessPanel
+          toolSlug={tool.slug}
+          blob={activeProcessed.blob}
+          fileName={activeProcessed.name}
+          navigate={navigate}
+        />
       )}
       {tool.slug === 'compress-image' && (
         <section className="specific-size-hub">
@@ -693,12 +712,14 @@ export function ImageToolWorkspace({
   pendingUpload,
   onPendingUploadConsumed,
   navigate,
+  onProcessedChange,
 }: {
   tool: Tool
   breadcrumbLabel?: string
   pendingUpload?: PendingUpload | null
   onPendingUploadConsumed?: () => void
   navigate?: (to: string) => void
+  onProcessedChange?: (file: ProcessedFile | null) => void
 }) {
   const { t, lang } = useI18n()
   const currentLang = lang as LangCode
@@ -710,6 +731,11 @@ export function ImageToolWorkspace({
   const [error, setError] = useState('')
   const [processed, setProcessed] = useState<ProcessedFile | null>(null)
   const [batch, setBatch] = useState<ProcessedFile[]>([])
+  const [batchProgress, setBatchProgress] = useState<{ done: number; total: number } | null>(null)
+
+  useEffect(() => {
+    onProcessedChange?.(processed)
+  }, [processed, onProcessedChange])
   const [metadata, setMetadata] = useState<Record<string, unknown> | null>(null)
   const [compressPreset, setCompressPreset] = useState<'recommended' | 'smallest' | 'high' | 'custom'>('high')
   const [cropMode, setCropMode] = useState<'single' | 'multiple'>('single')
@@ -980,7 +1006,7 @@ export function ImageToolWorkspace({
       setError(t.tool.errorNotImage)
       return
     }
-    const maxFiles = tool.slug === 'gif-maker' ? 50 : 20
+    const maxFiles = ['gif-maker', 'batch-compress'].includes(tool.slug) ? 50 : 20
     if (['batch-compress', 'gif-maker', 'image-collage'].includes(tool.slug) && accepted.length > maxFiles) {
       setError(t.tool.errorTooMany.replace('{max}', String(maxFiles)))
       return
@@ -1212,13 +1238,13 @@ export function ImageToolWorkspace({
   }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.tool.errorNotImage, t.tool.errorTooMany])
 
   useEffect(() => {
-    if (!pendingUpload?.files.length) return
+    if (isTargetSizeSlug(tool.slug) || !pendingUpload?.files.length) return
     const upload = pendingUpload.files
     queueMicrotask(() => {
       void handleFiles(upload)
       onPendingUploadConsumed?.()
     })
-  }, [handleFiles, onPendingUploadConsumed, pendingUpload])
+  }, [handleFiles, onPendingUploadConsumed, pendingUpload, tool.slug])
 
   const process = async (event: FormEvent) => {
     event.preventDefault()
@@ -1227,7 +1253,14 @@ export function ImageToolWorkspace({
     try {
       if (!files.length) throw new Error(t.tool.errorPleaseUpload)
       if (tool.slug === 'batch-compress') {
-        const results = await Promise.all(files.map((file) => processImage(file, tool.slug, settings)))
+        setBatchProgress({ done: 0, total: files.length })
+        const results = await runConcurrentBatchCompress({
+          files,
+          format: settings.format,
+          quality: settings.quality,
+          fallbackProcess: (file) => processImage(file, tool.slug, settings),
+          onProgress: (done, total) => setBatchProgress({ done, total }),
+        })
         const JSZip = await loadJSZip()
         const zip = new JSZip()
         results.forEach((item) => zip.file(item.name, item.blob))
@@ -1239,6 +1272,7 @@ export function ImageToolWorkspace({
           url: URL.createObjectURL(zipBlob),
         })
         setBatch(results)
+        setBatchProgress(null)
       } else if (tool.slug === 'image-to-pdf') {
         const blob = await createPdf(files, pdfOptions)
         setProcessed({
@@ -1349,7 +1383,14 @@ export function ImageToolWorkspace({
   const isCompressTool = tool.slug === 'compress-image'
 
   if (isTargetSizeSlug(tool.slug)) {
-    return <TargetSizeCompressor tool={tool} navigate={navigate || (() => {})} />
+    return (
+      <TargetSizeCompressor
+        tool={tool}
+        navigate={navigate || (() => {})}
+        pendingUpload={pendingUpload}
+        onPendingUploadConsumed={onPendingUploadConsumed}
+      />
+    )
   }
   const actionSummary = resultSaved > 0
     ? `Save ${formatSize(resultSaved)} (${resultSavedPercent}%)`
@@ -5200,12 +5241,24 @@ export function ImageToolWorkspace({
             <div className="summary-ring" style={{ '--progress': `${totalBatchSavedPercent || 0}%` } as CSSProperties}>
               <strong>{totalBatchSavedPercent || 0}%</strong>
             </div>
+            {batchProgress && (
+              <p className="status">
+                ⚡ Multi-thread compressing: {batchProgress.done} / {batchProgress.total}
+              </p>
+            )}
             {processed ? (
-              <a className="download-button full" href={processed.url} download={processed.name}>
+              <a
+                className="download-button full"
+                href={processed.url}
+                download={processed.name}
+                onClick={() => trackBatchDownloadZip(files.length, totalBatchSavedPercent)}
+              >
                 <HomeIcon name="download" /> Download All (ZIP)
               </a>
             ) : (
-              <button className="primary full" type="submit"><HomeIcon name="download" /> Compress & Download ZIP</button>
+              <button className="primary full" type="submit" disabled={Boolean(batchProgress)}>
+                <HomeIcon name="download" /> {batchProgress ? `Compressing (${batchProgress.done}/${batchProgress.total})…` : 'Compress & Download ZIP'}
+              </button>
             )}
             <button className="secondary full" type="button" onClick={resetTool}><HomeIcon name="rotate" /> Reset</button>
             <p>All images will be downloaded as a ZIP file.</p>
@@ -7738,7 +7791,17 @@ async function compressImageToTarget(
 // Target Size Compressor Workspace (landing pages for 100KB/200KB/500KB/1MB)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function TargetSizeCompressor({ tool, navigate = (_to: string) => {} }: { tool: Tool; navigate?: (to: string) => void }) {
+function TargetSizeCompressor({
+  tool,
+  navigate = (_to: string) => {},
+  pendingUpload,
+  onPendingUploadConsumed,
+}: {
+  tool: Tool
+  navigate?: (to: string) => void
+  pendingUpload?: PendingUpload | null
+  onPendingUploadConsumed?: () => void
+}) {
   const { t } = useI18n()
   const lp = useLangPath()
   const targetInfo = getTargetInfo(tool.slug)!
@@ -7833,6 +7896,16 @@ function TargetSizeCompressor({ tool, navigate = (_to: string) => {} }: { tool: 
   const reprocess = () => {
     if (files.length) void processFiles(files)
   }
+
+  useEffect(() => {
+    if (!pendingUpload?.files.length) return
+    const incoming = pendingUpload.files
+    queueMicrotask(() => {
+      void processFiles(incoming)
+      onPendingUploadConsumed?.()
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingUpload])
 
   const downloadOne = (idx: number) => {
     const item = results[idx]
@@ -7977,6 +8050,13 @@ function TargetSizeCompressor({ tool, navigate = (_to: string) => {} }: { tool: 
           </div>
 
           <p className="privacy-note"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload them to our servers.</p>
+          <PostProcessPanel
+            toolSlug={tool.slug}
+            blob={results[0]?.result.blob}
+            fileName={`${fileNameWithoutExtension(results[0]?.original.name ?? 'image')}-${targetLabel.toLowerCase()}.${extensionFor(results[0]?.result.outputFormat ?? 'image/jpeg')}`}
+            navigate={navigate}
+            canChainImage={results.length === 1}
+          />
         </div>
       )}
 

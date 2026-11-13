@@ -46,12 +46,16 @@ export function GifCompressorTool({
   tool,
   navigate,
   breadcrumbLabel,
+  defaultPreset = '512kb',
+  copySlug = 'gif-compressor',
 }: {
   tool: Tool
   navigate: (to: string) => void
   breadcrumbLabel: string
+  defaultPreset?: 'discord' | '10mb' | '5mb' | '512kb' | '256kb'
+  copySlug?: 'gif-compressor' | 'compress-gif-for-discord'
 }) {
-  const { copy, zh } = useStaticToolCopy('gif-compressor')
+  const { copy, zh } = useStaticToolCopy(copySlug)
   const ui = zh ? UI.zh : UI.en
   const rootRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(100)
@@ -94,7 +98,7 @@ export function GifCompressorTool({
         <div className="gc-card gc-actions" id="gc-actions" hidden>
           <label>
             {ui.preset}
-            <select id="gc-preset" defaultValue="512kb">
+            <select id="gc-preset" defaultValue={defaultPreset}>
               <option value="discord">Discord (~8MB)</option>
               <option value="10mb">10 MB</option>
               <option value="5mb">5 MB</option>

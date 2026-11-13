@@ -765,6 +765,30 @@ export const tools: Tool[] = [
     tips: ["Pick a target-size preset: Discord, 10MB, 5MB, 512KB or 256KB.", "Lower the scale, skip frames or cut the palette (64 or 32) to shrink a GIF the most.", "Need to make a GIF from images first? Use GIF Maker, then compress."],
   },
   {
+    slug: 'compress-gif-for-discord',
+    name: 'Compress GIF for Discord (~8MB)',
+    category: 'create-more',
+    description: 'Shrink animated GIFs under Discord’s 8MB non-Nitro limit locally.',
+    keywords: [
+      'compress gif for discord',
+      'discord gif compressor',
+      'compress gif under 8mb discord',
+      'discord 8mb gif limit',
+      'discord pfp gif compressor',
+      'discord 256kb emoji gif',
+    ],
+    mvp: true,
+    badge: 'DISCORD',
+    title: 'Compress GIF for Discord Under 8MB Online — No Nitro',
+    subtitle:
+      'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap right in your browser. Free, private, zero server uploads.',
+    tips: [
+      'Discord (~8MB) is pre-selected so your clip fits standard channels without Nitro.',
+      'Use 256KB preset for custom animated Discord server emojis.',
+      'Reduce Scale to 75% and Colors to 128 before skipping frames for smoother playback.',
+    ],
+  },
+  {
     slug: 'meme-generator',
     deprecated: true, // PRD Phase 1: 与 Add Text 意图重叠,功能并入 /add-text
     name: 'Meme Generator',

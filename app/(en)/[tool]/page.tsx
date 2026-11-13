@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import AppShell from '@/components/AppShell'
 import { tools } from '@/src/data'
+import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { buildAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage, getToolOpenGraphType, getToolSocialMeta, stripBrandSuffix, URL_TO_BCP47, withBrandTitle, BASE } from '@/lib/seo'
 import { getToolSchemaData } from '@/lib/server-i18n'
 
@@ -28,20 +29,23 @@ export async function generateMetadata(
   if (slug === 'compress-image-to-200kb') { pageTitle = 'Compress Image to 200KB Online – Free & Private'; description = 'Compress JPG, PNG, or WebP photos to under 200KB in your browser. Ideal for visa, passport, ID, and document uploads. Free, private, no upload.' }
   if (slug === 'compress-image-to-500kb') { pageTitle = 'Compress Image to 500KB Online – Free, No Signup'; description = 'Reduce JPG, PNG, or WebP images to under 500KB in your browser. Perfect for email attachments, blog images, CMS uploads, and product photos.' }
   if (slug === 'compress-image-to-1mb') { pageTitle = 'Compress Image to 1MB Online – Free, In Browser'; description = 'Compress JPG, PNG, or WebP photos to under 1MB instantly in your browser. Great for phone photos, email, social sharing, and upload limits.' }
+  if (slug === 'compress-gif-for-discord') { pageTitle = 'Compress GIF for Discord Under 8MB Online – Free, No Nitro'; description = 'Shrink animated GIFs under Discord’s 8MB / 10MB upload limit right in your browser. Smart palette, scale, and frame controls — free, private, no upload.' }
   const url = `${BASE}/${slug}`
   const ogImage = getToolOgImage(slug)
   const social = getToolSocialMeta(slug)
   const ogTitle = social.ogTitle ?? brandedTitle
   const ogDescription = social.ogDescription ?? description
   const metaDescription = slug === 'grid-maker' ? description : ogDescription
+  const availableLangs = isStaticToolSlug(slug) ? (['zh'] as const) : undefined
 
   return {
     title: pageTitle,
     description: metaDescription,
     // PRD Phase 1 站点瘦身:deprecated 工具进入下线观察期,noindex 但保持可访问。
     // 观察 2 周后启用 _redirects 中预置的 301 并删除页面。
-    ...(tool.deprecated ? { robots: { index: false, follow: true } } : {}),
-    alternates: buildAlternates(url),
+    ...(tool.deprecated
+      ? { robots: { index: false, follow: true }, alternates: { canonical: url } }
+      : { alternates: buildAlternates(url, `/${slug}`, availableLangs) }),
     openGraph: buildOG({ title: ogTitle, description: ogDescription, url, image: ogImage, urlLang: 'en', type: getToolOpenGraphType(slug) }),
     twitter: buildTwitter({ title: ogTitle, description: ogDescription, image: ogImage, imageAlt: pageTitle }),
   }

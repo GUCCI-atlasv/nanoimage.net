@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { INDEXED_URL_LANGS, isIndexedUrlLang } from './i18n-utils'
 
 const BASE = 'https://nanoimage.net'
 const OG_IMAGE = `${BASE}/assets/og-image.png`
@@ -80,13 +81,10 @@ const URL_TO_HREFLANG: Record<string, string> = {
 /**
  * Canonical + hreflang alternates.
  *
- * @param canonicalUrl – The full URL of the CURRENT page (e.g. https://nanoimage.net/zh/compress-image)
- * @param basePath     – The root-relative path WITHOUT lang prefix (e.g. /compress-image).
- *                       If omitted, it is derived from canonicalUrl.
- * @param availableLangs – Optional list of URL lang codes (excluding 'en') that
- *                       actually exist for this page. When given, hreflang only
- *                       lists those languages (used for partially translated
- *                       blog posts). When omitted, all 9 languages are listed.
+ * Strictly restricts emitted hreflang alternates to `INDEXED_URL_LANGS`
+ * (`en` + `x-default`, `zh`, `ko`, `ru`) intersected with `availableLangs`
+ * so Google never encounters hreflang links pointing to `noindex` or thin
+ * unindexed locales.
  */
 export function buildAlternates(
   canonicalUrl: string,
@@ -100,7 +98,10 @@ export function buildAlternates(
   const enPath = isRoot ? '' : rawPath    // e.g. '' or '/compress-image'
   const langSuffix = isRoot ? '' : rawPath // e.g. '' or '/compress-image'
 
-  const langs = availableLangs ?? Object.keys(URL_TO_HREFLANG)
+  const indexedSet = new Set<string>(INDEXED_URL_LANGS)
+  const langs = availableLangs
+    ? availableLangs.filter((l) => indexedSet.has(l))
+    : [...INDEXED_URL_LANGS]
   const languages: Record<string, string> = {
     'x-default': `${BASE}${enPath}`,
     en:          `${BASE}${enPath}`,
@@ -111,6 +112,32 @@ export function buildAlternates(
   }
 
   return { canonical: canonicalUrl, languages }
+}
+
+/**
+ * Helper for `[lang]/*` routes: returns reciprocal hreflang + indexable defaults
+ * for `INDEXED_URL_LANGS` (`zh`, `ko`, `ru`), and `noindex, follow` + self-canonical
+ * (without hreflang pollution) for non-indexed locales (`ja`, `fr`, `es`, `pt`, `zh-TW`).
+ */
+export function buildLocaleRobotsAndAlternates(opts: {
+  lang: string
+  canonicalUrl: string
+  basePath: string
+  availableLangs?: readonly string[]
+  forceNoindex?: boolean
+}): Pick<Metadata, 'robots' | 'alternates'> {
+  const { lang, canonicalUrl, basePath, availableLangs, forceNoindex } = opts
+  const allowedByPage = !availableLangs || availableLangs.includes(lang)
+  const shouldIndex = !forceNoindex && isIndexedUrlLang(lang) && allowedByPage
+  if (!shouldIndex) {
+    return {
+      robots: { index: false, follow: true },
+      alternates: { canonical: canonicalUrl },
+    }
+  }
+  return {
+    alternates: buildAlternates(canonicalUrl, basePath, availableLangs),
+  }
 }
 
 /** Full OpenGraph object to paste into each page's metadata. */
@@ -260,8 +287,8 @@ export function buildToolJsonLd(opts: ToolJsonLdOptions): object {
     '@id': `${url}#app`,
     name: pageName,
     url,
-    applicationCategory: 'GraphicsApplication',
-    operatingSystem: 'Web',
+    applicationCategory: 'MultimediaApplication',
+    operatingSystem: 'Web Browser',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: appDesc,
     inLanguage: bcp47,
@@ -400,7 +427,7 @@ export function buildBlogPostingJsonLd(opts: {
 
 /** Homepage provenance dates for GEO / E-E-A-T (machine-readable freshness). */
 export const HOME_DATE_PUBLISHED = '2025-06-01'
-export const HOME_DATE_MODIFIED = '2026-08-22'
+export const HOME_DATE_MODIFIED = '2026-11-12'
 
 /**
  * Homepage WebPage + SoftwareApplication graph with author/publisher dates.
@@ -477,7 +504,10 @@ export function buildSiteJsonLd(inLanguage: string = 'en'): object {
         image: { '@id': `${BASE}/#logo` },
         description:
           'NanoImage builds free, privacy-first image tools that run entirely in the browser — no upload, no account, including on-device AI.',
-        sameAs: ['https://x.com/nanoimage'],
+        sameAs: [
+          'https://x.com/nanoimage',
+          'https://github.com/GUCCI-atlasv/nanoimage.net',
+        ],
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'customer support',
@@ -495,6 +525,138 @@ export function getToolOpenGraphType(_slug: string): 'website' | 'article' {
 }
 
 export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
+  'compress-image': {
+    ogImage: `${BASE}/OG/compress-image.png`,
+    screenshot: `${BASE}/OG/compress-image.png`,
+    ogTitle: 'Compress Image Online – Free, Private Image Compressor | NanoImage',
+    ogDescription:
+      'Compress JPG, PNG, WebP, and GIF images online for free. 100% client-side browser compression — no upload, no signup, and full privacy.',
+    featureList: [
+      'Compress JPG, PNG, WebP, and GIF up to 80% smaller',
+      'Quality presets and fine-grained slider',
+      'Exact KB/MB target compression links (100KB, 200KB, 500KB, 1MB)',
+      'Before & after file size preview',
+      'One-click workflow chaining to WebP, Resize, or Crop',
+      '100% client-side — photos never leave your device',
+    ],
+    datePublished: '2025-06-01',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT1M',
+    howToStepNames: [
+      'Drop or select your image',
+      'Choose quality or compression preset',
+      'Download or chain into your next edit',
+    ],
+  },
+  'batch-compress': {
+    ogImage: `${BASE}/OG/batch-compress.png`,
+    screenshot: `${BASE}/OG/batch-compress.png`,
+    ogTitle: 'Batch Image Compressor – Compress Up to 50 Photos Locally | NanoImage',
+    ogDescription:
+      'Bulk compress up to 50 JPG, PNG, and WebP images simultaneously in your browser and download a single ZIP. Zero server uploads, 100% free.',
+    featureList: [
+      'Concurrent multi-image compression up to 50 photos',
+      'One-click ZIP archive download',
+      'Unified quality and output format controls',
+      'Live per-image savings breakdown',
+      '100% browser-based — works offline',
+    ],
+    datePublished: '2025-06-01',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT2M',
+    howToStepNames: [
+      'Drop up to 50 images',
+      'Choose output format and quality',
+      'Compress all and download ZIP',
+    ],
+  },
+  'background-remover': {
+    ogImage: OG_IMAGE,
+    screenshot: OG_IMAGE,
+    ogTitle: 'Free AI Background Remover Online – 100% On-Device, No Upload | NanoImage',
+    ogDescription:
+      'Remove image backgrounds instantly with on-device WebGPU/WASM AI (RMBG-1.4). Export transparent PNG or solid color backgrounds — your photo never leaves your browser.',
+    featureList: [
+      'On-device RMBG-1.4 AI background segmentation (WebGPU & WASM)',
+      'Transparent PNG export with clean hair and portrait edges',
+      'Instant white or custom solid background color replacement',
+      'One-click handoff to Passport Photo Maker or Change Background',
+      'Zero server uploads — cached locally for offline reuse',
+    ],
+    datePublished: '2026-07-01',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT1M',
+    howToStepNames: [
+      'Select or drop a photo',
+      'Run on-device AI background removal',
+      'Download transparent PNG or pick a background color',
+    ],
+  },
+  'object-remover': {
+    ogImage: OG_IMAGE,
+    screenshot: OG_IMAGE,
+    ogTitle: 'Free Object Remover Online – Erase Unwanted Objects Locally | NanoImage',
+    ogDescription:
+      'Brush over unwanted objects, tourists, text, or blemishes and erase them in your browser. 100% private client-side processing with no signup or watermark.',
+    featureList: [
+      'Interactive brush mask with adjustable size',
+      'Client-side smart inpainting reconstruction',
+      'Full-resolution PNG download with no watermark',
+      'Multi-pass editing for complex backgrounds',
+      '100% private — images never leave browser memory',
+    ],
+    datePublished: '2026-07-01',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT2M',
+    howToStepNames: [
+      'Upload your photo',
+      'Brush over the unwanted object',
+      'Erase and download full-resolution PNG',
+    ],
+  },
+  'photo-restore': {
+    ogImage: OG_IMAGE,
+    screenshot: OG_IMAGE,
+    ogTitle: 'Free Old Photo Restore & Colorize Online – Private In-Browser | NanoImage',
+    ogDescription:
+      'Restore faded family photos and colorize black-and-white pictures locally in your browser. Free, no account, no server upload.',
+    featureList: [
+      'Enhance contrast and faded details on scanned prints',
+      'Optional black-and-white photo colorization',
+      'Before & after interactive slider comparison',
+      '100% on-device processing for private family archives',
+    ],
+    datePublished: '2026-07-01',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT2M',
+    howToStepNames: [
+      'Upload a scanned or faded photo',
+      'Choose Restore, Colorize, or Both',
+      'Compare before/after and download',
+    ],
+  },
+  'compress-gif-for-discord': {
+    ogImage: `${BASE}/OG/gif-maker.png`,
+    screenshot: `${BASE}/OG/gif-maker.png`,
+    ogTitle: 'Compress GIF for Discord Under 8MB Online – Free, No Nitro | NanoImage',
+    ogDescription:
+      'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit right in your browser. Smart palette, scale, and frame controls — free, private, no upload.',
+    featureList: [
+      'Pre-locked Discord (~8MB) target threshold',
+      'Also supports 10MB, 5MB, 512KB, and 256KB emoji/sticker caps',
+      'Scale, frame-skip, and color-palette controls',
+      'Live before & after animation preview',
+      '100% client-side GIF compression — zero server uploads',
+    ],
+    datePublished: '2026-11-12',
+    dateModified: '2026-11-12',
+    howToTotalTime: 'PT1M',
+    howToStepNames: [
+      'Drop your animated GIF',
+      'Keep the Discord (~8MB) preset or tune scale/colors',
+      'Compress locally and download for Discord',
+    ],
+  },
   'passport-photo': {
     ogImage: `${BASE}/OG/passport-photo.png`,
     screenshot: `${BASE}/OG/passport-photo.png`,
@@ -1049,7 +1211,7 @@ export function buildCategoryHubJsonLd(opts: {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: homeLabel, item: BASE },
-        { '@type': 'ListItem', position: 2, name: toolsLabel, item: `${BASE}/#tools` },
+        { '@type': 'ListItem', position: 2, name: toolsLabel, item: `${BASE}/tools` },
         { '@type': 'ListItem', position: 3, name: opts.name, item: opts.url },
       ],
     },
@@ -1095,10 +1257,10 @@ export function getToolSocialMeta(slug: string): { ogTitle?: string; ogDescripti
   return { ogTitle: extras.ogTitle, ogDescription: extras.ogDescription }
 }
 
-/** Homepage tools section anchor (legacy / fallback). */
+/** All-tools HTML directory page (/tools). */
 export function buildToolsIndexUrl(urlLang: string): string {
   const prefix = urlLang === 'en' ? '' : `/${urlLang}`
-  return `${BASE}${prefix}#tools`
+  return `${BASE}${prefix}/tools`
 }
 
 /** Category tools listing page (e.g. /tools/edit-images). */

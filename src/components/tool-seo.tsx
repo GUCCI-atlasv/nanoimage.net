@@ -1,6 +1,6 @@
 'use client'
 import { tools } from '@/src/data'
-import { useI18n, useLangPath } from '@/src/i18n'
+import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 
 export function ToolFaqSection({ slug }: { slug: string }) {
   const { t } = useI18n()
@@ -21,8 +21,54 @@ export function ToolFaqSection({ slug }: { slug: string }) {
   )
 }
 
+const DEFAULT_STEPS_BY_LANG: Partial<Record<LangCode, { title: string; steps: [string, string, string] }>> = {
+  en: {
+    title: 'How It Works in 3 Private Steps',
+    steps: [
+      'Drop or select your image — files stay in browser memory and never upload to a server.',
+      'Adjust quality, dimensions, or presets with instant on-device preview.',
+      'Download your processed file immediately or chain into another NanoImage tool in one click.',
+    ],
+  },
+  'zh-CN': {
+    title: '三步本地极速处理指引',
+    steps: [
+      '拖入或选择图片 —— 文件仅在浏览器内存读取，绝不上传云端服务器。',
+      '按需调节参数、预设或画质，实时预览处理前后效果。',
+      '一键无水印下载到本地，或零延迟接力至下一款工具继续编辑。',
+    ],
+  },
+  ko: {
+    title: '3단계 로컬 처리 가이드',
+    steps: [
+      '이미지를 드롭하거나 선택합니다 — 서버 업로드 없이 기기 메모리에서만 읽습니다.',
+      '프리셋·화질·크기 옵션을 조정하고 실시간 미리보기로 확인합니다.',
+      '워터마크 없이 즉시 저장하거나 다음 편집 도구로 원클릭 연결합니다.',
+    ],
+  },
+  ru: {
+    title: 'Как это работает за 3 шага',
+    steps: [
+      'Выберите или перетащите файл — изображение остаётся в памяти браузера без отправки на сервер.',
+      'Настройте параметры или выберите готовый пресет с мгновенным предпросмотром.',
+      'Скачайте результат без водяных знаков или передайте в следующий инструмент в один клик.',
+    ],
+  },
+}
+
+const PASSPORT_SPECS_ROWS = [
+  { country: 'United States (Passport & Visa)', physical: '2 × 2 inch (51 × 51 mm)', pixels: '600 × 600 px (300 DPI)', bg: 'Plain White / Off-white', cap: '≤ 240 KB (State Dept)' },
+  { country: 'US DV Green Card Lottery', physical: '2 × 2 inch (Square 1:1)', pixels: '600 × 600 px exact', bg: 'Plain White', cap: '≤ 240 KB JPG' },
+  { country: 'Schengen Visa (EU Europe)', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Light Grey / White', cap: '≤ 100–500 KB' },
+  { country: 'United Kingdom (HMPO)', physical: '35 × 45 mm', pixels: '600 × 750 px min', bg: 'Plain Cream / Light Grey', cap: '50 KB – 10 MB' },
+  { country: 'China Passport / Visa (小二寸)', physical: '33 × 48 mm', pixels: '390 × 567 px (300 DPI)', bg: 'Pure White', cap: '40 KB – 120 KB' },
+  { country: 'India Passport / OCI Visa', physical: '2 × 2 inch (51 × 51 mm)', pixels: '600 × 600 px', bg: 'Plain White', cap: '20 KB – 300 KB' },
+  { country: 'Canada Passport & Visa', physical: '50 × 70 mm (Visa: 35 × 45 mm)', pixels: '591 × 827 px (300 DPI)', bg: 'Plain White', cap: '≤ 4 MB (Online)' },
+  { country: 'Japan / South Korea Passport', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Plain White', cap: '≤ 100–500 KB' },
+]
+
 export function ToolSeoContent({ slug }: { slug: string }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const lp = useLangPath()
   const tool = tools.find((item) => item.slug === slug)
   const categoryId = tool?.category
@@ -33,6 +79,7 @@ export function ToolSeoContent({ slug }: { slug: string }) {
       desc?: string
       blocks?: { title: string; body: string }[]
       howToTitle?: string
+      howToStepNames?: string[]
       howTo?: string[]
       refs?: { label: string; url: string }[]
     }>
@@ -51,28 +98,79 @@ export function ToolSeoContent({ slug }: { slug: string }) {
   }).relatedToolsHints
   const relatedEntries = relatedByPage ? Object.entries(relatedByPage) : []
   const toolsData = t.toolsData as Record<string, { name?: string; breadcrumbName?: string; description?: string }>
-  const hasContent = Boolean(
-    section?.desc || section?.blocks?.length || section?.howTo?.length || relatedEntries.length || categoryId,
-  )
-  if (!hasContent) return null
+  const defaultSteps = DEFAULT_STEPS_BY_LANG[lang] ?? DEFAULT_STEPS_BY_LANG.en!
+  const visualSteps = section?.howTo?.length ? section.howTo : defaultSteps.steps
+  const howToHeading = section?.howToTitle ?? defaultSteps.title
+
   return (
     <section className="tool-seo-content" aria-label={`${toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug} guide`}>
       {section?.introTitle ? <h2>{section.introTitle}</h2> : null}
       {section?.desc ? <p className="tool-seo-lead">{section.desc}</p> : null}
+
+      {/* 3-Step Visual Guide Card Strip (eliminates thin content & boosts scannability) */}
+      <article className="tool-seo-block tool-visual-howto">
+        <h2>{howToHeading}</h2>
+        <div className="tool-howto-cards">
+          {visualSteps.map((step, index) => (
+            <div className="tool-howto-card" key={`${index}-${step.slice(0, 20)}`}>
+              <span className="tool-howto-num">{index + 1}</span>
+              <div>
+                {section?.howToStepNames?.[index] ? (
+                  <strong>{section.howToStepNames[index]}</strong>
+                ) : null}
+                <p>{step}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </article>
+
       {section?.blocks?.map((block) => (
         <article className="tool-seo-block" key={block.title}>
           <h2>{block.title}</h2>
           <p>{block.body}</p>
         </article>
       ))}
-      {section?.howTo?.length ? (
-        <article className="tool-seo-block">
-          <h2>{section.howToTitle ?? 'How to Use This Tool'}</h2>
-          <ol className="tool-seo-steps">
-            {section.howTo.map((step, index) => <li key={`${step}-${index}`}>{step}</li>)}
-          </ol>
+
+      {slug === 'passport-photo' && (
+        <article className="tool-seo-block" id="official-passport-dimensions">
+          <h2>
+            {lang === 'zh-CN'
+              ? '2026 各国护照、签证与绿卡抽签标准尺寸速查表'
+              : '2026 Official Passport, Visa & DV Lottery Photo Size Chart'}
+          </h2>
+          <p>
+            {lang === 'zh-CN'
+              ? '提交电子签证或打印证件照前，请核对目标国家/地区的物理尺寸、像素分辨率（300 DPI）、背景底色与文件大小上限：'
+              : 'Verify physical print dimensions, 300 DPI pixel resolution, background color, and online portal KB limits before exporting:'}
+          </p>
+          <div className="article-table-wrapper">
+            <table className="article-table">
+              <thead>
+                <tr>
+                  <th>Country / Document</th>
+                  <th>Physical Size</th>
+                  <th>Pixels (300 DPI)</th>
+                  <th>Background</th>
+                  <th>Portal Size Cap</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PASSPORT_SPECS_ROWS.map((row) => (
+                  <tr key={row.country}>
+                    <td><strong>{row.country}</strong></td>
+                    <td>{row.physical}</td>
+                    <td>{row.pixels}</td>
+                    <td>{row.bg}</td>
+                    <td>{row.cap}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </article>
-      ) : null}
+      )}
+
       {relatedEntries.length ? (
         <article className="tool-seo-block">
           <h2>{(t.faqs as { relatedToolsTitle?: string }).relatedToolsTitle ?? 'Related Image Tools'}</h2>
@@ -100,6 +198,10 @@ export function ToolSeoContent({ slug }: { slug: string }) {
           <p>
             <a href={lp(`/tools/${categoryId}`)}>
               {(t.categories as Record<string, { title?: string }>)?.[categoryId]?.title ?? categoryId}
+            </a>
+            {' · '}
+            <a href={lp('/tools')}>
+              {lang === 'zh-CN' ? '浏览全部工具目录' : 'Browse All Tools Directory'}
             </a>
           </p>
         </article>

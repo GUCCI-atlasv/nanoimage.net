@@ -2,8 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import AppShell from '@/components/AppShell'
 import { tools } from '@/src/data'
+import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { URL_LANG_CODES } from '@/lib/i18n-utils'
-import { buildAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage, getToolOpenGraphType, getToolSocialMeta, URL_TO_BCP47, BASE } from '@/lib/seo'
+import { buildLocaleRobotsAndAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage, getToolOpenGraphType, getToolSocialMeta, URL_TO_BCP47, BASE } from '@/lib/seo'
 import { getToolMeta, getToolSchemaData } from '@/lib/server-i18n'
 
 export function generateStaticParams() {
@@ -40,13 +41,18 @@ export async function generateMetadata(
   const ogDescription = social.ogDescription ?? description
   // Localized routes must always use the translated description.
   const metaDescription = !isEnglish || slug === 'grid-maker' ? description : ogDescription
+  const availableLangs = isStaticToolSlug(slug) ? (['zh'] as const) : undefined
 
   return {
     title,
     description: metaDescription,
-    // PRD Phase 1 站点瘦身:deprecated 工具 noindex(全语种),观察期后 301
-    ...(tool.deprecated ? { robots: { index: false, follow: true } } : {}),
-    alternates: buildAlternates(canonicalUrl, basePath),
+    ...buildLocaleRobotsAndAlternates({
+      lang,
+      canonicalUrl,
+      basePath,
+      availableLangs,
+      forceNoindex: Boolean(tool.deprecated),
+    }),
     openGraph: buildOG({ title: ogTitle, description: ogDescription, url: canonicalUrl, image: ogImage, urlLang: lang, type: getToolOpenGraphType(slug) }),
     twitter: buildTwitter({ title: ogTitle, description: ogDescription, image: ogImage, imageAlt: title }),
   }

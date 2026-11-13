@@ -64,6 +64,11 @@ export const BLOG_TRANSLATED_LANGS: Record<string, readonly UrlLangCode[]> = {
   'how-to-crop-discord-profile-picture': [],
   'how-to-resize-and-crop-a-gif': [],
 
+  // Growth iteration 2026-11: high-intent EN guides (locales pending real translation)
+  'compress-gif-for-discord-under-8mb': [],
+  'passport-photo-dimensions-guide-2026': [],
+  'modern-web-images-webp-avif-batch': [],
+
   // English only (locale copies were duplicates — pruned)
   'nanoimage-redesign-free-image-tools': [],
 }

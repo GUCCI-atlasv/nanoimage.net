@@ -7,6 +7,8 @@ import {
   TOOL_MENU_EXCLUDED_SLUGS,
 } from '@/lib/category-hub'
 import { useI18n, useLangPath } from '@/src/i18n'
+import { LANG_TO_URL } from '@/lib/i18n-utils'
+import { isBlogLangAvailable } from '@/lib/blog-langs'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
 
@@ -160,14 +162,18 @@ export function CategoryHubPage({ categoryId }: { categoryId: string }) {
         <section className="category-hub-guides">
           <h2>{hubUi.guidesTitle ?? 'Guides from the NanoImage blog'}</h2>
           <ul>
-            {blogGuides.map((post) => (
-              <li key={post.slug}>
-                <a href={lp(`/blog/${post.slug}`)}>
-                  <strong>{post.title}</strong>
-                  <span>{post.excerpt}</span>
-                </a>
-              </li>
-            ))}
+            {blogGuides.map((post) => {
+              const urlLang = LANG_TO_URL[lang]
+              const href = urlLang && isBlogLangAvailable(urlLang, post.slug) ? `/${urlLang}/blog/${post.slug}` : `/blog/${post.slug}`
+              return (
+                <li key={post.slug}>
+                  <a href={href}>
+                    <strong>{post.title}</strong>
+                    <span>{post.excerpt}</span>
+                  </a>
+                </li>
+              )
+            })}
           </ul>
         </section>
       ) : null}

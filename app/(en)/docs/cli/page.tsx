@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import AppShell from '@/components/AppShell'
 import { buildAlternates, buildOG, buildTwitter, BASE } from '@/lib/seo'
 
-const title = 'NanoImage CLI Documentation'
+const title = 'NanoImage CLI Documentation — Commands, Flags & CI/CD Recipes'
 const description =
-  'Install and use NanoImage CLI to compress, resize, convert, convert to WebP, and remove EXIF metadata from images directly from the command line.'
+  'Complete command reference for NanoImage CLI: install via npm/npx, compress to exact KB caps, batch resize, convert to WebP/AVIF, and strip EXIF metadata.'
 const url = `${BASE}/docs/cli`
 
 export const metadata: Metadata = {
@@ -15,6 +15,25 @@ export const metadata: Metadata = {
   twitter: buildTwitter({ title, description }),
 }
 
+const docsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  '@id': `${url}#article`,
+  headline: title,
+  description,
+  url,
+  inLanguage: 'en',
+  author: { '@type': 'Organization', name: 'NanoImage', url: BASE },
+}
+
 export default function DocsCliPage() {
-  return <AppShell page="docs-cli" />
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(docsJsonLd) }}
+      />
+      <AppShell page="docs-cli" />
+    </>
+  )
 }

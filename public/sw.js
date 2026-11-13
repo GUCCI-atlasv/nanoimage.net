@@ -6,7 +6,7 @@
  *    visited keep working offline and updates arrive when online.
  * Bump VERSION on breaking changes to invalidate old caches.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `nanoimage-static-${VERSION}`;
 const PAGE_CACHE = `nanoimage-pages-${VERSION}`;
 

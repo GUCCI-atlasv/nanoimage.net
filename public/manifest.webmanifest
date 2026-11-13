@@ -1,16 +1,47 @@
 {
-  "name": "NanoImage — Free Image Tools",
+  "name": "NanoImage — Offline-Ready Local Image Toolbox",
   "short_name": "NanoImage",
-  "description": "Compress, resize, crop, convert and edit images 100% in your browser. No upload, no account, free forever.",
+  "description": "Compress, resize, crop, convert, and AI-edit images 100% locally in your browser. Zero server uploads, works offline, free forever.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fffdf8",
   "theme_color": "#fffdf8",
+  "categories": ["photo", "utilities", "productivity"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Compress Image",
+      "short_name": "Compress",
+      "description": "Shrink JPG, PNG, and WebP locally",
+      "url": "/compress-image",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Compress to 100KB",
+      "short_name": "100KB Cap",
+      "description": "Auto-fit portal & ID photo size limits",
+      "url": "/compress-image-to-100kb",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Passport Photo Maker",
+      "short_name": "Passport",
+      "description": "2x2 inch & 35x45mm compliant ID photos",
+      "url": "/passport-photo",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "AI Background Remover",
+      "short_name": "Remove BG",
+      "description": "On-device transparent PNG cutout",
+      "url": "/background-remover",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
   ]
 }

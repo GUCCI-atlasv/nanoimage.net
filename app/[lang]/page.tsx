@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import AppShell from '@/components/AppShell'
 import { URL_LANG_CODES } from '@/lib/i18n-utils'
-import { buildAlternates, buildOG, buildTwitter, buildHomePageJsonLd, BASE } from '@/lib/seo'
+import { buildLocaleRobotsAndAlternates, buildOG, buildTwitter, buildHomePageJsonLd, BASE } from '@/lib/seo'
 import { getPageMeta, HOME_META } from '@/lib/server-i18n'
 
 export function generateStaticParams() {
@@ -17,7 +17,7 @@ export async function generateMetadata(
   return {
     title,
     description,
-    alternates: buildAlternates(canonicalUrl, '/'),
+    ...buildLocaleRobotsAndAlternates({ lang, canonicalUrl, basePath: '/' }),
     openGraph: buildOG({ title, description, url: canonicalUrl, urlLang: lang }),
     twitter: buildTwitter({ title, description }),
   }

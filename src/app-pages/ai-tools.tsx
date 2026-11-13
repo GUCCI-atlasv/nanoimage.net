@@ -45,6 +45,7 @@ export function BackgroundRemoverPage({ tool, navigate }: { tool: Tool; navigate
       <BackgroundRemoverTool
         modelSizeMb={168}
         modelNote="First use downloads the RMBG-1.4 model (~168 MB). Cached locally for offline reuse."
+        navigate={navigate}
       />
     </AiToolShell>
   )

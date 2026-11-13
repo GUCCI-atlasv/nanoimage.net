@@ -664,4 +664,247 @@ Before you share a photo, check both what is visible and what may be hidden in t
 
 Start with [Privacy & Protection](/tools/privacy-protection), or go directly to [Remove EXIF](/remove-exif), [Blur Image](/blur-image), [Pixelate Image](/pixelate-image), and [Watermark](/watermark).`,
   },
+  {
+    slug: 'compress-gif-for-discord-under-8mb',
+    category: 'Tips',
+    title: 'How to Compress GIFs for Discord Under 8MB Without Ruining Quality',
+    excerpt:
+      'Hit Discord’s “files are too powerful” wall? Shrink animated GIFs under the ~8MB non-Nitro limit in your browser — keep the loop smooth, no upload, no Nitro.',
+    date: '2026-11-12',
+    readTime: '8 min read',
+    metaDescription:
+      'Compress Discord GIFs under 8MB without Nitro. Local browser workflow: scale, palette, frame skip, and safe margins for chat, emoji, and stickers.',
+    coverImage: '/assets/blog/compress-gif-cover.png',
+    body: `Discord will reject oversized attachments with a blunt message: your files are too powerful. For most non-Nitro accounts that means animated GIFs must land under roughly **8MB–10MB**, while custom animated server emojis need **256KB** and stickers often need **512KB**. Paying for Nitro is one option. Compressing the GIF properly is usually faster — and free.
+
+This guide shows a practical client-side workflow with NanoImage’s dedicated [Compress GIF for Discord](/compress-gif-for-discord) landing page (default ~8MB preset) and the general [GIF Compressor](/gif-compressor). Everything runs in your browser. The file never uploads.
+
+## Quick answer
+
+1. Open [Compress GIF for Discord](/compress-gif-for-discord).
+2. Keep the **Discord (~8MB)** preset selected (or switch to **256KB** for server emoji).
+3. Drop your GIF. Preview before/after size.
+4. If still over target: lower **Scale** to 70–85%, then **Colors** to 128/64, then raise **Frame Skip** only if needed.
+5. Download and upload to Discord.
+
+Starting from an MP4 clip? Convert with [Video to GIF](/video-to-gif) first, then compress.
+
+## Why Discord GIFs get huge
+
+GIF size scales with **frames × resolution × palette**. A 1080p screen recording converted at 30fps can explode past 30MB even for a few seconds. Nitro hides the problem; non-Nitro channels do not.
+
+Three levers almost always beat “smash quality to zero”:
+
+- **Scale (dimensions)** — Fewer pixels per frame is the biggest win with the least motion damage.
+- **Colors (palette)** — 256 → 128 or 64 often looks fine for memes and reactions.
+- **Frame skip** — Halving frames keeps timing if the encoder stretches delays, but overdoing it makes motion stutter.
+
+## Recommended Discord presets
+
+| Use case | Target | First settings to try |
+| --- | --- | --- |
+| Chat / channel GIF | ~8MB (safe under 10MB) | Scale 75–90%, Colors 128, Frame Skip 0–1 |
+| Animated avatar / banner | 5–8MB | Square crop first, then Discord preset |
+| Custom animated emoji | ≤256KB | Scale hard (often ≤128px), Colors 64, Frame Skip 1–2 |
+| Sticker-like clip | ≤512KB | Similar to emoji, slightly larger canvas |
+
+Need a circular Discord profile crop first? Use [Crop Image](/crop-image) at 1:1, then convert/compress.
+
+## Step-by-step without wrecking the loop
+
+### 1) Prefer shrinking the canvas before deleting frames
+
+If a 900px-wide GIF drops to 650px and suddenly fits under 8MB, stop there. Smooth motion usually survives a modest scale cut better than aggressive frame deletion.
+
+### 2) Reduce palette next
+
+Meme GIFs and UI screen captures tolerate 64–128 colors. Photographic loops may need 128–192. Check the preview — banding on gradients is your cue to raise colors again.
+
+### 3) Use frame skip as a last resort
+
+Frame Skip \`1\` keeps every other frame. Frame Skip \`2\` is stronger and more stutter-prone. Prefer it for long high-FPS recordings, not short reaction loops.
+
+### 4) Leave a safety margin
+
+Discord’s UI limit and the true reject threshold can differ by channel boosts. Aim for **~7.5–7.9MB** instead of 8.00MB exactly so uploads do not fail after Discord’s own re-encode.
+
+## Privacy note for private Discord clips
+
+Many “free GIF compressors” upload your file to a server. If the clip includes friends, workplace UI, or private memes, that is unnecessary risk. NanoImage decodes and re-encodes locally. Pair with [Remove EXIF](/remove-exif) only if you also share still frames that might carry metadata.
+
+## FAQ
+
+### What is the Discord GIF size limit without Nitro in 2026?
+
+Typical non-Nitro attachment caps sit around 8MB–10MB depending on the server/channel. Animated custom emoji usually must be 256KB or smaller.
+
+### Can I compress a 30MB 4K GIF under 8MB?
+
+Yes. Start with Scale ~60–70%, Colors 64–128, then Frame Skip 1–2 if needed. Very long recordings may need a shorter trim before compression.
+
+### Does compression break the animation?
+
+Not if you use a GIF-aware encoder. Tools that only rewrite the first frame will spit out a still image. NanoImage’s Discord compressor rewrites the animation pipeline in-browser.
+
+## Final takeaway
+
+You do not need Nitro to post most reaction GIFs. Hit the [Discord GIF compressor](/compress-gif-for-discord), keep a safe margin under 8MB, and only escalate to palette/frame cuts after scaling. For general targets, use [GIF Compressor](/gif-compressor); for square PFPs, crop first with [Crop Image](/crop-image).`,
+  },
+  {
+    slug: 'passport-photo-dimensions-guide-2026',
+    category: 'Tips',
+    title: 'The Complete Guide to Passport Photo Dimensions for US, Schengen & Asia (2026 Edition)',
+    excerpt:
+      'Official 2026 passport and visa photo sizes for the US, Schengen/EU, UK, China, India, Japan, Korea, and Canada — plus a free local maker workflow.',
+    date: '2026-11-12',
+    readTime: '9 min read',
+    metaDescription:
+      '2026 passport photo size chart: US 2x2, Schengen 35x45mm, China, India, Japan, Korea, Canada. Make compliant photos locally with NanoImage.',
+    coverImage: '/assets/blog/how-to-crop-image-online-cover.png',
+    body: `Passport and visa portals reject photos for surprisingly small mistakes: wrong millimeters, busy backgrounds, soft focus, or a file that exceeds a tiny KB cap. Drugstore prints still work, but a phone photo plus a careful crop is enough for most online applications — if you match the **official dimensions** and background rules.
+
+Use this 2026 cheat sheet, then generate the file with NanoImage’s free [Passport Photo Maker](/passport-photo). Processing stays on your device.
+
+## 2026 size chart (common destinations)
+
+| Country / program | Physical size | Typical digital pixels (≈300 DPI) | Background | Common file cap |
+| --- | --- | --- | --- | --- |
+| United States passport & visa | 2 × 2 in (51 × 51 mm) | 600 × 600 px | Plain white / off-white | Often ≤240KB (State Dept portals) |
+| Schengen / EU biometric | 35 × 45 mm | ~413 × 531 px | Light grey or white (check embassy) | Portal-specific |
+| United Kingdom | 35 × 45 mm | ~413 × 531 px | Cream / light grey | Portal-specific |
+| China passport / 小二寸 | 33 × 48 mm | ~390 × 567 px | Pure white | Often 40–120KB |
+| India passport / OCI | 2 × 2 in | 600 × 600 px | Plain white | Often 20–300KB |
+| Canada passport | 50 × 70 mm (visa often 35 × 45) | ~591 × 827 px | Plain white | Online uploads may allow larger |
+| Japan / South Korea | 35 × 45 mm | ~413 × 531 px | Plain white | Often ≤100–500KB |
+
+Always re-check the embassy or portal page before you submit — rules can change by visa class (tourist, student, DV lottery, residence permit).
+
+## How to make a compliant photo in minutes
+
+1. Shoot against a plain wall with even lighting. No shadows behind the head.
+2. Open [Passport Photo Maker](/passport-photo) and pick the country preset (2×2, 35×45, etc.).
+3. If you need a clean white background from a selfie, run [AI Background Remover](/background-remover) first, then chain into the passport tool without re-uploading.
+4. Verify head size and eye line against the on-screen guide.
+5. If the portal demands a tiny file (100KB / 200KB), continue to [Compress Image to 100KB](/compress-image-to-100kb) or the matching target-size tool.
+
+## US 2×2 specifics people miss
+
+- The photo must be recent and show a neutral expression for many visa categories.
+- Glasses policies tightened on some US consular flows — follow the form text for your case.
+- Printed 2×2 is not the same as a stretched selfie. Keep the aspect **square** and export sharp pixels.
+
+## Schengen 35×45 specifics
+
+- Face height and chin-to-crown distances are measured carefully. Use the preset guide instead of freehand crop.
+- Some countries prefer light grey backgrounds instead of pure white. When unsure, use the embassy PDF sample.
+
+## Asia portals and KB caps
+
+China, India, Korea, and many university/exam systems combine **exact pixels** with **strict KB limits**. Workflow that usually works:
+
+1. Correct crop + background in [Passport Photo](/passport-photo)
+2. Compress with a target tool ([100KB](/compress-image-to-100kb) / [200KB](/compress-image-to-200kb))
+3. Optionally strip camera metadata with [Remove EXIF](/remove-exif) before uploading identity documents
+
+## Privacy tip
+
+ID photos are sensitive. Prefer a local browser tool over random upload sites. NanoImage keeps the bitmap on-device during edit and export.
+
+## FAQ
+
+### Can I use an iPhone photo for a passport application?
+
+Yes, if resolution, background, framing, and expression meet the rules. Crop to the official aspect and export at sufficient DPI/pixels.
+
+### Do I still need a printed copy?
+
+Online visas often accept digital files only. Physical passport renewals may still require printed 2×2 or 35×45 prints — check your authority.
+
+### What if my file is the right size but still rejected?
+
+Rejections are often background color, shadows, head too small/large, or compression artifacts. Re-export with a cleaner background and slightly higher quality, then compress again to the KB cap.
+
+## Final takeaway
+
+Match the official millimeters first, then hit the portal’s file-size rule. Start at [Passport Photo Maker](/passport-photo), use [Background Remover](/background-remover) when you need a clean studio look, and finish with a target compressor when KB limits apply.`,
+  },
+  {
+    slug: 'modern-web-images-webp-avif-batch',
+    category: 'Tips',
+    title: 'Modern Web Images: Why WebP & AVIF Matter for SEO and How to Batch Convert Client-Side',
+    excerpt:
+      'Smaller images improve LCP and SEO. Learn when to choose WebP or AVIF, and how to batch-convert PNG/JPG locally without uploading assets to a SaaS.',
+    date: '2026-11-12',
+    readTime: '8 min read',
+    metaDescription:
+      'Why WebP and AVIF help Core Web Vitals, plus a private client-side workflow to batch convert PNG/JPG with NanoImage for faster sites.',
+    coverImage: '/assets/blog/batch-webp-cover.png',
+    body: `Page weight is still dominated by images on many marketing and content sites. Search and UX both feel it: a heavy hero delays **LCP**, mobile users bounce, and crawlers waste budget on slow templates. Modern formats — especially **WebP** and **AVIF** — routinely cut file size 25–70% versus legacy JPEG/PNG at similar visual quality.
+
+You do not need a cloud media CDN to start. A client-side converter is enough for blogs, product catalogs, and static sites — and it keeps unpublished assets off third-party servers.
+
+## Why format choice shows up in SEO
+
+- **Larger images → slower LCP** on mobile networks.
+- **Slower LCP → weaker Core Web Vitals** signals that can correlate with ranking and ad quality scores.
+- **Bloated PNG screenshots** are a common silent tax on docs and changelogs.
+
+Format alone will not fix a 4000px hero shoved into a 720px column. Resize first, then convert.
+
+## WebP vs AVIF vs JPEG/PNG (practical)
+
+| Format | Best for | Notes |
+| --- | --- | --- |
+| JPEG | Photos, wide support | No alpha; still fine as fallback |
+| PNG | UI, screenshots, transparency | Often oversized for photos |
+| WebP | Default modern web image | Alpha + strong lossy/lossless; excellent support |
+| AVIF | Maximum compression | Slightly heavier encode; verify audience support |
+
+For most sites in 2026, **WebP as primary + JPEG/PNG fallback** is the pragmatic default. AVIF is excellent when your stack serves \`<picture>\` or automatic negotiation.
+
+## Client-side batch workflow (no upload)
+
+1. **Resize** oversized masters with [Resize Image](/resize-image) (blog body ~1200px wide is a common start).
+2. **Convert**
+   - Single or mixed inputs → [Convert to WebP](/convert-to-webp)
+   - PNG-only pipelines → [PNG to WebP](/png-to-webp)
+   - JPG-only pipelines → [JPG to WebP](/jpg-to-webp)
+3. **Batch compress** folders of already-sized images with [Batch Compress](/batch-compress) (multi-file, ZIP download, local workers).
+4. Optional: strip GPS/camera tags with [Remove EXIF](/remove-exif) before publishing staff or customer photos.
+
+Because NanoImage runs in the browser, agency handoffs and unreleased product shots never need to touch a remote encoder.
+
+## Quality settings that do not look “over-squashed”
+
+- Marketing photos: start around mid-high quality; compare against the original at 100% zoom on a phone-sized viewport, not a 5K monitor only.
+- UI screenshots with text: prefer lossless WebP or carefully tuned PNG→WebP; watch for fuzzy glyphs.
+- Transparent logos: confirm alpha survives; do not flatten onto white unless the layout needs it.
+
+## Pair formats with caching and dimensions
+
+Converting a 3MB desktop wallpaper to WebP but still serving 3000px into a 600px card wastes the win. Combine:
+
+- Correct **display dimensions**
+- Modern **format**
+- Sensible **quality**
+- Long-cache immutable URLs after build
+
+## FAQ
+
+### Will Google index WebP images?
+
+Yes. Use descriptive filenames and \`alt\` text the same way you would for JPEG. Format is not a substitute for relevance.
+
+### Should every image become AVIF today?
+
+Not blindly. Prefer WebP broadly; add AVIF where encode time and decoding support are acceptable for your audience.
+
+### Is browser-based conversion safe for confidential creatives?
+
+Safer than random upload compressors: bytes stay on-device during processing. Still keep your own backups and avoid shared computers if the assets are sensitive.
+
+## Final takeaway
+
+Modern image SEO is mostly disciplined export hygiene. Resize to the real layout, convert to WebP (and AVIF when ready), then batch the long tail. Start with [PNG to WebP](/png-to-webp) or [Convert to WebP](/convert-to-webp), and use [Batch Compress](/batch-compress) when you have a folder to ship.`,
+  },
 ]

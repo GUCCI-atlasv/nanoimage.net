@@ -119,6 +119,10 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
       title: 'GIF Compressor — Compress GIF to 10MB Locally | NanoImage',
       description: 'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
     },
+    'compress-gif-for-discord': {
+      title: 'Compress GIF for Discord Under 8MB Online – Free, No Nitro | NanoImage',
+      description: 'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap in your browser. Free, local, no upload, no watermark.',
+    },
     'png-to-webp': {
       title: 'PNG to WebP Converter — Free, Local, No Upload | NanoImage',
       description: 'Convert PNG to WebP in your browser. Batch files, quality control, ZIP download. Free, no upload, no signup — private WebP conversion on NanoImage.',
@@ -136,6 +140,10 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
     'gif-compressor': {
       title: 'GIF 压缩到 10MB — 本地缩小动图体积，无需上传 | NanoImage',
       description: '把 GIF 压缩到 10MB（或 Discord 约 8MB、5MB、512KB、256KB）。浏览器本地处理，可调质量、抽帧与色板。免费、不上传、无需注册。',
+    },
+    'compress-gif-for-discord': {
+      title: 'Discord GIF 动图压缩（8MB 以内免 Nitro）— 本地不上传 | NanoImage',
+      description: '默认锁定 Discord ~8MB 非会员上限与 256KB 动态表情包体积，浏览器本地快速压缩超大 GIF，免费、无水印、无需上传服务器。',
     },
     'png-to-webp': {
       title: 'PNG 转 WebP — 本地免费转换，无需上传 | NanoImage',
@@ -281,6 +289,29 @@ export const HOME_META: Record<string, PageMeta> = {
   ru: {
     title: "NanoImage — 30 бесплатных инструментов для изображений. Без загрузки. Без аккаунта.",
     description: "Сжимайте, изменяйте размер, обрезайте, конвертируйте и редактируйте изображения с ИИ на устройстве — всё в браузере. Ваши файлы никогда не покидают устройство. Бесплатно навсегда.",
+  },
+}
+
+export const TOOLS_INDEX_META: Record<string, PageMeta> = {
+  en: {
+    title: 'All Free Online Image Tools Directory – 100% In-Browser | NanoImage',
+    description:
+      'Browse all 30+ free client-side image tools on NanoImage: compress to 100KB, Discord GIF compressor, passport photo maker, AI background remover, WebP converter, and EXIF stripper.',
+  },
+  'zh-CN': {
+    title: '全部免费在线图片工具目录 — 100% 浏览器本地处理 | NanoImage',
+    description:
+      '浏览 NanoImage 全部 30+ 款免上传本地图片工具：压缩至 100KB、Discord 8MB 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。',
+  },
+  ko: {
+    title: '전체 무료 온라인 이미지 도구 모음 — 100% 브라우저 처리 | NanoImage',
+    description:
+      '100KB 이미지 압축, Discord GIF 압축, 여권 사진 만들기, 온디바이스 AI 배경제거, WebP 변환 등 NanoImage의 모든 무료 도구를 한눈에 확인하세요.',
+  },
+  ru: {
+    title: 'Все бесплатные онлайн-инструменты для фото — 100% в браузере | NanoImage',
+    description:
+      'Полный каталог бесплатных браузерных инструментов NanoImage: сжатие до 100 КБ, GIF для Discord, фото на паспорт, ИИ-удаление фона, WebP и очистка EXIF.',
   },
 }
 

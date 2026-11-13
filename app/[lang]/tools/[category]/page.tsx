@@ -4,7 +4,7 @@ import AppShell from '@/components/AppShell'
 import { categories, tools } from '@/src/data'
 import { URL_LANG_CODES, URL_TO_LANG } from '@/lib/i18n-utils'
 import { getCategoryHub, TOOL_MENU_EXCLUDED_SLUGS } from '@/lib/category-hub'
-import { buildAlternates, buildCategoryHubJsonLd, buildOG, buildTwitter, BASE } from '@/lib/seo'
+import { buildLocaleRobotsAndAlternates, buildCategoryHubJsonLd, buildOG, buildTwitter, BASE } from '@/lib/seo'
 import { getTranslations } from '@/lib/server-i18n'
 import type { LangCode } from '@/src/i18n'
 
@@ -31,7 +31,7 @@ export async function generateMetadata(
   return {
     title,
     description,
-    alternates: buildAlternates(canonicalUrl, basePath),
+    ...buildLocaleRobotsAndAlternates({ lang, canonicalUrl, basePath }),
     openGraph: buildOG({ title, description, url: canonicalUrl, urlLang: lang }),
     twitter: buildTwitter({ title, description }),
   }

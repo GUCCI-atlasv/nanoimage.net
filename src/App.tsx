@@ -7,9 +7,12 @@ import type { ReactNode } from 'react'
 
 import { blogPosts, categories, tools, type BlogPost, type Tool } from './data'
 import { useI18n, useLangPath, LANGS, stripLangPrefix, type LangCode } from './i18n'
-import { langPath } from '@/lib/i18n-utils'
+import { langPath, LANG_TO_URL } from '@/lib/i18n-utils'
+import { isBlogLangAvailable } from '@/lib/blog-langs'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { CategoryHubPage } from '@/src/components/CategoryHubPage'
+import { LocalHistoryDrawer } from '@/src/components/LocalHistoryDrawer'
+import { PwaInstallButton } from '@/src/components/PwaInstallButton'
 import { HomeIcon, HOMEPAGE_EXCLUDED_TOOL_SLUGS, HOME_TOOL_ICON_MAP, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
 
 
@@ -49,6 +52,12 @@ function toolsDataName(t: unknown, slug: string): string | undefined {
 function localizeBlogPost(post: BlogPost, lang: LangCode): BlogPost {
   const localized = post.localizations?.[lang] ?? (lang !== 'zh-CN' ? post.localizations?.en : undefined)
   return localized ? { ...post, ...localized } : post
+}
+
+function blogPathForLang(lang: LangCode, slug: string): string {
+  const urlLang = LANG_TO_URL[lang]
+  if (!urlLang) return `/blog/${slug}`
+  return isBlogLangAvailable(urlLang, slug) ? `/${urlLang}/blog/${slug}` : `/blog/${slug}`
 }
 
 function sortBlogPostsByDateDesc(posts: BlogPost[]): BlogPost[] {
@@ -288,7 +297,7 @@ function useMobileNav() {
   return isMobileNav
 }
 
-export function Header({ navigate: _navigate }: { navigate: (to: string) => void }) {
+export function Header({ navigate }: { navigate: (to: string) => void }) {
   const [open, setOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
   const isMobileNav = useMobileNav()
@@ -426,6 +435,8 @@ export function Header({ navigate: _navigate }: { navigate: (to: string) => void
       </nav>
       <div className="header-actions">
         <span className="free-tools">{t.nav.freeTools}</span>
+        <PwaInstallButton />
+        <LocalHistoryDrawer navigate={navigate} />
         <div
           className="lang-menu"
           onPointerEnter={(e) => { if (e.pointerType === 'mouse') setLangOpen(true) }}
@@ -645,7 +656,7 @@ export function HomePage({
                 <a href={lp(`/${tool.slug}`)}>
                   <span className="home-tool-icon">
                     {iconSrc ? (
-                      <img src={iconSrc} alt="" loading="lazy" />
+                      <img src={iconSrc} alt="" width={83} height={83} loading="lazy" decoding="async" />
                     ) : (
                       <HomeIcon name={toolIconMap[tool.slug] ?? categoryIconMap[tool.category] ?? 'file'} />
                     )}
@@ -700,10 +711,18 @@ export function HomePage({
         </div>
         <div className="home-latest-blog-grid">
           {latestPosts.map((post, index) => (
-            <a key={post.slug} className="home-latest-blog-card" href={lp(`/blog/${post.slug}`)}>
+            <a key={post.slug} className="home-latest-blog-card" href={blogPathForLang(lang, post.slug)}>
               <div className="home-latest-blog-cover-wrap">
                 {post.coverImage ? (
-                  <img className="home-latest-blog-cover" src={post.coverImage} alt={post.title} />
+                  <img
+                    className="home-latest-blog-cover"
+                    src={`/thumbs${post.coverImage.replace(/\.[a-z]+$/i, '.webp')}`}
+                    alt={post.title}
+                    width={112}
+                    height={76}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <BlogThumb imageSrc={post.coverImage} index={index} small alt={post.title} />
                 )}
@@ -756,20 +775,214 @@ export function HomePage({
 }
 
 
-export function CliPage({ navigate: _navigate }: { navigate: (to: string) => void }) {
+export function CliPage({ navigate }: { navigate: (to: string) => void }) {
+  const lp = useLangPath()
   return (
-    <section className="page">
-      <h1>NanoImage CLI</h1>
-      <p>Command-line tools for image workflows.</p>
+    <section className="page cli-doc-page">
+      <Breadcrumbs current="NanoImage CLI" navigate={navigate} />
+      <header className="cli-hero-card">
+        <span className="cli-pill">Developer Tool · Node.js 18+ · 100% Local</span>
+        <h1>NanoImage CLI — Fast Local Image Optimization from Your Terminal</h1>
+        <p>
+          Run the same privacy-first image workflows you use on NanoImage.net across entire folders, Git hooks, and CI/CD pipelines. Powered locally by libvips/sharp with zero cloud uploads, zero API keys, and deterministic target-KB binary search.
+        </p>
+        <pre className="article-code-block"><code>{`# Run instantly with npx or install globally
+npx nanoimage-cli compress ./public/images --quality 80
+npm install -g nanoimage-cli`}</code></pre>
+        <div className="hero-actions">
+          <a className="hero-cta-primary" href={lp('/docs/cli')}>Read Full Command Reference →</a>
+          <a className="hero-cta-secondary" href={lp('/batch-compress')}>Use Browser Batch Compressor</a>
+        </div>
+      </header>
+
+      <section className="cli-section">
+        <h2>Why Developers Choose NanoImage CLI</h2>
+        <div className="cli-feature-grid">
+          <article className="cli-feature-card">
+            <h3>Exact Target-KB Compression</h3>
+            <p>Pass <code>--target-kb 100</code> and NanoImage CLI performs binary search over MozJPEG, WebP, or AVIF quality to guarantee every output file stays strictly under your portal or bundle budget.</p>
+          </article>
+          <article className="cli-feature-card">
+            <h3>Folder &amp; Glob Batch Pipelines</h3>
+            <p>Point any command at a single image, a directory like <code>./assets</code>, or a glob like <code>&quot;src/**/*.png&quot;</code>. Output directories are created automatically.</p>
+          </article>
+          <article className="cli-feature-card">
+            <h3>Zero Telemetry, Air-Gapped Ready</h3>
+            <p>No cloud tokens, rate limits, or third-party uploads. Safe for NDA client assets, medical imagery, internal docs, and offline build runners.</p>
+          </article>
+          <article className="cli-feature-card">
+            <h3>Web Vitals &amp; EXIF Hygiene</h3>
+            <p>Bulk-convert legacy PNG/JPG directories to WebP or AVIF for faster Largest Contentful Paint (LCP), and strip GPS/camera EXIF metadata before publishing.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="cli-section">
+        <h2>Core Commands Overview</h2>
+        <div className="article-table-wrapper">
+          <table className="article-table">
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Primary Purpose</th>
+                <th>Example Usage</th>
+                <th>Browser Equivalent</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>nanoimage compress</code></td>
+                <td>MozJPEG / PNG palette / WebP / AVIF compression with optional KB cap</td>
+                <td><code>nanoimage compress ./photos --target-kb 100 -o ./out</code></td>
+                <td><a href={lp('/compress-image')}>Compress Image</a> · <a href={lp('/compress-image-to-100kb')}>100KB Tool</a></td>
+              </tr>
+              <tr>
+                <td><code>nanoimage resize</code></td>
+                <td>Resize by width, height, and fit mode without accidental upscaling</td>
+                <td><code>nanoimage resize ./hero --width 1600 --fit inside -o ./dist</code></td>
+                <td><a href={lp('/resize-image')}>Resize Image</a></td>
+              </tr>
+              <tr>
+                <td><code>nanoimage convert</code></td>
+                <td>Cross-format batch conversion across JPG, PNG, WebP, and AVIF</td>
+                <td><code>nanoimage convert ./raw-pngs --to webp --quality 85 -o ./webp</code></td>
+                <td><a href={lp('/convert-image')}>Convert Image</a></td>
+              </tr>
+              <tr>
+                <td><code>nanoimage webp</code></td>
+                <td>Dedicated high-speed WebP asset pipeline with metadata cleanup</td>
+                <td><code>nanoimage webp &quot;public/**/*.png&quot; --quality 82 --remove-exif</code></td>
+                <td><a href={lp('/png-to-webp')}>PNG to WebP</a> · <a href={lp('/convert-to-webp')}>Convert to WebP</a></td>
+              </tr>
+              <tr>
+                <td><code>nanoimage remove-exif</code></td>
+                <td>Strip embedded GPS coordinates, camera serials, and timestamps in place</td>
+                <td><code>nanoimage remove-exif ./uploads</code></td>
+                <td><a href={lp('/remove-exif')}>Remove EXIF</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="cli-section">
+        <h2>Quick Recipes for Everyday Engineering</h2>
+        <h3>1. Enforce a 100KB Avatar &amp; Thumbnail Budget</h3>
+        <pre className="article-code-block"><code>{`nanoimage compress "./avatars/*.{jpg,png}" --target-kb 100 --output ./avatars-optimized`}</code></pre>
+        <h3>2. Convert Marketing Blog PNGs to WebP Before Deploy</h3>
+        <pre className="article-code-block"><code>{`nanoimage webp ./public/blog --quality 82 --remove-exif --output ./public/blog-webp`}</code></pre>
+        <h3>3. Strip GPS Metadata in a Pre-Commit Hook</h3>
+        <pre className="article-code-block"><code>{`nanoimage remove-exif "./content/photos/**/*.{jpg,jpeg,webp}"`}</code></pre>
+        <p>
+          Need every flag, exit code, and GitHub Actions workflow snippet? Check the <a href={lp('/docs/cli')}>NanoImage CLI Documentation</a>, or use our instant browser tools in the <a href={lp('/tools')}>All Tools Directory</a> when you only have a handful of files.
+        </p>
+      </section>
     </section>
   )
 }
 
-export function DocsCliPage({ navigate: _navigate }: { navigate: (to: string) => void }) {
+export function DocsCliPage({ navigate }: { navigate: (to: string) => void }) {
+  const lp = useLangPath()
   return (
-    <section className="page">
-      <h1>CLI Docs</h1>
-      <p>Installation and usage guides for NanoImage CLI.</p>
+    <section className="page cli-doc-page">
+      <Breadcrumbs current="CLI Documentation" navigate={navigate} />
+      <header className="cli-hero-card">
+        <span className="cli-pill">Reference Manual · v1.x</span>
+        <h1>NanoImage CLI Documentation &amp; Command Reference</h1>
+        <p>
+          Complete syntax, flags, input patterns, and automation examples for <code>nanoimage-cli</code>. Every operation executes locally on your machine using Node.js and sharp — no network upload ever occurs.
+        </p>
+      </header>
+
+      <section className="cli-section">
+        <h2>1. Requirements &amp; Installation</h2>
+        <p>NanoImage CLI supports macOS (Apple Silicon &amp; Intel), Linux (x64 &amp; ARM64), and Windows with <strong>Node.js 18.17 or newer</strong>.</p>
+        <pre className="article-code-block"><code>{`# Global installation
+npm install -g nanoimage-cli
+
+# Project devDependency for CI/CD & prebuild scripts
+npm install --save-dev nanoimage-cli
+
+# Verify version and help output
+nanoimage --help`}</code></pre>
+      </section>
+
+      <section className="cli-section">
+        <h2>2. Input Resolution Rules</h2>
+        <p>Every subcommand accepts an <code>&lt;input&gt;</code> argument in three interchangeable forms:</p>
+        <ul>
+          <li><strong>Single file:</strong> <code>nanoimage compress ./hero.png --quality 82</code></li>
+          <li><strong>Directory (recursive):</strong> <code>nanoimage compress ./public/images -o ./dist/images</code> — automatically scans <code>.jpg</code>, <code>.jpeg</code>, <code>.png</code>, <code>.webp</code>, <code>.tiff</code>, and <code>.avif</code>.</li>
+          <li><strong>Quoted glob pattern:</strong> <code>{`nanoimage webp "content/**/cover.{png,jpg}" --quality 80`}</code></li>
+        </ul>
+      </section>
+
+      <section className="cli-section">
+        <h2>3. Subcommand Reference</h2>
+
+        <h3><code>nanoimage compress &lt;input&gt; [options]</code></h3>
+        <p>Compresses JPG (MozJPEG), PNG (palette quantization, level 9), WebP, or AVIF images. Overwrites in place unless <code>--output</code> is provided.</p>
+        <div className="article-table-wrapper">
+          <table className="article-table">
+            <thead>
+              <tr><th>Flag</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-q, --quality &lt;1-100&gt;</code></td><td><code>80</code></td><td>Maximum encoder quality ceiling.</td></tr>
+              <tr><td><code>--target-kb &lt;number&gt;</code></td><td>—</td><td>Binary-searches quality between 1 and <code>--quality</code> so output stays ≤ target KB (matches <a href={lp('/compress-image-to-100kb')}>Compress Image to 100KB</a>).</td></tr>
+              <tr><td><code>-o, --output &lt;path&gt;</code></td><td>In-place</td><td>Destination file path (single file) or output directory (batch).</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><code>nanoimage resize &lt;input&gt; [options]</code></h3>
+        <p>Resizes single images or folders while preserving aspect ratio by default.</p>
+        <div className="article-table-wrapper">
+          <table className="article-table">
+            <thead>
+              <tr><th>Flag</th><th>Default</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>-w, --width &lt;px&gt;</code></td><td>—</td><td>Target pixel width (at least one of width or height required).</td></tr>
+              <tr><td><code>-h, --height &lt;px&gt;</code></td><td>—</td><td>Target pixel height.</td></tr>
+              <tr><td><code>--fit &lt;mode&gt;</code></td><td><code>inside</code></td><td>Resize strategy: <code>inside</code>, <code>cover</code>, <code>contain</code>, <code>fill</code>, or <code>outside</code>.</td></tr>
+              <tr><td><code>--enlarge</code></td><td><code>false</code></td><td>Allow upscaling images smaller than target dimensions.</td></tr>
+              <tr><td><code>-o, --output &lt;path&gt;</code></td><td>Required</td><td>Output file or directory path.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3><code>nanoimage convert &lt;input&gt; [options]</code></h3>
+        <p>Converts across <code>jpg</code>, <code>png</code>, <code>webp</code>, and <code>avif</code>. When converting transparent PNGs to JPG, pass <code>--background &quot;#ffffff&quot;</code> to flatten cleanly.</p>
+        <pre className="article-code-block"><code>{`nanoimage convert ./screenshots --to jpg --quality 88 --background "#ffffff" -o ./screenshots-jpg`}</code></pre>
+
+        <h3><code>nanoimage webp &lt;input&gt; [options]</code></h3>
+        <p>Dedicated WebP batch converter with optional metadata stripping (<code>--remove-exif</code>) and quality control (default <code>82</code>).</p>
+        <pre className="article-code-block"><code>{`nanoimage webp ./public/assets --quality 82 --remove-exif -o ./public/assets-webp`}</code></pre>
+
+        <h3><code>nanoimage remove-exif &lt;input&gt; [options]</code></h3>
+        <p>Atomically strips EXIF, GPS location coordinates, camera serial numbers, and color profile bloat via safe temporary file swap.</p>
+        <pre className="article-code-block"><code>{`nanoimage remove-exif ./public/team-photos`}</code></pre>
+      </section>
+
+      <section className="cli-section">
+        <h2>4. GitHub Actions CI Example</h2>
+        <pre className="article-code-block"><code>{`name: Optimize Repo Images
+on: [pull_request]
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx nanoimage-cli compress ./public/images --quality 82
+      - run: npx nanoimage-cli remove-exif ./public/images`}</code></pre>
+        <p>
+          Prefer a visual drag-and-drop interface? Explore <a href={lp('/cli')}>NanoImage CLI Overview</a> or jump straight into browser tools like <a href={lp('/batch-compress')}>Batch Compress</a>, <a href={lp('/png-to-webp')}>PNG to WebP</a>, and <a href={lp('/remove-exif')}>Remove EXIF</a>.
+        </p>
+      </section>
     </section>
   )
 }
@@ -948,7 +1161,7 @@ export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
           <p>{t.blog?.subtitle ?? 'Tips, guides, and updates for everyday image tasks.'}</p>
         </div>
         {featuredPost && (
-          <a className="blog-thumb-button" href={lp(`/blog/${featuredPost.slug}`)} aria-label={featuredPost.title}>
+          <a className="blog-thumb-button" href={blogPathForLang(lang, featuredPost.slug)} aria-label={featuredPost.title}>
             <BlogThumb index={0} imageSrc={featuredPost.coverImage} large alt={featuredPost.title} />
           </a>
         )}
@@ -983,17 +1196,17 @@ export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
           {visiblePosts.length ? (
             visiblePosts.map((post, index) => (
               <article className="blog-list-item" key={post.slug}>
-                <a className="blog-thumb-button" href={lp(`/blog/${post.slug}`)} aria-label={post.title}>
+                <a className="blog-thumb-button" href={blogPathForLang(lang, post.slug)} aria-label={post.title}>
                   <BlogThumb index={index} imageSrc={post.coverImage} alt={post.title} />
                 </a>
                 <div>
                   <span className="blog-new-badge">{post.category}</span>
                   <h2>
-                    <a className="blog-title-button" href={lp(`/blog/${post.slug}`)}>{post.title}</a>
+                    <a className="blog-title-button" href={blogPathForLang(lang, post.slug)}>{post.title}</a>
                   </h2>
                   <small>{post.date} · {post.readTime}</small>
                   <p>{post.excerpt}</p>
-                  <a href={lp(`/blog/${post.slug}`)}>{t.blog?.readMore ?? 'Read more →'}</a>
+                  <a href={blogPathForLang(lang, post.slug)}>{t.blog?.readMore ?? 'Read more →'}</a>
                 </div>
               </article>
             ))
@@ -1164,7 +1377,7 @@ function renderBlogMarkdown(markdown: string): ReactNode[] {
   return nodes
 }
 
-export function BlogPostPage({ navigate, slug }: { navigate: (to: string) => void; slug: string }) {
+export function BlogPostPage({ navigate: _navigate, slug }: { navigate: (to: string) => void; slug: string }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const posts = sortBlogPostsByDateDesc(blogPosts.map((p) => localizeBlogPost(p, lang)))
@@ -1209,13 +1422,13 @@ export function BlogPostPage({ navigate, slug }: { navigate: (to: string) => voi
 
           <nav className="article-nav" aria-label="Article navigation">
             {previousPost ? (
-              <a href={lp(`/blog/${previousPost.slug}`)}>
+              <a href={blogPathForLang(lang, previousPost.slug)}>
                 {t.blog?.prevPage ?? '← Previous'}
                 <small>{previousPost.title}</small>
               </a>
             ) : <span></span>}
             {nextPost ? (
-              <a href={lp(`/blog/${nextPost.slug}`)}>
+              <a href={blogPathForLang(lang, nextPost.slug)}>
                 {t.blog?.nextPage ?? 'Next →'}
                 <small>{nextPost.title}</small>
               </a>
@@ -1236,7 +1449,7 @@ export function BlogPostPage({ navigate, slug }: { navigate: (to: string) => voi
           <section className="blog-side-card popular">
             <h2><HomeIcon name="sparkle" /> {t.blog?.sidebarLatest ?? 'Latest Posts'}</h2>
             {latestPosts.map((item, index) => (
-              <button key={item.slug} type="button" onClick={() => navigate(lp(`/blog/${item.slug}`))}>
+              <button key={item.slug} type="button" onClick={() => { window.location.href = blogPathForLang(lang, item.slug) }}>
                 <BlogThumb index={index} imageSrc={item.coverImage} small alt={item.title} />
                 <span>
                   <strong>{item.title}</strong>
@@ -1275,29 +1488,110 @@ export function LegalPage({ markdown }: { markdown: string }) {
 }
 
 export function Footer({ navigate: _navigate }: { navigate: (to: string) => void }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const lp = useLangPath()
+  const toolsData = t.toolsData as Record<string, { name?: string }>
+  const labelFor = (slug: string, fallback: string) =>
+    toolsData?.[slug]?.name ?? compressVariantName(t, slug) ?? fallback
+
   return (
     <footer className="site-footer" id="contact">
-      <span>{(t.footer?.copyright ?? '© 2025 NanoImage. All rights reserved.').replace(/20\d\d/, String(new Date().getFullYear()))}</span>
-      <a
-        className="site-footer-badge"
-        href="https://buildlist.io"
-        target="_blank"
-        rel="noopener"
-      >
-        <img
-          src="https://buildlist.io/badge.svg"
-          alt="Featured on Buildlist"
-          style={{ height: 40, width: 'auto' }}
-        />
-      </a>
-      <nav aria-label="Footer">
-        <a href={lp('/how-it-works')}>{t.footer?.about ?? 'About'}</a>
-        <a href={lp('/privacy-policy')}>{t.footer?.privacy ?? 'Privacy Policy'}</a>
-        <a href={lp('/terms-of-use')}>{t.footer?.terms ?? 'Terms of Use'}</a>
-        <a href="mailto:support@nanoimage.net">{t.footer?.contact ?? 'Contact'}</a>
-      </nav>
+      <div className="site-footer-sitemap" aria-label="HTML Sitemap">
+        <div className="site-footer-col brand-col">
+          <a className="footer-brand-link" href={lp('/')}>
+            <strong>NanoImage.net</strong>
+          </a>
+          <p className="site-footer-tagline">
+            {lang === 'zh-CN'
+              ? '100% 浏览器本地图片处理工具箱 —— 零服务端上传、免登录、永久免费。'
+              : '100% Client-Side Image Toolbox — No Server Uploads. Your Photos Never Leave Your Device.'}
+          </p>
+          <a
+            className="site-footer-badge"
+            href="https://buildlist.io"
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src="https://buildlist.io/badge.svg"
+              alt="Featured on Buildlist"
+              width={80}
+              height={40}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+        </div>
+
+        <div className="site-footer-col">
+          <h3>{lang === 'zh-CN' ? '核心压缩与尺寸' : 'Compress & Resize'}</h3>
+          <ul>
+            <li><a href={lp('/compress-image')}>{labelFor('compress-image', 'Compress Image')}</a></li>
+            <li><a href={lp('/compress-image-to-100kb')}>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</a></li>
+            <li><a href={lp('/batch-compress')}>{labelFor('batch-compress', 'Batch Compress')}</a></li>
+            <li><a href={lp('/resize-image')}>{labelFor('resize-image', 'Resize Image')}</a></li>
+            <li><a href={lp('/crop-image')}>{labelFor('crop-image', 'Crop Image')}</a></li>
+            <li><a href={lp('/upscale-image')}>{labelFor('upscale-image', 'Upscale Image')}</a></li>
+          </ul>
+        </div>
+
+        <div className="site-footer-col">
+          <h3>{lang === 'zh-CN' ? 'AI、证件照与隐私' : 'AI, ID & Privacy'}</h3>
+          <ul>
+            <li><a href={lp('/background-remover')}>{labelFor('background-remover', 'AI Background Remover')}</a></li>
+            <li><a href={lp('/object-remover')}>{labelFor('object-remover', 'Object Remover')}</a></li>
+            <li><a href={lp('/photo-restore')}>{labelFor('photo-restore', 'Photo Restore')}</a></li>
+            <li><a href={lp('/passport-photo')}>{labelFor('passport-photo', 'Passport Photo Maker')}</a></li>
+            <li><a href={lp('/remove-exif')}>{labelFor('remove-exif', 'Remove EXIF & GPS')}</a></li>
+            <li><a href={lp('/blur-image')}>{labelFor('blur-image', 'Blur Face & Image')}</a></li>
+            <li><a href={lp('/pixelate-image')}>{labelFor('pixelate-image', 'Pixelate Sensitive Info')}</a></li>
+          </ul>
+        </div>
+
+        <div className="site-footer-col">
+          <h3>{lang === 'zh-CN' ? '格式、动图与创作' : 'Convert, GIF & Create'}</h3>
+          <ul>
+            <li><a href={lp('/png-to-webp')}>{labelFor('png-to-webp', 'PNG to WebP')}</a></li>
+            <li><a href={lp('/jpg-to-webp')}>{labelFor('jpg-to-webp', 'JPG to WebP')}</a></li>
+            <li><a href={lp('/convert-to-webp')}>{labelFor('convert-to-webp', 'Convert to WebP')}</a></li>
+            <li><a href={lp('/convert-image')}>{labelFor('convert-image', 'Convert Image')}</a></li>
+            <li><a href={lp('/image-to-pdf')}>{labelFor('image-to-pdf', 'Image to PDF')}</a></li>
+            <li><a href={lp('/compress-gif-for-discord')}>{labelFor('compress-gif-for-discord', 'Discord GIF Compressor')}</a></li>
+            <li><a href={lp('/gif-compressor')}>{labelFor('gif-compressor', 'GIF Compressor')}</a></li>
+            <li><a href={lp('/grid-maker')}>{labelFor('grid-maker', 'Drawing & IG Grid Maker')}</a></li>
+          </ul>
+        </div>
+
+        <div className="site-footer-col">
+          <h3>{lang === 'zh-CN' ? '工具导航与资源' : 'Directory & Resources'}</h3>
+          <ul>
+            <li><a href={lp('/tools')}><strong>{lang === 'zh-CN' ? '全部工具目录 (/tools)' : 'All Tools Directory (/tools)'}</strong></a></li>
+            <li><a href={lp('/tools/optimize-images')}>{lang === 'zh-CN' ? '图片压缩优化分类' : 'Optimize Images Hub'}</a></li>
+            <li><a href={lp('/tools/edit-images')}>{lang === 'zh-CN' ? '图片裁剪编辑分类' : 'Edit Images Hub'}</a></li>
+            <li><a href={lp('/tools/ai-tools')}>{lang === 'zh-CN' ? '端侧 AI 工具分类' : 'On-Device AI Hub'}</a></li>
+            <li><a href={lp('/blog')}>{t.nav?.blog ?? 'Blog & Guides'}</a></li>
+            <li><a href={lp('/cli')}>NanoImage CLI</a></li>
+            <li><a href={lp('/how-it-works')}>{t.footer?.about ?? 'How It Works'}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="site-footer-bottom">
+        <span>{(t.footer?.copyright ?? '© 2026 NanoImage. All rights reserved.').replace(/20\d\d/, String(new Date().getFullYear()))}</span>
+        <div className="site-footer-langs" aria-label="Core languages">
+          <a href="/">English</a>
+          <a href="/zh">简体中文</a>
+          <a href="/ko">한국어</a>
+          <a href="/ru">Русский</a>
+        </div>
+        <nav aria-label="Footer legal">
+          <a href={lp('/tools')}>{t.nav?.tools ?? 'All Tools'}</a>
+          <a href={lp('/how-it-works')}>{t.footer?.about ?? 'About'}</a>
+          <a href={lp('/privacy-policy')}>{t.footer?.privacy ?? 'Privacy Policy'}</a>
+          <a href={lp('/terms-of-use')}>{t.footer?.terms ?? 'Terms of Use'}</a>
+          <a href="mailto:support@nanoimage.net">{t.footer?.contact ?? 'Contact'}</a>
+        </nav>
+      </div>
     </footer>
   )
 }
