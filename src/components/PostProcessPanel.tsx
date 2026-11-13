@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import {
   blobToFile,
@@ -87,7 +87,8 @@ export function PostProcessPanel({
   const [chainingSlug, setChainingSlug] = useState<string | null>(null)
   const [webpSavingsPct, setWebpSavingsPct] = useState<number | null>(null)
   const copy = PANEL_COPY[resolveCopyKey(lang)]
-  const actions = getRecommendedNextActions(toolSlug, lang)
+  const actions = useMemo(() => getRecommendedNextActions(toolSlug, lang), [toolSlug, lang])
+  const suggestsWebp = actions.some((a) => a.slug === 'convert-to-webp')
   const hasFiles = Boolean(files && files.length > 0)
   const isImageBlob =
     hasFiles ||
@@ -100,7 +101,7 @@ export function PostProcessPanel({
     const candidate = files?.[0] ?? blob
     if (!candidate || candidate.size < 12 * 1024 || candidate.size > 15 * 1024 * 1024) return
     if (candidate.type === 'image/webp' || candidate.type === 'image/gif' || candidate.type === 'application/pdf') return
-    if (!actions.some((a) => a.slug === 'convert-to-webp')) return
+    if (!suggestsWebp) return
 
     let cancelled = false
     ;(async () => {
@@ -132,7 +133,7 @@ export function PostProcessPanel({
     return () => {
       cancelled = true
     }
-  }, [blob, files, toolSlug, actions])
+  }, [blob, files, suggestsWebp])
 
   // Automatically persist image/PDF output into the on-device IndexedDB history vault (max 5 items)
   useEffect(() => {

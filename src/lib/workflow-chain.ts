@@ -101,6 +101,8 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'ko' | 'ru', Record<string, { icon: st
     'blur-image': { icon: '🔒', label: 'Blur Sensitive Info' },
     'image-to-pdf': { icon: '📄', label: 'Export as PDF' },
     'gif-maker': { icon: '🎞️', label: 'Open in GIF Maker' },
+    'gif-compressor': { icon: '🗜️', label: 'Compress GIF Further' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Fit Discord Limit (10/25MB)' },
   },
   zh: {
     'convert-to-webp': { icon: '⚡', label: '一键转为 WebP' },
@@ -120,6 +122,8 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'ko' | 'ru', Record<string, { icon: st
     'blur-image': { icon: '🔒', label: '局部打码脱敏' },
     'image-to-pdf': { icon: '📄', label: '合成导出 PDF' },
     'gif-maker': { icon: '🎞️', label: '进入 GIF 动图编辑' },
+    'gif-compressor': { icon: '🗜️', label: '继续压缩 GIF' },
+    'compress-gif-for-discord': { icon: '💬', label: '压到 Discord 上限 (10/25MB)' },
   },
   ko: {
     'convert-to-webp': { icon: '⚡', label: 'WebP로 즉시 변환' },
@@ -139,6 +143,8 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'ko' | 'ru', Record<string, { icon: st
     'blur-image': { icon: '🔒', label: '민감정보 블러 처리' },
     'image-to-pdf': { icon: '📄', label: 'PDF로 내보내기' },
     'gif-maker': { icon: '🎞️', label: 'GIF 메이커로 열기' },
+    'gif-compressor': { icon: '🗜️', label: 'GIF 추가 압축' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Discord 용량 맞춤 (10/25MB)' },
   },
   ru: {
     'convert-to-webp': { icon: '⚡', label: 'Конвертировать в WebP' },
@@ -158,6 +164,8 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'ko' | 'ru', Record<string, { icon: st
     'blur-image': { icon: '🔒', label: 'Размыть личные данные' },
     'image-to-pdf': { icon: '📄', label: 'Сохранить в PDF' },
     'gif-maker': { icon: '🎞️', label: 'Открыть в GIF Maker' },
+    'gif-compressor': { icon: '🗜️', label: 'Сжать GIF сильнее' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Под лимит Discord (10/25 МБ)' },
   },
 }
 
@@ -184,8 +192,8 @@ const CHAIN_MAP: Record<string, string[]> = {
   'convert-to-webp': ['compress-image', 'resize-image', 'remove-exif'],
   'png-to-webp': ['compress-image', 'resize-image', 'remove-exif'],
   'jpg-to-webp': ['compress-image', 'resize-image', 'remove-exif'],
-  'gif-compressor': ['crop-image', 'add-text', 'gif-maker'],
-  'compress-gif-for-discord': ['crop-image', 'add-text', 'gif-compressor'],
+  'gif-compressor': ['compress-gif-for-discord', 'gif-maker'],
+  'compress-gif-for-discord': ['gif-compressor', 'gif-maker'],
 }
 
 export function getRecommendedNextActions(currentSlug: string, lang: LangCode): RecommendedAction[] {

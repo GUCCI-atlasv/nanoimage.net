@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import type { Tool } from '@/src/data'
 import { useI18n, type LangCode } from '@/src/i18n'
@@ -299,6 +299,8 @@ export function BatchFormatConverterTool({
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const urlsRef = useRef<string[]>([])
+  const filesRef = useRef<File[]>([])
+  const runIdRef = useRef(0)
 
   const revokeAll = useCallback(() => {
     urlsRef.current.forEach((u) => URL.revokeObjectURL(u))
@@ -310,6 +312,7 @@ export function BatchFormatConverterTool({
   const runBatchConversion = useCallback(
     async (sourceFiles: File[], targetMime: 'image/jpeg' | 'image/png', q: number) => {
       if (!sourceFiles.length) return
+      const runId = ++runIdRef.current
       setBusy(true)
       setError('')
       revokeAll()
@@ -318,7 +321,7 @@ export function BatchFormatConverterTool({
       setProgress({ done: 0, total: capped.length })
 
       const ext = targetMime === 'image/png' ? 'png' : 'jpg'
-      const converted: ConvertedItem[] = []
+      const converted: { idx: number; item: ConvertedItem }[] = []
       let failed = 0
       let cursor = 0
       const concurrency = mode === 'heic' ? 2 : 4
@@ -332,28 +335,35 @@ export function BatchFormatConverterTool({
               mode === 'heic'
                 ? await decodeHeicOrImageToBlob(f, targetMime, q)
                 : await decodeAvifToBlob(f, targetMime, q)
+            if (runId !== runIdRef.current) return
             const outUrl = URL.createObjectURL(res.blob)
             urlsRef.current.push(outUrl)
             converted.push({
-              id: `${idx}-${f.name}`,
-              originalName: f.name,
-              originalSize: f.size,
-              outputName: `${stripExt(f.name)}.${ext}`,
-              outputBlob: res.blob,
-              outputUrl: outUrl,
-              width: res.width,
-              height: res.height,
+              idx,
+              item: {
+                id: `${idx}-${f.name}`,
+                originalName: f.name,
+                originalSize: f.size,
+                outputName: `${stripExt(f.name)}.${ext}`,
+                outputBlob: res.blob,
+                outputUrl: outUrl,
+                width: res.width,
+                height: res.height,
+              },
             })
           } catch {
             failed++
           } finally {
-            setProgress((prev) => (prev ? { done: prev.done + 1, total: prev.total } : null))
+            if (runId === runIdRef.current) {
+              setProgress((prev) => (prev ? { done: prev.done + 1, total: prev.total } : null))
+            }
           }
         }
       }
 
       await Promise.all(Array.from({ length: Math.min(concurrency, capped.length) }, () => worker()))
-      setItems(converted)
+      if (runId !== runIdRef.current) return
+      setItems(converted.sort((a, b) => a.idx - b.idx).map((c) => c.item))
       setBusy(false)
       if (failed > 0 && converted.length === 0) {
         setError(ui.emptyError)
@@ -366,11 +376,10 @@ export function BatchFormatConverterTool({
     (incoming: FileList | File[]) => {
       const arr = Array.from(incoming)
       if (!arr.length) return
-      setFiles((prev) => {
-        const merged = [...prev, ...arr].slice(0, maxFiles)
-        void runBatchConversion(merged, outputMime, quality)
-        return merged
-      })
+      const merged = [...filesRef.current, ...arr].slice(0, maxFiles)
+      filesRef.current = merged
+      setFiles(merged)
+      void runBatchConversion(merged, outputMime, quality)
     },
     [maxFiles, outputMime, quality, runBatchConversion],
   )
@@ -403,8 +412,11 @@ export function BatchFormatConverterTool({
   }
 
   const handleClear = () => {
+    runIdRef.current++
     revokeAll()
+    filesRef.current = []
     setFiles([])
+    setBusy(false)
     setItems([])
     setProgress(null)
     setError('')
@@ -415,7 +427,7 @@ export function BatchFormatConverterTool({
       ? '.heic,.heif,image/heic,image/heif,image/*'
       : '.avif,image/avif,image/webp'
 
-  const chainedFiles = items.map((it) => blobToFile(it.outputBlob, it.outputName))
+  const chainedFiles = useMemo(() => items.map((it) => blobToFile(it.outputBlob, it.outputName)), [items])
 
   return (
     <div className="wc-wrap">

@@ -8,7 +8,7 @@ import { StaticToolHero, StaticToolSeoBlocks, useStaticToolCopy } from './Static
 import { runClassicScript, useStaticToolBoot } from './static-tool-runtime'
 import './static-tools.css'
 
-const CONVERTER_SRC = '/assets/webp-convert/converter-app.js'
+const CONVERTER_SRC = '/assets/webp-convert/converter-app.js?v=20261113-chain'
 const MAX_FILES = 20
 
 type WebpMode = 'png' | 'jpg'
