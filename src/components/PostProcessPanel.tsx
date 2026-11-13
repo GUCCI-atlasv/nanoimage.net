@@ -17,6 +17,7 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
   copyBtn: string
   copiedBtn: string
   shareBtn: string
+  estSave: (pct: number) => string
 }> = {
   en: {
     nextTitle: 'Next Recommended Actions (Zero Re-Upload)',
@@ -25,6 +26,7 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     copyBtn: 'Copy Link',
     copiedBtn: 'Copied!',
     shareBtn: 'Recommend Tool',
+    estSave: (pct) => `~${pct}% smaller`,
   },
   zh: {
     nextTitle: '下一步智能建议（内存直传 · 免二次上传）',
@@ -33,6 +35,7 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     copyBtn: '复制工具链接',
     copiedBtn: '已复制！',
     shareBtn: '推荐给同事',
+    estSave: (pct) => `预计再省 ~${pct}%`,
   },
   ko: {
     nextTitle: '다음 추천 작업 (재업로드 없이 바로 이동)',
@@ -41,6 +44,7 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     copyBtn: '링크 복사',
     copiedBtn: '복사됨!',
     shareBtn: '도구 공유',
+    estSave: (pct) => `약 ${pct}% 추가 절감`,
   },
   ru: {
     nextTitle: 'Следующее действие (без повторной загрузки)',
@@ -49,6 +53,7 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     copyBtn: 'Копировать ссылку',
     copiedBtn: 'Скопировано!',
     shareBtn: 'Поделиться',
+    estSave: (pct) => `ещё −${pct}%`,
   },
 }
 
@@ -64,6 +69,7 @@ export function PostProcessPanel({
   blob,
   canvas,
   fileName,
+  files,
   navigate,
   canChainImage = true,
 }: {
@@ -71,6 +77,7 @@ export function PostProcessPanel({
   blob?: Blob | null
   canvas?: HTMLCanvasElement | null
   fileName?: string
+  files?: File[]
   navigate?: (to: string) => void
   canChainImage?: boolean
 }) {
@@ -78,15 +85,61 @@ export function PostProcessPanel({
   const lp = useLangPath()
   const [copied, setCopied] = useState(false)
   const [chainingSlug, setChainingSlug] = useState<string | null>(null)
+  const [webpSavingsPct, setWebpSavingsPct] = useState<number | null>(null)
   const copy = PANEL_COPY[resolveCopyKey(lang)]
   const actions = getRecommendedNextActions(toolSlug, lang)
-  const isImageBlob = !blob || (!fileName?.endsWith('.zip') && !fileName?.endsWith('.pdf') && blob.type !== 'application/pdf')
+  const hasFiles = Boolean(files && files.length > 0)
+  const isImageBlob =
+    hasFiles ||
+    !blob ||
+    (!fileName?.endsWith('.zip') && !fileName?.endsWith('.pdf') && blob.type !== 'application/pdf')
+
+  // Compute lightweight WebP size savings estimate when output is PNG or JPEG
+  useEffect(() => {
+    setWebpSavingsPct(null)
+    const candidate = files?.[0] ?? blob
+    if (!candidate || candidate.size < 12 * 1024 || candidate.size > 15 * 1024 * 1024) return
+    if (candidate.type === 'image/webp' || candidate.type === 'image/gif' || candidate.type === 'application/pdf') return
+    if (!actions.some((a) => a.slug === 'convert-to-webp')) return
+
+    let cancelled = false
+    ;(async () => {
+      try {
+        const bmp = await createImageBitmap(candidate)
+        if (cancelled) {
+          bmp.close?.()
+          return
+        }
+        const c = document.createElement('canvas')
+        c.width = bmp.width
+        c.height = bmp.height
+        c.getContext('2d')!.drawImage(bmp, 0, 0)
+        bmp.close?.()
+        c.toBlob(
+          (wb) => {
+            if (cancelled || !wb) return
+            const saved = Math.round((1 - wb.size / candidate.size) * 100)
+            if (saved >= 12 && saved <= 90) setWebpSavingsPct(saved)
+          },
+          'image/webp',
+          0.82,
+        )
+      } catch {
+        // ignore estimation errors
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [blob, files, toolSlug, actions])
 
   // Automatically persist image/PDF output into the on-device IndexedDB history vault (max 5 items)
   useEffect(() => {
-    const safeName = fileName || `nanoimage-${toolSlug}.png`
-    if (blob) {
-      void saveToLocalHistory({ blob, name: safeName, toolSlug })
+    const safeName = fileName || files?.[0]?.name || `nanoimage-${toolSlug}.png`
+    const primaryBlob = blob ?? files?.[0]
+    if (primaryBlob) {
+      void saveToLocalHistory({ blob: primaryBlob, name: safeName, toolSlug })
       return
     }
     if (canvas) {
@@ -94,21 +147,25 @@ export function PostProcessPanel({
         if (b) void saveToLocalHistory({ blob: b, name: safeName, toolSlug })
       }, 'image/png')
     }
-  }, [blob, canvas, fileName, toolSlug])
+  }, [blob, canvas, fileName, files, toolSlug])
 
   const handleChain = async (targetSlug: string) => {
     setChainingSlug(targetSlug)
     try {
-      let file: File | null = null
-      const safeName = fileName || `nanoimage-${toolSlug}.png`
-      if (blob) {
-        file = blobToFile(blob, safeName)
-      } else if (canvas) {
-        file = await canvasToFile(canvas, safeName, 'image/png')
+      let handoffFiles: File[] = []
+      if (files && files.length > 0) {
+        handoffFiles = files
+      } else {
+        const safeName = fileName || `nanoimage-${toolSlug}.png`
+        if (blob) {
+          handoffFiles = [blobToFile(blob, safeName)]
+        } else if (canvas) {
+          handoffFiles = [await canvasToFile(canvas, safeName, 'image/png')]
+        }
       }
       trackToolChainClick(toolSlug, targetSlug)
-      if (file) {
-        queueWorkflowFiles([file], targetSlug, toolSlug)
+      if (handoffFiles.length) {
+        queueWorkflowFiles(handoffFiles, targetSlug, toolSlug)
       }
       if (navigate) {
         navigate(`/${targetSlug}`)
@@ -154,25 +211,34 @@ export function PostProcessPanel({
 
   return (
     <div className="post-process-panel" role="region" aria-label={copy.nextTitle}>
-      {canChainImage && isImageBlob && (blob || canvas) && (
+      {canChainImage && isImageBlob && (hasFiles || blob || canvas) && (
         <div className="workflow-chain-box">
           <div className="workflow-chain-head">
             <strong>{copy.nextTitle}</strong>
             <span>{copy.nextHint}</span>
           </div>
           <div className="workflow-chain-actions">
-            {actions.map((act) => (
-              <button
-                key={act.slug}
-                type="button"
-                className="workflow-chain-btn"
-                disabled={chainingSlug === act.slug}
-                onClick={() => void handleChain(act.slug)}
-              >
-                <span aria-hidden="true">{act.icon}</span>
-                <span>{act.label}</span>
-              </button>
-            ))}
+            {actions.map((act) => {
+              const extra =
+                act.slug === 'convert-to-webp' && webpSavingsPct
+                  ? ` (${copy.estSave(webpSavingsPct)})`
+                  : ''
+              return (
+                <button
+                  key={act.slug}
+                  type="button"
+                  className="workflow-chain-btn"
+                  disabled={chainingSlug === act.slug}
+                  onClick={() => void handleChain(act.slug)}
+                >
+                  <span aria-hidden="true">{act.icon}</span>
+                  <span>
+                    {act.label}
+                    {extra}
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </div>
       )}

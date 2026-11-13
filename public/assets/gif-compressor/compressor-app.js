@@ -3,6 +3,7 @@ import { GIFEncoder, quantize, applyPalette } from './gifenc/gifenc.esm.js';
 
 const PRESETS = {
   discord: { label: 'Discord (~8MB)', maxBytes: 8 * 1024 * 1024 },
+  '25mb': { label: 'Discord Nitro Basic (~25MB)', maxBytes: Math.floor(24.5 * 1024 * 1024) },
   '10mb': { label: '10 MB', maxBytes: 10 * 1024 * 1024 },
   '5mb': { label: '5 MB', maxBytes: 5 * 1024 * 1024 },
   '512kb': { label: '512 KB', maxBytes: 512 * 1024 },
@@ -128,7 +129,11 @@ async function compressToTarget() {
   const dl = $('#gc-download');
   dl.hidden = false; dl.href = state.resultUrl;
   const base = (state.file?.name || 'image').replace(/\.gif$/i, '');
-  dl.download = keptOriginal ? (state.file?.name || 'image.gif') : (base + '-compressed.gif');
+  const outName = keptOriginal ? (state.file?.name || 'image.gif') : (base + '-compressed.gif');
+  dl.download = outName;
+  window.dispatchEvent(new CustomEvent('nanoimage:gif-compressed', {
+    detail: { blob, fileName: outName },
+  }));
   if (keptOriginal) {
     const zh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
     setStatus(zh

@@ -92,9 +92,9 @@ export const STATIC_TOOL_COPY: Record<StaticCopyLang, Record<StaticToolSlug, Sta
       },
     },
     'compress-gif-for-discord': {
-      h1: 'Compress GIF for Discord Under 8MB — Free, No Nitro Needed',
+      h1: 'Compress GIF for Discord Under 8MB / 25MB — Free, No Nitro Needed',
       intro:
-        'Hit Discord’s “Your files are too powerful” upload wall? This **Discord GIF compressor** pre-locks the **~8MB non-Nitro threshold** (plus 256KB for animated server emojis and 512KB for stickers) and shrinks your GIF **100% locally in your browser**. Tune canvas scale, frame skip, and color palette with instant before/after preview — **zero server uploads**, no watermark, no account. Starting from MP4 video? Convert first with [Video to GIF](/video-to-gif).',
+        'Hit Discord’s “Your files are too powerful” upload wall? This **Discord GIF compressor** pre-locks the **~8MB non-Nitro threshold** (plus **25MB for Nitro Basic**, 256KB for animated server emojis, and 512KB for stickers) and shrinks your GIF **100% locally in your browser**. Tune canvas scale, frame skip, and color palette with instant before/after preview — **zero server uploads**, no watermark, no account. Starting from MP4 video? Convert first with [Video to GIF](/video-to-gif).',
       badges: BADGES_EN,
       faqs: [
         {

@@ -1,13 +1,23 @@
 'use client'
-import { useState, useRef, useCallback } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { DropZone } from '../components/DropZone'
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider'
 import { restorePhoto, colorizePhoto, restoreAndColorize } from '../lib/photoRestore'
 
 type Mode = 'restore' | 'colorize' | 'both'
 type Phase = 'idle' | 'processing' | 'done' | 'error'
+type PendingUpload = { id: number; files: File[] }
 
-export function PhotoRestoreTool() {
+export function PhotoRestoreTool({
+  navigate,
+  pendingUpload,
+  onPendingUploadConsumed,
+}: {
+  navigate?: (to: string) => void
+  pendingUpload?: PendingUpload | null
+  onPendingUploadConsumed?: () => void
+} = {}) {
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
   const [pct, setPct] = useState(0)
@@ -53,6 +63,14 @@ export function PhotoRestoreTool() {
       setPhase('error')
     }
   }, [mode, colorStrength])
+
+  useEffect(() => {
+    if (pendingUpload?.files?.[0]) {
+      const f = pendingUpload.files[0]
+      onPendingUploadConsumed?.()
+      void run(f)
+    }
+  }, [pendingUpload, onPendingUploadConsumed, run])
 
   function downloadResult() {
     if (!afterCanvas) return
@@ -149,6 +167,12 @@ export function PhotoRestoreTool() {
           <p className="privacy-tip">
             ✓ Verify: open DevTools → Network — no image upload requests were made.
           </p>
+          <PostProcessPanel
+            toolSlug="photo-restore"
+            canvas={afterCanvas}
+            fileName={`photo-${mode}.png`}
+            navigate={navigate}
+          />
         </div>
       )}
     </div>

@@ -1,13 +1,14 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tool } from '@/src/data'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { StaticToolHero, StaticToolSeoBlocks, useStaticToolCopy } from './StaticToolSeo'
 import { loadScriptOnce, runModuleScript, useStaticToolBoot } from './static-tool-runtime'
 import './static-tools.css'
 
 const OMGGIF_SRC = '/assets/gif-compressor/omggif.js'
-const COMPRESSOR_SRC = '/assets/gif-compressor/compressor-app.js?v=20261006-keeporig-zh'
+const COMPRESSOR_SRC = '/assets/gif-compressor/compressor-app.js?v=20261113-25mb'
 
 const UI = {
   en: {
@@ -52,13 +53,23 @@ export function GifCompressorTool({
   tool: Tool
   navigate: (to: string) => void
   breadcrumbLabel: string
-  defaultPreset?: 'discord' | '10mb' | '5mb' | '512kb' | '256kb'
+  defaultPreset?: 'discord' | '25mb' | '10mb' | '5mb' | '512kb' | '256kb'
   copySlug?: 'gif-compressor' | 'compress-gif-for-discord'
 }) {
   const { copy, zh } = useStaticToolCopy(copySlug)
   const ui = zh ? UI.zh : UI.en
   const rootRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(100)
+  const [outResult, setOutResult] = useState<{ blob: Blob; fileName: string } | null>(null)
+
+  useEffect(() => {
+    const onDone = (e: Event) => {
+      const detail = (e as CustomEvent<{ blob: Blob; fileName: string }>).detail
+      if (detail?.blob) setOutResult(detail)
+    }
+    window.addEventListener('nanoimage:gif-compressed', onDone)
+    return () => window.removeEventListener('nanoimage:gif-compressed', onDone)
+  }, [])
 
   useStaticToolBoot(rootRef, async () => {
     // omggif defines the global GifReader used by compressor-app.js; load it once per page.
@@ -99,11 +110,12 @@ export function GifCompressorTool({
           <label>
             {ui.preset}
             <select id="gc-preset" defaultValue={defaultPreset}>
-              <option value="discord">Discord (~8MB)</option>
+              <option value="discord">Discord Free (~8MB)</option>
+              <option value="25mb">Discord Nitro Basic (~25MB)</option>
               <option value="10mb">10 MB</option>
               <option value="5mb">5 MB</option>
-              <option value="512kb">512 KB</option>
-              <option value="256kb">256 KB</option>
+              <option value="512kb">512 KB (Sticker)</option>
+              <option value="256kb">256 KB (Emoji)</option>
               <option value="custom">{ui.custom}</option>
             </select>
           </label>
@@ -148,6 +160,14 @@ export function GifCompressorTool({
           </a>
         </div>
       </div>
+      {outResult && (
+        <PostProcessPanel
+          toolSlug={tool.slug}
+          blob={outResult.blob}
+          fileName={outResult.fileName}
+          navigate={navigate}
+        />
+      )}
       <StaticToolSeoBlocks prefix="gc" copy={copy} />
     </div>
   )

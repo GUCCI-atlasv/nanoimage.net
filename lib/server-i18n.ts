@@ -218,6 +218,24 @@ export function getToolMeta(
         description: 'Compress JPG, PNG, or WebP photos to under 1MB instantly in your browser. Great for phone photos, email, social sharing, and upload limits.',
       }
     }
+    if (slug === 'heic-to-jpg') {
+      return {
+        title: 'HEIC to JPG Converter Free – Batch & No Upload | NanoImage',
+        description: 'Convert iPhone HEIC and HEIF photos to JPG or PNG instantly in your browser. Batch up to 50 files, strip GPS/EXIF metadata automatically — 100% private, no upload.',
+      }
+    }
+    if (slug === 'avif-to-png') {
+      return {
+        title: 'AVIF to PNG Converter – Lossless Transparency | NanoImage',
+        description: 'Convert AVIF images to lossless PNG with full alpha transparency in your browser. Batch up to 30 files for Photoshop, Figma, and Office — free, no upload.',
+      }
+    }
+    if (slug === 'watermark-remover') {
+      return {
+        title: 'Free Watermark Remover Online – No Upload | NanoImage',
+        description: 'Remove camera date stamps, corner logos, and proof marks from your own photos right in your browser. Brush & box selection — free, private, no server upload.',
+      }
+    }
   }
 
   const toolEntry = (t.toolsData as Record<string, { name: string; description: string }>)?.[slug]
@@ -312,6 +330,29 @@ export const TOOLS_INDEX_META: Record<string, PageMeta> = {
     title: 'Все бесплатные онлайн-инструменты для фото — 100% в браузере | NanoImage',
     description:
       'Полный каталог бесплатных браузерных инструментов NanoImage: сжатие до 100 КБ, GIF для Discord, фото на паспорт, ИИ-удаление фона, WebP и очистка EXIF.',
+  },
+}
+
+export const SITEMAP_META: Record<string, PageMeta> = {
+  en: {
+    title: 'HTML Sitemap – All Browser Image Tools & Guides | NanoImage',
+    description:
+      'Complete HTML sitemap of NanoImage.net: direct links to every client-side image converter, compressor, AI background & watermark remover, category hub, and guide.',
+  },
+  'zh-CN': {
+    title: '全站网站地图 (HTML Sitemap) — 全部工具与教程 | NanoImage',
+    description:
+      'NanoImage.net 静态 HTML 网站地图：汇总 HEIC 转 JPG、AVIF 转 PNG、端侧 AI 抠图去水印、压缩尺寸等全部本地图片工具与优化教程链接。',
+  },
+  ko: {
+    title: '전체 사이트맵 (HTML Sitemap) — 무료 이미지 도구 및 가이드 | NanoImage',
+    description:
+      'NanoImage.net의 모든 브라우저 로컬 이미지 변환, 압축, AI 배경제거·워터마크 제거 도구 및 튜토리얼 전체 링크 목록입니다.',
+  },
+  ru: {
+    title: 'HTML-карта сайта — все инструменты и руководства | NanoImage',
+    description:
+      'Полная HTML-карта сайта NanoImage.net: прямые ссылки на конвертеры HEIC в JPG, AVIF в PNG, сжатие, ИИ-удаление фона и водяных знаков.',
   },
 }
 

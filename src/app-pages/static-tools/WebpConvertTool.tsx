@@ -1,7 +1,9 @@
 'use client'
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Tool } from '@/src/data'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
+import { blobToFile } from '@/src/lib/workflow-chain'
 import { StaticToolHero, StaticToolSeoBlocks, useStaticToolCopy } from './StaticToolSeo'
 import { runClassicScript, useStaticToolBoot } from './static-tool-runtime'
 import './static-tools.css'
@@ -67,6 +69,18 @@ export function WebpConvertTool({
   const ui = zh ? UI.zh : UI.en
   const modeUi = ui[mode]
   const rootRef = useRef<HTMLDivElement>(null)
+  const [convertedFiles, setConvertedFiles] = useState<File[]>([])
+
+  useEffect(() => {
+    const onDone = (e: Event) => {
+      const detail = (e as CustomEvent<{ results: Array<{ name: string; blob: Blob }> }>).detail
+      if (detail?.results?.length) {
+        setConvertedFiles(detail.results.map((r) => blobToFile(r.blob, r.name)))
+      }
+    }
+    window.addEventListener('nanoimage:webp-converted', onDone)
+    return () => window.removeEventListener('nanoimage:webp-converted', onDone)
+  }, [])
 
   // The quality label (#wc-quality-val) is updated by the script itself, so it is not React state.
   useStaticToolBoot(rootRef, async () => {
@@ -127,6 +141,15 @@ export function WebpConvertTool({
           </a>
         </div>
       </div>
+      {convertedFiles.length > 0 && (
+        <PostProcessPanel
+          toolSlug={tool.slug}
+          blob={convertedFiles[0]}
+          fileName={convertedFiles[0].name}
+          files={convertedFiles}
+          navigate={navigate}
+        />
+      )}
       <StaticToolSeoBlocks prefix="wc" copy={copy} />
     </div>
   )

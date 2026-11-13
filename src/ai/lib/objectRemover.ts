@@ -60,6 +60,27 @@ export function clearMask(maskCanvas: HTMLCanvasElement) {
   ctx.clearRect(0, 0, maskCanvas.width, maskCanvas.height)
 }
 
+/** Paint or erase a rectangular region (ideal for corner watermarks & camera date stamps). */
+export function rectMask(
+  maskCanvas: HTMLCanvasElement,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  mode: BrushMode = 'paint',
+) {
+  const ctx = maskCanvas.getContext('2d')!
+  const left = Math.min(x0, x1)
+  const top = Math.min(y0, y1)
+  const w = Math.abs(x1 - x0)
+  const h = Math.abs(y1 - y0)
+  if (w < 2 || h < 2) return
+  ctx.globalCompositeOperation = mode === 'erase' ? 'destination-out' : 'source-over'
+  ctx.fillStyle = 'rgba(255,0,0,1)'
+  ctx.fillRect(left, top, w, h)
+  ctx.globalCompositeOperation = 'source-over'
+}
+
 /** Snapshot the current mask pixels as a Uint8Array (alpha channel = mask). */
 function getMaskAlpha(maskCanvas: HTMLCanvasElement): Uint8Array {
   const { width: W, height: H } = maskCanvas

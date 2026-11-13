@@ -425,6 +425,12 @@ export const ko: Translations = {
     'video-tools': { title: '동영상 도구', description: '동영상을 빠르고 쉽게 변환합니다.', viewAllLabel: '동영상 도구 모두 보기' },
   },
   toolsData: {
+    'background-remover': { name: 'AI 배경 제거 (무료 누끼 따기)', breadcrumbName: 'AI 배경 제거', description: '온디바이스 AI로 인물·상품 배경을 즉시 제거하고 투명 PNG로 저장합니다. 서버 업로드 없음, 회원가입 불필요, 워터마크 없음.' },
+    'object-remover': { name: 'AI 개체 지우개', breadcrumbName: '개체 지우기', description: '사진 속 불필요한 사람이나 사물을 칠해 감쪽같이 지웁니다. 100% 브라우저 로컬 처리.' },
+    'watermark-remover': { name: '무료 온라인 워터마크·날짜 제거', breadcrumbName: '워터마크 제거', description: '브러시 및 사각형 선택으로 직접 찍은 사진의 날짜 스탬프·로고를 브라우저에서 깔끔하게 지웁니다. 업로드 없음.' },
+    'photo-restore': { name: '옛날 사진 복원 및 컬러화', breadcrumbName: '사진 복원', description: '흐릿한 옛날 사진을 선명하게 복원하고 흑백 사진에 색을 입힙니다. 서버 전송 없음.' },
+    'heic-to-jpg': { name: 'HEIC JPG 변환기 — 무료 일괄 변환', breadcrumbName: 'HEIC → JPG', description: '아이폰 .HEIC/.HEIF 사진 최대 50장을 서버 업로드 없이 브라우저에서 JPG 또는 PNG로 즉시 변환하고 GPS 정보를 자동 제거합니다.' },
+    'avif-to-png': { name: 'AVIF PNG 무손실 변환기', breadcrumbName: 'AVIF → PNG', description: '웹에서 저장한 AVIF 이미지를 투명 배경(알파 채널) 유지 상태로 무손실 PNG로 일괄 변환합니다.' },
     'compress-image': { name: '이미지 압축', description: '품질 손실 없이 파일 크기를 줄입니다.' },
     'compress-image-to-100kb': { name: '이미지를 100KB로 압축', description: '브라우저에서 자동으로 100KB 미만으로 압축. 무료, 프라이버시 보호, 업로드 없음.' },
     'compress-image-to-200kb': { name: '이미지를 200KB로 압축', description: '비자·여권·ID·문서 업로드용 200KB 타겟 압축.' },
@@ -546,9 +552,6 @@ export const ko: Translations = {
       description: 'NanoImage로 여권, 비자, 신분증 사진을 무료로 만드세요. 자르기, 크기, 배경, DPI, 파일 크기를 조정하고 바로 다운로드할 수 있습니다.',
     },
     'video-to-gif': { name: '비디오를 GIF로', description: '동영상 클립을 애니메이션 GIF로 변환합니다.' },
-    'background-remover': { name: 'AI 배경 제거', description: '온디바이스 AI로 배경을 제거하고 투명 PNG를 내려받으세요. 사진은 브라우저를 벗어나지 않습니다. 업로드·가입·워터마크 없음.' },
-    'object-remover': { name: '객체 지우개', description: '지우고 싶은 사람, 사물, 워터마크를 칠하면 스마트 채우기가 배경을 복원합니다. 기기 내 처리, 업로드 없음.' },
-    'photo-restore': { name: '사진 복원', description: '오래되거나 빛바랜 사진을 개선하고 흑백 사진에 색을 입힙니다. 모두 기기 내에서 처리, 업로드 없음.' },
     'video-to-mp3': { name: '비디오를 MP3로', description: '동영상에서 MP3 오디오를 추출합니다.' },
   },
   passportPhoto: {
@@ -1186,6 +1189,36 @@ export const ko: Translations = {
           '복원 결과를 확인하고 원본 해상도 PNG로 다운로드합니다.',
         ],
       },
+      'watermark-remover': {
+        introTitle: '무료 워터마크 및 카메라 날짜 스탬프 제거 — 100% 로컬 처리',
+        desc: '직접 촬영한 사진의 카메라 날짜 표시나 모서리 로고를 외부 서버 업로드 없이 브라우저 안에서 안전하게 제거하세요. 사각형 박스 선택과 정밀 브러시 모드를 모두 지원합니다.',
+        howToTitle: '사진 워터마크·날짜 지우는 방법',
+        howTo: [
+          '본인 소유의 JPG, PNG, WebP 사진을 엽니다.',
+          '사각형 박스로 날짜 스탬프를 드래그하거나 브러시로 텍스트를 칠합니다.',
+          '워터마크 제거 버튼을 눌러 전후 비교 후 고해상도 PNG를 저장합니다.',
+        ],
+      },
+      'heic-to-jpg': {
+        introTitle: '아이폰 HEIC JPG 일괄 변환 — 서버 업로드 없는 안전한 로컬 변환',
+        desc: '윈도우 PC나 공공기관·채용 사이트에 업로드되지 않는 아이폰 .HEIC/.HEIF 사진을 한 번에 최대 50장까지 호환성 높은 JPG 또는 무손실 PNG로 변환합니다. 변환 과정에서 숨겨진 GPS 위치 정보가 자동 삭제됩니다.',
+        howToTitle: 'HEIC 파일을 JPG로 변환하는 방법',
+        howTo: [
+          '최대 50장의 .heic / .heif 사진을 드래그 앤 드롭합니다.',
+          'JPG 품질(기본 90%) 또는 무손실 PNG 형식을 선택합니다.',
+          '개별 파일이나 전체 ZIP으로 다운로드하거나 일괄 압축 도구로 바로 이동합니다.',
+        ],
+      },
+      'avif-to-png': {
+        introTitle: '무손실 AVIF PNG 변환기 — 투명 배경 완벽 보존',
+        desc: '크롬 등에서 저장한 .AVIF 파일을 포토샵, 피그마, 파워포인트에서 바로 열 수 있도록 투명도가 살아있는 무손실 PNG로 즉시 변환합니다.',
+        howToTitle: 'AVIF를 투명 PNG로 변환하는 방법',
+        howTo: [
+          '최대 30개의 .avif 파일을 업로드합니다.',
+          'PNG(무손실 + 투명도 유지) 모드를 확인합니다.',
+          '변환된 PNG를 개별 또는 ZIP 파일로 다운로드합니다.',
+        ],
+      },
       'photo-restore': {
         introTitle: '무료 옛날 사진 복원 및 흑백 사진 컬러 복원',
         desc: '빛바랜 가족 사진과 흑백 스캔본을 서버 업로드 없이 기기 브라우저에서 선명하게 복원하고 자연스러운 색감을 입힙니다.',
@@ -1551,6 +1584,20 @@ export const ko: Translations = {
       'object-remover': [
         { q: '개체 지우개는 무료인가요?', a: '네, 계정 없이 무료로 사용할 수 있으며 워터마크가 붙지 않습니다.' },
         { q: '이미지가 클라우드에 업로드되나요?', a: '아니요. 모든 복원 연산은 기기 브라우저 메모리에서 실행됩니다.' },
+      ],
+      'watermark-remover': [
+        { q: '워터마크 및 날짜 스탬프 제거는 무료인가요?', a: '네, 가입이나 횟수 제한 없이 100% 무료로 사용할 수 있습니다.' },
+        { q: '모서리 날짜 표시를 빠르게 지우려면?', a: '사각형 선택(▭) 모드로 전환해 날짜 영역을 드래그한 뒤 제거 버튼을 누르면 됩니다.' },
+        { q: '내 사진이 서버로 전송되나요?', a: '전혀 전송되지 않습니다. 브라우저 내부 메모리에서만 안전하게 처리됩니다.' },
+      ],
+      'heic-to-jpg': [
+        { q: '아이폰 HEIC 사진을 업로드 없이 JPG로 바꿀 수 있나요?', a: '네. 최대 50장을 브라우저 내부에서 WebAssembly로 즉시 변환하며 외부 서버로 전송하지 않습니다.' },
+        { q: '변환 시 GPS 위치 정보도 제거되나요?', a: '네, JPG/PNG 재인코딩 과정에서 숨겨진 GPS 좌표와 기기 메타데이터가 자동으로 삭제됩니다.' },
+        { q: '여러 장을 ZIP으로 한 번에 받을 수 있나요?', a: '네, 최대 50장 변환 후 전체 ZIP 다운로드 버튼을 클릭하면 됩니다.' },
+      ],
+      'avif-to-png': [
+        { q: 'AVIF를 PNG로 변환하면 투명 배경이 유지되나요?', a: '네, PNG 모드는 8비트 알파 투명 채널을 손실 없이 그대로 보존합니다.' },
+        { q: '한 번에 여러 개의 AVIF를 변환할 수 있나요?', a: '최대 30개 파일을 동시에 변환하고 ZIP으로 저장할 수 있습니다.' },
       ],
       'photo-restore': [
         { q: '흑백 사진을 컬러로 바꿀 수 있나요?', a: '네, 선명도 복원과 흑백 컬러화를 각각 또는 한 번에 실행할 수 있습니다.' },

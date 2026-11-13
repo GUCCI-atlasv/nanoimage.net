@@ -70,7 +70,7 @@ The visual pixels stay the same; only the hidden metadata layer is removed.
 
 ### Batch removal
 
-Need to clean a folder of photos before a blog post or product launch? Use [**Batch Compress**](/batch-compress-image) or process files one by one in the Remove EXIF tool — each file stays on your device, and you can download them individually or in sequence without creating an account.
+Need to clean a folder of photos before a blog post or product launch? Use [**Batch Compress**](/batch-compress) or process files one by one in the Remove EXIF tool — each file stays on your device, and you can download them individually or in sequence without creating an account.
 
 For command-line workflows, NanoImage CLI also supports \`nanoimage remove-exif ./photos --output ./clean\`.
 
@@ -153,7 +153,7 @@ EXIF 块会占几 KB 甚至更多。移除它不会像[正确压缩](/blog/how-t
 
 ### 批量处理
 
-博客或产品图要整批清理？可在 [**批量压缩**](/batch-compress-image) 流程中配合使用，或在移除 EXIF 工具中逐张处理——文件始终留在本机，无需注册。命令行可用 \`nanoimage remove-exif ./photos --output ./clean\`。
+博客或产品图要整批清理？可在 [**批量压缩**](/batch-compress) 流程中配合使用，或在移除 EXIF 工具中逐张处理——文件始终留在本机，无需注册。命令行可用 \`nanoimage remove-exif ./photos --output ./clean\`。
 
 ## 发布前 checklist
 
@@ -230,7 +230,7 @@ EXIF 會占數 KB。移除它不會像[正確壓縮](/blog/how-to-compress-image
 
 ### 批次處理
 
-整批清理可用 [**批次壓縮**](/batch-compress-image) 搭配，或逐張在工具中處理。CLI：\`nanoimage remove-exif ./photos --output ./clean\`。
+整批清理可用 [**批次壓縮**](/batch-compress) 搭配，或逐張在工具中處理。CLI：\`nanoimage remove-exif ./photos --output ./clean\`。
 
 ## 發布前 checklist
 
@@ -303,7 +303,7 @@ EXIF ブロックは数 KB 以上。 [適切な圧縮](/blog/how-to-compress-ima
 
 ### 一括処理
 
-ブログや商品画像をまとめて処理する場合は [**一括圧縮**](/batch-compress-image) と併用するか、ツールで 1 枚ずつ処理。CLI では \`nanoimage remove-exif ./photos --output ./clean\`。
+ブログや商品画像をまとめて処理する場合は [**一括圧縮**](/batch-compress) と併用するか、ツールで 1 枚ずつ処理。CLI では \`nanoimage remove-exif ./photos --output ./clean\`。
 
 ## 投稿前チェックリスト
 
@@ -376,7 +376,7 @@ EXIF 블록은 수 KB 이상. [올바른 압축](/blog/how-to-compress-images-wi
 
 ### 일괄 처리
 
-[**일괄 압축**](/batch-compress-image)과 함께 쓰거나 한 장씩 처리. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
+[**일괄 압축**](/batch-compress)과 함께 쓰거나 한 장씩 처리. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
 
 ## 게시 전 체크리스트
 
@@ -449,7 +449,7 @@ Les pixels restent identiques ; seule la couche cachée disparaît.
 
 ### Traitement par lot
 
-Pour un dossier entier, utilisez [**Compression par lot**](/batch-compress-image) ou traitez fichier par fichier. En CLI : \`nanoimage remove-exif ./photos --output ./clean\`.
+Pour un dossier entier, utilisez [**Compression par lot**](/batch-compress) ou traitez fichier par fichier. En CLI : \`nanoimage remove-exif ./photos --output ./clean\`.
 
 ## Checklist avant publication
 
@@ -522,7 +522,7 @@ Los píxeles no cambian; solo desaparece la capa oculta.
 
 ### Eliminación por lotes
 
-Para carpetas enteras, usa [**Compresión por lotes**](/batch-compress-image) o procesa uno a uno. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
+Para carpetas enteras, usa [**Compresión por lotes**](/batch-compress) o procesa uno a uno. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
 
 ## Checklist antes de publicar
 
@@ -595,7 +595,7 @@ Os pixels permanecem; só a camada oculta some.
 
 ### Remoção em lote
 
-Para pastas inteiras, use [**Compressão em lote**](/batch-compress-image) ou processe um a um. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
+Para pastas inteiras, use [**Compressão em lote**](/batch-compress) ou processe um a um. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
 
 ## Checklist antes de publicar
 
@@ -668,7 +668,7 @@ GPS в EXIF использовали в реальных случаях harassme
 
 ### Пакетная обработка
 
-Для папки используйте [**Пакетное сжатие**](/batch-compress-image) или по одному файлу. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
+Для папки используйте [**Пакетное сжатие**](/batch-compress) или по одному файлу. CLI: \`nanoimage remove-exif ./photos --output ./clean\`.
 
 ## Чеклист перед публикацией
 

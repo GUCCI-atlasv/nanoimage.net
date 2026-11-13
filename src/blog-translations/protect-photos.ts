@@ -82,7 +82,7 @@ NanoImage 的 [模糊图片](/blur-image) 工具可模糊照片的选定区域�
 - 希望用品牌或用户名标注图片
 - 希望抑制随意复制
 
-NanoImage 的 [水印](/watermark) 工具可在分享前添加文字或 Logo 水印。
+NanoImage 的 [水印](/add-watermark) 工具可在分享前添加文字或 Logo 水印。
 
 ## 分享前的简单隐私清单
 
@@ -132,7 +132,7 @@ NanoImage 的 [水印](/watermark) 工具可在分享前添加文字或 Logo 水
 
 推荐工具：
 
-- [水印](/watermark)
+- [水印](/add-watermark)
 - [压缩图片](/compress-image)
 
 ### 发布个人旅行照片
@@ -166,7 +166,7 @@ EXIF 元数据是存储在部分图片文件内的信息，可能包含相机设
 
 分享照片前，检查可见内容和文件中可能隐藏的内容。移除元数据，模糊或像素化敏感区域，在所有权重要时添加水印。
 
-从 [隐私与保护](/tools/privacy-protection) 开始，或直接前往 [移除 EXIF](/remove-exif)、[模糊图片](/blur-image)、[像素化图片](/pixelate-image) 和 [水印](/watermark)。`,
+从 [隐私与保护](/tools/privacy-protection) 开始，或直接前往 [移除 EXIF](/remove-exif)、[模糊图片](/blur-image)、[像素化图片](/pixelate-image) 和 [水印](/add-watermark)。`,
   },
   'zh-TW': {
     category: '隱私',
@@ -246,7 +246,7 @@ NanoImage 的 [模糊圖片](/blur-image) 工具可模糊照片的選定區域�
 - 希望用品牌或使用者名稱標註圖片
 - 希望抑制隨意複製
 
-NanoImage 的 [浮水印](/watermark) 工具可在分享前新增文字或 Logo 浮水印。
+NanoImage 的 [浮水印](/add-watermark) 工具可在分享前新增文字或 Logo 浮水印。
 
 ## 分享前的簡單隱私清單
 
@@ -296,7 +296,7 @@ NanoImage 的 [浮水印](/watermark) 工具可在分享前新增文字或 Logo 
 
 建議工具：
 
-- [浮水印](/watermark)
+- [浮水印](/add-watermark)
 - [壓縮圖片](/compress-image)
 
 ### 發布個人旅行照片
@@ -330,7 +330,7 @@ EXIF 中繼資料是儲存在部分圖片檔案內的資訊，可能包含相機
 
 分享照片前，檢查可見內容和檔案中可能隱藏的內容。移除中繼資料，模糊或像素化敏感區域，在所有權重要時新增浮水印。
 
-從 [隱私與保護](/tools/privacy-protection) 開始，或直接前往 [移除 EXIF](/remove-exif)、[模糊圖片](/blur-image)、[像素化圖片](/pixelate-image) 和 [浮水印](/watermark)。`,
+從 [隱私與保護](/tools/privacy-protection) 開始，或直接前往 [移除 EXIF](/remove-exif)、[模糊圖片](/blur-image)、[像素化圖片](/pixelate-image) 和 [浮水印](/add-watermark)。`,
   },
   ja: {
     category: 'プライバシー',
@@ -410,7 +410,7 @@ NanoImage の [画像をぼかす](/blur-image) で選択領域をぼかし、�
 - ブランドやユーザー名で画像にラベル
 - 気軽なコピーの抑止
 
-NanoImage の [透かし](/watermark) で、共有前にテキストやロゴの透かしを追加できます。
+NanoImage の [透かし](/add-watermark) で、共有前にテキストやロゴの透かしを追加できます。
 
 ## 共有前のシンプルなプライバシーチェックリスト
 
@@ -460,7 +460,7 @@ NanoImage の [透かし](/watermark) で、共有前にテキストやロゴの
 
 推奨ツール：
 
-- [透かし](/watermark)
+- [透かし](/add-watermark)
 - [画像を圧縮](/compress-image)
 
 ### 個人の旅行写真を投稿
@@ -494,7 +494,7 @@ EXIF メタデータは一部の画像ファイル内に保存された情報で
 
 共有前に、見える内容とファイルに隠れている可能性のある内容の両方を確認してください。メタデータを削除し、機密領域をぼかすかピクセル化し、所有権が重要なら透かしを追加します。
 
-[プライバシーと保護](/tools/privacy-protection) から始めるか、直接 [EXIF を削除](/remove-exif)、[画像をぼかす](/blur-image)、[画像をピクセル化](/pixelate-image)、[透かし](/watermark) へ。`,
+[プライバシーと保護](/tools/privacy-protection) から始めるか、直接 [EXIF を削除](/remove-exif)、[画像をぼかす](/blur-image)、[画像をピクセル化](/pixelate-image)、[透かし](/add-watermark) へ。`,
   },
   ko: {
     category: '개인정보',
@@ -574,7 +574,7 @@ NanoImage의 [이미지 흐리게](/blur-image)로 선택 영역을 흐리게 �
 - 브랜드나 사용자명으로 이미지 라벨
 - 가벼운 복사 억제
 
-NanoImage의 [워터마크](/watermark)로 공유 전 텍스트나 로고 워터마크를 추가할 수 있습니다.
+NanoImage의 [워터마크](/add-watermark)로 공유 전 텍스트나 로고 워터마크를 추가할 수 있습니다.
 
 ## 공유 전 간단한 프라이버시 체크리스트
 
@@ -624,7 +624,7 @@ NanoImage의 [워터마크](/watermark)로 공유 전 텍스트나 로고 워터
 
 권장 도구:
 
-- [워터마크](/watermark)
+- [워터마크](/add-watermark)
 - [이미지 압축](/compress-image)
 
 ### 개인 여행 사진 게시
@@ -658,7 +658,7 @@ EXIF 메타데이터는 일부 이미지 파일 안에 저장된 정보입니다
 
 공유 전에 보이는 것과 파일에 숨겨질 수 있는 것을 모두 확인하세요. 메타데이터를 제거하고, 민감 영역을 흐리게 하거나 픽셀화하고, 소유권이 중요하면 워터마크를 추가하세요.
 
-[프라이버시 및 보호](/tools/privacy-protection)에서 시작하거나 [EXIF 제거](/remove-exif), [이미지 흐리게](/blur-image), [이미지 픽셀화](/pixelate-image), [워터마크](/watermark)로 바로 이동하세요.`,
+[프라이버시 및 보호](/tools/privacy-protection)에서 시작하거나 [EXIF 제거](/remove-exif), [이미지 흐리게](/blur-image), [이미지 픽셀화](/pixelate-image), [워터마크](/add-watermark)로 바로 이동하세요.`,
   },
   fr: {
     category: 'Confidentialité',
@@ -738,7 +738,7 @@ Utilisez un filigrane quand :
 - Vous voulez étiqueter avec une marque ou un nom d'utilisateur
 - Vous voulez décourager la copie occasionnelle
 
-L'outil [Filigrane](/watermark) de NanoImage vous permet d'ajouter un filigrane texte ou logo avant le partage.
+L'outil [Filigrane](/add-watermark) de NanoImage vous permet d'ajouter un filigrane texte ou logo avant le partage.
 
 ## Une checklist confidentialité simple avant partage
 
@@ -788,7 +788,7 @@ Ajoutez un filigrane pour étiqueter comme aperçu ou décourager la copie occas
 
 Outils suggérés :
 
-- [Filigrane](/watermark)
+- [Filigrane](/add-watermark)
 - [Compresser l'image](/compress-image)
 
 ### Publier des photos de voyage personnelles
@@ -822,7 +822,7 @@ Un filigrane peut décourager la réutilisation occasionnelle et montrer la prop
 
 Avant de partager une photo, vérifiez ce qui est visible et ce qui peut être caché dans le fichier. Supprimez les métadonnées, floutez ou pixélisez les zones sensibles, et ajoutez un filigrane quand la propriété compte.
 
-Commencez par [Confidentialité et protection](/tools/privacy-protection), ou allez directement à [Supprimer EXIF](/remove-exif), [Flouter l'image](/blur-image), [Pixéliser l'image](/pixelate-image) et [Filigrane](/watermark).`,
+Commencez par [Confidentialité et protection](/tools/privacy-protection), ou allez directement à [Supprimer EXIF](/remove-exif), [Flouter l'image](/blur-image), [Pixéliser l'image](/pixelate-image) et [Filigrane](/add-watermark).`,
   },
   es: {
     category: 'Privacidad',
@@ -902,7 +902,7 @@ Usa marca de agua cuando:
 - Quieres etiquetar con marca o nombre de usuario
 - Quieres desalentar la copia casual
 
-La herramienta [Marca de agua](/watermark) de NanoImage te permite añadir texto o logo antes de compartir.
+La herramienta [Marca de agua](/add-watermark) de NanoImage te permite añadir texto o logo antes de compartir.
 
 ## Una checklist de privacidad simple antes de compartir
 
@@ -952,7 +952,7 @@ Añade marca de agua si quieres etiquetar como vista previa o desalentar la copi
 
 Herramientas sugeridas:
 
-- [Marca de agua](/watermark)
+- [Marca de agua](/add-watermark)
 - [Comprimir imagen](/compress-image)
 
 ### Publicar fotos de viaje personales
@@ -986,7 +986,7 @@ Puede desalentar el uso casual y mostrar propiedad, pero no es protección perfe
 
 Antes de compartir una foto, revisa lo visible y lo que puede estar oculto en el archivo. Elimina metadatos, difumina o pixela áreas sensibles y añade marca de agua cuando la propiedad importa.
 
-Empieza con [Privacidad y protección](/tools/privacy-protection), o ve directamente a [Eliminar EXIF](/remove-exif), [Difuminar imagen](/blur-image), [Pixelar imagen](/pixelate-image) y [Marca de agua](/watermark).`,
+Empieza con [Privacidad y protección](/tools/privacy-protection), o ve directamente a [Eliminar EXIF](/remove-exif), [Difuminar imagen](/blur-image), [Pixelar imagen](/pixelate-image) y [Marca de agua](/add-watermark).`,
   },
   pt: {
     category: 'Privacidade',
@@ -1066,7 +1066,7 @@ Use marca d'água quando:
 - Quer rotular com marca ou nome de usuário
 - Quer desencorajar cópia casual
 
-A ferramenta [Marca d'água](/watermark) do NanoImage permite adicionar texto ou logo antes de compartilhar.
+A ferramenta [Marca d'água](/add-watermark) do NanoImage permite adicionar texto ou logo antes de compartilhar.
 
 ## Checklist de privacidade simples antes de compartilhar
 
@@ -1116,7 +1116,7 @@ Adicione marca d'água se quiser rotular como prévia ou desencorajar cópia cas
 
 Ferramentas sugeridas:
 
-- [Marca d'água](/watermark)
+- [Marca d'água](/add-watermark)
 - [Comprimir imagem](/compress-image)
 
 ### Postar fotos de viagem pessoais
@@ -1150,7 +1150,7 @@ Pode desencorajar reuso casual e mostrar propriedade, mas não é proteção per
 
 Antes de compartilhar uma foto, verifique o visível e o que pode estar oculto no arquivo. Remova metadados, desfoque ou pixelize áreas sensíveis e adicione marca d'água quando propriedade importa.
 
-Comece com [Privacidade e proteção](/tools/privacy-protection), ou vá direto para [Remover EXIF](/remove-exif), [Desfocar imagem](/blur-image), [Pixelar imagem](/pixelate-image) e [Marca d'água](/watermark).`,
+Comece com [Privacidade e proteção](/tools/privacy-protection), ou vá direto para [Remover EXIF](/remove-exif), [Desfocar imagem](/blur-image), [Pixelar imagem](/pixelate-image) e [Marca d'água](/add-watermark).`,
   },
   ru: {
     category: 'Конфиденциальность',
@@ -1230,7 +1230,7 @@ EXIF-метаданные — информация внутри файлов и�
 - Хотите пометить брендом или именем пользователя
 - Хотите отпугнуть случайное копирование
 
-[Водяной знак](/watermark) NanoImage позволяет добавить текстовый или логотипный знак перед публикацией.
+[Водяной знак](/add-watermark) NanoImage позволяет добавить текстовый или логотипный знак перед публикацией.
 
 ## Простой чеклист конфиденциальности перед публикацией
 
@@ -1280,7 +1280,7 @@ EXIF-метаданные — информация внутри файлов и�
 
 Рекомендуемые инструменты:
 
-- [Водяной знак](/watermark)
+- [Водяной знак](/add-watermark)
 - [Сжать изображение](/compress-image)
 
 ### Личные travel-фото
@@ -1314,6 +1314,6 @@ EXIF-метаданные — информация внутри некоторы
 
 Перед публикацией проверьте видимое и скрытое в файле. Удалите метаданные, размойте или пикселизируйте чувствительные области, добавьте водяной знак, когда важно авторство.
 
-Начните с [Конфиденциальность и защита](/tools/privacy-protection) или перейдите к [Удалить EXIF](/remove-exif), [Размыть изображение](/blur-image), [Пикселизировать изображение](/pixelate-image) и [Водяной знак](/watermark).`,
+Начните с [Конфиденциальность и защита](/tools/privacy-protection) или перейдите к [Удалить EXIF](/remove-exif), [Размыть изображение](/blur-image), [Пикселизировать изображение](/pixelate-image) и [Водяной знак](/add-watermark).`,
   },
 }

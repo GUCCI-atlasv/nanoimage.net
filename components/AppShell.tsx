@@ -16,6 +16,7 @@ import {
   DocsCliPage,
 } from '@/src/App'
 import { ToolsDirectoryPage } from '@/src/components/ToolsDirectoryPage'
+import { HtmlSitemapPage } from '@/src/components/HtmlSitemapPage'
 import { tools, blogPosts } from '@/src/data'
 import { privacyPolicy, termsOfUse } from '@/src/legal'
 import { useLangPath } from '@/src/i18n'
@@ -37,6 +38,7 @@ export type AppShellProps =
   | { page: 'home' }
   | { page: 'tool'; toolSlug: string }
   | { page: 'tools-index' }
+  | { page: 'sitemap' }
   | { page: 'blog-list' }
   | { page: 'blog-post'; blogSlug: string }
   | { page: 'how-it-works' }
@@ -107,6 +109,7 @@ export default function AppShell(props: AppShellProps) {
           />
         )}
         {props.page === 'tools-index' && <ToolsDirectoryPage navigate={navigate} />}
+        {props.page === 'sitemap' && <HtmlSitemapPage navigate={navigate} />}
         {props.page === 'how-it-works' && <HowItWorksPage navigate={navigate} />}
         {props.page === 'blog-list' && <BlogPage navigate={navigate} />}
         {props.page === 'blog-post' && blogPost && (

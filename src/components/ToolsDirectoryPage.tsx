@@ -60,16 +60,40 @@ const HIGH_INTENT_LINKS: Array<{
   fallbackDesc: string
 }> = [
   {
+    slug: 'heic-to-jpg',
+    badge: 'Batch 50 · No Upload',
+    fallbackTitle: 'HEIC to JPG Converter',
+    fallbackDesc: 'Batch convert up to 50 iPhone .heic/.heif photos to JPG or PNG locally while stripping GPS metadata.',
+  },
+  {
+    slug: 'background-remover',
+    badge: 'On-Device AI',
+    fallbackTitle: 'AI Background Remover',
+    fallbackDesc: 'Remove portrait and product backgrounds locally via WebGPU/WASM RMBG-1.4.',
+  },
+  {
+    slug: 'avif-to-png',
+    badge: 'Lossless Alpha',
+    fallbackTitle: 'AVIF to PNG Converter',
+    fallbackDesc: 'Convert Chrome/web AVIF files to lossless transparent PNG for Figma, Photoshop, and Office.',
+  },
+  {
+    slug: 'watermark-remover',
+    badge: 'Brush + Box',
+    fallbackTitle: 'Free Watermark & Stamp Remover',
+    fallbackDesc: 'Erase camera timestamps, corner logos, and proof marks locally with brush or rectangle selection.',
+  },
+  {
+    slug: 'compress-gif-for-discord',
+    badge: 'Discord 8MB / 25MB',
+    fallbackTitle: 'Compress GIF for Discord',
+    fallbackDesc: 'Shrink animated GIFs under Discord 8MB free, 25MB Nitro Basic, or 256KB emoji caps locally.',
+  },
+  {
     slug: 'compress-image-to-100kb',
     badge: '100KB Cap',
     fallbackTitle: 'Compress Image to 100KB',
     fallbackDesc: 'Auto-fit government portals, exam forms, and job application photo limits.',
-  },
-  {
-    slug: 'compress-gif-for-discord',
-    badge: 'Discord ~8MB',
-    fallbackTitle: 'Compress GIF for Discord',
-    fallbackDesc: 'Shrink animated GIFs under Discord non-Nitro upload limits without dropping key frames.',
   },
   {
     slug: 'passport-photo',
@@ -79,15 +103,9 @@ const HIGH_INTENT_LINKS: Array<{
   },
   {
     slug: 'png-to-webp',
-    badge: 'Lossless Alpha',
+    badge: 'Web Speed',
     fallbackTitle: 'PNG to WebP Converter',
     fallbackDesc: 'Preserve transparency while cutting web asset file sizes by 60–80%.',
-  },
-  {
-    slug: 'background-remover',
-    badge: 'On-Device AI',
-    fallbackTitle: 'AI Background Remover',
-    fallbackDesc: 'Remove portrait and product backgrounds locally via WebGPU/WASM RMBG-1.4.',
   },
   {
     slug: 'remove-exif',

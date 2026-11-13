@@ -271,6 +271,26 @@ export const toolFaqs: Record<string, FaqItem[]> = {
     { q: 'Can I trim the audio?', a: 'Yes. Select a start and end time to export only part of the audio.' },
     { q: 'Which MP3 quality should I choose?', a: '128 kbps for smaller files, 192 kbps for most uses, and 320 kbps for higher quality.' },
   ],
+  'heic-to-jpg': [
+    { q: 'How do I convert iPhone HEIC photos to JPG without uploading them?', a: 'Drop up to 50 .heic or .heif files into NanoImage. Conversion runs 100% locally in your browser using native WebKit or WebAssembly libheif — your private iPhone photos never touch a server.' },
+    { q: 'Does converting HEIC to JPG strip hidden GPS location data?', a: 'Yes. Re-encoding HEIC pixels to JPG or PNG in the browser automatically strips embedded GPS coordinates, Apple Live Photo metadata, and device serial tags.' },
+    { q: 'Can I batch convert multiple HEIC files on Windows 11 or Mac?', a: 'Yes. Select up to 50 HEIC photos at once, choose JPG quality (default 90%) or lossless PNG, and download all converted files in a single ZIP archive — no HEIF Image Extensions payment needed on Windows.' },
+    { q: 'Should I convert HEIC to JPG or PNG?', a: 'Choose JPG for 80% smaller photo files accepted by every portal, email client, and Windows PC. Choose PNG only when you need lossless uncompressed pixels.' },
+    { q: 'Is there any file count limit or watermark?', a: 'None. Process batches of up to 50 files per pass as many times as you like with zero watermarks and no account.' },
+  ],
+  'avif-to-png': [
+    { q: 'Why did Chrome save my image as AVIF, and how do I convert it to PNG?', a: 'Modern websites serve AVIF for smaller bandwidth, so right-clicking Save Image As saves an .avif file that older Photoshop, Office, or print tools cannot open. Drop the AVIF here to convert it into a universal lossless PNG locally.' },
+    { q: 'Does AVIF to PNG preserve transparent backgrounds?', a: 'Yes! PNG mode preserves the full 8-bit RGBA alpha channel with zero compression artifacts — previewed live on a checkerboard backdrop before you download.' },
+    { q: 'Can I batch convert multiple AVIF files at once?', a: 'Yes. Drop up to 30 AVIF files simultaneously and export individual PNGs or download everything in one ZIP file.' },
+    { q: 'Are my AVIF design assets uploaded to a cloud server?', a: 'Never. Decoding happens inside your browser tab via createImageBitmap and Canvas — NDA mockups and private graphics stay strictly on your computer.' },
+  ],
+  'watermark-remover': [
+    { q: 'Is this online watermark and date-stamp remover really free?', a: 'Yes. NanoImage Watermark Remover is 100% free with no credits, no signup, and no output watermark.' },
+    { q: 'How do I erase a corner logo or camera timestamp cleanly?', a: 'Switch to the "▭ Corner Box" selection tool, drag a tight rectangle around the date stamp or mark, and click Remove Watermark. For angled text, use the adjustable Brush.' },
+    { q: 'Does NanoImage upload my photos to an AI server?', a: 'No. Edge-diffusion pixel reconstruction runs completely in your browser memory — verify zero upload requests in DevTools → Network.' },
+    { q: 'Can I touch up an area more than once?', a: 'Yes. Click "Touch up more" on the result screen to feed the cleaned image back into the editor for a second precision pass.' },
+    { q: 'What photos am I allowed to remove watermarks from?', a: 'Only remove watermarks, camera timestamps, or proof overlays from photos that you own or have explicit permission to edit.' },
+  ],
 }
 
 export type BlogPost = {
@@ -717,6 +737,40 @@ export const tools: Tool[] = [
     tips: ["Output is uncompressed 24-bit BMP, so files are larger than the JPG.", "Batch up to 20 files and download as files or a ZIP.", "Need smaller files? Use JPG to WebP or Compress Image instead."],
   },
   {
+    slug: 'heic-to-jpg',
+    name: 'HEIC to JPG Converter — Free Batch iPhone Photo Converter',
+    category: 'convert-formats',
+    description: 'Batch convert iPhone HEIC/HEIF photos to JPG or PNG locally with GPS stripped.',
+    keywords: ['heic to jpg', 'convert heic to jpg', 'heic to jpeg', 'heic to png', 'batch heic converter', 'iphone photo to jpg', 'open heic on windows'],
+    mvp: true,
+    badge: 'HOT',
+    title: 'HEIC to JPG Converter Free — Batch & No Upload',
+    subtitle:
+      'Convert up to 50 iPhone .HEIC / .HEIF photos to universal JPG or lossless PNG right in your browser. Automatically strips hidden GPS & EXIF metadata — 100% private, zero server uploads.',
+    tips: [
+      'Drop up to 50 iPhone HEIC photos at once and export a single ZIP.',
+      'JPG at 90% quality gives crisp photos accepted by Windows, forms, and email.',
+      'Hidden home GPS coordinates are automatically removed during conversion.',
+    ],
+  },
+  {
+    slug: 'avif-to-png',
+    name: 'AVIF to PNG Converter — Lossless Transparency, No Upload',
+    category: 'convert-formats',
+    description: 'Convert AVIF images to lossless transparent PNG or JPG in your browser.',
+    keywords: ['avif to png', 'convert avif to png', 'avif converter', 'avif to jpg', 'transparent avif to png', 'open avif in photoshop'],
+    mvp: true,
+    badge: 'NEW',
+    title: 'AVIF to PNG Converter — Lossless Transparency, No Upload',
+    subtitle:
+      'Turn Chrome and web-saved .AVIF files into lossless PNGs with full alpha transparency preserved. Batch up to 30 images locally for Photoshop, Figma, and Office — free, no signup, no upload.',
+    tips: [
+      'PNG mode preserves 100% of transparent pixels with zero generation loss.',
+      'Batch up to 30 AVIF files and grab them all in one ZIP archive.',
+      'Switch to JPG output when you want smaller non-transparent photos.',
+    ],
+  },
+  {
     slug: 'image-to-pdf',
     name: 'Image to PDF',
     category: 'convert-formats',
@@ -980,6 +1034,23 @@ export const tools: Tool[] = [
     subtitle:
       'Paint over people, objects, or watermarks and let smart edge-fill restore the background — on-device, no upload, no signup.',
     tips: ['Use a smaller brush for precise edges.', 'Run several passes for large objects — erase a bit at a time.'],
+  },
+  {
+    slug: 'watermark-remover',
+    name: 'Free Watermark & Date Stamp Remover',
+    category: 'ai-tools',
+    description: 'Clean up camera timestamps, corner logos, and proof marks locally with brush or box selection.',
+    keywords: ['watermark remover free', 'remove watermark from photo', 'remove date stamp from photo', 'erase logo from image', 'private watermark cleanup'],
+    mvp: true,
+    badge: 'AI',
+    title: 'Free Watermark Remover Online — Private Brush & Stamp Cleanup',
+    subtitle:
+      'Erase camera timestamps, corner proof marks, and unwanted text overlays from your own photos 100% locally in your browser. Brush + Corner Box modes — free, no upload, no signup.',
+    tips: [
+      'Use Corner Box mode to select camera date stamps or corner marks in one drag.',
+      'Press [ and ] keys to adjust brush size for fine text strokes.',
+      'Only remove marks from photos you own or have permission to edit.',
+    ],
   },
   {
     slug: 'photo-restore',

@@ -577,7 +577,7 @@ Use a watermark when:
 - You want to label images with a brand or username
 - You want to discourage casual copying
 
-NanoImage's [Watermark](/watermark) tool lets you add a text or logo watermark before sharing.
+NanoImage's [Watermark](/add-watermark) tool lets you add a text or logo watermark before sharing.
 
 
 ## A simple privacy checklist before sharing photos
@@ -628,7 +628,7 @@ Add a watermark if you want to label the image as a preview or discourage casual
 
 Suggested tools:
 
-- [Watermark](/watermark)
+- [Watermark](/add-watermark)
 - [Compress Image](/compress-image)
 
 ### Posting personal travel photos
@@ -662,7 +662,7 @@ A watermark can discourage casual reuse and show ownership, but it is not a perf
 
 Before you share a photo, check both what is visible and what may be hidden in the file. Remove metadata, blur or pixelate sensitive areas, and add a watermark when ownership matters.
 
-Start with [Privacy & Protection](/tools/privacy-protection), or go directly to [Remove EXIF](/remove-exif), [Blur Image](/blur-image), [Pixelate Image](/pixelate-image), and [Watermark](/watermark).`,
+Start with [Privacy & Protection](/tools/privacy-protection), or go directly to [Remove EXIF](/remove-exif), [Blur Image](/blur-image), [Pixelate Image](/pixelate-image), and [Watermark](/add-watermark).`,
   },
   {
     slug: 'compress-gif-for-discord-under-8mb',

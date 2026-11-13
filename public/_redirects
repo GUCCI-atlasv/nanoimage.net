@@ -59,6 +59,20 @@
 /free-html-to-image/  /convert-image  301
 /terms-of-service  /terms-of-use  301
 /terms-of-service/  /terms-of-use  301
+/bg-remover  /background-remover  301
+/bg-remover/  /background-remover  301
+/remove-bg  /background-remover  301
+/remove-bg/  /background-remover  301
+/discord-gif-compressor  /compress-gif-for-discord  301
+/discord-gif-compressor/  /compress-gif-for-discord  301
+/image-upscaler  /upscale-image  301
+/image-upscaler/  /upscale-image  301
+/heic-converter  /heic-to-jpg  301
+/heic-converter/  /heic-to-jpg  301
+/avif-converter  /avif-to-png  301
+/avif-converter/  /avif-to-png  301
+/remove-watermark  /watermark-remover  301
+/remove-watermark/  /watermark-remover  301
 
 # ── PREPARED (2026-07 整合优化 PRD Phase 1): 站点瘦身 301 ──
 # 状态: 观察期 (deprecated 页已 noindex + 移出导航/sitemap, 自部署日起观察 2 周)
@@ -740,6 +754,11 @@
 /:lang/html-to-png  /:lang/convert-image  301
 /:lang/free-html-to-image  /:lang/convert-image  301
 /:lang/terms-of-service  /:lang/terms-of-use  301
+/:lang/bg-remover  /:lang/background-remover  301
+/:lang/remove-bg  /:lang/background-remover  301
+/:lang/discord-gif-compressor  /:lang/compress-gif-for-discord  301
+/:lang/image-upscaler  /:lang/upscale-image  301
+/:lang/remove-watermark  /:lang/watermark-remover  301
 
 # ── Dynamic: per-language legacy blog slugs ──
 /:lang/blog/compress-images-for-email  /:lang/blog/how-to-compress-images-without-losing-quality  301

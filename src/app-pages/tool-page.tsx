@@ -21,8 +21,10 @@ const VideoToMp3Page = dynamic(() => import('@/src/app-pages/video-tools').then(
 // runtime (transformers.js / MediaPipe) never ships with non-AI pages.
 const BackgroundRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.BackgroundRemoverPage })))
 const ObjectRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.ObjectRemoverPage })))
+const WatermarkRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.WatermarkRemoverPage })))
 const PhotoRestorePage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.PhotoRestorePage })))
 const SmartCropPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.SmartCropPage })))
+const BatchFormatConverterTool = dynamic(() => import('@/src/app-pages/format-converters/FormatConverterTools').then((m) => ({ default: m.BatchFormatConverterTool })))
 
 // Static tools synced from production (vanilla scripts under /public/assets) — lazy-loaded React shells.
 const GifCompressorTool = dynamic(() => import('@/src/app-pages/static-tools/GifCompressorTool').then((m) => ({ default: m.GifCompressorTool })))
@@ -586,7 +588,9 @@ const PASSPORT_BACKGROUND_OPTIONS = [
 
 const VIDEO_TOOL_SLUGS = new Set(['video-to-gif', 'video-to-mp3'])
 
-const AI_TOOL_SLUGS = new Set(['background-remover', 'object-remover', 'photo-restore', 'smart-crop'])
+const AI_TOOL_SLUGS = new Set(['background-remover', 'object-remover', 'watermark-remover', 'photo-restore', 'smart-crop'])
+
+const FORMAT_CONVERTER_SLUGS = new Set(['heic-to-jpg', 'avif-to-png'])
 
 function getToolBreadcrumbLabel(
   toolsData: Record<string, { name: string; breadcrumbName?: string }> | undefined,
@@ -636,12 +640,50 @@ export function ToolPage({
       </section>
     )
   }
+  if (FORMAT_CONVERTER_SLUGS.has(tool.slug)) {
+    return (
+      <section className="tool-page static-tool-page">
+        <BatchFormatConverterTool
+          tool={tool}
+          mode={tool.slug === 'heic-to-jpg' ? 'heic' : 'avif'}
+          breadcrumbLabel={breadcrumbLabel}
+          navigate={navigate}
+          pendingUpload={pendingUpload}
+          onPendingUploadConsumed={onPendingUploadConsumed}
+        />
+        <ToolSeoContent slug={tool.slug} />
+        <ToolFaqSection slug={tool.slug} />
+      </section>
+    )
+  }
   if (AI_TOOL_SLUGS.has(tool.slug)) {
     return (
       <section className="tool-page ai-tool-page">
         {tool.slug === 'background-remover' && <BackgroundRemoverPage tool={tool} navigate={navigate} />}
-        {tool.slug === 'object-remover' && <ObjectRemoverPage tool={tool} navigate={navigate} />}
-        {tool.slug === 'photo-restore' && <PhotoRestorePage tool={tool} navigate={navigate} />}
+        {tool.slug === 'object-remover' && (
+          <ObjectRemoverPage
+            tool={tool}
+            navigate={navigate}
+            pendingUpload={pendingUpload}
+            onPendingUploadConsumed={onPendingUploadConsumed}
+          />
+        )}
+        {tool.slug === 'watermark-remover' && (
+          <WatermarkRemoverPage
+            tool={tool}
+            navigate={navigate}
+            pendingUpload={pendingUpload}
+            onPendingUploadConsumed={onPendingUploadConsumed}
+          />
+        )}
+        {tool.slug === 'photo-restore' && (
+          <PhotoRestorePage
+            tool={tool}
+            navigate={navigate}
+            pendingUpload={pendingUpload}
+            onPendingUploadConsumed={onPendingUploadConsumed}
+          />
+        )}
         {tool.slug === 'smart-crop' && <SmartCropPage tool={tool} navigate={navigate} />}
         <ToolSeoContent slug={tool.slug} />
         <ToolFaqSection slug={tool.slug} />

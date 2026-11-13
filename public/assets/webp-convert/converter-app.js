@@ -252,6 +252,9 @@
         prev.hidden = false;
         $('#wc-after-size').textContent = fmt(single.size);
         $('#wc-before-size').textContent = fmt(single.orig);
+        window.dispatchEvent(new CustomEvent('nanoimage:webp-converted', {
+          detail: { results: state.results },
+        }));
       }
     } catch (e) {
       setStatus(e && e.message ? e.message : 'Conversion failed', true);

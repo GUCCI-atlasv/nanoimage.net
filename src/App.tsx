@@ -1539,6 +1539,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
           <h3>{lang === 'zh-CN' ? 'AI、证件照与隐私' : 'AI, ID & Privacy'}</h3>
           <ul>
             <li><a href={lp('/background-remover')}>{labelFor('background-remover', 'AI Background Remover')}</a></li>
+            <li><a href={lp('/watermark-remover')}>{labelFor('watermark-remover', 'Watermark Remover')}</a></li>
             <li><a href={lp('/object-remover')}>{labelFor('object-remover', 'Object Remover')}</a></li>
             <li><a href={lp('/photo-restore')}>{labelFor('photo-restore', 'Photo Restore')}</a></li>
             <li><a href={lp('/passport-photo')}>{labelFor('passport-photo', 'Passport Photo Maker')}</a></li>
@@ -1551,6 +1552,8 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         <div className="site-footer-col">
           <h3>{lang === 'zh-CN' ? '格式、动图与创作' : 'Convert, GIF & Create'}</h3>
           <ul>
+            <li><a href={lp('/heic-to-jpg')}>{labelFor('heic-to-jpg', 'HEIC to JPG')}</a></li>
+            <li><a href={lp('/avif-to-png')}>{labelFor('avif-to-png', 'AVIF to PNG')}</a></li>
             <li><a href={lp('/png-to-webp')}>{labelFor('png-to-webp', 'PNG to WebP')}</a></li>
             <li><a href={lp('/jpg-to-webp')}>{labelFor('jpg-to-webp', 'JPG to WebP')}</a></li>
             <li><a href={lp('/convert-to-webp')}>{labelFor('convert-to-webp', 'Convert to WebP')}</a></li>
@@ -1566,6 +1569,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
           <h3>{lang === 'zh-CN' ? '工具导航与资源' : 'Directory & Resources'}</h3>
           <ul>
             <li><a href={lp('/tools')}><strong>{lang === 'zh-CN' ? '全部工具目录 (/tools)' : 'All Tools Directory (/tools)'}</strong></a></li>
+            <li><a href={lp('/sitemap')}>{lang === 'zh-CN' ? '全站 HTML 网站地图 (/sitemap)' : 'HTML Sitemap (/sitemap)'}</a></li>
             <li><a href={lp('/tools/optimize-images')}>{lang === 'zh-CN' ? '图片压缩优化分类' : 'Optimize Images Hub'}</a></li>
             <li><a href={lp('/tools/edit-images')}>{lang === 'zh-CN' ? '图片裁剪编辑分类' : 'Edit Images Hub'}</a></li>
             <li><a href={lp('/tools/ai-tools')}>{lang === 'zh-CN' ? '端侧 AI 工具分类' : 'On-Device AI Hub'}</a></li>

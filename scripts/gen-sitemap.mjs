@@ -9,9 +9,12 @@
  *   3. Have `<meta name="robots">` WITHOUT `noindex` (zero GSC noindex warnings)
  *   4. Have a self-referencing `<link rel="canonical">`
  *
- * Writes the verified sitemap to both `public/sitemap.xml` and `out/sitemap.xml`.
+ * Emits authentic `<lastmod>` dates derived from git commit history (falling back
+ * to the build date for newly created/modified files) and writes to both
+ * `public/sitemap.xml` and `out/sitemap.xml`.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { execSync } from 'node:child_process'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,8 +25,14 @@ const ALL_LANG_PREFIXES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 
 const OUT_DIR = join(ROOT, 'out')
 const PUBLIC_SM = join(ROOT, 'public', 'sitemap.xml')
 const OUT_SM = join(OUT_DIR, 'sitemap.xml')
+const TODAY = new Date().toISOString().slice(0, 10)
 
 const HIGH_INTENT_SLUGS = new Set([
+  'heic-to-jpg',
+  'avif-to-png',
+  'watermark-remover',
+  'background-remover',
+  'upscale-image',
   'compress-image',
   'compress-image-to-100kb',
   'compress-gif-for-discord',
@@ -33,9 +42,76 @@ const HIGH_INTENT_SLUGS = new Set([
   'jpg-to-webp',
   'convert-to-webp',
   'batch-compress',
-  'background-remover',
   'remove-exif',
 ])
+
+function buildGitLastmodCache() {
+  const map = new Map()
+  const lookupPaths = [
+    'src/data.ts',
+    'src/blog-posts/deliverables.ts',
+    'src/components/ToolsDirectoryPage.tsx',
+    'src/components/HtmlSitemapPage.tsx',
+    'src/components/CategoryHubPage.tsx',
+    'src/app-pages/tool-page.tsx',
+    'src/app-pages/ai-tools.tsx',
+    'src/app-pages/format-converters/FormatConverterTools.tsx',
+    'src/app-pages/static-tools/content.ts',
+    'app/(en)/cli/page.tsx',
+    'app/(en)/docs/cli/page.tsx',
+    'src/legal.ts',
+  ]
+
+  let dirtySet = new Set()
+  try {
+    const statusOut = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' })
+    for (const line of statusOut.split('\n')) {
+      if (line.trim()) dirtySet.add(line.slice(3).trim())
+    }
+  } catch {
+    // ignore if git unavailable
+  }
+
+  for (const relPath of lookupPaths) {
+    if (dirtySet.has(relPath)) {
+      map.set(relPath, TODAY)
+      continue
+    }
+    try {
+      const iso = execSync(`git log -1 --format=%cs -- "${relPath}"`, {
+        cwd: ROOT,
+        encoding: 'utf8',
+      }).trim()
+      map.set(relPath, iso || TODAY)
+    } catch {
+      map.set(relPath, TODAY)
+    }
+  }
+  return map
+}
+
+function resolveLastmod(cleanPath, gitDates) {
+  if (cleanPath === '/tools') return gitDates.get('src/components/ToolsDirectoryPage.tsx') || TODAY
+  if (cleanPath === '/sitemap') return gitDates.get('src/components/HtmlSitemapPage.tsx') || TODAY
+  if (cleanPath === '/cli') return gitDates.get('app/(en)/cli/page.tsx') || TODAY
+  if (cleanPath === '/docs/cli') return gitDates.get('app/(en)/docs/cli/page.tsx') || TODAY
+  if (cleanPath === '/privacy-policy' || cleanPath === '/terms-of-use') {
+    return gitDates.get('src/legal.ts') || '2026-10-08'
+  }
+  if (cleanPath.startsWith('/tools/')) return gitDates.get('src/components/CategoryHubPage.tsx') || TODAY
+  if (cleanPath.startsWith('/blog/')) return gitDates.get('src/blog-posts/deliverables.ts') || TODAY
+  const slug = cleanPath.slice(1)
+  if (slug === 'heic-to-jpg' || slug === 'avif-to-png') {
+    return gitDates.get('src/app-pages/format-converters/FormatConverterTools.tsx') || TODAY
+  }
+  if (slug === 'watermark-remover' || slug === 'background-remover' || slug === 'object-remover' || slug === 'photo-restore') {
+    return gitDates.get('src/app-pages/ai-tools.tsx') || TODAY
+  }
+  if (slug === 'gif-compressor' || slug === 'compress-gif-for-discord' || slug === 'png-to-webp' || slug === 'jpg-to-webp' || slug === 'jpg-to-bmp') {
+    return gitDates.get('src/app-pages/static-tools/content.ts') || TODAY
+  }
+  return gitDates.get('src/app-pages/tool-page.tsx') || gitDates.get('src/data.ts') || TODAY
+}
 
 function walkHtml(dir, acc = []) {
   for (const name of readdirSync(dir)) {
@@ -72,7 +148,9 @@ function stripAllowedLang(route) {
 function classifyRoute(cleanPath) {
   if (cleanPath === '/') return { group: 0, changefreq: 'weekly', priority: '1.0' }
   if (cleanPath === '/tools') return { group: 1, changefreq: 'weekly', priority: '0.9' }
-  if (cleanPath === '/how-it-works' || cleanPath === '/blog') return { group: 1, changefreq: 'weekly', priority: '0.8' }
+  if (cleanPath === '/sitemap' || cleanPath === '/how-it-works' || cleanPath === '/blog') {
+    return { group: 1, changefreq: 'weekly', priority: '0.8' }
+  }
   if (cleanPath === '/cli' || cleanPath === '/docs/cli') return { group: 1, changefreq: 'monthly', priority: '0.7' }
   if (cleanPath === '/privacy-policy' || cleanPath === '/terms-of-use') return { group: 4, changefreq: 'yearly', priority: '0.3' }
   if (cleanPath.startsWith('/tools/')) return { group: 2, changefreq: 'monthly', priority: '0.6' }
@@ -84,6 +162,7 @@ function classifyRoute(cleanPath) {
 
 function generateFromOut() {
   const htmlFiles = walkHtml(OUT_DIR)
+  const gitDates = buildGitLastmodCache()
   const entries = []
 
   for (const file of htmlFiles) {
@@ -111,11 +190,13 @@ function generateFromOut() {
     if (!canonical || (canonical !== expectedHref && canonical !== expectedNoSlash)) continue
 
     const meta = classifyRoute(parsed.cleanPath)
+    const lastmod = resolveLastmod(parsed.cleanPath, gitDates)
     entries.push({
       href: expectedHref,
       route,
       cleanPath: parsed.cleanPath,
       langOrder: parsed.lang ? ['zh', 'ko', 'ru'].indexOf(parsed.lang) + 1 : 0,
+      lastmod,
       ...meta,
     })
   }
@@ -134,6 +215,7 @@ function generateFromOut() {
   for (const item of entries) {
     lines.push(`  <url>
     <loc>${item.href}</loc>
+    <lastmod>${item.lastmod}</lastmod>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
   </url>`)
@@ -142,7 +224,7 @@ function generateFromOut() {
   const xml = lines.join('\n')
   writeFileSync(PUBLIC_SM, xml)
   writeFileSync(OUT_SM, xml)
-  console.log(`[gen-sitemap] verified & wrote ${entries.length} indexable 200 URLs to public/sitemap.xml and out/sitemap.xml`)
+  console.log(`[gen-sitemap] verified & wrote ${entries.length} indexable 200 URLs (with <lastmod>) to public/sitemap.xml and out/sitemap.xml`)
 }
 
 if (existsSync(OUT_DIR)) {

@@ -1,96 +1,262 @@
 'use client'
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { useI18n, type LangCode } from '@/src/i18n'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { DropZone } from '../components/DropZone'
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider'
 import {
-  createMaskCanvas, strokeMask, strokeMaskLine, clearMask, inpaintMasked
+  createMaskCanvas,
+  strokeMask,
+  strokeMaskLine,
+  clearMask,
+  rectMask,
+  inpaintMasked,
 } from '../lib/objectRemover'
 
 type Phase = 'idle' | 'painting' | 'processing' | 'done' | 'error'
-type BrushMode = 'paint' | 'erase'
+type BrushMode = 'paint' | 'box' | 'erase'
+type PendingUpload = { id: number; files: File[] }
 
-const BRUSH_SIZES = [8, 18, 32, 50]
+const BRUSH_SIZES = [8, 18, 32, 50] as const
 
-export function ObjectRemoverTool() {
+const COPY: Record<
+  'en' | 'zh' | 'ko' | 'ru',
+  {
+    brush: string
+    box: string
+    erase: string
+    undo: string
+    clear: string
+    hintObject: string
+    hintWatermark: string
+    runObject: string
+    runWatermark: string
+    newImg: string
+    keepEdit: string
+    download: string
+    filling: string
+    localSub: string
+    rightsNote: string
+  }
+> = {
+  en: {
+    brush: '🖌 Brush',
+    box: '▭ Corner Box',
+    erase: '◻ Erase Mask',
+    undo: '↩ Undo',
+    clear: '🗑 Clear',
+    hintObject: 'Paint or drag a box over the object you want to erase (red = selected area · [ / ] adjusts brush)',
+    hintWatermark: 'Paint over text/logos or use Corner Box to select camera date stamps (red = selected area)',
+    runObject: '🪄 Remove Object',
+    runWatermark: '🪄 Remove Watermark',
+    newImg: '↩ New image',
+    keepEdit: '✏ Touch up more',
+    download: '⬇ Download Clean PNG',
+    filling: 'Reconstructing background pixels…',
+    localSub: '100% on-device in your browser — nothing is uploaded',
+    rightsNote: 'Note: Please only remove watermarks, timestamps, or proof marks from photos you own or are authorized to edit.',
+  },
+  zh: {
+    brush: '🖌 自由涂抹',
+    box: '▭ 矩形框选（去角落水印/日期）',
+    erase: '◻ 橡皮擦选区',
+    undo: '↩ 撤销',
+    clear: '🗑 清空选区',
+    hintObject: '涂抹或框选需要擦除的路人/杂物（红色为选中区域 · 按 [ / ] 键快捷缩放画笔）',
+    hintWatermark: '涂抹文字水印，或切换「矩形框选」一秒框住角落 Logo / 相机日期戳（红色为待清除区域）',
+    runObject: '🪄 立即消除物体',
+    runWatermark: '🪄 立即去除水印',
+    newImg: '↩ 更换图片',
+    keepEdit: '✏ 继续局部精修',
+    download: '⬇ 下载无水印 PNG',
+    filling: '正在本地智能重建背景纹理…',
+    localSub: '100% 在浏览器本机内存完成 —— 零服务器上传',
+    rightsNote: '合规提示：请仅对您拥有版权或已获授权的照片（如自有相机日期戳、样片预览字样）使用去水印功能。',
+  },
+  ko: {
+    brush: '🖌 브러시 칠하기',
+    box: '▭ 사각형 선택 (로고·날짜)',
+    erase: '◻ 마스크 지우개',
+    undo: '↩ 실행 취소',
+    clear: '🗑 초기화',
+    hintObject: '지우고 싶은 개체나 인물을 칠하거나 사각형으로 선택하세요 (빨간색 = 선택 영역)',
+    hintWatermark: '워터마크 텍스트나 날짜 스탬프를 브러시 또는 사각형 박스로 지정하세요 (빨간색 = 제거 영역)',
+    runObject: '🪄 개체 지우기',
+    runWatermark: '🪄 워터마크 제거',
+    newImg: '↩ 새 이미지',
+    keepEdit: '✏ 추가 다듬기',
+    download: '⬇ PNG 다운로드',
+    filling: '배경 픽셀 자연스럽게 복원 중…',
+    localSub: '기기 브라우저에서 100% 로컬 처리 — 서버 업로드 없음',
+    rightsNote: '안내: 본인이 소유하거나 편집 권한이 있는 사진의 날짜 스탬프·워터마크 정리 용도로만 사용해 주세요.',
+  },
+  ru: {
+    brush: '🖌 Кисть',
+    box: '▭ Рамка (штамп даты / угол)',
+    erase: '◻ Ластик маски',
+    undo: '↩ Отменить',
+    clear: '🗑 Очистить',
+    hintObject: 'Закрасьте кистью или выделите рамкой лишний объект (красный = область удаления)',
+    hintWatermark: 'Закрасьте водяной знак кистью или выделите угловой штамп даты рамкой (красный = область очистки)',
+    runObject: '🪄 Удалить объект',
+    runWatermark: '🪄 Удалить водяной знак',
+    newImg: '↩ Новое фото',
+    keepEdit: '✏ Доработать ещё',
+    download: '⬇ Скачать чистый PNG',
+    filling: 'Локальное восстановление фона…',
+    localSub: '100% локально в браузере — файл не загружается на сервер',
+    rightsNote: 'Примечание: удаляйте штампы даты и водяные знаки только с собственных или разрешённых для редактирования изображений.',
+  },
+}
+
+function resolveLang(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
+  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
+  if (lang === 'ko') return 'ko'
+  if (lang === 'ru') return 'ru'
+  return 'en'
+}
+
+export function ObjectRemoverTool({
+  variant = 'object',
+  toolSlug,
+  navigate,
+  pendingUpload,
+  onPendingUploadConsumed,
+}: {
+  variant?: 'object' | 'watermark'
+  toolSlug?: string
+  navigate?: (to: string) => void
+  pendingUpload?: PendingUpload | null
+  onPendingUploadConsumed?: () => void
+} = {}) {
+  const { lang } = useI18n()
+  const ui = COPY[resolveLang(lang)]
+  const activeSlug = toolSlug ?? (variant === 'watermark' ? 'watermark-remover' : 'object-remover')
+
   const [phase, setPhase] = useState<Phase>('idle')
   const [error, setError] = useState('')
   const [pct, setPct] = useState(0)
   const [brushMode, setBrushMode] = useState<BrushMode>('paint')
   const [brushSize, setBrushSize] = useState(18)
 
-  const srcCanvasRef = useRef<HTMLCanvasElement | null>(null)   // source image
-  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null)  // offscreen mask
-  const displayRef = useRef<HTMLCanvasElement>(null)            // composite display
+  const srcCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const maskCanvasRef = useRef<HTMLCanvasElement | null>(null)
+  const displayRef = useRef<HTMLCanvasElement>(null)
   const [beforeCanvas, setBeforeCanvas] = useState<HTMLCanvasElement | null>(null)
   const [afterCanvas, setAfterCanvas] = useState<HTMLCanvasElement | null>(null)
-  const historyRef = useRef<ImageData[]>([])                    // undo stack
+  const [imgDims, setImgDims] = useState<{ w: number; h: number }>({ w: 1, h: 1 })
+  const [fileBaseName, setFileBaseName] = useState('image')
+  const historyRef = useRef<ImageData[]>([])
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
+  const boxStartRef = useRef<{ x: number; y: number } | null>(null)
+  const boxCurrentRef = useRef<{ x: number; y: number } | null>(null)
   const paintingRef = useRef(false)
 
-  // ── Image load ──────────────────────────────────────────────────────────────
-  const loadImage = useCallback(async (file: File) => {
-    const bitmap = await createImageBitmap(file)
-    const W = bitmap.width; const H = bitmap.height
-
-    const src = document.createElement('canvas')
-    src.width = W; src.height = H
-    src.getContext('2d')!.drawImage(bitmap, 0, 0)
-    srcCanvasRef.current = src
-
-    const mask = createMaskCanvas(W, H)
-    maskCanvasRef.current = mask
-
-    // Clone for the "before"
-    const before = document.createElement('canvas')
-    before.width = W; before.height = H
-    before.getContext('2d')!.drawImage(src, 0, 0)
-    setBeforeCanvas(before)
-
-    historyRef.current = []
-    setPhase('painting')
-    renderComposite()
-  }, [])
-
-  // ── Composite render ────────────────────────────────────────────────────────
-  function renderComposite() {
+  const renderComposite = useCallback(() => {
     const display = displayRef.current
     const src = srcCanvasRef.current
     const mask = maskCanvasRef.current
     if (!display || !src || !mask) return
 
-    display.width = src.width; display.height = src.height
+    display.width = src.width
+    display.height = src.height
     const ctx = display.getContext('2d')!
-
-    // 1. Draw source image
     ctx.drawImage(src, 0, 0)
 
-    // 2. Build a red overlay canvas from the mask alpha channel.
-    //    We must NOT use putImageData directly on the display canvas — it
-    //    replaces raw pixel values (including alpha) and would wipe the image.
-    //    Instead, write into a temp canvas and drawImage it (alpha-composited).
     const mData = mask.getContext('2d')!.getImageData(0, 0, mask.width, mask.height)
     const overlayData = new ImageData(mData.width, mData.height)
     for (let i = 0; i < mData.data.length; i += 4) {
       if (mData.data[i + 3] >= 64) {
-        overlayData.data[i]     = 220   // R
-        overlayData.data[i + 1] = 40    // G
-        overlayData.data[i + 2] = 40    // B
-        overlayData.data[i + 3] = 140   // A (semi-transparent)
+        overlayData.data[i] = 220
+        overlayData.data[i + 1] = 40
+        overlayData.data[i + 2] = 40
+        overlayData.data[i + 3] = 140
       }
-      // else: leave as 0,0,0,0 (fully transparent — won't affect image below)
     }
     const tmp = document.createElement('canvas')
-    tmp.width = mData.width; tmp.height = mData.height
+    tmp.width = mData.width
+    tmp.height = mData.height
     tmp.getContext('2d')!.putImageData(overlayData, 0, 0)
-    ctx.drawImage(tmp, 0, 0) // alpha-composited onto source
-  }
+    ctx.drawImage(tmp, 0, 0)
 
-  // Re-render when phase is 'painting'
+    // Live preview rectangle when dragging in Corner Box mode
+    if (boxStartRef.current && boxCurrentRef.current) {
+      const a = boxStartRef.current
+      const b = boxCurrentRef.current
+      const left = Math.min(a.x, b.x)
+      const top = Math.min(a.y, b.y)
+      const w = Math.abs(b.x - a.x)
+      const h = Math.abs(b.y - a.y)
+      ctx.save()
+      ctx.fillStyle = 'rgba(220, 40, 40, 0.35)'
+      ctx.strokeStyle = 'rgba(220, 40, 40, 0.95)'
+      ctx.lineWidth = Math.max(2, Math.round(src.width / 350))
+      ctx.setLineDash([8, 5])
+      ctx.fillRect(left, top, w, h)
+      ctx.strokeRect(left, top, w, h)
+      ctx.restore()
+    }
+  }, [])
+
+  const loadImage = useCallback(
+    async (file: File) => {
+      const bitmap = await createImageBitmap(file)
+      const W = bitmap.width
+      const H = bitmap.height
+
+      const src = document.createElement('canvas')
+      src.width = W
+      src.height = H
+      src.getContext('2d')!.drawImage(bitmap, 0, 0)
+      srcCanvasRef.current = src
+
+      const mask = createMaskCanvas(W, H)
+      maskCanvasRef.current = mask
+
+      const before = document.createElement('canvas')
+      before.width = W
+      before.height = H
+      before.getContext('2d')!.drawImage(src, 0, 0)
+      setBeforeCanvas(before)
+      setImgDims({ w: W, h: H })
+      setFileBaseName(file.name.replace(/\.[^.]+$/, '') || 'image')
+
+      historyRef.current = []
+      setPhase('painting')
+      renderComposite()
+    },
+    [renderComposite],
+  )
+
+  useEffect(() => {
+    if (pendingUpload?.files?.[0]) {
+      const f = pendingUpload.files[0]
+      onPendingUploadConsumed?.()
+      void loadImage(f)
+    }
+  }, [pendingUpload, onPendingUploadConsumed, loadImage])
+
   useEffect(() => {
     if (phase === 'painting') renderComposite()
-  })
+  }, [phase, renderComposite])
 
-  // ── Canvas → image coords ───────────────────────────────────────────────────
+  // Keyboard shortcuts [ and ] to step brush sizes quickly
+  useEffect(() => {
+    if (phase !== 'painting') return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === '[' || e.key === ']') {
+        setBrushSize((prev) => {
+          const idx = BRUSH_SIZES.indexOf(prev as (typeof BRUSH_SIZES)[number])
+          const cur = idx === -1 ? 1 : idx
+          const next = e.key === '[' ? Math.max(0, cur - 1) : Math.min(BRUSH_SIZES.length - 1, cur + 1)
+          return BRUSH_SIZES[next]
+        })
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase])
+
   function canvasCoords(e: React.PointerEvent): { x: number; y: number } {
     const canvas = displayRef.current!
     const rect = canvas.getBoundingClientRect()
@@ -99,17 +265,21 @@ export function ObjectRemoverTool() {
     return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY }
   }
 
-  // ── Brush events ─────────────────────────────────────────────────────────────
   function onPointerDown(e: React.PointerEvent) {
     if (phase !== 'painting') return
     paintingRef.current = true
     ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    // Save undo snapshot
     const mask = maskCanvasRef.current!
     historyRef.current.push(mask.getContext('2d')!.getImageData(0, 0, mask.width, mask.height))
     if (historyRef.current.length > 30) historyRef.current.shift()
 
     const pt = canvasCoords(e)
+    if (brushMode === 'box') {
+      boxStartRef.current = pt
+      boxCurrentRef.current = pt
+      renderComposite()
+      return
+    }
     pointerRef.current = pt
     strokeMask(mask, pt.x, pt.y, brushSize, brushMode)
     renderComposite()
@@ -118,6 +288,11 @@ export function ObjectRemoverTool() {
   function onPointerMove(e: React.PointerEvent) {
     if (!paintingRef.current || phase !== 'painting') return
     const pt = canvasCoords(e)
+    if (brushMode === 'box') {
+      boxCurrentRef.current = pt
+      renderComposite()
+      return
+    }
     const prev = pointerRef.current ?? pt
     strokeMaskLine(maskCanvasRef.current!, prev.x, prev.y, pt.x, pt.y, brushSize, brushMode)
     pointerRef.current = pt
@@ -125,8 +300,23 @@ export function ObjectRemoverTool() {
   }
 
   function onPointerUp(e: React.PointerEvent) {
+    if (!paintingRef.current) return
     paintingRef.current = false
     ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+    if (brushMode === 'box' && boxStartRef.current && boxCurrentRef.current && maskCanvasRef.current) {
+      rectMask(
+        maskCanvasRef.current,
+        boxStartRef.current.x,
+        boxStartRef.current.y,
+        boxCurrentRef.current.x,
+        boxCurrentRef.current.y,
+        'paint',
+      )
+      boxStartRef.current = null
+      boxCurrentRef.current = null
+      renderComposite()
+      return
+    }
     pointerRef.current = null
   }
 
@@ -139,13 +329,13 @@ export function ObjectRemoverTool() {
 
   function clear() {
     if (!maskCanvasRef.current) return
-    historyRef.current.push(maskCanvasRef.current.getContext('2d')!
-      .getImageData(0, 0, maskCanvasRef.current.width, maskCanvasRef.current.height))
+    historyRef.current.push(
+      maskCanvasRef.current.getContext('2d')!.getImageData(0, 0, maskCanvasRef.current.width, maskCanvasRef.current.height),
+    )
     clearMask(maskCanvasRef.current)
     renderComposite()
   }
 
-  // ── Inpaint ──────────────────────────────────────────────────────────────────
   async function runInpaint() {
     const src = srcCanvasRef.current
     const mask = maskCanvasRef.current
@@ -167,12 +357,11 @@ export function ObjectRemoverTool() {
     if (!afterCanvas) return
     const a = document.createElement('a')
     a.href = afterCanvas.toDataURL('image/png')
-    a.download = 'object-removed.png'
+    a.download = `${fileBaseName}-${variant === 'watermark' ? 'no-watermark' : 'cleaned'}.png`
     a.click()
   }
 
   function keepEditing() {
-    // Copy result back to src for iterative editing
     if (!afterCanvas) return
     const src = srcCanvasRef.current!
     src.getContext('2d')!.drawImage(afterCanvas, 0, 0)
@@ -192,49 +381,91 @@ export function ObjectRemoverTool() {
     historyRef.current = []
   }
 
-  // ── Display scale ────────────────────────────────────────────────────────────
-  const srcW = srcCanvasRef.current?.width ?? 1
-  const srcH = srcCanvasRef.current?.height ?? 1
+  const srcW = imgDims.w
+  const srcH = imgDims.h
   const maxW = 760
   const dW = Math.min(maxW, srcW)
   const dH = Math.round((dW / srcW) * srcH)
 
   return (
     <div className="tool-wrap">
-      {/* Upload */}
       {phase === 'idle' && (
-        <DropZone
-          accept="image/jpeg,image/png,image/webp"
-          onFiles={(files) => { if (files[0]) loadImage(files[0]) }}
-        />
+        <>
+          <DropZone
+            accept="image/jpeg,image/png,image/webp"
+            onFiles={(files) => {
+              if (files[0]) void loadImage(files[0])
+            }}
+          />
+          {variant === 'watermark' && (
+            <p className="privacy-tip" style={{ marginTop: 10 }}>
+              {ui.rightsNote}
+            </p>
+          )}
+        </>
       )}
 
-      {/* Painting UI */}
       {phase === 'painting' && (
         <>
           <div className="controls-bar">
-            <div className="pill-group" role="group" aria-label="Brush mode">
-              <button className={`pill${brushMode === 'paint' ? ' active' : ''}`} onClick={() => setBrushMode('paint')}>🖌 Paint</button>
-              <button className={`pill${brushMode === 'erase' ? ' active' : ''}`} onClick={() => setBrushMode('erase')}>◻ Erase</button>
+            <div className="pill-group" role="group" aria-label="Selection mode">
+              <button
+                className={`pill${brushMode === 'paint' ? ' active' : ''}`}
+                onClick={() => setBrushMode('paint')}
+              >
+                {ui.brush}
+              </button>
+              <button
+                className={`pill${brushMode === 'box' ? ' active' : ''}`}
+                onClick={() => setBrushMode('box')}
+              >
+                {ui.box}
+              </button>
+              <button
+                className={`pill${brushMode === 'erase' ? ' active' : ''}`}
+                onClick={() => setBrushMode('erase')}
+              >
+                {ui.erase}
+              </button>
             </div>
-            <div className="pill-group" role="group" aria-label="Brush size">
-              {BRUSH_SIZES.map((s) => (
-                <button key={s} className={`pill${brushSize === s ? ' active' : ''}`} onClick={() => setBrushSize(s)} title={`${s}px`}>
-                  {s === 8 ? 'S' : s === 18 ? 'M' : s === 32 ? 'L' : 'XL'}
-                </button>
-              ))}
-            </div>
+            {brushMode !== 'box' && (
+              <div className="pill-group" role="group" aria-label="Brush size">
+                {BRUSH_SIZES.map((s) => (
+                  <button
+                    key={s}
+                    className={`pill${brushSize === s ? ' active' : ''}`}
+                    onClick={() => setBrushSize(s)}
+                    title={`${s}px`}
+                  >
+                    {s === 8 ? 'S' : s === 18 ? 'M' : s === 32 ? 'L' : 'XL'}
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="pill-group">
-              <button className="pill" onClick={undo} title="Undo">↩ Undo</button>
-              <button className="pill" onClick={clear} title="Clear mask">🗑 Clear</button>
+              <button className="pill" onClick={undo} title="Undo">
+                {ui.undo}
+              </button>
+              <button className="pill" onClick={clear} title="Clear mask">
+                {ui.clear}
+              </button>
             </div>
           </div>
 
-          <p className="tool-hint">Paint over the object you want to remove (red = selected area)</p>
+          <p className="tool-hint">{variant === 'watermark' ? ui.hintWatermark : ui.hintObject}</p>
 
           <canvas
             ref={displayRef}
-            style={{ width: dW, height: dH, display: 'block', cursor: brushMode === 'paint' ? 'crosshair' : 'cell', borderRadius: 12, border: '1.5px solid var(--line)', touchAction: 'none', maxWidth: '100%' }}
+            style={{
+              width: dW,
+              height: dH,
+              display: 'block',
+              cursor: brushMode === 'erase' ? 'cell' : 'crosshair',
+              borderRadius: 12,
+              border: '1.5px solid var(--line)',
+              touchAction: 'none',
+              maxWidth: '100%',
+            }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -242,34 +473,37 @@ export function ObjectRemoverTool() {
           />
 
           <div className="action-row" style={{ marginTop: 16 }}>
-            <button className="btn btn-primary" onClick={runInpaint}>
-              🪄 Remove object
+            <button className="btn btn-primary" onClick={() => void runInpaint()}>
+              {variant === 'watermark' ? ui.runWatermark : ui.runObject}
             </button>
-            <button className="btn" onClick={reset}>↩ New image</button>
+            <button className="btn" onClick={reset}>
+              {ui.newImg}
+            </button>
           </div>
         </>
       )}
 
-      {/* Processing */}
       {phase === 'processing' && (
         <div className="status-panel">
           <div className="progress-bar-wrap">
             <div className="progress-bar-fill" style={{ width: `${pct}%` }} />
           </div>
-          <p className="status-label">Filling masked region… {pct}%</p>
-          <p className="status-sub">Processing on your device — nothing is uploaded</p>
+          <p className="status-label">
+            {ui.filling} {pct}%
+          </p>
+          <p className="status-sub">{ui.localSub}</p>
         </div>
       )}
 
-      {/* Error */}
       {phase === 'error' && (
         <div className="error-panel">
           <p>Something went wrong: {error}</p>
-          <button className="btn" onClick={reset}>Try again</button>
+          <button className="btn" onClick={reset}>
+            Try again
+          </button>
         </div>
       )}
 
-      {/* Result */}
       {phase === 'done' && beforeCanvas && afterCanvas && (
         <div className="result-wrap">
           <BeforeAfterSlider
@@ -279,13 +513,22 @@ export function ObjectRemoverTool() {
             afterLabel="After"
           />
           <div className="action-row">
-            <button className="btn btn-primary" onClick={downloadResult}>⬇ Download PNG</button>
-            <button className="btn" onClick={keepEditing}>✏ Keep editing</button>
-            <button className="btn" onClick={reset}>↩ New image</button>
+            <button className="btn btn-primary" onClick={downloadResult}>
+              {ui.download}
+            </button>
+            <button className="btn" onClick={keepEditing}>
+              {ui.keepEdit}
+            </button>
+            <button className="btn" onClick={reset}>
+              {ui.newImg}
+            </button>
           </div>
-          <p className="privacy-tip">
-            ✓ Verify: open DevTools → Network — no image upload requests were made.
-          </p>
+          <PostProcessPanel
+            toolSlug={activeSlug}
+            canvas={afterCanvas}
+            fileName={`${fileBaseName}-${variant === 'watermark' ? 'no-watermark' : 'cleaned'}.png`}
+            navigate={navigate}
+          />
         </div>
       )}
     </div>
