@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { useI18n, type LangCode } from '@/src/i18n'
 import { useCapability } from '../components/CapabilityBanner'
 import { ModelLoader } from '../components/ModelLoader'
 import { DropZone } from '../components/DropZone'
@@ -7,6 +8,7 @@ import { canRunModel, type Capability } from '../lib/capability'
 import { removeBackground, compositeOnColor, type DownloadProgress } from '../lib/runModel'
 import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { consumeWorkflowFiles } from '@/src/lib/workflow-chain'
+import { trackToolDownload, trackToolFileLoaded, trackToolProcessComplete } from '@/src/lib/analytics'
 
 type Phase = 'idle' | 'loading-model' | 'inferring' | 'done' | 'error'
 type BgMode = 'transparent' | 'color'
@@ -17,33 +19,160 @@ const PRESET_COLORS = ['#ffffff', '#000000', '#f5f5f5', '#e8f5e9', '#e3f2fd', '#
 // A dog against a plain background — great for showcasing bg removal.
 const SAMPLE_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Golde33443.jpg/480px-Golde33443.jpg'
 
+const BG_COPY: Record<'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id', {
+  detecting: string
+  webgpu: string
+  wasm: string
+  unsupported: string
+  sampleCta: string
+  inferring: string
+  tryAgain: string
+  bgTitle: string
+  bgHint: string
+  transparent: string
+  customColor: string
+  download: string
+  another: string
+  verifyLead: string
+  verifyBody: string
+}> = {
+  en: {
+    detecting: 'Detecting browser capabilities…',
+    webgpu: '⚡ WebGPU detected — fastest on-device processing',
+    wasm: '⚙️ Running in compatibility mode (WASM) — works, just a bit slower',
+    unsupported: '⚠️ Limited device — some features may be disabled',
+    sampleCta: '🐕 Try with a sample photo — no upload needed',
+    inferring: '⏳ Running AI inference on your device…',
+    tryAgain: 'Try again',
+    bgTitle: 'Background',
+    bgHint: 'Solid colors available now · Gradient & image backgrounds coming soon',
+    transparent: 'Transparent',
+    customColor: 'Custom color',
+    download: '⬇ Download',
+    another: 'Try another image',
+    verifyLead: '🔒 Verify it yourself:',
+    verifyBody: 'Open browser DevTools → Network tab → run the tool. You’ll see zero image upload requests. Only the AI model weights download from our CDN — your photo never leaves this tab.',
+  },
+  zh: {
+    detecting: '正在检测浏览器算力…',
+    webgpu: '⚡ 已启用 WebGPU — 端侧极速推理',
+    wasm: '⚙️ 兼容模式运行（WASM）— 同样在本地完成，速度稍慢',
+    unsupported: '⚠️ 当前设备内存有限 — 部分功能可能受限',
+    sampleCta: '🐕 用示例照片试一试 — 无需上传',
+    inferring: '⏳ 正在本机运行 AI 抠图…',
+    tryAgain: '重试',
+    bgTitle: '背景设置',
+    bgHint: '支持透明或纯色背景一键替换',
+    transparent: '透明背景',
+    customColor: '自定义颜色',
+    download: '⬇ 下载',
+    another: '换一张图片',
+    verifyLead: '🔒 亲自验证隐私：',
+    verifyBody: '打开浏览器开发者工具 → Network 网络面板，运行工具过程中不会有任何图片上传请求，图片始终留在本机。',
+  },
+  ko: {
+    detecting: '브라우저 성능 감지 중…',
+    webgpu: '⚡ WebGPU 감지됨 — 가장 빠른 온디바이스 처리',
+    wasm: '⚙️ 호환 모드(WASM) 실행 중 — 로컬에서 안전하게 처리됩니다',
+    unsupported: '⚠️ 기기 메모리가 제한적입니다 — 일부 기능이 제한될 수 있습니다',
+    sampleCta: '🐕 샘플 사진으로 바로 체험하기',
+    inferring: '⏳ 기기에서 AI 배경제거 실행 중…',
+    tryAgain: '다시 시도',
+    bgTitle: '배경',
+    bgHint: '투명 배경 또는 단색 배경을 즉시 적용할 수 있습니다',
+    transparent: '투명 배경',
+    customColor: '사용자 지정 색상',
+    download: '⬇ 다운로드',
+    another: '다른 이미지 선택',
+    verifyLead: '🔒 직접 확인해 보세요:',
+    verifyBody: '개발자 도구 → Network 탭에서 이미지 업로드 요청이 전혀 없음을 확인할 수 있습니다.',
+  },
+  ru: {
+    detecting: 'Определение возможностей браузера…',
+    webgpu: '⚡ Обнаружен WebGPU — максимальная скорость на устройстве',
+    wasm: '⚙️ Режим совместимости (WASM) — работает локально, чуть медленнее',
+    unsupported: '⚠️ Ограниченные ресурсы устройства — часть функций может быть недоступна',
+    sampleCta: '🐕 Попробовать на примере фото — без загрузки',
+    inferring: '⏳ Выполняется локальный ИИ-расчёт…',
+    tryAgain: 'Повторить',
+    bgTitle: 'Фон',
+    bgHint: 'Доступен прозрачный фон или сплошной цвет',
+    transparent: 'Прозрачный',
+    customColor: 'Свой цвет',
+    download: '⬇ Скачать',
+    another: 'Другое изображение',
+    verifyLead: '🔒 Проверьте сами:',
+    verifyBody: 'Откройте DevTools → Network: при обработке нет ни одного запроса на загрузку фото на сервер.',
+  },
+  hi: {
+    detecting: 'ब्राउज़र क्षमता जांची जा रही है…',
+    webgpu: '⚡ WebGPU सक्रिय — सबसे तेज़ ऑन-डिवाइस प्रोसेसिंग',
+    wasm: '⚙️ संगतता मोड (WASM) में चल रहा है — डिवाइस पर ही सुरक्षित',
+    unsupported: '⚠️ सीमित डिवाइस क्षमता — कुछ सुविधाएं धीमी हो सकती हैं',
+    sampleCta: '🐕 सैंपल फ़ोटो के साथ आज़माएं — कोई अपलोड नहीं',
+    inferring: '⏳ आपके डिवाइस पर AI बैकग्राउंड रिमूवल चल रहा है…',
+    tryAgain: 'फिर से प्रयास करें',
+    bgTitle: 'बैकग्राउंड',
+    bgHint: 'पारदर्शी या ठोस रंग का बैकग्राउंड चुनें',
+    transparent: 'पारदर्शी',
+    customColor: 'कस्टम रंग',
+    download: '⬇ डाउनलोड करें',
+    another: 'दूसरी इमेज आज़माएं',
+    verifyLead: '🔒 खुद जांचें:',
+    verifyBody: 'ब्राउज़र DevTools → Network टैब खोलकर टूल चलाएं — आपको शून्य इमेज अपलोड अनुरोध दिखेंगे। आपकी फ़ोटो कभी इस टैब से बाहर नहीं जाती।',
+  },
+  id: {
+    detecting: 'Mendeteksi kemampuan browser…',
+    webgpu: '⚡ WebGPU terdeteksi — pemrosesan di perangkat tercepat',
+    wasm: '⚙️ Berjalan dalam mode kompatibilitas (WASM) — tetap lokal di perangkat',
+    unsupported: '⚠️ Perangkat terbatas — beberapa fitur mungkin dinonaktifkan',
+    sampleCta: '🐕 Coba dengan foto contoh — tanpa unggah',
+    inferring: '⏳ Menjalankan AI penghapus latar di perangkat Anda…',
+    tryAgain: 'Coba lagi',
+    bgTitle: 'Latar Belakang',
+    bgHint: 'Tersedia latar transparan atau warna solid instan',
+    transparent: 'Transparan',
+    customColor: 'Warna kustom',
+    download: '⬇ Unduh',
+    another: 'Coba gambar lain',
+    verifyLead: '🔒 Verifikasi sendiri:',
+    verifyBody: 'Buka DevTools browser → tab Network saat menjalankan alat ini — Anda akan melihat nol permintaan unggah gambar. Foto Anda tidak pernah meninggalkan perangkat.',
+  },
+}
+
+function resolveBgLang(lang: LangCode): keyof typeof BG_COPY {
+  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
+  if (lang === 'ko' || lang === 'ru' || lang === 'hi' || lang === 'id') return lang
+  return 'en'
+}
+
 // ── Capability status pill shown above the upload zone ───────────────────────
 
-function CapStatusPill({ cap }: { cap: Capability | null }) {
+function CapStatusPill({ cap, copy }: { cap: Capability | null; copy: (typeof BG_COPY)['en'] }) {
   if (!cap) {
     return (
       <span className="cap-pill cap-pill--detecting">
-        <span className="cap-pill-dot" /> Detecting browser capabilities…
+        <span className="cap-pill-dot" /> {copy.detecting}
       </span>
     )
   }
   if (cap.tier === 'webgpu') {
     return (
       <span className="cap-pill cap-pill--webgpu">
-        ⚡ WebGPU detected — fastest on-device processing
+        {copy.webgpu}
       </span>
     )
   }
   if (cap.tier === 'wasm') {
     return (
       <span className="cap-pill cap-pill--wasm">
-        ⚙️ Running in compatibility mode (WASM) — works, just a bit slower
+        {copy.wasm}
       </span>
     )
   }
   return (
     <span className="cap-pill cap-pill--unsupported">
-      ⚠️ Limited device — some features may be disabled
+      {copy.unsupported}
     </span>
   )
 }
@@ -57,6 +186,8 @@ export function BackgroundRemoverTool({
   modelSizeMb: number
   navigate?: (to: string) => void
 }) {
+  const { lang } = useI18n()
+  const copy = BG_COPY[resolveBgLang(lang)]
   const cap = useCapability()
   const [phase, setPhase] = useState<Phase>('idle')
   const [progress, setProgress] = useState<DownloadProgress | null>(null)
@@ -70,8 +201,11 @@ export function BackgroundRemoverTool({
   const capability = cap ? canRunModel(cap, modelSizeMb) : null
 
   const runFromSource = useCallback(
-    async (source: File | string, displayName: string) => {
+    async (source: File | string, displayName: string, loadSource: 'upload' | 'sample' | 'chain' = 'upload') => {
       if (!cap) return
+      const t0 = performance.now()
+      const inKb = source instanceof File ? Math.round(source.size / 1024) : 0
+      trackToolFileLoaded('background-remover', loadSource, source instanceof File ? source.type : 'image/jpeg', inKb)
       setSourceName(displayName)
       setPhase('loading-model')
       setProgress({ percent: 0 })
@@ -88,6 +222,7 @@ export function BackgroundRemoverTool({
           bgMode === 'transparent' ? result.canvas : compositeOnColor(result.canvas, bgColor)
         setResultCanvas(display)
         setPhase('done')
+        trackToolProcessComplete('background-remover', performance.now() - t0, inKb, 0, cap.tier)
       } catch (e) {
         console.error(e)
         setErrorMsg(e instanceof Error ? e.message : 'Something went wrong. Please try again.')
@@ -110,6 +245,7 @@ export function BackgroundRemoverTool({
   function downloadResult() {
     if (!resultCanvas) return
     const isPng = bgMode === 'transparent'
+    trackToolDownload('background-remover', isPng ? 'png' : 'jpg', false)
     const a = document.createElement('a')
     a.href = resultCanvas.toDataURL(isPng ? 'image/png' : 'image/jpeg', 0.92)
     a.download = `${sourceName.replace(/\.[^.]+$/, '') || 'result'}-no-bg.${isPng ? 'png' : 'jpg'}`
@@ -129,7 +265,7 @@ export function BackgroundRemoverTool({
     if (isDisabled || phase !== 'idle') return
     const incoming = consumeWorkflowFiles('background-remover')
     if (incoming?.[0]) {
-      void runFromSource(incoming[0], incoming[0].name)
+      void runFromSource(incoming[0], incoming[0].name, 'chain')
     }
   }, [isDisabled, phase, runFromSource])
 
@@ -137,7 +273,7 @@ export function BackgroundRemoverTool({
     <div>
       {/* ── Inline capability status ── */}
       <div style={{ marginBottom: '1rem' }}>
-        <CapStatusPill cap={cap} />
+        <CapStatusPill cap={cap} copy={copy} />
       </div>
 
       {/* Hard block for unsupported devices */}
@@ -173,9 +309,9 @@ export function BackgroundRemoverTool({
               <button
                 className="btn btn-secondary"
                 style={{ fontSize: '13px', padding: '8px 18px' }}
-                onClick={() => runFromSource(SAMPLE_URL, 'sample-dog')}
+                onClick={() => runFromSource(SAMPLE_URL, 'sample-dog', 'sample')}
               >
-                🐕 Try with a sample photo — no upload needed
+                {copy.sampleCta}
               </button>
             </div>
           )}
@@ -200,7 +336,7 @@ export function BackgroundRemoverTool({
                 padding: '2rem 0',
               }}
             >
-              ⏳ Running AI inference on your device…
+              {copy.inferring}
             </div>
           )}
         </div>
@@ -215,7 +351,7 @@ export function BackgroundRemoverTool({
             style={{ marginLeft: 'auto', padding: '6px 12px', fontSize: '13px' }}
             onClick={reset}
           >
-            Try again
+            {copy.tryAgain}
           </button>
         </div>
       )}
@@ -237,10 +373,10 @@ export function BackgroundRemoverTool({
             }}
           >
             <p style={{ fontWeight: 600, fontSize: '14px', color: 'var(--ink)', margin: '0 0 .5rem' }}>
-              Background
+              {copy.bgTitle}
             </p>
             <p style={{ fontSize: '12px', color: 'var(--muted)', margin: '0 0 .75rem' }}>
-              Solid colors available now · Gradient &amp; image backgrounds coming soon
+              {copy.bgHint}
             </p>
             <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <button
@@ -253,7 +389,7 @@ export function BackgroundRemoverTool({
                 }}
                 onClick={() => applyBg('transparent')}
               >
-                Transparent
+                {copy.transparent}
               </button>
               {PRESET_COLORS.map((c) => (
                 <button
@@ -273,7 +409,7 @@ export function BackgroundRemoverTool({
                   onClick={() => applyBg('color', c)}
                 />
               ))}
-              <label title="Custom color" style={{ cursor: 'pointer' }}>
+              <label title={copy.customColor} style={{ cursor: 'pointer' }}>
                 <input
                   type="color"
                   value={bgColor}
@@ -294,10 +430,10 @@ export function BackgroundRemoverTool({
 
           <div className="result-controls">
             <button className="btn btn-primary" onClick={downloadResult}>
-              ⬇ Download {bgMode === 'transparent' ? 'PNG' : 'JPG'}
+              {copy.download} {bgMode === 'transparent' ? 'PNG' : 'JPG'}
             </button>
             <button className="btn btn-secondary" onClick={reset}>
-              Try another image
+              {copy.another}
             </button>
           </div>
 
@@ -323,9 +459,7 @@ export function BackgroundRemoverTool({
           color: '#166534',
         }}
       >
-        <strong>🔒 Verify it yourself:</strong> Open browser DevTools → Network tab → run the
-        tool. You&apos;ll see <em>zero image upload requests</em>. Only the AI model weights
-        download from our CDN — your photo never leaves this tab.
+        <strong>{copy.verifyLead}</strong> {copy.verifyBody}
       </div>
     </div>
   )

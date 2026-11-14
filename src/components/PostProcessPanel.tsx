@@ -10,7 +10,7 @@ import {
 import { saveToLocalHistory } from '@/src/lib/local-history'
 import { trackPrivacySealShare, trackToolChainClick } from '@/src/lib/analytics'
 
-const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
+const PANEL_COPY: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id', {
   nextTitle: string
   nextHint: string
   sealText: string
@@ -37,6 +37,51 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     shareBtn: '推荐给同事',
     estSave: (pct) => `预计再省 ~${pct}%`,
   },
+  'zh-TW': {
+    nextTitle: '下一步智慧建議（記憶體直傳 · 免重複上傳）',
+    nextHint: '直接將目前處理結果傳遞至下一款工具，無需重新選擇檔案：',
+    sealText: 'Processed 100% locally with NanoImage.net — No server touched.（100% 本機處理 · 零伺服器上傳）',
+    copyBtn: '複製工具連結',
+    copiedBtn: '已複製！',
+    shareBtn: '推薦工具',
+    estSave: (pct) => `預計再省 ~${pct}%`,
+  },
+  ja: {
+    nextTitle: '次の推奨アクション（再アップロード不要）',
+    nextHint: 'この結果をメモリからそのまま次のツールへ引き継げます：',
+    sealText: 'Processed 100% locally with NanoImage.net — No server touched.',
+    copyBtn: 'リンクをコピー',
+    copiedBtn: 'コピーしました',
+    shareBtn: 'ツールを共有',
+    estSave: (pct) => `さらに約${pct}%削減`,
+  },
+  fr: {
+    nextTitle: 'Actions suivantes recommandées (sans réimport)',
+    nextHint: 'Poursuivez l’édition directement depuis la mémoire du navigateur :',
+    sealText: 'Processed 100% locally with NanoImage.net — No server touched.',
+    copyBtn: 'Copier le lien',
+    copiedBtn: 'Copié !',
+    shareBtn: 'Partager l’outil',
+    estSave: (pct) => `~${pct}% plus léger`,
+  },
+  es: {
+    nextTitle: 'Siguientes acciones recomendadas (sin volver a subir)',
+    nextHint: 'Sigue editando este resultado directamente en memoria sin reelegir archivo:',
+    sealText: 'Processed 100% locally with NanoImage.net — No server touched.',
+    copyBtn: 'Copiar enlace',
+    copiedBtn: '¡Copiado!',
+    shareBtn: 'Recomendar',
+    estSave: (pct) => `~${pct}% más ligero`,
+  },
+  pt: {
+    nextTitle: 'Próximas ações recomendadas (sem reenvio)',
+    nextHint: 'Continue editando este resultado direto na memória sem selecionar de novo:',
+    sealText: 'Processed 100% locally with NanoImage.net — No server touched.',
+    copyBtn: 'Copiar link',
+    copiedBtn: 'Copiado!',
+    shareBtn: 'Recomendar',
+    estSave: (pct) => `~${pct}% menor`,
+  },
   ko: {
     nextTitle: '다음 추천 작업 (재업로드 없이 바로 이동)',
     nextHint: '현재 결과물을 메모리에서 다음 도구로 즉시 전달합니다:',
@@ -55,12 +100,29 @@ const PANEL_COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     shareBtn: 'Поделиться',
     estSave: (pct) => `ещё −${pct}%`,
   },
+  hi: {
+    nextTitle: 'अगले अनुशंसित कदम (दोबारा अपलोड की ज़रूरत नहीं)',
+    nextHint: 'इसी परिणाम को सीधे मेमोरी में अगले टूल में भेजें — फ़ाइल दोबारा चुनने की ज़रूरत नहीं:',
+    sealText: 'NanoImage.net पर 100% स्थानीय रूप से प्रोसेस — कोई सर्वर संपर्क नहीं।',
+    copyBtn: 'लिंक कॉपी करें',
+    copiedBtn: 'कॉपी हो गया!',
+    shareBtn: 'टूल साझा करें',
+    estSave: (pct) => `~${pct}% छोटा`,
+  },
+  id: {
+    nextTitle: 'Langkah Berikutnya yang Disarankan (Tanpa Unggah Ulang)',
+    nextHint: 'Lanjutkan mengedit hasil ini langsung dari memori — tidak perlu pilih ulang file:',
+    sealText: 'Diproses 100% lokal di NanoImage.net — Tanpa sentuh server.',
+    copyBtn: 'Salin Tautan',
+    copiedBtn: 'Tersalin!',
+    shareBtn: 'Bagikan Alat',
+    estSave: (pct) => `~${pct}% lebih kecil`,
+  },
 }
 
-function resolveCopyKey(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
-  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
-  if (lang === 'ko') return 'ko'
-  if (lang === 'ru') return 'ru'
+function resolveCopyKey(lang: LangCode): 'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id' {
+  if (lang === 'zh-CN') return 'zh'
+  if (lang === 'zh-TW' || lang === 'ja' || lang === 'ko' || lang === 'fr' || lang === 'es' || lang === 'pt' || lang === 'ru' || lang === 'hi' || lang === 'id') return lang
   return 'en'
 }
 

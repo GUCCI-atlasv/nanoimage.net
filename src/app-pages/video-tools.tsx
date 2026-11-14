@@ -5,6 +5,7 @@ import type { Tool } from '@/src/data'
 import { useI18n } from '@/src/i18n'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon } from '@/src/shared/tool-icons'
+import { trackToolDownload, trackToolFileLoaded, trackToolProcessComplete } from '@/src/lib/analytics'
 
 type GifVideoOptions = {
   width: number
@@ -53,6 +54,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
     const file = files.find((f) => f.type.startsWith('video/'))
     if (!file) { setError(t.videoGif.errorNotVideo); return }
     if (file.size > 100 * 1024 * 1024) { setError(t.videoGif.errorTooLarge); return }
+    trackToolFileLoaded('video-to-gif', 'upload', file.type || 'video/mp4', file.size / 1024)
     setError('')
     setResultUrl('')
     setResultSize(0)
@@ -122,6 +124,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   const convertToGif = async () => {
     if (!videoRef.current || !videoFile || clipTooLong) return
+    const t0 = performance.now()
     setConverting(true)
     setError('')
     setResultUrl('')
@@ -171,6 +174,13 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       setResultUrl(URL.createObjectURL(blob))
       setResultSize(blob.size)
       setStatus(t.videoGif.resultTitle)
+      trackToolProcessComplete(
+        'video-to-gif',
+        performance.now() - t0,
+        (videoFile?.size ?? 0) / 1024,
+        blob.size / 1024,
+        `${options.width}px_${options.fps}fps`,
+      )
     } catch (err) {
       setError(t.videoGif.errorGifFailed)
       console.error(err)
@@ -401,7 +411,12 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
               <span>{t.videoGif.resultQuality}: {qualityMap[options.quality]}</span>
             </div>
             <div className="video-result-actions">
-              <a className="download-button" href={resultUrl} download={`${videoFile?.name.replace(/\.[^.]+$/, '') ?? 'clip'}.gif`}>
+              <a
+                className="download-button"
+                href={resultUrl}
+                download={`${videoFile?.name.replace(/\.[^.]+$/, '') ?? 'clip'}.gif`}
+                onClick={() => trackToolDownload('video-to-gif', 'gif', false)}
+              >
                 <HomeIcon name="download" /> {t.videoGif.downloadBtn}
               </a>
               <button type="button" className="secondary" onClick={reset}>{t.videoGif.startOver}</button>

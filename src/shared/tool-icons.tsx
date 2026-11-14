@@ -1,6 +1,8 @@
 'use client'
 
 export const HOMEPAGE_EXCLUDED_TOOL_SLUGS = new Set([
+  'compress-image-to-20kb',
+  'compress-image-to-50kb',
   'compress-image-to-100kb',
   'compress-image-to-200kb',
   'compress-image-to-500kb',
@@ -25,6 +27,12 @@ export const toolIconMap: Record<string, string> = {
   'photo-restore': 'sun',
   'smart-crop': 'crop',
   'compress-image': 'file',
+  'compress-image-to-20kb': 'file',
+  'compress-image-to-50kb': 'file',
+  'compress-image-to-100kb': 'file',
+  'compress-image-to-200kb': 'file',
+  'compress-image-to-500kb': 'file',
+  'compress-image-to-1mb': 'file',
   'resize-image': 'crop',
   'batch-compress': 'stack',
   'upscale-image': 'sun',

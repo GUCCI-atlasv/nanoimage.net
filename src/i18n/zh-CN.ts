@@ -1,7 +1,8 @@
 import type { Translations } from './en'
+import { applyLocalePatch } from './locale-patches'
 import { staticToolFaqItems } from '../app-pages/static-tools/content'
 
-export const zhCN: Translations = {
+const raw: Record<string, unknown> = {
   lang: '简体中文',
   langCode: 'zh-CN',
   nav: {
@@ -2184,3 +2185,5 @@ export const zhCN: Translations = {
     } as Record<string, { q: string; a: string }[]>,
   },
 }
+
+export const zhCN: Translations = applyLocalePatch('zh-CN', raw)

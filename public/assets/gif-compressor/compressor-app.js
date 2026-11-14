@@ -84,7 +84,9 @@ function encodeGif(frames, delays, opts) {
 
 async function compressToTarget() {
   if (!state.frames.length) return;
+  const t0 = performance.now();
   const presetKey = $('#gc-preset').value;
+  const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
   const preset = PRESETS[presetKey];
   let maxBytes = preset.maxBytes;
   if (presetKey === 'custom') {
@@ -134,6 +136,15 @@ async function compressToTarget() {
   window.dispatchEvent(new CustomEvent('nanoimage:gif-compressed', {
     detail: { blob, fileName: outName },
   }));
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', 'tool_process_complete', {
+      tool_slug: slug,
+      duration_ms: Math.round(performance.now() - t0),
+      input_kb: Math.round(origSize / 1024),
+      output_kb: Math.round(blob.size / 1024),
+      preset_used: presetKey,
+    });
+  }
   if (keptOriginal) {
     const zh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
     setStatus(zh
@@ -167,6 +178,15 @@ async function onFile(file) {
     $('#gc-meta').textContent = `${decoded.width}×${decoded.height} · ${decoded.frames.length} frames`;
     setStatus(`Loaded ${decoded.frames.length} frames. Pick a preset and compress.`);
     $('#gc-actions').hidden = false;
+    if (typeof window.gtag === 'function') {
+      const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
+      window.gtag('event', 'tool_file_loaded', {
+        tool_slug: slug,
+        source: 'upload',
+        file_type: file.type || 'image/gif',
+        file_size_kb: Math.round(file.size / 1024),
+      });
+    }
   } catch (err) {
     console.error(err);
     setStatus('Could not decode this GIF. Try another file.', true);
@@ -184,7 +204,18 @@ function bind() {
   });
   input.addEventListener('change', () => { const f = input.files?.[0]; if (f) onFile(f); });
   $('#gc-preset').addEventListener('change', () => {
-    $('#gc-custom-wrap').hidden = $('#gc-preset').value !== 'custom';
+    const val = $('#gc-preset').value;
+    $('#gc-custom-wrap').hidden = val !== 'custom';
+    if (typeof window.gtag === 'function') {
+      const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
+      window.gtag('event', 'tool_preset_click', { tool_slug: slug, preset_name: val });
+    }
+  });
+  $('#gc-download').addEventListener('click', () => {
+    if (typeof window.gtag === 'function') {
+      const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
+      window.gtag('event', 'tool_download', { tool_slug: slug, output_format: 'gif', is_batch: false });
+    }
   });
   $('#gc-compress').addEventListener('click', () => {
     Promise.resolve().then(compressToTarget).catch((e) => setStatus('Compression failed: ' + (e.message || e), true));

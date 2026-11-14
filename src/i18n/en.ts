@@ -69,10 +69,12 @@ export const en = {
   compressImageHub: {
     title: 'Compress to a specific file size',
     lead: 'Need to meet an upload limit? Use a dedicated target-size compressor to automatically reduce your image under a specific file size.',
-    to100: { title: 'Compress Image to 100KB', desc: 'Best for avatars, online forms, and small upload limits.' },
-    to200: { title: 'Compress Image to 200KB', desc: 'Best for document photos, passport photos, and official uploads.' },
-    to500: { title: 'Compress Image to 500KB', desc: 'Best for email attachments, blog images, and product photos.' },
-    to1m:  { title: 'Compress Image to 1MB',  desc: 'Best for phone photos, social sharing, and larger upload limits.' },
+    to20:  { title: 'Compress Image to 20KB',  desc: 'Best for exam signatures, strict government portals, and tiny ID strips.' },
+    to50:  { title: 'Compress Image to 50KB',  desc: 'Best for passport/exam portrait slots, HR avatars, and strict portals.' },
+    to100: { title: 'Compress Image to 100KB', desc: 'Best for avatars, online forms, and India/SEA exam photo limits.' },
+    to200: { title: 'Compress Image to 200KB', desc: 'Best for visa photos, passport renewal scans, and official PDF/ID uploads.' },
+    to500: { title: 'Compress Image to 500KB', desc: 'Best for e-commerce product hero shots (Amazon/Etsy/Shopify) and email.' },
+    to1m:  { title: 'Compress Image to 1MB',   desc: 'Best for HR job attachments, phone photos, and readable contract scans.' },
   },
   categoryHub: {
     trustFree: '100% Free',
@@ -111,6 +113,8 @@ export const en = {
     needDifferent: 'Need a different size?',
     allTools: 'All image compression tools',
     allToolsDesc: 'Manual quality, batch, more options',
+    related20: 'Exam signatures, strict gov portals',
+    related50: 'Exam photos, passport portals',
     related100: 'Avatars, forms, small uploads',
     related200: 'ID, visa, passport, documents',
     related500: 'Email, blog, product photos',
@@ -248,6 +252,12 @@ export const en = {
     watermarkTip2: 'Try different positions and sizes.',
     watermarkTip3: 'Protect your photos and your brand.',
     tipsForTool: 'Tips for this tool',
+    presetLabel: 'Preset',
+    compare: 'Compare',
+    runToDownload: 'Run the tool to prepare a download',
+    resultReady: 'Result ready',
+    doneReady: 'Done. Your result is ready to download.',
+    zoom: 'Zoom',
     preview: 'Preview',
     original: 'Original',
     result: 'Result',
@@ -1067,6 +1077,14 @@ export const en = {
     'photo-restore': { name: 'Photo Restore', description: 'Enhance old or faded photos and add color to black-and-white pictures — all on-device, no upload, no signup.' },
     'smart-crop': { name: 'Smart Crop & Blur', description: 'Auto-crop to keep the subject in frame, or add a depth-of-field background blur — on-device, no upload.' },
     'compress-image': { name: 'Compress Image', description: 'Compress JPG, PNG, WebP, and GIF images online for free. Reduce image file size in your browser with no upload, no signup.' },
+    'compress-image-to-20kb': {
+      name: 'Compress Image to 20KB',
+      description: 'Automatically compress exam signatures, ID strips, and small graphics to under 20KB in your browser with auto-resize fallback. Free, private, no upload.',
+    },
+    'compress-image-to-50kb': {
+      name: 'Compress Image to 50KB',
+      description: 'Automatically compress passport, exam, and portal photos to under 50KB locally in your browser with progressive resize. Free, no upload.',
+    },
     'compress-image-to-100kb': {
       name: 'Compress Image to 100KB',
       description: 'Automatically compress images to under 100KB in your browser. Free, private, no upload.',
@@ -1407,92 +1425,141 @@ export const en = {
     toolSections: {
       'background-remover': {
         introTitle: '100% On-Device AI Background Remover — Private & Free',
-        desc: 'Remove backgrounds from portraits, product photos, ID pictures, and pets right inside your browser using the RMBG-1.4 neural network via WebGPU or WebAssembly. Unlike cloud tools that upload your personal photos to remote servers, NanoImage runs every pixel of AI inference on your own device with zero watermarks and zero account prompts.',
+        desc: 'Remove backgrounds from portraits, product photos, ID pictures, and pets right inside your browser using the RMBG-1.4 neural network via WebGPU or WebAssembly. Unlike cloud tools that upload your personal photos to remote servers, NanoImage runs every pixel of AI inference on your own device with zero watermarks, zero credits, and zero account prompts.',
         blocks: [
-          { title: 'Why Client-Side AI Background Removal Matters', body: 'Uploading sensitive headshots, unreleased product prototypes, or family photos to free cloud background removers exposes files to third-party servers. NanoImage downloads the AI weights once, caches them locally in your browser, and processes images completely offline-capable.' },
-          { title: 'Transparent PNG or Solid Color Export', body: 'Download a crisp transparent PNG for design tools, Figma, Shopify, or slides, or composite onto pure white, light blue, or pastel studio backdrops in one click — ready to chain directly into Passport Photo Maker or Compress Image.' },
+          { title: 'Why Client-Side AI Background Removal Matters', body: 'Uploading sensitive headshots, unreleased product prototypes, or family photos to free cloud background removers exposes files to third-party servers. NanoImage downloads the RMBG-1.4 weights (~168 MB) once, caches them in browser Cache Storage for offline-capable reuse, and processes every pixel locally with zero image upload requests.' },
+          { title: 'Hair, Fur, Product Cutouts & Text Logos', body: 'RMBG-1.4 produces smooth alpha mattes around portrait hair strands, pet fur, and clean product silhouettes for Amazon, Shopify, and Etsy white-background listings. For crisp flat vector logos or low-contrast edges, export transparent PNG at full resolution and touch up any stray corner pixels before placing on dark or light layouts. Studio portraits with clear separation between hair and wall yield the sharpest edges, while translucent glass or low-light shadows may benefit from a quick contrast adjustment beforehand.' },
+          { title: 'Transparent PNG, Solid Backdrops & One-Click Chaining', body: 'Download a crisp 32-bit transparent PNG for Figma, Canva, or slides, or composite onto pure white (#FFFFFF), passport light blue, or pastel studio backdrops directly in the tool. Finished cutting out a headshot? Chain your memory-cached PNG straight into Passport Photo Maker or Change Background in one click without re-uploading—cutting multi-step editing time in half.' },
+          { title: 'How to Verify Zero Cloud Uploads in Chrome DevTools', body: 'Open DevTools (F12 or Cmd+Option+I) and select the Network tab before dropping your photo. After the one-time RMBG-1.4 model weights are cached locally, removing backgrounds generates zero outbound network requests—every tensor operation stays inside your browser GPU or WASM sandbox.' },
+        ],
+        tables: [
+          {
+            title: 'WebGPU vs. WebAssembly (WASM) Inference Performance',
+            lead: 'NanoImage automatically selects the fastest local runtime supported by your browser and caches the model locally after first load:',
+            headers: ['Runtime Engine', 'Supported Browsers', 'Typical Inference Speed', 'First-Load Cache Behavior'],
+            rows: [
+              ['WebGPU (GPU Accelerated)', 'Chrome 113+, Edge 113+, Desktop Safari TP', '1.5 – 4 seconds per photo', '168 MB RMBG-1.4 weights cached in Cache Storage; subsequent runs start in < 1s'],
+              ['WASM SIMD Fallback', 'Firefox, Safari, iOS/Android Mobile', '5 – 14 seconds per photo', 'Same local browser cache; zero server uploads on every run'],
+            ],
+          },
         ],
         howToTitle: 'How to Remove Background from an Image Locally',
         howToStepNames: ['Select or drop your photo', 'Run on-device AI segmentation', 'Export PNG or chain next edit'],
         howTo: [
-          'Drop a JPG, PNG, or WebP photo into the workspace (or test instantly with the built-in sample image).',
-          'Wait a moment while RMBG-1.4 isolates the subject locally using WebGPU or WASM.',
-          'Keep Transparent PNG or pick a solid backdrop color, then download or send directly to Passport Photo Maker.',
+          'Drop a JPG, PNG, or WebP photo into the workspace (or click "Try Sample Image" to preview RMBG-1.4 immediately).',
+          'Wait a moment while RMBG-1.4 isolates the subject locally using WebGPU or WASM — verify zero image uploads in DevTools Network.',
+          'Keep Transparent PNG or pick a solid backdrop color, then download or chain directly into /change-background or /passport-photo.',
         ],
       },
       'object-remover': {
-        introTitle: 'Erase Unwanted Objects, Text & Blemishes Locally',
-        desc: 'Clean up distractions, photobombers, wires, dates, or dust spots without uploading your image anywhere. Paint over the target region with an adjustable brush and reconstruct natural background texture directly in browser memory.',
+        introTitle: 'Erase Unwanted Objects, Passersby & Blemishes Locally',
+        desc: 'Clean up tourists, photobombers, overhead powerlines, dust spots, and distracting clutter without uploading your photo to a remote AI server. Paint over the unwanted region with an adjustable brush and reconstruct natural background texture directly in browser memory — free, instant, and watermark-free.',
         blocks: [
-          { title: 'Best Practices for Clean Inpainting', body: 'Extend the brush stroke slightly beyond the object’s shadow or outline so surrounding pixels blend smoothly. For large distractions across complex textures, erase in two or three smaller passes rather than one giant mask.' },
-          { title: 'Private Document & Listing Cleanup', body: 'Ideal for real-estate photos, e-commerce shots, and personal travel pictures that you prefer not to upload to cloud AI servers.' },
+          { title: 'Brush Painting Best Practices for Natural Results', body: 'Set your brush slightly wider than the object plus its cast shadow or reflection so edge pixels blend seamlessly into the surrounding scene. If you paint too tightly inside the object border, faint dark outlines can remain; extending 4–8 pixels into clean surrounding background gives the reconstruction sampler clean color context. For large objects crossing complex textures (like brick walls, grass, or ocean waves), erase in two or three smaller overlapping passes instead of one huge mask—this preserves local texture direction and avoids smudging.' },
+          { title: 'Top Real-World Use Cases: Travel, Real Estate & Marketplace Photos', body: 'Remove unexpected passersby or photobombers from travel landmarks, clean up overhead powerlines, street signs, or trash bins in real-estate exterior shots, erase dust specks or price stickers on secondhand marketplace items (eBay, Depop, Poshmark, Facebook Marketplace), and tidy distracting background clutter before sharing portraits. After erasing, you can run "Keep Editing" for a second pass or chain straight into Enhance Image or Crop Image.' },
+          { title: 'Why Local Browser Inpainting Beats Cloud AI Editors', body: 'Cloud retouching apps store copies of private family photos, home interiors, license plates, and unreleased client product shoots on remote GPU clusters. NanoImage runs patch-based pixel reconstruction strictly inside your browser tab memory—meaning sensitive photos never touch a remote server, require no login, and export at full original resolution without watermarks.' },
+          { title: 'Troubleshooting: Avoiding Repeating Texture Artifacts', body: 'When erasing a large object against a patterned background such as foliage, sand, or brick, avoid painting one giant solid circle. Instead, work inward from the edges in two or three smaller overlapping strokes so the inpainting engine samples fresh neighboring textures on each pass. After cleaning up your photo, click Next Step to resize, crop, or compress the final file in memory.' },
+        ],
+        tables: [
+          {
+            title: 'Brush Size & Strategy Guide by Distraction Type',
+            headers: ['Object Type', 'Recommended Brush Size', 'Best Technique', 'Follow-Up Step'],
+            rows: [
+              ['Dust spots, skin blemishes, wires', 'Small (8–18 px)', 'Single tight stroke along the line', 'Keep Editing if faint residue remains'],
+              ['Tourists, photobombers, street signs', 'Medium / Large (32–50 px)', 'Cover person + ground shadow in 2–3 passes', 'Inspect edges with Before/After slider'],
+              ['Complex grass, water, brick textures', 'Medium (18–32 px)', 'Erase outer edges first, then inner core', 'Chain into /compress-image or /resize-image'],
+            ],
+          },
         ],
         howToTitle: 'How to Erase Objects from Photos in Your Browser',
-        howToStepNames: ['Upload your image', 'Paint over the unwanted object', 'Apply & download full-res PNG'],
+        howToStepNames: ['Upload your photo', 'Paint over object + shadow', 'Reconstruct & download PNG'],
         howTo: [
-          'Select a JPG, PNG, or WebP image from your device.',
-          'Adjust the brush size and paint over the object, person, or mark you want removed.',
-          'Run local reconstruction, preview before and after, and download your clean PNG.',
+          'Select a JPG, PNG, or WebP photo from your device.',
+          'Choose a brush size slightly larger than the distraction (include any edge shadow) and paint the mask; use multiple small passes for complex textures.',
+          'Click Erase to run local inpainting, compare before and after with the slider, and download your full-resolution PNG.',
         ],
       },
       'watermark-remover': {
         introTitle: 'Free Private Watermark & Camera Timestamp Remover in Browser',
-        desc: 'Remove distracting camera date stamps, proof marks, and corner overlays from photos you own — 100% locally inside your browser without uploading sensitive images to third-party servers. Use the dedicated Corner Box tool for rectangular timestamps or the precision brush for diagonal text.',
+        desc: 'Cleanly remove distracting camera date stamps, self-made proof corner badges, and old scan smudges from photos you own or have permission to edit — 100% locally inside your browser. Choose Corner Box mode for rectangular timestamps or the precision Brush for angled text, with zero server uploads and zero output watermarks.',
         blocks: [
-          { title: 'Brush + Corner Box Dual Selection Modes', body: 'Most camera timestamps and sample proof labels sit in a rectangular corner. Switch to Corner Box mode to drag a clean box in one second, or use the S/M/L/XL brush (shortcut keys [ and ]) to trace thin text strokes without blurring surrounding details.' },
-          { title: 'Zero Cloud Upload & Iterative Touch-Up', body: 'Your photos stay strictly in local Canvas memory. After the first pass, click "Touch up more" to refine remaining edges, then chain directly into Upscale Image or Compress Image without re-uploading.' },
+          { title: 'Lawful & Compliant Cleanup Use Cases', body: 'This tool is built strictly for legitimate personal, archival, and creator workflows: removing baked-in orange digital camera date stamps (such as 2008/07/14) from old family albums, cleaning corner proof marks or draft badges on your own exported mockups when you misplaced the unwatermarked master file, and erasing ink spots, dust, or fold marks on scanned prints. Always respect copyright law and only edit photographs or graphics that you own or are explicitly authorized to modify.' },
+          { title: 'Corner Box vs. Brush Selection & Edge Blending Tips', body: 'Switch to Corner Box mode when removing a rectangular timestamp, badge, or corner label—it keeps the mask crisp and tight so surrounding sky, water, or foliage remains untouched. For diagonal text, signatures, or curved marks, switch to the precision Brush (use [ and ] shortcut keys to adjust brush width quickly) and use "Touch up more" for a second light pass so gradients blend naturally without soft halos.' },
+          { title: 'Zero Cloud Upload & Iterative Touch-Up Workflow', body: 'Every pixel reconstruction step stays in local Canvas memory—verify zero upload requests in Chrome DevTools → Network. Once your image is clean, chain directly into Upscale Image (2x–4x sharpening), Resize Image, or Compress Image without re-uploading a single byte. If any faint smudge remains around high-contrast edges, click "Touch up more" to run a second targeted pass over only the remaining halo.' },
+        ],
+        tables: [
+          {
+            title: 'Corner Box vs. Brush Mode: Choosing the Right Selection Tool',
+            headers: ['Mark Type', 'Best Selection Mode', 'Recommended Pass Strategy', 'Next Recommended Tool'],
+            rows: [
+              ['Camera date/time stamp (bottom-right)', 'Corner Box (▭)', 'Single tight box closely hugging the digits', 'Export PNG or chain to /photo-restore'],
+              ['Diagonal proof text across gradients', 'Brush (S / M, 8–18 px)', 'Trace thin strokes + 1 Touch-up pass', 'Inspect edges with Before/After slider'],
+              ['Old scan fold lines or ink stains', 'Brush + Eraser', 'Paint stain + narrow margin, refine with Eraser', 'Chain into /upscale-image or /compress-image'],
+            ],
+          },
         ],
         howToTitle: 'How to Remove a Watermark or Date Stamp Locally',
-        howToStepNames: ['Drop your photo', 'Select mark with Brush or Corner Box', 'Erase & download clean PNG'],
+        howToStepNames: ['Drop your authorized photo', 'Select mark with Box or Brush', 'Erase & download clean PNG'],
         howTo: [
-          'Open a JPG, PNG, or WebP image that you own or are authorized to edit.',
-          'Use Corner Box to highlight a rectangular timestamp/logo, or paint over text strokes with the brush.',
-          'Click Remove Watermark, inspect with the before/after slider, and download your clean full-resolution PNG.',
-        ],
-      },
-      'heic-to-jpg': {
-        introTitle: 'Batch Convert iPhone HEIC to JPG Locally — Zero Server Uploads',
-        desc: 'Apple iPhones and iPads save photos in HEIC (High Efficiency Image Container) by default, which often fails to open on Windows PCs, older Android devices, government visa portals, and CMS upload forms. NanoImage converts up to 50 .HEIC / .HEIF files at once into universal JPG or lossless PNG directly inside your browser via WebAssembly.',
-        blocks: [
-          { title: 'Automatic GPS & EXIF Privacy Protection', body: 'Original iPhone HEIC files embed exact home GPS coordinates, altitude, timestamp, and iPhone serial metadata. Unlike cloud HEIC converters that upload your personal camera roll to remote servers, NanoImage decodes pixels locally and strips hidden EXIF tags automatically.' },
-          { title: 'Bulk 50-File Conversion + Instant ZIP & Workflow Chaining', body: 'Drop an entire AirDrop or USB folder of up to 50 HEIC photos, dial in JPG quality (90% default) or lossless PNG, grab a single ZIP archive, or pass all converted JPGs straight into Batch Compress or Passport Photo Maker in memory.' },
-        ],
-        howToTitle: 'How to Convert HEIC to JPG Without Uploading',
-        howToStepNames: ['Drop up to 50 .HEIC files', 'Choose JPG quality or PNG', 'Download files, ZIP, or chain next edit'],
-        howTo: [
-          'Drag and drop one or up to 50 iPhone .heic / .heif photos into the browser dropzone.',
-          'Keep JPG (90% quality) for universal compatibility or switch to lossless PNG.',
-          'Download individual JPGs, export all files as a single .ZIP, or chain directly into Batch Compress.',
+          'Open a JPG, PNG, or WebP image that you own or have permission to edit.',
+          'Use Corner Box to tightly frame rectangular camera date stamps or corner marks, or trace thin text strokes with the Brush.',
+          'Click Remove Watermark, inspect edges with the before/after slider (use Touch up more if needed), and download your full-resolution PNG.',
         ],
       },
       'avif-to-png': {
         introTitle: 'Lossless AVIF to PNG Converter — Preserve Full Alpha Transparency',
-        desc: 'Modern browsers like Chrome and Edge frequently save web graphics as .AVIF files, which legacy design tools, Microsoft Office, older Photoshop releases, and print workflows still reject. NanoImage decodes AVIF natively in your browser and exports lossless 32-bit RGBA PNGs with zero transparency loss.',
+        desc: 'Modern browsers like Chrome and Edge save many web images as .AVIF files, which older Photoshop versions, PowerPoint, Word, WeChat, and print labs often fail to open. NanoImage decodes AVIF locally in your browser and converts up to 30 files at once into universal, lossless 32-bit RGBA PNGs with full alpha transparency intact.',
         blocks: [
-          { title: 'Why Convert AVIF to Lossless PNG Instead of JPG?', body: 'UI icons, brand logos, stickers, and product cutouts saved from the web often rely on smooth alpha transparency. Converting AVIF to PNG preserves crisp transparent edges (verified on our live checkerboard preview), whereas JPG flattens transparent pixels to solid white.' },
-          { title: 'Safe for NDA Design Assets & Bulk Workflows', body: 'Batch convert up to 30 AVIF assets simultaneously with zero server round-trips, download a single ZIP archive, or send the lossless PNG directly to AI Background Remover or Resize Image.' },
+          { title: 'Why Web-Saved .AVIF Files Fail in Office, WeChat & Older Photoshop', body: 'Websites serve AVIF because it compresses aggressively, so right-clicking "Save Image As" often leaves you with an .avif file instead of PNG or JPG. Legacy desktop apps (older Adobe Photoshop releases, Microsoft PowerPoint and Word on older OS builds, WeChat desktop/mobile, and many print kiosks) lack native AVIF decoders and throw unsupported file errors. Converting AVIF to PNG restores 100% compatibility across every design suite, slide deck, and messaging app.' },
+          { title: 'Lossless 32-Bit RGBA Alpha Transparency Preservation', body: 'Unlike JPG—which flattens transparent areas to solid white—PNG preserves every pixel of smooth 8-bit alpha transparency around icons, logos, stickers, and UI cutouts. Preview the clean transparent edges on our live checkerboard backdrop before downloading, or switch output to JPG only when converting opaque photos for smaller email attachments.' },
+          { title: '30-File Batch Conversion & Instant ZIP Packaging', body: 'Drop up to 30 .avif files simultaneously, inspect output dimensions and byte sizes locally with zero cloud uploads, and download individual PNGs or package the entire batch into a single ZIP archive—ready for Figma, PowerPoint, or AI Background Remover. Because decoding happens natively inside your browser tab, NDA product screenshots, client mockups, and confidential slides stay strictly on your own machine.' },
+        ],
+        tables: [
+          {
+            title: 'AVIF vs. PNG vs. JPG: Compatibility & Transparency Guide',
+            headers: ['Format', 'Alpha Transparency', 'Office / WeChat / Older PS Support', 'Best Use Case'],
+            rows: [
+              ['AVIF (Input)', 'Yes (8/10-bit)', 'Limited in legacy apps & older Word/PPT', 'Smallest web delivery from modern browsers'],
+              ['PNG (Default Output)', 'Yes (Lossless 32-bit RGBA)', '100% universal across all apps & OS', 'UI icons, logos, Figma assets, PowerPoint decks'],
+              ['JPG (Optional Output)', 'No (Flattens to white)', '100% universal everywhere', 'Opaque web photos where smaller MB matters'],
+            ],
+          },
         ],
         howToTitle: 'How to Convert AVIF to Transparent PNG in Seconds',
-        howToStepNames: ['Select .AVIF images', 'Verify lossless PNG preview', 'Download PNG / ZIP or chain'],
+        howToStepNames: ['Drop up to 30 .AVIF files', 'Keep lossless PNG mode', 'Download PNGs or ZIP'],
         howTo: [
-          'Drop up to 30 .avif files saved from Chrome, Figma, or websites into the converter.',
-          'Keep PNG (Lossless + Transparency) selected — or switch to JPG for smaller non-transparent photos.',
-          'Download individual PNG files, grab the batch ZIP, or continue editing in one click.',
+          'Drop up to 30 .avif files saved from Chrome, Edge, or websites into the converter.',
+          'Keep PNG (Lossless + Alpha Transparency) selected — or switch to JPG when converting opaque photos for smaller weight.',
+          'Download individual PNG files, export the entire batch as a single ZIP, or chain directly into Resize Image or Compress Image.',
         ],
       },
       'photo-restore': {
         introTitle: 'Restore Faded Prints & Colorize Black-and-White Photos On-Device',
-        desc: 'Bring scanned family albums, vintage portraits, and faded prints back to life without sending irreplaceable memories to external cloud servers. Enhance tonal clarity, recover contrast, and optionally colorize monochrome photos 100% in your browser.',
+        desc: 'Bring scanned family albums, vintage portraits, and faded prints back to life without uploading irreplaceable personal memories to external cloud servers. Enhance tonal clarity, recover washed-out contrast, and colorize black-and-white photos 100% locally in your browser.',
         blocks: [
-          { title: 'Keep Family Archives Private', body: 'Historical family portraits and personal heirlooms stay strictly on your computer or phone while on-device models restore detail and natural color.' },
-          { title: 'Scanning Tips for Best Restoration', body: 'Scan physical prints at 300–600 DPI without glare, crop out scanner borders first with Crop Image, and run Restore + Colorize for balanced skin tones.' },
+          { title: 'Old Photo Scanning Tips Before Restoring', body: 'For the sharpest restoration results, scan physical prints at 300–600 DPI on a flatbed scanner (or photograph them outdoors in bright, diffused shade without overhead flash glare). Clean dust from the scanner glass with a microfiber cloth, disable aggressive camera sharpening filters, and trim away white paper scanner borders or torn album edges with /crop-image first so tonal auto-balancing measures only the photograph itself.' },
+          { title: 'Restore vs. Colorize vs. Dual Mode Comparison', body: 'Use Restore mode on faded color, yellowed, or sepia prints to recover shadow detail, lift washed-out midtones, and clear mild haze without altering original hues. Use Colorize mode on sharp monochrome negatives or silver-gelatin prints to add natural skin, sky, foliage, and clothing hues (use the Color Strength slider around 60–85% for authentic archival realism). Choose Restore + Colorize (Both) for very old, low-contrast black-and-white prints that need both tonal clarity recovery and balanced colorization.' },
+          { title: 'Handling Scratches, Folds & Upscaling for Print', body: 'Notice heavy dust spots, creases, or ink stamps on a scanned portrait? Clean those physical marks first in /object-remover, restore and colorize here, and then run a 2x enlargement in /upscale-image before printing on 4×6 or 5×7 photo paper. Because every tool passes files directly in browser memory via Next Step chaining, your private family photos never touch an external server.' },
+          { title: 'On-Device Processing & First-Load Cache', body: 'Family archives stay strictly in your browser memory—zero server uploads. Any local processing weights initialized on first use are cached in your browser so repeat restorations start quickly even offline.' },
+          { title: 'PNG vs. JPG Export After Restoration', body: 'Download your restored photograph as a lossless PNG if you plan to make prints, frame enlargements, or do additional retouching later. Choose JPG or WebP via Next Step chaining when sharing restored family memories over WhatsApp, email, or social albums.' },
+        ],
+        tables: [
+          {
+            title: 'Photo Restore Modes: Which Option Fits Your Scan?',
+            headers: ['Mode', 'Best Source Photos', 'What It Changes', 'Recommended Follow-Up'],
+            rows: [
+              ['Restore', 'Faded color prints, yellowed snapshots, hazy scans', 'Recovers contrast, tonal depth, and faded detail without altering original hues', 'Export PNG or tune warmth in /enhance-image'],
+              ['Colorize', 'Sharp black-and-white portraits, historical prints', 'Predicts natural skin tones, foliage, fabric, and sky colors locally', 'Adjust Color Strength slider to avoid oversaturation'],
+              ['Restore + Colorize', 'Low-contrast vintage B&W prints with haze or fading', 'Enhances tonal contrast first, then applies balanced colorization', 'Download PNG and optionally upscale 2x for print'],
+            ],
+          },
         ],
         howToTitle: 'How to Restore & Colorize Old Photos Locally',
-        howToStepNames: ['Upload a scanned photo', 'Choose Restore or Colorize', 'Compare & download'],
+        howToStepNames: ['Upload a scanned photo', 'Pick Restore, Colorize, or Both', 'Inspect & download PNG'],
         howTo: [
-          'Drop a scanned vintage or black-and-white photo into the tool.',
-          'Select Restore detail, Colorize black-and-white, or both modes together.',
-          'Slide the before/after divider to inspect details and download the restored photo.',
+          'Scan your print at 300–600 DPI (crop white scanner borders first with /crop-image if needed) and drop it into Photo Restore.',
+          'Select Restore, Colorize, or Restore + Colorize, and adjust Color Strength when colorizing.',
+          'Drag the interactive Before/After slider to inspect skin tones and contrast, then download your restored photo privately.',
         ],
       },
       'passport-photo': {
@@ -1583,8 +1650,8 @@ export const en = {
           'NanoImage is a free image collage maker that runs in your browser — combine photos, add collage frames, text, stickers, and custom backgrounds with no signup and no watermark. Ideal for Instagram posts, posters, mood boards, and wall collages.',
         blocks: [
           {
-            title: 'How to Make an Image Collage',
-            body: 'Upload your photos, pick a template such as Classic or Polaroid, drag images on the canvas, then add text, stickers, and backgrounds. Adjust spacing, corner radius, and canvas size, then download your finished collage — all locally in your browser.',
+            title: 'Why Make an Image Collage Online in Your Browser?',
+            body: 'Upload your photos, pick a template such as Classic or Polaroid, drag images on the canvas, then add text, stickers, and backgrounds. Adjust spacing, corner radius, and canvas size, then download your finished collage — all locally in your browser without sending personal photos to external servers.',
           },
           {
             title: 'Collage Templates & Layouts',
@@ -2178,70 +2245,428 @@ export const en = {
           'Select output format and quality, then download your enlarged image instantly.',
         ],
       },
-      'compress-image-to-100kb': {
-        introTitle: 'How to compress an image to 100KB',
-        desc: 'Upload your image and NanoImage automatically finds the best quality setting that keeps the file under 100KB. It only resizes when quality reduction alone is not enough, preserving as much detail as possible for avatars, forms and thumbnails.',
+      'compress-image': {
+        introTitle: 'Why Compress Images Locally in Your Browser?',
+        desc: 'Shrink JPG, PNG, WebP, and GIF images up to 80% smaller without uploading your photos to a third-party server. NanoImage runs browser-native Canvas encoding and smart quality presets right on your device — stripping bloated metadata and optimizing Core Web Vitals (LCP) with zero account limits.',
         blocks: [
-          { title: 'Best settings for 100KB', body: 'Use JPG for portraits, avatars, and ID-style photos. Use WebP when you need smaller size with good visual quality. PNG may be too large for 100KB unless the image is simple. Cropping empty background helps preserve face/detail clarity.' },
-          { title: 'Use cases', body: 'Profile avatars, job application portals, school or university systems, online forms, and small thumbnails. These scenarios commonly enforce a 100KB ceiling while still expecting recognizable faces or clear icons.' },
+          {
+            title: 'How to Verify Zero Server Uploads Yourself (Chrome DevTools)',
+            body: 'You do not have to take our word on privacy. Open Chrome or Edge DevTools (F12 or Cmd+Option+I), switch to the Network tab, and check "Fetch/XHR" or "Img" while dropping a photo into Compress Image. You will see zero outbound file upload requests—only a local blob: URL processed entirely inside browser memory. Because encoding happens via native Canvas APIs on your CPU, even 15 MB camera photos or confidential medical, tax, and legal document scans never leave your device.',
+          },
+          {
+            title: 'Target-Size Compression vs. Manual Quality Slider',
+            body: 'If a government form, visa portal, or e-commerce platform enforces an exact KB ceiling, switch directly to our automated target-size tools: Compress to 20KB (signatures), 50KB (exam portraits), 100KB (avatars & forms), 200KB (visas & IDs), 500KB (product hero photos), or 1MB (HR & mobile photos). For everyday web performance, dropping a file here auto-runs the Recommended (82%) preset so you can inspect savings immediately and chain directly into WebP, Resize, or Remove EXIF in one click.',
+          },
         ],
-        howToTitle: 'How to compress an image to 100KB',
+        tables: [
+          {
+            title: 'JPG vs. PNG vs. WebP Compression Comparison',
+            lead: 'Choose the output format that matches your image content and destination:',
+            headers: ['Format', 'Compression Method', 'Transparency', 'Best Use Cases'],
+            rows: [
+              ['JPG / JPEG', 'Lossy DCT quantization', 'No (fills white)', 'Camera photos, portraits, real estate, e-commerce photography'],
+              ['PNG', 'Lossless DEFLATE (palette/alpha)', 'Yes (8-bit Alpha)', 'UI screenshots, logos, sharp text diagrams, transparent icons'],
+              ['WebP', 'Modern Lossy & Lossless', 'Yes (8-bit Alpha)', 'Websites, blogs, Core Web Vitals (LCP), 25–35% smaller than JPG/PNG'],
+            ],
+          },
+          {
+            title: 'Quality Slider Real-World Benchmark Reference',
+            lead: 'Typical file size reduction observed on a 3.2 MB 12MP smartphone JPEG photo:',
+            headers: ['Preset / Quality', 'Typical Output Size', 'Visual Fidelity', 'Recommended Scenario'],
+            rows: [
+              ['92% (High Quality)', '~850 KB – 1.1 MB (−68%)', 'Virtually indistinguishable from original', 'Client portfolios, photography archives, print proofing'],
+              ['80% (Web Balanced)', '~380 KB – 520 KB (−85%)', 'Crisp textures, zero visible banding', 'Blog headers, Shopify/Amazon listings, landing pages'],
+              ['60% (Smallest Size)', '~170 KB – 240 KB (−93%)', 'Slight softness on fine gradients', 'Strict email attachments, mobile chat, fast thumbnails'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Compress an Image Without Uploading',
+        howToStepNames: ['Drop your image', 'Pick a preset or quality %', 'Download or chain next edit'],
+        howTo: [
+          'Drop a JPG, PNG, WebP, or GIF image into the workspace — compression runs automatically on drop at the Recommended preset.',
+          'Compare Original vs. Result file sizes side by side, or switch between Recommended (82%), Smallest (62%), and High Quality (100%).',
+          'Download your smaller file or click Next Step to convert to WebP, strip EXIF, or crop dimensions in memory.',
+        ],
+      },
+      'batch-compress': {
+        introTitle: 'Bulk Compress Up to 50 Images Locally with Zero Uploads',
+        desc: 'Optimize an entire folder of product shots, blog illustrations, or camera photos in one pass inside your browser. Concurrent worker-pool compression processes up to 50 JPG, PNG, WebP, or GIF images locally and packages the results into a single ZIP download.',
+        blocks: [
+          {
+            title: 'Consistent Quality Across Ecommerce & Blog Catalogs',
+            body: 'Applying one unified quality setting and output format across 20–50 images prevents mismatched sharpness on product grids and cuts total page weight for faster Core Web Vitals.',
+          },
+        ],
+        howToTitle: 'How to Batch Compress Images in 3 Steps',
+        howToStepNames: ['Drop up to 50 images', 'Set format & quality', 'Compress & download ZIP'],
+        howTo: [
+          'Drag and drop up to 50 JPG, PNG, WebP, or GIF files (up to 20 MB each) into the batch table.',
+          'Select your unified output format (JPG, PNG, or WebP) and adjust the Quality slider.',
+          'Click Compress Images to process all files locally in parallel, review per-file savings, and download the single ZIP archive.',
+        ],
+      },
+      'png-to-webp': {
+        introTitle: 'Why Convert Transparent PNG UI Assets & Screenshots to WebP?',
+        desc: 'PNG files preserve crisp edges and alpha transparency, but unoptimized screenshots, Figma exports, and UI icons routinely weigh 500 KB to 3 MB each. Converting PNG to WebP locally in your browser keeps full 8-bit alpha transparency while cutting file sizes by 50–80% for dramatically faster web pages.',
+        blocks: [
+          {
+            title: 'PNG to WebP vs. JPG to WebP vs. Convert to WebP Hub',
+            body: 'Use PNG to WebP when your source files are transparent logos, app UI screenshots, diagrams, or product cutouts where preserving crisp edges and the 8-bit alpha channel matters. If you are optimizing camera photographs or lifestyle shots, use /jpg-to-webp instead. Have a mixed folder of PNG, JPG, SVG, and AVIF files? Use our all-format /convert-to-webp hub. Picking the dedicated PNG workflow keeps file filtering tight and ensures alpha transparency is preserved end to end.',
+          },
+          {
+            title: '30-Second Batch ZIP Workflow & Core Web Vitals (LCP) Impact',
+            body: 'Drop up to 20 PNGs at once—NanoImage auto-converts immediately on drop, displays before/after file sizes, strips hidden metadata via Canvas redraw, and packages multi-file batches into a single ZIP download with zero server upload. Replacing heavy 1.2 MB hero PNG screenshots with 220 KB WebP assets typically shaves 400–900 ms off mobile Largest Contentful Paint (LCP) while keeping UI typography and icon edges sharp.',
+          },
+          {
+            title: 'Choosing Quality: Lossy (80–90%) vs. Lossless (100%)',
+            body: 'At 85% quality (default), WebP shrinks photographic or shaded PNG exports by 70–82% with virtually no visible artifacts while maintaining clean alpha transparency. Move the slider to 100% when encoding flat pixel art, sharp technical diagrams, or monochrome brand icons where exact pixel reproduction is required. Because conversion triggers automatically on drop, you can check exact byte savings immediately and tweak quality if needed.',
+          },
+        ],
+        tables: [
+          {
+            title: 'Lossless PNG vs. Lossless WebP vs. Lossy WebP (with Alpha)',
+            headers: ['Format Mode', 'Alpha Transparency', 'Typical 1 MB UI Screenshot Size', 'Best For'],
+            rows: [
+              ['Original PNG-24', 'Yes (8-bit Alpha)', '1,024 KB (baseline)', 'Archival masters, desktop print assets'],
+              ['Lossless WebP (100%)', 'Yes (8-bit Alpha)', '~680 KB – 760 KB (−26% to −34%)', 'Pixel-exact UI icons, crisp diagrams, flat logos'],
+              ['Lossy WebP (85% with Alpha)', 'Yes (8-bit Alpha)', '~190 KB – 290 KB (−72% to −81%)', 'Web hero graphics, transparent product cutouts, blog screenshots'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Convert PNG to WebP Locally',
+        howToStepNames: ['Drop PNG files', 'Auto-convert with Alpha', 'Download WebP or ZIP'],
+        howTo: [
+          'Drop one or up to 20 PNG files into the converter—transparent backgrounds are preserved automatically.',
+          'Review the instant before/after size savings (or fine-tune Quality between 80% and 100%).',
+          'Download individual .webp files, grab the batch ZIP, or chain straight into Resize Image.',
+        ],
+      },
+      'jpg-to-webp': {
+        introTitle: 'Optimize Photography & Core Web Vitals (LCP) with Local JPG to WebP',
+        desc: 'Large JPEG hero banners, e-commerce product shots, and blog photos are the #1 cause of slow Largest Contentful Paint (LCP) scores. Converting JPG/JPEG to WebP locally cuts payload weight by 25–40% at matching visual fidelity while automatically stripping EXIF GPS and camera metadata.',
+        blocks: [
+          {
+            title: 'Core Web Vitals (LCP) & Automatic EXIF Privacy Stripping',
+            body: 'Large JPEG hero banners, e-commerce product shots, and blog photos are often the heaviest asset delaying Largest Contentful Paint (LCP) on mobile connections. Converting JPG to WebP shrinks file weight by 25–40% at matching visual fidelity. Because NanoImage decodes and re-encodes pixels strictly through the browser Canvas API, hidden GPS coordinates, smartphone serial numbers, lens tags, and capture timestamps are stripped automatically during conversion—improving both SEO page speed and privacy in one pass.',
+          },
+          {
+            title: 'Full JPG / JPEG Compatibility & When to Use PNG to WebP',
+            body: 'Whether your camera, Photoshop export, or CMS saves .jpg or .jpeg extensions, both formats are identical JPEG bitstreams and supported natively here (up to 20 files per batch, auto-converting immediately on drop). Need alpha transparency for logos, stickers, or UI screenshots? Switch to /png-to-webp. Need to keep an older JPG fallback alongside WebP? Keep your original file intact because NanoImage never overwrites source files.',
+          },
+          {
+            title: 'Recommended Quality Settings for Photography & Ecommerce',
+            body: 'For high-detail e-commerce product galleries (Shopify, WooCommerce, Etsy) and photography portfolios, 84%–88% WebP preserves natural skin tones, fabric textures, and crisp product edges cleanly. For editorial blog headers and mobile-first landing pages, 78%–82% yields dramatic bandwidth savings with zero noticeable compression artifacts. Need to shrink dimensions before converting? Chain directly from /resize-image or /crop-image in browser memory.',
+          },
+        ],
+        tables: [
+          {
+            title: 'WebP Browser Support & Photo Payload Savings (2026)',
+            headers: ['Browser / Platform', 'WebP Support Status', 'Global Coverage', 'Recommended JPG→WebP Quality'],
+            rows: [
+              ['Chrome, Edge, Opera, Brave', 'Native full support', '100% modern versions', '80% – 85% (best LCP speed)'],
+              ['Safari (macOS & iOS 14+)', 'Native full support', '97%+ combined global support', '82% – 88% (e-commerce photos)'],
+              ['Firefox (Desktop & Android)', 'Native full support', 'Supported since Firefox 65', '80% – 90% (portfolios & blogs)'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Convert JPG to WebP Without Uploading',
+        howToStepNames: ['Drop JPG/JPEG photos', 'Auto-encode & strip EXIF', 'Download WebP or ZIP'],
+        howTo: [
+          'Drop up to 20 .jpg or .jpeg photos into the tool—conversion starts immediately on your device.',
+          'Adjust the Quality slider (80–85% hits the sweet spot for LCP speed and crisp photo detail).',
+          'Download each converted .webp file or export all images in a single ZIP archive.',
+        ],
+      },
+      'jpg-to-bmp': {
+        introTitle: 'Uncompressed 24-Bit Windows Bitmap (BMP) Conversion — Explained',
+        desc: 'Convert JPG or JPEG photographs into raw, uncompressed 24-bit Windows BMP bitmaps directly inside your browser. Designed for legacy industrial controllers, embedded display firmware, desktop software QA testing, and specialized print workflows that strictly require .bmp input.',
+        blocks: [
+          {
+            title: 'Why Does a 200 KB JPG Expand to Several Megabytes as a BMP?',
+            body: 'JPG uses lossy DCT compression to pack millions of pixels into a few hundred kilobytes. Standard 24-bit Windows BMP stores every single pixel uncompressed (3 bytes per pixel: Blue, Green, Red, bottom-up raster rows padded to 4-byte boundaries plus a 54-byte header). A 1920×1080 photograph that weighs 250 KB as a JPG always expands to ~6.2 MB as a 24-bit BMP—this is normal and expected for raw uncompressed bitmaps, not a bug.',
+          },
+          {
+            title: 'Real-World Use Cases for 24-Bit BMP Files',
+            body: 'Use uncompressed 24-bit BMP when feeding assets into legacy industrial CNC, embroidery, or laser engraving controllers, embedded TFT/LCD microcontroller display firmware, classic Windows Win32/GDI desktop software QA tests, or pre-press proofing workflows that forbid lossy recompression. For modern websites, email attachments, or smaller downloads, stick to /jpg-to-webp or /compress-image instead.',
+          },
+          {
+            title: 'Batch Conversion & Automatic EXIF Removal',
+            body: 'Convert up to 20 JPG, JPEG, or JFIF photos in one pass inside your browser and export individual .bmp files or a single ZIP archive. Canvas decoding automatically strips camera GPS and EXIF tags and flattens output onto a clean opaque 24-bit RGB canvas.',
+          },
+        ],
+        tables: [
+          {
+            title: 'JPG vs. 24-Bit BMP File Size Expansion Reference',
+            headers: ['Image Resolution', 'Typical JPG (85%)', 'Uncompressed 24-Bit BMP Size', 'Why'],
+            rows: [
+              ['800 × 600 px', '~85 KB', '~1.44 MB (17× larger)', '800 × 600 × 3 bytes + 54-byte BMP header'],
+              ['1920 × 1080 px (Full HD)', '~280 KB', '~6.22 MB (22× larger)', 'Every pixel stored raw without compression'],
+              ['4000 × 3000 px (12 MP)', '~1.8 MB', '~36.0 MB (20× larger)', 'Raw 24-bit RGB raster matrix'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Convert JPG to 24-Bit BMP Locally',
+        howToStepNames: ['Drop JPG/JPEG files', 'Encode raw 24-bit BMP', 'Download BMP or ZIP'],
+        howTo: [
+          'Drop up to 20 .jpg, .jpeg, or .jfif images into the converter (nothing leaves your browser).',
+          'Click Convert JPG to BMP to encode clean, uncompressed 24-bit Windows BMP files with EXIF stripped.',
+          'Download individual .bmp files or export the entire batch in one ZIP archive.',
+        ],
+      },
+      'gif-compressor': {
+        introTitle: 'Universal GIF Compressor for Slack, Reddit, Email & Shopify',
+        desc: 'Shrink oversized animated GIFs directly in your browser using target-size presets (10MB, 5MB, Discord ~8MB, 512KB, 256KB) and manual controls for Canvas Scale, Color Palette, and Frame Skip. Zero server uploads, zero watermarks, and instant before/after animation preview.',
+        blocks: [
+          {
+            title: 'The 3 GIF Compression Levers: Quality Trade-Off Order',
+            body: 'When shrinking an animated GIF, always apply the three levers in this exact order to protect smoothness: (1) Reduce Canvas Scale first (70–85% cuts pixel count quadratically while keeping motion fluid); (2) Trim the Color Palette (from 256 down to 128 or 64 colors cuts bytes dramatically with minimal visual loss on screen recordings and reaction memes); (3) Increase Frame Skip only as a last resort when hitting tiny 256KB/512KB emoji or email caps.',
+          },
+          {
+            title: 'GIF Compressor vs. GIF Maker vs. Video to GIF',
+            body: 'Need to shrink an existing .gif file? You are in the right place. Want to assemble still PNG or JPG frames into a new animation? Use /gif-maker. Starting from an MP4, MOV, or WebM screen recording? Trim and export your clip with /video-to-gif first, then optimize it under strict platform ceilings here.',
+          },
+        ],
+        tables: [
+          {
+            title: '2026 Platform GIF Upload Limits & Recommended Presets',
+            headers: ['Platform / Channel', 'Max GIF Size Limit', 'Recommended NanoImage Preset', 'Best Settings Tip'],
+            rows: [
+              ['Discord (Free / Non-Nitro)', '8 MB – 10 MB', 'Discord (~8MB)', 'Scale 75%, Colors 128, Frame Skip 1'],
+              ['Slack Custom Emoji / Chat', '128 KB (Emoji) / 10 MB (Chat)', '256 KB / 10 MB', 'Keep square 128×128 px for Slack emojis'],
+              ['Reddit & Notion Embeds', '10 MB – 20 MB (faster < 5 MB)', '5 MB or 10 MB', 'Scale 80%, Colors 128 for fast mobile load'],
+              ['Shopify / Product Galleries', 'Recommended < 3 MB – 5 MB', '5 MB', 'Keep 600–800 px width to protect LCP speed'],
+              ['Email Newsletters (Mailchimp/Klaviyo)', 'Recommended < 1 MB – 2 MB', '512 KB or Custom (1024 KB)', 'Short 3–5s loops, 64 colors, 10–12 FPS'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Compress an Animated GIF Locally',
+        howToStepNames: ['Drop your GIF file', 'Pick target preset or tune levers', 'Compress & download GIF'],
+        howTo: [
+          'Drop any animated .gif into the browser compressor — decoding happens locally via omggif.',
+          'Pick a target preset (10MB, 5MB, Discord ~8MB, 512KB, 256KB) or tune Scale, Colors, and Frame Skip.',
+          'Preview the compressed loop alongside the before/after byte count and download immediately.',
+        ],
+      },
+      'compress-gif-for-discord': {
+        introTitle: 'Beat Discord’s “Your Files Are Too Powerful” Limit Without Nitro',
+        desc: 'Pre-configured specifically for Discord’s 8MB free upload ceiling, 25MB Nitro Basic tier, 256KB animated server emojis, and 512KB stickers. Compress screen recordings, gaming clips, and reaction GIFs 100% locally in your browser with smooth motion and zero watermarks.',
+        blocks: [
+          {
+            title: 'Step-by-Step Recipe: Shrink a 30MB 4K Screen Recording Under 8MB Smoothly',
+            body: 'Got a massive 30MB+ 1080p or 4K screen recording GIF? Follow this exact parameter recipe: (1) Keep the default "Discord Free (~8MB)" preset selected; (2) Drag Scale down to 60%–70% (chat embeds look sharp at 480px–640px wide and shrink quadratically); (3) Lower Colors / palette from 256 to 128 (or 64 for flat UI recordings); (4) Leave Frame Skip at 1 first—if the clip is longer than 8 seconds, switch Frame Skip to 2 to halve frame count while keeping exact playback timing.',
+          },
+          {
+            title: 'Animated Discord Avatars, Server Emojis (256KB) & Stickers (512KB)',
+            body: 'Need a square Nitro animated PFP? Crop your source square first in /crop-image (512×512), then bring your animated GIF here under the 8MB preset. Uploading a custom server emoji or sticker? Switch Target Size Preset directly to 256 KB (Emoji) or 512 KB (Sticker) so Discord accepts it on the first try.',
+          },
+          {
+            title: 'Starting from an MP4, MOV, or WebM Video Clip?',
+            body: 'Convert your video clip directly into a compact GIF with /video-to-gif first (480px width at 10 FPS), then fine-tune it under 8MB or 256KB right here—all locally in browser memory with zero server uploads.',
+          },
+        ],
+        tables: [
+          {
+            title: '2026 Discord GIF & Animated Asset Size Limits Cheat Sheet',
+            headers: ['Discord Scenario', 'Official Max Limit', 'Recommended Dimensions', 'NanoImage Preset'],
+            rows: [
+              ['Standard Chat Upload (Free User)', '~8 MB – 10 MB', '480 – 640 px wide', 'Discord Free (~8MB)'],
+              ['Nitro Basic Chat Upload', '25 MB – 50 MB', '720 px wide', 'Discord Nitro Basic (~25MB)'],
+              ['Server Animated Emoji', '256 KB strict', '128 × 128 px', '256 KB (Emoji)'],
+              ['Server Sticker (APNG / Lottie / GIF)', '512 KB strict', '320 × 320 px', '512 KB (Sticker)'],
+              ['Nitro Animated Avatar (PFP)', '8 MB – 10 MB', '512 × 512 px (1:1 circle safe)', 'Discord Free (~8MB) + /crop-image'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Compress a GIF for Discord Under 8MB',
+        howToStepNames: ['Drop your oversized GIF', 'Keep Discord (~8MB) preset', 'Download & post to Discord'],
+        howTo: [
+          'Drop your animated GIF into the Discord compressor (files never upload to a server).',
+          'Keep "Discord Free (~8MB)" selected—or pick 25MB (Nitro Basic), 512KB (Sticker), or 256KB (Emoji)—and tune Scale/Colors if needed.',
+          'Click Compress GIF, verify the final size is under 8 MB, and upload straight to Discord.',
+        ],
+      },
+      'video-to-gif': {
+        introTitle: 'Convert MP4, MOV & WebM Clips to Smooth Animated GIFs Locally',
+        desc: 'Trim any segment up to 15 seconds from MP4, MOV, or WebM videos (up to 100MB / 60s source length) and encode clean animated GIFs right inside your browser. Zero cloud uploads, adjustable FPS and width, and instant preview.',
+        blocks: [
+          {
+            title: 'Why Browser Video-to-GIF Limits Clips to 15 Seconds',
+            body: 'Unlike compressed MP4 video, animated GIF stores full uncompressed raster frames in memory before quantizing palettes. Decoding a 60-second 1080p video at 30 FPS would allocate gigabytes of browser RAM and crash mobile tabs. Capping each GIF clip at 15 seconds and 720px width prevents out-of-memory errors and keeps output GIFs fast to encode and shareable under 10–25 MB.',
+          },
+          {
+            title: 'Tuning Width, FPS, Speed & Loop for Smooth Results',
+            body: 'Use 480 px width and 10 FPS for the cleanest everyday balance between crisp UI/gameplay detail and fast loading. Drop to 320 px @ 8 FPS for compact reaction memes, or enable Reverse GIF and custom loop counts under Advanced Options for creative social loops.',
+          },
+          {
+            title: 'Need Your Exported GIF Under Discord’s 8MB or 256KB Cap?',
+            body: 'After exporting your GIF at 480px and 10 FPS, if a high-action clip still exceeds Discord’s 8MB free upload ceiling or 256KB emoji cap, pass the file directly into /compress-gif-for-discord for multi-pass palette and scale tuning. Everything runs locally on your computer or phone with zero watermarks and zero server uploads.',
+          },
+        ],
+        tables: [
+          {
+            title: 'FPS × Width × Clip Duration GIF File Size Estimator',
+            lead: 'Approximate output GIF sizes for typical screen recordings and gameplay clips:',
+            headers: ['Width × FPS', '5s Clip Est. Size', '10s Clip Est. Size', '15s Clip Est. Size', 'Best Use Case'],
+            rows: [
+              ['360 px @ 8 FPS', '~1.2 – 2.0 MB', '~2.4 – 4.0 MB', '~3.6 – 6.0 MB', 'Fast Slack/Discord memes under 8MB'],
+              ['480 px @ 10 FPS (Default)', '~2.2 – 3.5 MB', '~4.5 – 7.5 MB', '~6.8 – 11 MB', 'Best balance for Discord, Reddit & docs'],
+              ['720 px @ 15 FPS (HD)', '~5.5 – 9.0 MB', '~11 – 18 MB', '~17 – 28 MB', 'High-detail product demos (pair with /gif-compressor)'],
+            ],
+          },
+        ],
+        howToTitle: 'How to Convert Video to GIF in 3 Private Steps',
+        howToStepNames: ['Select MP4, MOV, or WebM clip', 'Trim ≤ 15s & pick Width / FPS', 'Encode & download GIF'],
+        howTo: [
+          'Select or drop an MP4, MOV, or WebM clip (up to 100MB / 60s) — the video stays strictly in local browser memory.',
+          'Drag the timeline handles to trim a 1–15 second segment, then set Width (480px recommended) and FPS (10 FPS balanced).',
+          'Click Convert to GIF, inspect the animated output size, and download or chain into /compress-gif-for-discord.',
+        ],
+      },
+      'invert-image-colors': {
+        introTitle: 'Invert Image Colors & Restore Scanned Film Negatives Online',
+        desc: 'Flip every RGB color channel to its exact photographic opposite in one click—turning black to white, white to black, and scanned analog film negatives back into viewable positives completely inside your browser with zero uploads.',
+        blocks: [
+          {
+            title: '3 High-Frequency Uses for Color Inversion',
+            body: '(1) Analog Film Negative Preview: Scan 35mm or medium-format film negatives on a lightbox and invert colors to instantly inspect positive exposures before heavy grading (then chain into /enhance-image to neutralize the orange film base and lift contrast); (2) Night Reading & Dark-Mode Diagrams: Invert bright white-background PDF figures, sheet music, circuit schematics, or textbook charts into eye-friendly dark backgrounds; (3) Graphic Design & Negative Art: Generate bold solarized or negative poster effects in seconds without opening Photoshop.',
+          },
+          {
+            title: 'PNG vs. JPG Export Selection Advice & Privacy Guarantee',
+            body: 'Export inverted technical charts, UI screenshots, sheet music, and monochrome scans as PNG so crisp black/white text stays razor-sharp without JPEG ringing artifacts. Export inverted photographic portraits or film negatives as JPG (90–95%) or WebP for compact sharing. All RGB channel inversion runs purely on your device via Canvas API—your scanned film rolls and private documents never leave browser memory.',
+          },
+          {
+            title: 'Reversible Math: Inverting Twice Restores the Original',
+            body: 'Each color channel is transformed via exact complement math (255 minus R, G, B), while alpha transparency stays intact in PNG and WebP exports. Inverting an inverted image a second time restores the original hues cleanly—making it safe to preview film negatives or reverse dark diagrams without altering your original source file.',
+          },
+        ],
+        howToTitle: 'How to Invert Image Colors Locally',
+        howToStepNames: ['Upload photo or film scan', 'Auto-invert RGB channels', 'Choose PNG/JPG & download'],
+        howTo: [
+          'Drop a JPG, PNG, WebP, or GIF image (e.g., a scanned film negative or bright diagram) into the tool.',
+          'Click Apply to invert every color channel locally on Canvas and inspect the side-by-side preview.',
+          'Pick PNG for sharp charts or JPG for photos, then download or chain into /enhance-image.',
+        ],
+      },
+      'black-and-white-image': {
+        introTitle: 'Convert Photos & Scanned Documents to Clean Black & White Locally',
+        desc: 'Transform color photography into timeless grayscale or clean up colorful paper scans for crisp, ink-saving monochrome printing—100% locally in your browser with zero server uploads and full original resolution.',
+        blocks: [
+          {
+            title: 'High-Contrast Monochrome Photography vs. Ink-Saving Document Scans',
+            body: 'For expressive street, architectural, or portrait photography, convert to grayscale here at full resolution and then chain directly into /enhance-image to boost Contrast (+15% to +25%) and adjust Highlights/Shadows for classic silver-gelatin depth. For photographed receipts, contracts, or study notes, converting to grayscale strips distracting yellow paper tints and warm indoor lighting casts—dramatically improving OCR readability and saving color toner/ink when printing.',
+          },
+          {
+            title: 'Uploading Monochrome Documents to Strict 100KB Government Portals?',
+            body: 'After removing color from your document scan, ID card, or signed form, if the submission portal enforces a strict 100KB or 200KB cap, click the one-click Next Step button below your result to pass the memory-cached file straight into /compress-image-to-100kb or /compress-image-to-200kb without re-uploading.',
+          },
+          {
+            title: 'Choosing PNG vs. JPG vs. WebP for Grayscale Exports',
+            body: 'Pick PNG when exporting scanned contracts, receipts, sheet music, or sharp text diagrams so small print remains razor-sharp with zero compression artifacts. Pick JPG or WebP when exporting grayscale portraits, street photography, or blog graphics for smaller file weights on the web or in email attachments.',
+          },
+        ],
+        howToTitle: 'How to Make an Image Black and White Locally',
+        howToStepNames: ['Drop your color image', 'Convert to grayscale', 'Download or chain next edit'],
+        howTo: [
+          'Upload a JPG, PNG, WebP, or GIF image — files remain strictly in browser memory.',
+          'Choose your output format (PNG for crisp document scans, JPG/WebP for compact photos) and apply grayscale conversion.',
+          'Download your monochrome image immediately or chain into /enhance-image or /compress-image-to-100kb.',
+        ],
+      },
+      'compress-image-to-20kb': {
+        introTitle: 'Meet Ultra-Strict 20KB Exam Signature & Portal Upload Limits',
+        desc: 'Many government job portals and university entrance forms (such as UPSC, SSC, NTA, and scholarship portals) reject signatures or tiny ID thumbnails larger than 20KB. NanoImage binary-searches quality and automatically applies progressive resolution downscaling so even large smartphone photos fit cleanly under 20KB.',
+        blocks: [
+          { title: 'Auto-Downscale Guarantee for 20KB Signatures & Thumbnails', body: 'Compressing a 12MP photo to 20KB by quality alone is mathematically impossible without resizing. When quality reduction hits its floor, NanoImage automatically scales down pixel dimensions (e.g., to 280–400 px wide) and displays the exact new resolution and final KB size before download.' },
+          { title: 'Signature Clarity Tips Before Compressing to 20KB', body: 'Crop tightly around your signature on plain white paper using /crop-image first, and convert to JPG output (PNG files are too heavy for 20KB limits). High contrast ink on white paper stays readable even at 12–18 KB.' },
+        ],
+        howToTitle: 'Step-by-Step: Compress an Image Under 20KB',
+        howToStepNames: ['Drop signature or photo', 'Auto-search quality + resize', 'Verify px & KB, download'],
+        howTo: [
+          'Drop your JPG, PNG, or WebP signature scan or thumbnail photo.',
+          'NanoImage runs binary quality search and progressive auto-downscale until the file fits ≤ 20KB.',
+          'Check the reported final resolution (px) and exact KB size, then download immediately.',
+        ],
+      },
+      'compress-image-to-50kb': {
+        introTitle: 'Target 50KB Compression for Exam Portraits & Passport Forms',
+        desc: 'Hit strict 20KB–50KB photo upload rules required by Indian/SEA government exams, university admissions, and HR onboarding portals without blurry guesswork. Processed 100% locally in your browser with automatic progressive resizing when needed.',
+        blocks: [
+          { title: 'Best Format & Dimension Tips for 50KB Portraits', body: 'Choose JPG (or Auto) for passport-style headshots—PNG cannot reliably fit a portrait under 50KB. If you are preparing an official ID headshot, align dimensions in /passport-photo first, then pass the result straight here to lock it under 50KB.' },
+          { title: 'Automatic Progressive Resize When Source Photos Are Too Large', body: 'If a high-resolution camera photo cannot reach 50KB through JPEG quality alone, NanoImage progressively downscales the image and explicitly displays the final width × height and KB size.' },
+        ],
+        howToTitle: 'Step-by-Step: Compress an Image Under 50KB',
+        howToStepNames: ['Drop your portrait photo', 'Auto-fit under 50KB', 'Download compliant file'],
+        howTo: [
+          'Upload your JPG, PNG, or WebP portrait (files stay strictly in browser memory).',
+          'Wait a split second while NanoImage optimizes quality and auto-resizes if needed to stay ≤ 50KB.',
+          'Inspect the preview, final dimensions, and KB badge, then download for your portal upload.',
+        ],
+      },
+      'compress-image-to-100kb': {
+        introTitle: 'Why Compress Images to 100KB for Avatars, Forms & Exam Portals?',
+        desc: 'Upload your image and NanoImage automatically finds the best quality setting that keeps the file under 100KB. It only resizes when quality reduction alone is not enough, preserving sharp facial detail for avatars, India/SEA government exam portals, job forms, and lightweight thumbnails.',
+        blocks: [
+          { title: 'Best Settings for 100KB Uploads', body: 'Use JPG for portraits, avatars, and ID-style photos. Use WebP when you need smaller size with crisp edges for web portals. PNG may exceed 100KB on detailed photos unless dimensions are scaled down.' },
+          { title: 'Top 100KB Scenarios', body: 'Profile avatars, university admission portals, India/SEA civil-service exam photo forms, job application attachments, and lightweight CMS thumbnails.' },
+        ],
+        howToTitle: 'Step-by-Step: How to Compress an Image to 100KB',
         howTo: [
           'Upload your image to the Compress Image to 100KB tool.',
-          'NanoImage automatically targets 100KB using quality binary search.',
+          'NanoImage automatically targets ≤ 100KB using quality binary search.',
           'The compressor adjusts quality and resizes only when needed to meet the limit.',
-          'Download the image once it shows "compressed under 100KB".',
+          'Download the image once it shows compressed under 100KB.',
         ],
       },
       'compress-image-to-200kb': {
-        introTitle: 'How to compress an image to 200KB',
-        desc: 'Drop your photo or scanned document and the tool targets 200KB automatically. It keeps the highest quality that still fits, making it suitable for official document uploads where both readability and size limits matter.',
+        introTitle: 'Target 200KB Compression for Visas, Passports & Official Document Scans',
+        desc: 'Drop your visa portrait or scanned PDF/ID document and the tool targets 200KB automatically. It preserves the highest visual sharpness that fits under 200KB—giving text and facial features extra clarity for official embassy, passport renewal, and government portals.',
         blocks: [
-          { title: 'Best settings for 200KB', body: 'JPG is usually best for passport-style and visa-style photos. WebP can work well for document images if accepted by the upload system. Use PNG only when transparency or crisp line art matters. For scanned documents, check text readability before submitting.' },
-          { title: 'Use cases', body: 'Visa photo uploads, passport renewal forms, ID photos, official document uploads, and scanned forms. 200KB gives more headroom than 100KB while remaining acceptable for most government and enterprise portals.' },
+          { title: 'Best Settings for 200KB Visa & Document Photos', body: 'JPG is ideal for passport-style and visa photos (such as US 240KB or Schengen/Indian visa limits). Use WebP if your portal accepts it, or keep dimensions around 600–1200 px for multi-line scanned documents so text stays legible.' },
+          { title: 'Top 200KB Use Cases', body: 'Visa portal uploads, passport renewal scans, national ID card photos, tax/insurance document attachments, and official HR verification forms.' },
         ],
-        howToTitle: 'How to compress an image to 200KB',
+        howToTitle: 'Step-by-Step: How to Compress an Image to 200KB',
         howTo: [
-          'Upload your photo or document image.',
-          'NanoImage targets 200KB automatically.',
-          'The tool keeps the highest quality that fits under 200KB.',
-          'If needed, it resizes the image to meet the limit, then you download the compressed file.',
+          'Upload your passport photo or scanned document image.',
+          'NanoImage targets ≤ 200KB automatically using binary search.',
+          'The tool preserves the highest readable quality that fits under 200KB.',
+          'Download the compressed file privately—zero server upload.',
         ],
       },
       'compress-image-to-500kb': {
-        introTitle: 'How to compress an image to 500KB',
-        desc: 'Ideal target for email attachments, blog featured images, CMS uploads and product photography. The automatic compressor balances size and visual fidelity so images look good on screen without slowing pages or emails.',
+        introTitle: 'Target 500KB Compression for Ecommerce Listings, Blogs & Email',
+        desc: 'Hit the performance sweet spot for Amazon, Etsy, and Shopify product hero shots, blog featured images, and fast email attachments. NanoImage balances crisp screen detail with a strict ≤ 500KB ceiling so pages load fast without bloating bandwidth.',
         blocks: [
-          { title: 'Best settings for 500KB', body: 'JPG works well for photos and product images. WebP is usually better for websites if supported by your CMS. Resize very large images to around 1920px wide for reliable results. Avoid PNG for large photos unless transparency is needed.' },
-          { title: 'Use cases', body: 'Email attachments, blog post images, CMS uploads, ecommerce product photos, and lightweight web images. 500KB is small enough for fast delivery yet large enough for pleasing quality on modern screens.' },
+          { title: 'Best Settings for 500KB Ecommerce & Web Assets', body: 'Use JPG for studio product shots or WebP for blog hero banners when your CMS supports modern formats. Setting Max Width to 1920px (or 2000px for Etsy/Amazon zoom) keeps product textures sharp well under 500KB.' },
+          { title: 'Top 500KB Use Cases', body: 'Amazon/Etsy/Shopify product photos, WordPress/Ghost blog header images, email newsletter attachments, and portfolio galleries.' },
         ],
-        howToTitle: 'How to compress an image to 500KB',
+        howToTitle: 'Step-by-Step: How to Compress an Image to 500KB',
         howTo: [
-          'Upload your image.',
-          'The target size is already set to 500KB.',
-          'NanoImage finds the best quality under the 500KB limit.',
-          'Download the optimized file for email, web, or CMS upload.',
+          'Upload one or up to 20 product or blog images.',
+          'The target threshold is pre-locked to ≤ 500KB.',
+          'NanoImage finds the highest quality that stays under 500KB.',
+          'Download individual images or grab a batch ZIP for your store or blog.',
         ],
       },
       'compress-image-to-1mb': {
-        introTitle: 'How to compress an image to 1MB',
-        desc: 'Most phone photos and casual snapshots compress cleanly to 1MB or below while retaining excellent visual quality. Use this when platforms or chat apps impose a 1 MB ceiling but you still want the image to look close to the original.',
+        introTitle: 'Target 1MB Compression for HR Applications, Phone Photos & Contracts',
+        desc: 'Shrink 4–10MB smartphone photos and high-resolution contract scans under 1MB with virtually zero visible quality loss. Ideal for HR resume/portfolio attachments, messaging apps, and document portals where readability cannot be compromised.',
         blocks: [
-          { title: 'Best settings for 1MB', body: 'JPG is a safe default for phone photos. WebP can reduce size further with strong visual quality. Large 12MP+ photos may need dimension resizing. 1MB is usually enough for clear sharing and online upload.' },
-          { title: 'Use cases', body: 'iPhone and Android photos, email attachments, HR/job portal uploads, chat and social sharing, CMS image uploads. Users typically want near-original appearance without exceeding common mobile and web limits.' },
+          { title: 'Best Settings for 1MB High-Readability Uploads', body: 'JPG preserves natural photo shading at high quality (85–95%) under 1MB. For multi-page contract scans or dense text screenshots, keep full width or cap Max Width at 2560px so small print remains sharp.' },
+          { title: 'Top 1MB Use Cases', body: 'HR job application attachments, high-resolution iPhone/Android photo sharing, readable contract and invoice scans, and CMS uploads.' },
         ],
-        howToTitle: 'How to compress an image to 1MB',
+        howToTitle: 'Step-by-Step: How to Compress an Image to 1MB',
         howTo: [
-          'Upload your JPG, PNG, or WebP image.',
-          'NanoImage targets 1MB automatically.',
-          'The compressor keeps high quality whenever possible.',
-          'Download the image once it is under 1MB.',
+          'Upload your JPG, PNG, or WebP photo or scan.',
+          'NanoImage targets ≤ 1MB automatically in browser memory.',
+          'The compressor preserves near-original clarity whenever possible.',
+          'Download your ≤ 1MB image immediately with zero watermarks.',
         ],
       },
     } as Record<string, {
       introTitle?: string
       desc: string
       blocks?: { title: string; body: string }[]
+      tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]
       paragraphs?: string[]
       howToTitle: string
       howTo: string[]
@@ -2313,10 +2738,23 @@ export const en = {
         { q: 'What makes NanoImage different from other passport photo maker tools?', a: 'NanoImage focuses on privacy and simplicity. Your photo is processed in your browser, and the tool is designed to help with passport photo size, background, DPI, file size, and download needs in one workflow.' }
         ],
       'compress-image': [
-        { q: 'Will compression reduce image quality?', a: 'It can, depending on the quality setting. Light compression often looks almost the same while making the file much smaller.' },
-        { q: 'Which format should I use?', a: 'Use JPG for photos, PNG for transparency or screenshots, and WebP for smaller web-ready images.' },
-        { q: 'Can I compress an image to a specific file size?', a: 'Yes. For exact upload limits, use NanoImage\'s target-size tools for 100KB, 200KB, 500KB, and 1MB. These pages automatically find the best quality under your chosen file size.' },
-        { q: 'Does NanoImage upload my images?', a: 'No. All processing happens in your browser. Your images never leave your device.' },
+        { q: 'Will compressing an image visibly reduce quality?', a: 'At 80–92% quality, most JPG and WebP photos look virtually identical to the original while shrinking file size by 65–85%. You can compare Original vs. Result side by side before downloading.' },
+        { q: 'Which output format should I pick — JPG, PNG, or WebP?', a: 'Choose JPG for photographs and portraits, PNG for transparent logos or crisp UI screenshots, and WebP for the smallest web-ready files (25–35% smaller than JPG/PNG).' },
+        { q: 'How can I verify NanoImage never uploads my images to a server?', a: 'Open Chrome or Edge DevTools (F12) → Network tab, then drop a photo into the tool. Zero upload requests appear—only a local blob: URL processed entirely inside browser memory.' },
+        { q: 'Can I compress an image to an exact KB or MB limit like 20KB, 50KB, 100KB, or 200KB?', a: 'Yes. Use our dedicated target-size tools for 20KB (signatures), 50KB (exam photos), 100KB (avatars/forms), 200KB (visas/passports), 500KB (ecommerce), and 1MB (HR/mobile photos).' },
+        { q: 'Does local compression strip hidden GPS and EXIF camera metadata?', a: 'Yes. Re-encoding through the browser Canvas strips embedded GPS coordinates, camera serial numbers, and shooting timestamps automatically unless you opt to retain metadata.' },
+      ],
+      'compress-image-to-20kb': [
+        { q: 'How can a large phone photo or signature fit under 20KB?', a: 'NanoImage first binary-searches compression quality, then automatically triggers progressive resolution downscaling (down to 96px minimum side if needed) and displays the new pixel dimensions alongside the final KB size.' },
+        { q: 'What is 20KB image compression typically used for?', a: 'Strict government job portals, competitive exam signature strips (such as UPSC, SSC, NTA), and tiny online form thumbnail slots that enforce a 10KB–20KB ceiling.' },
+        { q: 'Should I choose JPG or PNG for a 20KB file?', a: 'Always choose JPG (or Auto). Uncompressed or lossless PNG files rarely fit under 20KB unless the graphic is tiny and monochrome.' },
+        { q: 'Does NanoImage upload my ID or signature scan?', a: 'Never. All compression and resizing run 100% locally in your browser memory—ideal for sensitive signatures and ID scans.' },
+      ],
+      'compress-image-to-50kb': [
+        { q: 'How do I compress a passport or exam photo under 50KB without ruining my face?', a: 'Upload your portrait and NanoImage searches for the highest JPEG quality under 50KB first, only triggering progressive auto-downscale when quality reduction alone cannot fit 50KB.' },
+        { q: 'Which portals require a 50KB photo limit?', a: 'Many Indian and Southeast Asian government exam portals, university admissions, scholarship forms, and HR onboarding avatars cap portrait uploads between 20KB and 50KB.' },
+        { q: 'Can I prepare dimensions in Passport Photo Maker first?', a: 'Yes! Crop and set white background in Passport Photo Maker first, then chain your image straight into Compress Image to 50KB in memory.' },
+        { q: 'Is my photo uploaded to any server?', a: 'No. All resizing and compression execute locally inside your browser tab with zero server uploads.' },
       ],
       'compress-image-to-100kb': [
         { q: 'How do I compress a photo to 100KB?', a: 'Upload your image to the Compress Image to 100KB tool. NanoImage automatically searches for the highest quality that fits under 100KB, and resizes only when necessary. Download when the result shows success.' },
@@ -2597,9 +3035,9 @@ export const en = {
         { q: 'Can I add multiple watermarks to one image?', a: 'Yes. Each watermark you add appears as a separate layer in the Layers panel. You can select, move, or remove individual layers, making it easy to combine a text watermark with a logo watermark on the same image.' },
       ],
       'video-to-gif': [
-        { q: 'Does Video to GIF run in the browser?', a: 'Yes, but video processing is heavy. File size, duration, output width, and FPS must be limited.' },
-        { q: 'Why is GIF duration limited?', a: 'Long GIFs become very large and may slow down the browser. A 15-second clip limit is recommended.' },
-        { q: 'What settings are recommended?', a: '480px width, 10 FPS, and a short clip under 15 seconds.' },
+        { q: 'Does Video to GIF run locally in the browser without uploading my video?', a: 'Yes. MP4, MOV, and WebM clips (up to 100MB / 60s) are decoded and quantized to GIF entirely in browser memory—nothing leaves your device.' },
+        { q: 'Why is each output GIF clip limited to 15 seconds?', a: 'GIF stores uncompressed raster frames in RAM during encoding. Capping clips at 15 seconds and 720px width prevents browser out-of-memory crashes and keeps output files shareable.' },
+        { q: 'What settings give the best size-to-smoothness balance?', a: 'Start with 480px width and 10 FPS (around 4–7 MB for a 10-second clip). If you need to post to Discord under 8MB, chain the result into Compress GIF for Discord.' },
       ],
       'video-to-mp3': [
         { q: 'Can Video to MP3 run in the browser?', a: 'It uses browser audio tools, but performance depends on the device.' },

@@ -27,6 +27,8 @@ function compressVariantName(t: unknown, slug: string): string | undefined {
   const hub = (t as { compressImageHub?: Record<string, { title?: string }> }).compressImageHub
   if (!hub) return undefined
   const key = {
+    'compress-image-to-20kb': 'to20',
+    'compress-image-to-50kb': 'to50',
     'compress-image-to-100kb': 'to100',
     'compress-image-to-200kb': 'to200',
     'compress-image-to-500kb': 'to500',
@@ -191,6 +193,34 @@ const HOME_FAQ_ENTRIES: Record<LangCode, { latestFromBlog: string; faqTitle: str
       { q: 'Есть пресеты для фото на паспорт?', a: 'Да, Passport Photo Maker включает пресеты по странам и лист для печати.' },
     ],
   },
+  hi: {
+    latestFromBlog: 'ब्लॉग से ताज़ा लेख',
+    faqTitle: 'अक्सर पूछे जाने वाले प्रश्न',
+    items: [
+      { q: 'क्या मेरी इमेज सर्वर पर अपलोड होती हैं?', a: 'नहीं। NanoImage टूल आपके ब्राउज़र में चलते हैं। प्रोसेसिंग के दौरान फ़ाइलें आपके डिवाइस पर ही रहती हैं।' },
+      { q: 'क्या NanoImage मुफ़्त है?', a: 'हाँ। सभी मुख्य टूल बिना किसी खाते के मुफ़्त में उपयोग किए जा सकते हैं।' },
+      { q: 'कौन-कौन से फ़ॉर्मेट समर्थित हैं?', a: 'अधिकांश टूल JPG, PNG, WebP और GIF जैसे सामान्य फ़ॉर्मेट सपोर्ट करते हैं।' },
+      { q: 'क्या मैं 50KB या 100KB जैसे सटीक आकार तक इमेज कंप्रेस कर सकता हूँ?', a: 'हाँ। सरकारी फ़ॉर्म और परीक्षा पोर्टल की सीमा पूरी करने के लिए लक्ष्य-आकार कम्प्रेशन टूल का उपयोग करें।' },
+      { q: 'क्या NanoImage मोबाइल पर काम करता है?', a: 'हाँ। NanoImage ब्राउज़र-आधारित है और डेस्कटॉप, टैबलेट व मोबाइल सभी पर काम करता है।' },
+      { q: 'क्या मुझे कुछ इंस्टॉल करना होगा?', a: 'किसी इंस्टॉलेशन की ज़रूरत नहीं है। बस अपने ब्राउज़र में टूल खोलें और शुरू करें।' },
+      { q: 'क्या मैं एक साथ कई इमेज प्रोसेस कर सकता हूँ?', a: 'हाँ। बैच कम्प्रेशन और बैच कन्वर्ज़न जैसे सामान्य कामों के लिए बैच टूल उपलब्ध हैं।' },
+      { q: 'क्या NanoImage में भारत और अंतरराष्ट्रीय पासपोर्ट फ़ोटो प्रीसेट हैं?', a: 'हाँ। पासपोर्ट फ़ोटो मेकर में भारत और अन्य देशों के प्रीसेट तथा 4×6 प्रिंट शीट एक्सपोर्ट विकल्प हैं।' },
+    ],
+  },
+  id: {
+    latestFromBlog: 'Terbaru dari blog',
+    faqTitle: 'Pertanyaan yang Sering Diajukan',
+    items: [
+      { q: 'Apakah gambar saya diunggah ke server?', a: 'Tidak. Alat NanoImage berjalan di browser Anda. File tetap berada di perangkat Anda selama pemrosesan.' },
+      { q: 'Apakah NanoImage gratis digunakan?', a: 'Ya. Semua alat inti gratis digunakan tanpa perlu membuat akun.' },
+      { q: 'Format apa saja yang didukung?', a: 'Sebagian besar alat mendukung format umum seperti JPG, PNG, WebP, dan GIF sesuai dukungan browser.' },
+      { q: 'Bisakah saya mengompres gambar ke batas ukuran tepat seperti 50KB atau 100KB?', a: 'Ya. Gunakan alat kompresi ukuran target untuk memenuhi batas unggahan formulir dan portal resmi.' },
+      { q: 'Apakah NanoImage berfungsi di ponsel?', a: 'Ya. NanoImage berbasis browser dan berjalan lancar di desktop, tablet, maupun ponsel.' },
+      { q: 'Apakah saya perlu menginstal sesuatu?', a: 'Tidak perlu instalasi apa pun. Buka alat di browser Anda dan langsung gunakan.' },
+      { q: 'Bisakah saya memproses banyak gambar sekaligus?', a: 'Ya. Alat batch tersedia untuk kompresi massal dan konversi format.' },
+      { q: 'Apakah NanoImage menyediakan preset pasfoto & foto paspor?', a: 'Ya. Pembuat Foto Paspor menyediakan preset berbagai negara serta opsi lembar cetak 4×6.' },
+    ],
+  },
 }
 
 
@@ -271,6 +301,70 @@ const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
         quote:
           '浏览器本地图片工具把原图留在设备上：用 Canvas API 处理时，无需把文件上传到远程编辑器。',
         citeLabel: 'NanoImage — 工作原理',
+        href: '/how-it-works',
+      },
+    ],
+  },
+  hi: {
+    definitionTitle: 'NanoImage क्या है?',
+    definitionLead:
+      'NanoImage 100% ब्राउज़र में चलने वाले मुफ़्त, गोपनीयता-प्रथम इमेज टूल का एक संग्रह है — कंप्रेस, रीसाइज़, क्रॉप, कन्वर्ट, एडिट और ऑन-डिवाइस AI — बिना किसी अपलोड, बिना खाता और बिना सर्वर-साइड प्रोसेसिंग के।',
+    definitionBody:
+      'कोई भी व्यक्ति तुरंत टूल खोलकर JavaScript और Canvas API की मदद से अपने डिवाइस पर स्थानीय रूप से इमेज प्रोसेस और डाउनलोड कर सकता है। आप DevTools → Network में पुष्टि कर सकते हैं कि प्रोसेसिंग के दौरान कोई फ़ाइल बाहर नहीं भेजी जाती।',
+    bylinePrefix: 'द्वारा',
+    authorName: 'NanoImage टीम',
+    publishedLabel: 'प्रकाशित: 1 जून 2025',
+    updatedLabel: 'अपडेट: 22 अगस्त 2026',
+    citationsTitle: 'स्रोत और आगे पढ़ें',
+    citations: [
+      {
+        quote:
+          'होमपेज पर इमेज अभी भी प्रमुख संसाधन प्रकार हैं (वीडियो को छोड़कर): औसत डेस्कटॉप पेज लगभग 1,054 KB और मोबाइल पेज लगभग 900 KB इमेज अनुरोध करता है।',
+        citeLabel: 'HTTP Archive Web Almanac 2024 — Page Weight',
+        href: 'https://almanac.httparchive.org/en/2024/page-weight',
+      },
+      {
+        quote:
+          'EXIF मेटाडेटा में GPS कोऑर्डिनेट्स, डिवाइस पहचान और फ़ोटो लेने का समय शामिल हो सकता है — जिसे कई लोग ऑनलाइन साझा करते समय छिपाना चाहते हैं।',
+        citeLabel: 'NanoImage — EXIF डेटा क्या है?',
+        href: '/blog/what-is-exif-data',
+      },
+      {
+        quote:
+          'ब्राउज़र-स्थानीय इमेज टूल मूल फ़ोटो को डिवाइस पर ही रखते हैं: Canvas API से प्रोसेसिंग करते समय रिमोट एडिटर पर अपलोड की आवश्यकता नहीं होती।',
+        citeLabel: 'NanoImage — यह कैसे काम करता है',
+        href: '/how-it-works',
+      },
+    ],
+  },
+  id: {
+    definitionTitle: 'Apa itu NanoImage?',
+    definitionLead:
+      'NanoImage adalah rangkaian alat gambar gratis yang mengutamakan privasi dan berjalan 100% di browser Anda — kompres, ubah ukuran, potong, konversi, edit, dan AI di perangkat — tanpa unggah, tanpa akun, dan tanpa pemrosesan di server.',
+    definitionBody:
+      'Siapa pun dapat membuka alat, memproses file secara lokal menggunakan JavaScript dan Canvas API, lalu langsung mengunduh hasilnya. Anda dapat memverifikasinya di DevTools → Network bahwa tidak ada unggahan gambar keluar selama pemrosesan.',
+    bylinePrefix: 'Oleh',
+    authorName: 'Tim NanoImage',
+    publishedLabel: 'Diterbitkan 1 Juni 2025',
+    updatedLabel: 'Diperbarui 22 Agustus 2026',
+    citationsTitle: 'Sumber & bacaan lanjutan',
+    citations: [
+      {
+        quote:
+          'Gambar tetap menjadi jenis sumber daya dominan di halaman beranda (di luar video): median halaman desktop memuat sekitar 1.054 KB gambar, dan halaman seluler sekitar 900 KB.',
+        citeLabel: 'HTTP Archive Web Almanac 2024 — Page Weight',
+        href: 'https://almanac.httparchive.org/en/2024/page-weight',
+      },
+      {
+        quote:
+          'Metadata EXIF dapat menyimpan koordinat GPS, informasi perangkat, dan waktu pengambilan — detail yang sering kali tidak ingin dibagikan saat mengunggah foto online.',
+        citeLabel: 'NanoImage — Apa itu data EXIF?',
+        href: '/blog/what-is-exif-data',
+      },
+      {
+        quote:
+          'Alat gambar lokal di browser menjaga file asli tetap di perangkat: pemrosesan dengan Canvas API tidak pernah memerlukan unggahan ke editor jarak jauh.',
+        citeLabel: 'NanoImage — Cara kerja',
         href: '/how-it-works',
       },
     ],
@@ -498,10 +592,13 @@ export function HomePage({
     (tool) => !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated,
   ).length
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
-  const latestPosts = useMemo(
-    () => sortBlogPostsByDateDesc(blogPosts.map((post) => localizeBlogPost(post, lang))).slice(0, 3),
-    [lang],
-  )
+  const latestPosts = useMemo(() => {
+    const urlLang = LANG_TO_URL[lang]
+    const pool = urlLang
+      ? blogPosts.filter((post) => isBlogLangAvailable(urlLang, post.slug))
+      : blogPosts
+    return sortBlogPostsByDateDesc(pool.map((post) => localizeBlogPost(post, lang))).slice(0, 3)
+  }, [lang])
   const homeSeoCopy = HOME_FAQ_ENTRIES[lang] ?? HOME_FAQ_ENTRIES.en
   const homeGeo = HOME_GEO_COPY[lang] ?? HOME_GEO_COPY.en!
   const homeFaqJsonLd = useMemo(() => {
@@ -673,8 +770,12 @@ export function HomePage({
                   <div className="home-tool-quick-targets">
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     <span>{(t.home as any)?.quickTargetsLabel ?? 'Quick targets'}:</span>
-                    {/* PRD Phase 1: 200KB/500KB/1MB 定值页进入下线观察期,内链只保留 100KB */}
+                    <a href={lp('/compress-image-to-20kb')}>20KB</a>
+                    <a href={lp('/compress-image-to-50kb')}>50KB</a>
                     <a href={lp('/compress-image-to-100kb')}>100KB</a>
+                    <a href={lp('/compress-image-to-200kb')}>200KB</a>
+                    <a href={lp('/compress-image-to-500kb')}>500KB</a>
+                    <a href={lp('/compress-image-to-1mb')}>1MB</a>
                   </div>
                 )}
               </article>
@@ -691,16 +792,12 @@ export function HomePage({
           {(t.home as any)?.popularCompressionTargetsLead ?? 'Need to meet an upload limit? Compress images to a fixed file size directly in your browser.'}
         </p>
         <div className="home-popular-links">
-          {/*
-            PRD Phase 1: 定值页收敛,仅保留 100KB(有独立搜索需求);其余尺寸引导至主压缩页。
-            PRD 4.2.4 修正: 原先三个「Compress Image to 200KB/500KB/1MB」锚文本全部指向
-            /compress-image,锚文本承诺的落地页并不存在——既是用户预期错配,也是三条不同
-            关键词锚文本指向同一 URL 的内链反模式。按 D-01 这三个页面维持 deprecated,
-            因此改为一条诚实的通用入口,尺寸在目标页内选择。
-          */}
+          <a href={lp('/compress-image-to-20kb')}>{compressVariantName(t, 'compress-image-to-20kb') ?? 'Compress Image to 20KB'}</a>
+          <a href={lp('/compress-image-to-50kb')}>{compressVariantName(t, 'compress-image-to-50kb') ?? 'Compress Image to 50KB'}</a>
           <a href={lp('/compress-image-to-100kb')}>{compressVariantName(t, 'compress-image-to-100kb') ?? 'Compress Image to 100KB'}</a>
-          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-          <a href={lp('/compress-image')}>{(t.home as any)?.popularCompressionOtherSizes ?? 'Compress to a custom size (200KB, 500KB, 1MB…)'}</a>
+          <a href={lp('/compress-image-to-200kb')}>{compressVariantName(t, 'compress-image-to-200kb') ?? 'Compress Image to 200KB'}</a>
+          <a href={lp('/compress-image-to-500kb')}>{compressVariantName(t, 'compress-image-to-500kb') ?? 'Compress Image to 500KB'}</a>
+          <a href={lp('/compress-image-to-1mb')}>{compressVariantName(t, 'compress-image-to-1mb') ?? 'Compress Image to 1MB'}</a>
         </div>
       </section>
 
@@ -1131,18 +1228,23 @@ export function HowItWorksPage({ navigate }: { navigate: (to: string) => void })
   )
 }
 
-export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
+export function BlogPage({ navigate: _navigate }: { navigate: (to: string) => void }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const [search, setSearch] = useState('')
   const [activeFilter, setActiveFilter] = useState(t.blog?.filters?.[0] ?? 'All')
-  const posts = sortBlogPostsByDateDesc(blogPosts.map((p) => localizeBlogPost(p, lang)))
+  const urlLang = LANG_TO_URL[lang]
+  const availablePosts = urlLang
+    ? blogPosts.filter((p) => isBlogLangAvailable(urlLang, p.slug))
+    : blogPosts
+  const posts = sortBlogPostsByDateDesc(availablePosts.map((p) => localizeBlogPost(p, lang)))
   const filters = t.blog?.filters ?? ['All']
+  const effectiveFilter = filters.includes(activeFilter) ? activeFilter : filters[0]
   const normalizedSearch = search.trim().toLowerCase()
   const visiblePosts = posts.filter((post) => {
     const matchesSearch = !normalizedSearch || [post.title, post.excerpt, post.category]
       .some((value) => value.toLowerCase().includes(normalizedSearch))
-    const matchesFilter = activeFilter === filters[0] || post.category.toLowerCase().includes(activeFilter.toLowerCase())
+    const matchesFilter = effectiveFilter === filters[0] || post.category.toLowerCase().includes(effectiveFilter.toLowerCase())
     return matchesSearch && matchesFilter
   })
   const latestPosts = posts.slice(0, 4)
@@ -1173,7 +1275,7 @@ export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
             <div>
               {filters.map((filter) => (
                 <button
-                  className={filter === activeFilter ? 'active' : ''}
+                  className={filter === effectiveFilter ? 'active' : ''}
                   key={filter}
                   type="button"
                   onClick={() => setActiveFilter(filter)}
@@ -1222,7 +1324,7 @@ export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
           <section className="blog-side-card popular">
             <h2><HomeIcon name="sparkle" /> {t.blog?.sidebarLatest ?? 'Latest Posts'}</h2>
             {latestPosts.map((post, index) => (
-              <button key={post.slug} type="button" onClick={() => navigate(`/blog/${post.slug}`)}>
+              <button key={post.slug} type="button" onClick={() => { window.location.href = blogPathForLang(lang, post.slug) }}>
                 <BlogThumb index={index} imageSrc={post.coverImage} small alt={post.title} />
                 <span>
                   <strong>{post.title}</strong>
@@ -1246,7 +1348,7 @@ export function BlogPage({ navigate }: { navigate: (to: string) => void }) {
   )
 }
 
-function renderInlineMarkdown(text: string): ReactNode[] {
+function renderInlineMarkdown(text: string, resolveHref?: (href: string) => string): ReactNode[] {
   const nodes: ReactNode[] = []
   const tokenPattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g
   let lastIndex = 0
@@ -1261,7 +1363,8 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
       if (linkMatch) {
         const [, label, href] = linkMatch
-        nodes.push(<a href={href} key={`link-${tokenIndex}`}>{label}</a>)
+        const dest = resolveHref ? resolveHref(href) : href
+        nodes.push(<a href={dest} key={`link-${tokenIndex}`}>{label}</a>)
       }
     }
     lastIndex = match.index + token.length
@@ -1272,7 +1375,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
   return nodes.length ? nodes : [text]
 }
 
-function renderBlogMarkdown(markdown: string): ReactNode[] {
+function renderBlogMarkdown(markdown: string, resolveHref?: (href: string) => string): ReactNode[] {
   const lines = markdown.split('\n')
   const nodes: ReactNode[] = []
   let index = 0
@@ -1316,12 +1419,12 @@ function renderBlogMarkdown(markdown: string): ReactNode[] {
         <div className="article-table-wrapper" key={`table-${index}`}>
           <table className="article-table">
             <thead>
-              <tr>{head.map((cell, cellIndex) => <th key={cellIndex}>{renderInlineMarkdown(cell)}</th>)}</tr>
+              <tr>{head.map((cell, cellIndex) => <th key={cellIndex}>{renderInlineMarkdown(cell, resolveHref)}</th>)}</tr>
             </thead>
             <tbody>
               {body.map((row, rowIndex) => (
                 <tr key={rowIndex}>
-                  {row.map((cell, cellIndex) => <td key={cellIndex}>{renderInlineMarkdown(cell)}</td>)}
+                  {row.map((cell, cellIndex) => <td key={cellIndex}>{renderInlineMarkdown(cell, resolveHref)}</td>)}
                 </tr>
               ))}
             </tbody>
@@ -1339,38 +1442,38 @@ function renderBlogMarkdown(markdown: string): ReactNode[] {
     }
 
     if (line.startsWith('### ')) {
-      nodes.push(<h3 key={`h3-${index}`}>{renderInlineMarkdown(line.slice(4))}</h3>)
+      nodes.push(<h3 key={`h3-${index}`}>{renderInlineMarkdown(line.slice(4), resolveHref)}</h3>)
       index += 1
       continue
     }
 
     if (line.startsWith('## ')) {
-      nodes.push(<h2 key={`h2-${index}`}>{renderInlineMarkdown(line.slice(3))}</h2>)
+      nodes.push(<h2 key={`h2-${index}`}>{renderInlineMarkdown(line.slice(3), resolveHref)}</h2>)
       index += 1
       continue
     }
 
     if (line.startsWith('> ')) {
-      nodes.push(<blockquote key={`quote-${index}`}>{renderInlineMarkdown(line.slice(2))}</blockquote>)
+      nodes.push(<blockquote key={`quote-${index}`}>{renderInlineMarkdown(line.slice(2), resolveHref)}</blockquote>)
       index += 1
       continue
     }
 
     const bulletMatch = line.match(/^[-*]\s+(.+)$/)
     if (bulletMatch) {
-      nodes.push(<p className="article-bullet" key={`bullet-${index}`}>{renderInlineMarkdown(bulletMatch[1])}</p>)
+      nodes.push(<p className="article-bullet" key={`bullet-${index}`}>{renderInlineMarkdown(bulletMatch[1], resolveHref)}</p>)
       index += 1
       continue
     }
 
     const numberedMatch = line.match(/^\d+\.\s+(.+)$/)
     if (numberedMatch) {
-      nodes.push(<p className="article-bullet numbered" key={`numbered-${index}`}>{renderInlineMarkdown(numberedMatch[1])}</p>)
+      nodes.push(<p className="article-bullet numbered" key={`numbered-${index}`}>{renderInlineMarkdown(numberedMatch[1], resolveHref)}</p>)
       index += 1
       continue
     }
 
-    nodes.push(<p key={`p-${index}`}>{renderInlineMarkdown(line)}</p>)
+    nodes.push(<p key={`p-${index}`}>{renderInlineMarkdown(line, resolveHref)}</p>)
     index += 1
   }
 
@@ -1380,7 +1483,18 @@ function renderBlogMarkdown(markdown: string): ReactNode[] {
 export function BlogPostPage({ navigate: _navigate, slug }: { navigate: (to: string) => void; slug: string }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
-  const posts = sortBlogPostsByDateDesc(blogPosts.map((p) => localizeBlogPost(p, lang)))
+  const resolveBlogHref = useCallback((href: string) => {
+    if (!href.startsWith('/') || href.startsWith('/assets/')) return href
+    if (href.startsWith('/blog/')) {
+      return blogPathForLang(lang, href.slice('/blog/'.length))
+    }
+    return lp(href)
+  }, [lang, lp])
+  const urlLang = LANG_TO_URL[lang]
+  const availablePosts = urlLang
+    ? blogPosts.filter((p) => isBlogLangAvailable(urlLang, p.slug) || p.slug === slug)
+    : blogPosts
+  const posts = sortBlogPostsByDateDesc(availablePosts.map((p) => localizeBlogPost(p, lang)))
   const postIndex = posts.findIndex((p) => p.slug === slug)
   const post = posts[postIndex] ?? posts[0]
   const previousPost = postIndex > 0 ? posts[postIndex - 1] : null
@@ -1417,7 +1531,7 @@ export function BlogPostPage({ navigate: _navigate, slug }: { navigate: (to: str
           {post.coverImage && <BlogThumb index={postIndex >= 0 ? postIndex : 0} imageSrc={post.coverImage} large alt={post.title} />}
           <p className="article-excerpt">{post.excerpt}</p>
           <div className="article-body">
-            {renderBlogMarkdown(post.body ?? post.excerpt)}
+            {renderBlogMarkdown(post.body ?? post.excerpt, resolveBlogHref)}
           </div>
 
           <nav className="article-nav" aria-label="Article navigation">
@@ -1490,9 +1604,14 @@ export function LegalPage({ markdown }: { markdown: string }) {
 export function Footer({ navigate: _navigate }: { navigate: (to: string) => void }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
-  const toolsData = t.toolsData as Record<string, { name?: string }>
+  const menuLabels = t.nav?.toolMenu as Record<string, string> | undefined
+  const toolsData = t.toolsData as Record<string, { name?: string; breadcrumbName?: string }> | undefined
   const labelFor = (slug: string, fallback: string) =>
-    toolsData?.[slug]?.name ?? compressVariantName(t, slug) ?? fallback
+    menuLabels?.[slug] ??
+    toolsData?.[slug]?.breadcrumbName ??
+    compressVariantName(t, slug) ??
+    toolsData?.[slug]?.name ??
+    fallback
 
   return (
     <footer className="site-footer" id="contact">
@@ -1504,27 +1623,16 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
           <p className="site-footer-tagline">
             {lang === 'zh-CN'
               ? '100% 浏览器本地图片处理工具箱 —— 零服务端上传、免登录、永久免费。'
+              : lang === 'hi'
+              ? '100% क्लाइंट-साइड इमेज टूलबॉक्स — कोई सर्वर अपलोड नहीं। आपकी फ़ोटो कभी आपके डिवाइस से बाहर नहीं जातीं।'
+              : lang === 'id'
+              ? 'Kotak Alat Gambar 100% Lokal di Browser — Tanpa Unggah Server. Foto Anda Tidak Pernah Meninggalkan Perangkat.'
               : '100% Client-Side Image Toolbox — No Server Uploads. Your Photos Never Leave Your Device.'}
           </p>
-          <a
-            className="site-footer-badge"
-            href="https://buildlist.io"
-            target="_blank"
-            rel="noopener"
-          >
-            <img
-              src="https://buildlist.io/badge.svg"
-              alt="Featured on Buildlist"
-              width={80}
-              height={40}
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '核心压缩与尺寸' : 'Compress & Resize'}</h3>
+          <h3>{lang === 'zh-CN' ? '核心压缩与尺寸' : lang === 'hi' ? 'कम्प्रेशन और आकार' : lang === 'id' ? 'Kompresi & Ukuran' : 'Compress & Resize'}</h3>
           <ul>
             <li><a href={lp('/compress-image')}>{labelFor('compress-image', 'Compress Image')}</a></li>
             <li><a href={lp('/compress-image-to-100kb')}>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</a></li>
@@ -1536,7 +1644,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? 'AI、证件照与隐私' : 'AI, ID & Privacy'}</h3>
+          <h3>{lang === 'zh-CN' ? 'AI、证件照与隐私' : lang === 'hi' ? 'AI, पासपोर्ट फ़ोटो और गोपनीयता' : lang === 'id' ? 'AI, Pasfoto & Privasi' : 'AI, ID & Privacy'}</h3>
           <ul>
             <li><a href={lp('/background-remover')}>{labelFor('background-remover', 'AI Background Remover')}</a></li>
             <li><a href={lp('/watermark-remover')}>{labelFor('watermark-remover', 'Watermark Remover')}</a></li>
@@ -1550,7 +1658,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '格式、动图与创作' : 'Convert, GIF & Create'}</h3>
+          <h3>{lang === 'zh-CN' ? '格式、动图与创作' : lang === 'hi' ? 'कन्वर्ट, GIF और क्रिएशन' : lang === 'id' ? 'Konversi, GIF & Kreasi' : 'Convert, GIF & Create'}</h3>
           <ul>
             <li><a href={lp('/heic-to-jpg')}>{labelFor('heic-to-jpg', 'HEIC to JPG')}</a></li>
             <li><a href={lp('/avif-to-png')}>{labelFor('avif-to-png', 'AVIF to PNG')}</a></li>
@@ -1566,13 +1674,13 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '工具导航与资源' : 'Directory & Resources'}</h3>
+          <h3>{lang === 'zh-CN' ? '工具导航与资源' : lang === 'hi' ? 'निर्देशिका और संसाधन' : lang === 'id' ? 'Direktori & Sumber Daya' : 'Directory & Resources'}</h3>
           <ul>
-            <li><a href={lp('/tools')}><strong>{lang === 'zh-CN' ? '全部工具目录 (/tools)' : 'All Tools Directory (/tools)'}</strong></a></li>
-            <li><a href={lp('/sitemap')}>{lang === 'zh-CN' ? '全站 HTML 网站地图 (/sitemap)' : 'HTML Sitemap (/sitemap)'}</a></li>
-            <li><a href={lp('/tools/optimize-images')}>{lang === 'zh-CN' ? '图片压缩优化分类' : 'Optimize Images Hub'}</a></li>
-            <li><a href={lp('/tools/edit-images')}>{lang === 'zh-CN' ? '图片裁剪编辑分类' : 'Edit Images Hub'}</a></li>
-            <li><a href={lp('/tools/ai-tools')}>{lang === 'zh-CN' ? '端侧 AI 工具分类' : 'On-Device AI Hub'}</a></li>
+            <li><a href={lp('/tools')}><strong>{lang === 'zh-CN' ? '全部工具目录 (/tools)' : lang === 'hi' ? 'सभी टूल निर्देशिका (/tools)' : lang === 'id' ? 'Direktori Semua Alat (/tools)' : 'All Tools Directory (/tools)'}</strong></a></li>
+            <li><a href={lp('/sitemap')}>{lang === 'zh-CN' ? '全站 HTML 网站地图 (/sitemap)' : lang === 'hi' ? 'HTML साइटमैप (/sitemap)' : lang === 'id' ? 'Peta Situs HTML (/sitemap)' : 'HTML Sitemap (/sitemap)'}</a></li>
+            <li><a href={lp('/tools/optimize-images')}>{lang === 'zh-CN' ? '图片压缩优化分类' : lang === 'hi' ? 'इमेज ऑप्टिमाइज़ हब' : lang === 'id' ? 'Hub Optimasi Gambar' : 'Optimize Images Hub'}</a></li>
+            <li><a href={lp('/tools/edit-images')}>{lang === 'zh-CN' ? '图片裁剪编辑分类' : lang === 'hi' ? 'इमेज एडिट हब' : lang === 'id' ? 'Hub Edit Gambar' : 'Edit Images Hub'}</a></li>
+            <li><a href={lp('/tools/ai-tools')}>{lang === 'zh-CN' ? '端侧 AI 工具分类' : lang === 'hi' ? 'ऑन-डिवाइस AI हब' : lang === 'id' ? 'Hub AI di Perangkat' : 'On-Device AI Hub'}</a></li>
             <li><a href={lp('/blog')}>{t.nav?.blog ?? 'Blog & Guides'}</a></li>
             <li><a href={lp('/cli')}>NanoImage CLI</a></li>
             <li><a href={lp('/how-it-works')}>{t.footer?.about ?? 'How It Works'}</a></li>
@@ -1587,6 +1695,8 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
           <a href="/zh">简体中文</a>
           <a href="/ko">한국어</a>
           <a href="/ru">Русский</a>
+          <a href="/hi">हिन्दी</a>
+          <a href="/id">Bahasa Indonesia</a>
         </div>
         <nav aria-label="Footer legal">
           <a href={lp('/tools')}>{t.nav?.tools ?? 'All Tools'}</a>

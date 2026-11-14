@@ -38,6 +38,22 @@ const DEFAULT_STEPS_BY_LANG: Partial<Record<LangCode, { title: string; steps: [s
       '一键无水印下载到本地，或零延迟接力至下一款工具继续编辑。',
     ],
   },
+  'zh-TW': {
+    title: '三步本地極速處理指引',
+    steps: [
+      '拖入或選擇圖片 —— 檔案僅在瀏覽器記憶體讀取，絕不上傳雲端伺服器。',
+      '依需求調整參數、預設或畫質，即時預覽處理前後效果。',
+      '一鍵無浮水印下載至本機，或零延遲接力至下一款工具繼續編輯。',
+    ],
+  },
+  ja: {
+    title: 'プライバシー重視の3ステップ処理',
+    steps: [
+      '画像をドロップまたは選択 — ファイルはブラウザのメモリ内にとどまり、サーバーには送信されません。',
+      '品質・サイズ・プリセットを調整しながらリアルタイムでプレビューできます。',
+      '透かしなしで即座にダウンロード、またはワンクリックで次のツールへ引き継げます。',
+    ],
+  },
   ko: {
     title: '3단계 로컬 처리 가이드',
     steps: [
@@ -46,12 +62,52 @@ const DEFAULT_STEPS_BY_LANG: Partial<Record<LangCode, { title: string; steps: [s
       '워터마크 없이 즉시 저장하거나 다음 편집 도구로 원클릭 연결합니다.',
     ],
   },
+  fr: {
+    title: 'Comment ça marche en 3 étapes privées',
+    steps: [
+      'Déposez ou sélectionnez votre image — les fichiers restent dans la mémoire du navigateur sans jamais être envoyés sur un serveur.',
+      'Ajustez la qualité, les dimensions ou les préréglages avec un aperçu instantané sur l’appareil.',
+      'Téléchargez immédiatement votre fichier traité ou enchaînez vers un autre outil NanoImage en un clic.',
+    ],
+  },
+  es: {
+    title: 'Cómo funciona en 3 pasos privados',
+    steps: [
+      'Suelta o selecciona tu imagen: los archivos permanecen en la memoria del navegador y nunca se suben a un servidor.',
+      'Ajusta la calidad, las dimensiones o los preajustes con vista previa instantánea en tu dispositivo.',
+      'Descarga tu archivo procesado al instante o continúa con otra herramienta de NanoImage en un clic.',
+    ],
+  },
+  pt: {
+    title: 'Como funciona em 3 passos privados',
+    steps: [
+      'Solte ou selecione sua imagem — os arquivos permanecem na memória do navegador e nunca são enviados a um servidor.',
+      'Ajuste a qualidade, dimensões ou predefinições com pré-visualização instantânea no dispositivo.',
+      'Baixe o arquivo processado na hora ou siga para outra ferramenta NanoImage em um clique.',
+    ],
+  },
   ru: {
     title: 'Как это работает за 3 шага',
     steps: [
       'Выберите или перетащите файл — изображение остаётся в памяти браузера без отправки на сервер.',
       'Настройте параметры или выберите готовый пресет с мгновенным предпросмотром.',
       'Скачайте результат без водяных знаков или передайте в следующий инструмент в один клик.',
+    ],
+  },
+  hi: {
+    title: '3 निजी चरणों में यह कैसे काम करता है',
+    steps: [
+      'अपनी इमेज ड्रॉप करें या चुनें — फ़ाइलें ब्राउज़र मेमोरी में रहती हैं और सर्वर पर कभी अपलोड नहीं होतीं।',
+      'त्वरित ऑन-डिवाइस प्रीव्यू के साथ क्वालिटी, आयाम या प्रीसेट समायोजित करें।',
+      'अपनी प्रोसेस की गई फ़ाइल तुरंत डाउनलोड करें या एक क्लिक में अगले NanoImage टूल में भेजें।',
+    ],
+  },
+  id: {
+    title: 'Cara Kerja dalam 3 Langkah Pribadi',
+    steps: [
+      'Letakkan atau pilih gambar Anda — file tetap berada di memori browser dan tidak pernah diunggah ke server.',
+      'Sesuaikan kualitas, dimensi, atau preset dengan pratinjau instan langsung di perangkat.',
+      'Unduh hasil Anda segera atau lanjutkan ke alat NanoImage berikutnya dalam satu klik.',
     ],
   },
 }
@@ -67,7 +123,7 @@ const PASSPORT_SPECS_ROWS = [
   { country: 'Japan / South Korea Passport', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Plain White', cap: '≤ 100–500 KB' },
 ]
 
-export function ToolSeoContent({ slug }: { slug: string }) {
+export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hideRelated?: boolean }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const tool = tools.find((item) => item.slug === slug)
@@ -78,6 +134,7 @@ export function ToolSeoContent({ slug }: { slug: string }) {
       introTitle?: string
       desc?: string
       blocks?: { title: string; body: string }[]
+      tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]
       howToTitle?: string
       howToStepNames?: string[]
       howTo?: string[]
@@ -132,16 +189,53 @@ export function ToolSeoContent({ slug }: { slug: string }) {
         </article>
       ))}
 
+      {section?.tables?.map((table) => (
+        <article className="tool-seo-block" key={table.title}>
+          <h2>{table.title}</h2>
+          {table.lead ? <p>{table.lead}</p> : null}
+          <div className="article-table-wrapper">
+            <table className="article-table">
+              <thead>
+                <tr>
+                  {table.headers.map((header) => (
+                    <th key={header}>{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {table.rows.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    {row.map((cell, cellIndex) => (
+                      <td key={cellIndex}>
+                        {cellIndex === 0 ? <strong>{cell}</strong> : cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      ))}
+
       {slug === 'passport-photo' && (
         <article className="tool-seo-block" id="official-passport-dimensions">
           <h2>
             {lang === 'zh-CN'
               ? '2026 各国护照、签证与绿卡抽签标准尺寸速查表'
+              : lang === 'hi'
+              ? '2026 आधिकारिक पासपोर्ट, वीज़ा और DV लॉटरी फ़ोटो साइज चार्ट'
+              : lang === 'id'
+              ? 'Tabel Ukuran Resmi Foto Paspor, Visa & Lotere DV 2026'
               : '2026 Official Passport, Visa & DV Lottery Photo Size Chart'}
           </h2>
           <p>
             {lang === 'zh-CN'
               ? '提交电子签证或打印证件照前，请核对目标国家/地区的物理尺寸、像素分辨率（300 DPI）、背景底色与文件大小上限：'
+              : lang === 'hi'
+              ? 'एक्सपोर्ट करने से पहले प्रिंट आयाम, 300 DPI पिक्सेल रिज़ॉल्यूशन, बैकग्राउंड रंग और ऑनलाइन पोर्टल की KB सीमा जांच लें:'
+              : lang === 'id'
+              ? 'Periksa dimensi cetak, resolusi piksel 300 DPI, warna latar, dan batas KB portal resmi sebelum mengekspor:'
               : 'Verify physical print dimensions, 300 DPI pixel resolution, background color, and online portal KB limits before exporting:'}
           </p>
           <div className="article-table-wrapper">
@@ -171,7 +265,7 @@ export function ToolSeoContent({ slug }: { slug: string }) {
         </article>
       )}
 
-      {relatedEntries.length ? (
+      {!hideRelated && relatedEntries.length ? (
         <article className="tool-seo-block">
           <h2>{(t.faqs as { relatedToolsTitle?: string }).relatedToolsTitle ?? 'Related Image Tools'}</h2>
           <div className="tool-related-grid">
@@ -201,7 +295,27 @@ export function ToolSeoContent({ slug }: { slug: string }) {
             </a>
             {' · '}
             <a href={lp('/tools')}>
-              {lang === 'zh-CN' ? '浏览全部工具目录' : 'Browse All Tools Directory'}
+              {lang === 'zh-CN'
+                ? '浏览全部工具目录'
+                : lang === 'zh-TW'
+                ? '瀏覽全部工具目錄'
+                : lang === 'ja'
+                ? '全ツール一覧を見る'
+                : lang === 'ko'
+                ? '전체 도구 디렉토리 보기'
+                : lang === 'fr'
+                ? 'Parcourir tous les outils'
+                : lang === 'es'
+                ? 'Explorar todas las herramientas'
+                : lang === 'pt'
+                ? 'Explorar todas as ferramentas'
+                : lang === 'ru'
+                ? 'Смотреть все инструменты'
+                : lang === 'hi'
+                ? 'सभी टूल निर्देशिका देखें'
+                : lang === 'id'
+                ? 'Jelajahi Direktori Semua Alat'
+                : 'Browse All Tools Directory'}
             </a>
           </p>
         </article>

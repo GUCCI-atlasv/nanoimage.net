@@ -1,7 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ChangeEvent, DragEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
-import dynamic from 'next/dynamic'
 import { tools, type Tool } from '@/src/data'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
@@ -11,25 +10,26 @@ import { HomeIcon, toolIconMap } from '@/src/shared/tool-icons'
 import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { runConcurrentBatchCompress } from '@/src/lib/batch-worker-pool'
-import { trackBatchDownloadZip } from '@/src/lib/analytics'
-
-const ToolSeoContent = dynamic(() => import('@/src/components/tool-seo').then((m) => ({ default: m.ToolSeoContent })), { ssr: true })
-const ToolFaqSection = dynamic(() => import('@/src/components/tool-seo').then((m) => ({ default: m.ToolFaqSection })), { ssr: true })
-const VideoToGifPage = dynamic(() => import('@/src/app-pages/video-tools').then((m) => ({ default: m.VideoToGifPage })))
-const VideoToMp3Page = dynamic(() => import('@/src/app-pages/video-tools').then((m) => ({ default: m.VideoToMp3Page })))
-// AI tools (merged from ai.nanoimage.net) — lazy-loaded so the on-device model
-// runtime (transformers.js / MediaPipe) never ships with non-AI pages.
-const BackgroundRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.BackgroundRemoverPage })))
-const ObjectRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.ObjectRemoverPage })))
-const WatermarkRemoverPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.WatermarkRemoverPage })))
-const PhotoRestorePage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.PhotoRestorePage })))
-const SmartCropPage = dynamic(() => import('@/src/app-pages/ai-tools').then((m) => ({ default: m.SmartCropPage })))
-const BatchFormatConverterTool = dynamic(() => import('@/src/app-pages/format-converters/FormatConverterTools').then((m) => ({ default: m.BatchFormatConverterTool })))
-
-// Static tools synced from production (vanilla scripts under /public/assets) — lazy-loaded React shells.
-const GifCompressorTool = dynamic(() => import('@/src/app-pages/static-tools/GifCompressorTool').then((m) => ({ default: m.GifCompressorTool })))
-const WebpConvertTool = dynamic(() => import('@/src/app-pages/static-tools/WebpConvertTool').then((m) => ({ default: m.WebpConvertTool })))
-const BmpConvertTool = dynamic(() => import('@/src/app-pages/static-tools/BmpConvertTool').then((m) => ({ default: m.BmpConvertTool })))
+import {
+  trackBatchDownloadZip,
+  trackToolDownload,
+  trackToolFileLoaded,
+  trackToolPresetClick,
+  trackToolProcessComplete,
+} from '@/src/lib/analytics'
+import { ToolSeoContent, ToolFaqSection } from '@/src/components/tool-seo'
+import { VideoToGifPage, VideoToMp3Page } from '@/src/app-pages/video-tools'
+import {
+  BackgroundRemoverPage,
+  ObjectRemoverPage,
+  WatermarkRemoverPage,
+  PhotoRestorePage,
+  SmartCropPage,
+} from '@/src/app-pages/ai-tools'
+import { BatchFormatConverterTool } from '@/src/app-pages/format-converters/FormatConverterTools'
+import { GifCompressorTool } from '@/src/app-pages/static-tools/GifCompressorTool'
+import { WebpConvertTool } from '@/src/app-pages/static-tools/WebpConvertTool'
+import { BmpConvertTool } from '@/src/app-pages/static-tools/BmpConvertTool'
 
 type OutputFormat = 'image/png' | 'image/jpeg' | 'image/webp'
 type BackgroundMode = 'color' | 'image' | 'gradient' | 'transparent'
@@ -245,6 +245,100 @@ const formatLabels: Record<OutputFormat, string> = {
   'image/png': 'PNG',
   'image/jpeg': 'JPG',
   'image/webp': 'WebP',
+}
+
+const QUICK_CANVAS_PRESETS = [
+  { id: 'ig-post', label: 'Instagram Post (1080×1350)', width: 1080, height: 1350 },
+  { id: 'yt-thumb', label: 'YouTube Thumb (1280×720)', width: 1280, height: 720 },
+  { id: 'passport', label: 'Passport (600×600)', width: 600, height: 600 },
+  { id: 'etsy', label: 'Etsy Listing (2000×2000)', width: 2000, height: 2000 },
+  { id: 'discord-pfp', label: 'Discord PFP (512×512)', width: 512, height: 512 },
+] as const
+
+const QUICK_PRESETS_LABEL: Record<LangCode, string> = {
+  en: 'One-Click Size Presets',
+  'zh-CN': '一键画布尺寸预设',
+  'zh-TW': '一鍵畫布尺寸預設',
+  ja: 'ワンクリックサイズプリセット',
+  ko: '원클릭 크기 프리셋',
+  fr: 'Formats rapides en un clic',
+  es: 'Tamaños rápidos en un clic',
+  pt: 'Tamanhos rápidos em um clique',
+  ru: 'Быстрые пресеты размеров',
+  hi: 'वन-क्लिक साइज प्रीसेट्स',
+  id: 'Preset Ukuran Sekali Klik',
+}
+
+const RESIZE_CROP_UI: Record<LangCode, {
+  dimensions: string
+  commonSizes: string
+  keepExif: string
+  cropSettings: string
+  aspectRatio: string
+  free: string
+  square: string
+  singleArea: string
+  singleDesc: string
+  multiArea: string
+  multiDesc: string
+  downloadCollage: string
+}> = {
+  en: { dimensions: 'Dimensions', commonSizes: 'Common Sizes', keepExif: 'Keep metadata (EXIF)', cropSettings: 'Crop Settings', aspectRatio: 'Aspect Ratio', free: 'Free', square: '1:1 Square', singleArea: 'Single Area', singleDesc: 'Crop one part', multiArea: 'Multiple Areas', multiDesc: 'Crop several parts', downloadCollage: 'Download Collage' },
+  'zh-CN': { dimensions: '像素尺寸', commonSizes: '常用分辨率', keepExif: '保留元数据 (EXIF)', cropSettings: '裁剪设置', aspectRatio: '宽高比', free: '自由比例', square: '1:1 正方形', singleArea: '单区域', singleDesc: '裁剪一个区域', multiArea: '多区域', multiDesc: '同时裁剪多个区域', downloadCollage: '下载拼图' },
+  'zh-TW': { dimensions: '像素尺寸', commonSizes: '常用解析度', keepExif: '保留中繼資料 (EXIF)', cropSettings: '裁切設定', aspectRatio: '長寬比', free: '自由比例', square: '1:1 正方形', singleArea: '單區域', singleDesc: '裁切一個區域', multiArea: '多區域', multiDesc: '同時裁切多個區域', downloadCollage: '下載拼圖' },
+  ja: { dimensions: 'ピクセルサイズ', commonSizes: 'よく使うサイズ', keepExif: 'メタデータ (EXIF) を保持', cropSettings: '切り抜き設定', aspectRatio: 'アスペクト比', free: '自由', square: '1:1 正方形', singleArea: '単一エリア', singleDesc: '1か所を切り抜く', multiArea: '複数エリア', multiDesc: '複数同時に切り抜く', downloadCollage: 'コラージュをダウンロード' },
+  ko: { dimensions: '픽셀 크기', commonSizes: '자주 쓰는 크기', keepExif: '메타데이터(EXIF) 유지', cropSettings: '자르기 설정', aspectRatio: '가로세로 비율', free: '자유', square: '1:1 정사각형', singleArea: '단일 영역', singleDesc: '한 영역 자르기', multiArea: '다중 영역', multiDesc: '여러 영역 자르기', downloadCollage: '콜라주 다운로드' },
+  fr: { dimensions: 'Dimensions', commonSizes: 'Tailles courantes', keepExif: 'Conserver les métadonnées (EXIF)', cropSettings: 'Réglages de recadrage', aspectRatio: 'Format d’image', free: 'Libre', square: '1:1 Carré', singleArea: 'Zone unique', singleDesc: 'Recadrer une zone', multiArea: 'Zones multiples', multiDesc: 'Recadrer plusieurs zones', downloadCollage: 'Télécharger le collage' },
+  es: { dimensions: 'Dimensiones', commonSizes: 'Tamaños comunes', keepExif: 'Conservar metadatos (EXIF)', cropSettings: 'Ajustes de recorte', aspectRatio: 'Relación de aspecto', free: 'Libre', square: '1:1 Cuadrado', singleArea: 'Área única', singleDesc: 'Recortar una parte', multiArea: 'Múltiples áreas', multiDesc: 'Recortar varias partes', downloadCollage: 'Descargar collage' },
+  pt: { dimensions: 'Dimensões', commonSizes: 'Tamanhos comuns', keepExif: 'Manter metadados (EXIF)', cropSettings: 'Configurações de corte', aspectRatio: 'Proporção', free: 'Livre', square: '1:1 Quadrado', singleArea: 'Área única', singleDesc: 'Cortar uma parte', multiArea: 'Múltiplas áreas', multiDesc: 'Cortar várias partes', downloadCollage: 'Baixar colagem' },
+  ru: { dimensions: 'Размеры', commonSizes: 'Популярные размеры', keepExif: 'Сохранить метаданные (EXIF)', cropSettings: 'Настройки обрезки', aspectRatio: 'Соотношение сторон', free: 'Свободно', square: '1:1 Квадрат', singleArea: 'Одна область', singleDesc: 'Обрезать один фрагмент', multiArea: 'Несколько областей', multiDesc: 'Обрезать сразу несколько', downloadCollage: 'Скачать коллаж' },
+  hi: { dimensions: 'आयाम (px)', commonSizes: 'सामान्य साइज', keepExif: 'मेटाडेटा (EXIF) रखें', cropSettings: 'क्रॉप सेटिंग्स', aspectRatio: 'आस्पेक्ट रेशियो', free: 'फ़्री', square: '1:1 चौकोर', singleArea: 'एक क्षेत्र', singleDesc: 'एक हिस्सा काटें', multiArea: 'कई क्षेत्र', multiDesc: 'एक साथ कई हिस्से काटें', downloadCollage: 'कोलाज डाउनलोड करें' },
+  id: { dimensions: 'Dimensi', commonSizes: 'Ukuran Umum', keepExif: 'Simpan metadata (EXIF)', cropSettings: 'Pengaturan Potong', aspectRatio: 'Rasio Aspek', free: 'Bebas', square: '1:1 Persegi', singleArea: 'Satu Area', singleDesc: 'Potong satu bagian', multiArea: 'Banyak Area', multiDesc: 'Potong beberapa bagian', downloadCollage: 'Unduh Kolase' },
+}
+
+const SAMPLE_IMAGE_CTA: Partial<Record<LangCode, string>> = {
+  en: '✨ Try Sample Image',
+  'zh-CN': '✨ 用示例图一键试玩',
+  'zh-TW': '✨ 用範例圖一鍵試玩',
+  ja: '✨ サンプル画像で試す',
+  ko: '✨ 샘플 이미지로 바로 체험',
+  fr: '✨ Essayer avec un exemple',
+  es: '✨ Probar con imagen de ejemplo',
+  pt: '✨ Testar com imagem de exemplo',
+  ru: '✨ Попробовать на примере',
+  hi: '✨ सैंपल इमेज के साथ आज़माएं',
+  id: '✨ Coba Gambar Contoh',
+}
+
+async function createSampleCanvasFile(name: string, w: number, h: number, palette: [string, string, string], title: string): Promise<File> {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d')!
+  const g = ctx.createLinearGradient(0, 0, w, h)
+  g.addColorStop(0, palette[0])
+  g.addColorStop(1, palette[1])
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, w, h)
+  ctx.fillStyle = palette[2]
+  ctx.beginPath()
+  ctx.arc(w * 0.5, h * 0.42, Math.min(w, h) * 0.22, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'
+  ctx.beginPath()
+  ctx.moveTo(0, h * 0.78)
+  ctx.quadraticCurveTo(w * 0.35, h * 0.58, w * 0.68, h * 0.72)
+  ctx.lineTo(w, h * 0.64)
+  ctx.lineTo(w, h)
+  ctx.lineTo(0, h)
+  ctx.closePath()
+  ctx.fill()
+  ctx.fillStyle = '#0f172a'
+  ctx.font = `bold ${Math.round(w * 0.055)}px system-ui, sans-serif`
+  ctx.textAlign = 'center'
+  ctx.fillText(title, w * 0.5, h * 0.9)
+  const blob = await new Promise<Blob>((resolve) => c.toBlob((b) => resolve(b ?? new Blob()), 'image/jpeg', 0.9))
+  return new File([blob], name, { type: 'image/jpeg' })
 }
 
 const mvpSlugs = new Set(tools.filter((tool) => tool.mvp).map((tool) => tool.slug))
@@ -561,6 +655,68 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     errors: { upload: 'Загрузите изображение JPG, PNG, GIF или WebP.', popup: 'Разрешите всплывающие окна для печати сетки.', print: 'Не удалось открыть окно печати.', preview: 'Не удалось отрисовать предпросмотр сетки.', image: 'Что-то пошло не так при создании сетки.', pdf: 'Что-то пошло не так при создании PDF.' },
     status: { creating: 'Создаём сетку {format}...', imageReady: 'Готово. Сетку для рисования можно скачать.', creatingPdf: 'Создаём PDF для печати...', pdfReady: 'Готово. PDF-сетку можно скачать.' },
   },
+  hi: {
+    gridTypes: { square: 'वर्गाकार (Square)', rectangular: 'आयताकार (Rectangular)', triangular: 'त्रिकोणीय (Triangular)', isometric: 'आइसोमेट्रिक (Isometric)' },
+    heroSupport: 'वर्गाकार, आयताकार, त्रिकोणीय या आइसोमेट्रिक ग्रिड चुनें। पंक्तियाँ, कॉलम, लाइन चौड़ाई, रंग, अपारदर्शिता और लेबल एडजस्ट करें, फिर PNG, JPG या PDF में एक्सपोर्ट करें। बिना साइन-अप, बिना अपलोड।',
+    trust: ['मुफ़्त ऑनलाइन ग्रिड मेकर', 'साइन-अप नहीं', 'कोई इमेज अपलोड नहीं', 'PNG, JPG, PDF एक्सपोर्ट', 'प्रिंटेबल ड्राइंग ग्रिड', 'ब्राउज़र में चलता है'],
+    uploadTitle: 'संदर्भ इमेज अपलोड करें',
+    uploadHint: 'या खाली प्रिंटेबल ग्रिड एक्सपोर्ट करने के लिए अपलोड छोड़ें।',
+    uploadImage: 'इमेज अपलोड करें',
+    replaceImage: 'इमेज बदलें',
+    createBlank: 'खाली ग्रिड बनाएं',
+    usageNote: 'ड्राइंग, ट्रेसिंग, भित्तिचित्र, कक्षा वर्कशीट और अनुपात स्केचिंग के लिए उपयोग करें।',
+    gridTypeTitle: 'ग्रिड प्रकार',
+    presetsTitle: 'प्रीसेट्स',
+    previewLabel: 'ड्राइंग ग्रिड प्रीव्यू',
+    fit: 'फ़िट',
+    reset: 'रीसेट',
+    settingsTitle: 'ग्रिड सेटिंग्स',
+    columns: 'कॉलम',
+    rows: 'पंक्तियाँ',
+    lineWidth: 'लाइन चौड़ाई',
+    opacity: 'अपारदर्शिता',
+    lineColor: 'लाइन रंग',
+    blankBackground: 'खाली ग्रिड बैकग्राउंड',
+    showLabels: 'A-B-C / 1-2-3 लेबल दिखाएं',
+    gridPresetsTitle: 'ग्रिड प्रीसेट्स',
+    blankDimensions: 'खाली 1600 × 1200',
+    localNote: 'सभी ड्राइंग ग्रिड स्थानीय रूप से रेंडर होते हैं। आपकी संदर्भ इमेज इस ब्राउज़र से बाहर नहीं जाती।',
+    downloadFile: 'फ़ाइल डाउनलोड करें',
+    print: 'प्रिंट करें',
+    errors: { upload: 'कृपया JPG, PNG, GIF या WebP इमेज अपलोड करें।', popup: 'ग्रिड प्रिंट करने के लिए पॉपअप की अनुमति दें।', print: 'प्रिंट डायलॉग नहीं खुल सका।', preview: 'ग्रिड प्रीव्यू रेंडर नहीं हो सका।', image: 'ग्रिड बनाते समय कुछ गड़बड़ हो गई।', pdf: 'PDF बनाते समय कुछ गड़बड़ हो गई।' },
+    status: { creating: '{format} ग्रिड बन रहा है...', imageReady: 'तैयार। आपका ड्राइंग ग्रिड डाउनलोड के लिए तैयार है।', creatingPdf: 'प्रिंटेबल PDF बन रहा है...', pdfReady: 'तैयार। आपका PDF ग्रिड डाउनलोड के लिए तैयार है।' },
+  },
+  id: {
+    gridTypes: { square: 'Persegi', rectangular: 'Persegi Panjang', triangular: 'Segitiga', isometric: 'Isometrik' },
+    heroSupport: 'Pilih grid persegi, persegi panjang, segitiga, atau isometrik. Atur baris, kolom, ketebalan garis, warna, opasitas, dan label, lalu ekspor sebagai PNG, JPG, atau PDF. Tanpa daftar, tanpa unggah.',
+    trust: ['Pembuat grid online gratis', 'Tanpa daftar', 'Tanpa unggah gambar', 'Ekspor PNG, JPG, PDF', 'Grid melukis siap cetak', 'Berjalan di browser'],
+    uploadTitle: 'Unggah gambar referensi',
+    uploadHint: 'Atau lewati unggahan untuk mengekspor grid cetak kosong.',
+    uploadImage: 'Unggah Gambar',
+    replaceImage: 'Ganti Gambar',
+    createBlank: 'Buat Grid Kosong',
+    usageNote: 'Gunakan untuk menggambar, menjiplak, mural, lembar tugas sekolah, dan sketsa proporsional.',
+    gridTypeTitle: 'Jenis Grid',
+    presetsTitle: 'Preset',
+    previewLabel: 'Pratinjau grid melukis',
+    fit: 'Pas',
+    reset: 'Reset',
+    settingsTitle: 'Pengaturan Grid',
+    columns: 'Kolom',
+    rows: 'Baris',
+    lineWidth: 'Ketebalan Garis',
+    opacity: 'Opasitas',
+    lineColor: 'Warna Garis',
+    blankBackground: 'Latar Grid Kosong',
+    showLabels: 'Tampilkan label A-B-C / 1-2-3',
+    gridPresetsTitle: 'Preset Grid',
+    blankDimensions: 'Kosong 1600 × 1200',
+    localNote: 'Semua grid dirender secara lokal. Gambar referensi Anda tidak pernah meninggalkan browser ini.',
+    downloadFile: 'Unduh File',
+    print: 'Cetak',
+    errors: { upload: 'Silakan unggah gambar JPG, PNG, GIF, atau WebP.', popup: 'Izinkan pop-up untuk mencetak grid.', print: 'Tidak dapat membuka dialog cetak.', preview: 'Tidak dapat merender pratinjau grid.', image: 'Terjadi kesalahan saat membuat grid.', pdf: 'Terjadi kesalahan saat membuat PDF.' },
+    status: { creating: 'Membuat grid {format}...', imageReady: 'Selesai. Grid melukis Anda siap diunduh.', creatingPdf: 'Membuat PDF siap cetak...', pdfReady: 'Selesai. Grid PDF Anda siap diunduh.' },
+  },
 }
 
 const PASSPORT_PHOTO_PRESETS: PassportPhotoPreset[] = [
@@ -693,7 +849,7 @@ export function ToolPage({
   return (
     <section className={`tool-page ${mvpSlugs.has(tool.slug) ? 'compress-page' : ''}`}>
       {/* For target-size pages, the inner TargetSizeCompressor renders its own Breadcrumbs + title card (to match the special layout). Skip outer to avoid duplicates. */}
-      {!['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'].includes(tool.slug) && (
+      {!isTargetSizeSlug(tool.slug) && (
         <Breadcrumbs current={breadcrumbLabel} categoryId={tool.category} navigate={navigate} />
       )}
       {mvpSlugs.has(tool.slug) ? (
@@ -708,7 +864,7 @@ export function ToolPage({
       ) : (
         <ComingSoonTool tool={tool} />
       )}
-      {activeProcessed && !['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'].includes(tool.slug) && (
+      {activeProcessed && !isTargetSizeSlug(tool.slug) && (
         <PostProcessPanel
           toolSlug={tool.slug}
           blob={activeProcessed.blob}
@@ -722,6 +878,14 @@ export function ToolPage({
           <h2>{(t as any).compressImageHub?.title ?? 'Compress to a specific file size'}</h2>
           <p className="hub-lead">{(t as any).compressImageHub?.lead ?? 'Need to meet an upload limit? Use a dedicated target-size compressor to automatically reduce your image under a specific file size.'}</p>
           <div className="hub-cards">
+            <a href="/compress-image-to-20kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-20kb') }}>
+              <strong>{(t as any).compressImageHub?.to20?.title ?? 'Compress Image to 20KB'}</strong>
+              <span>{(t as any).compressImageHub?.to20?.desc ?? 'Best for exam signatures, strict government forms, and tiny ID slots.'}</span>
+            </a>
+            <a href="/compress-image-to-50kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-50kb') }}>
+              <strong>{(t as any).compressImageHub?.to50?.title ?? 'Compress Image to 50KB'}</strong>
+              <span>{(t as any).compressImageHub?.to50?.desc ?? 'Best for exam portrait photos, HR portals, and passport forms.'}</span>
+            </a>
             <a href="/compress-image-to-100kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-100kb') }}>
               <strong>{(t as any).compressImageHub?.to100?.title ?? 'Compress Image to 100KB'}</strong>
               <span>{(t as any).compressImageHub?.to100?.desc ?? 'Best for avatars, online forms, and small upload limits.'}</span>
@@ -767,6 +931,7 @@ export function ImageToolWorkspace({
   const currentLang = lang as LangCode
   const localName = t.toolsData[tool.slug]?.name ?? tool.name
   const localSubtitle = t.toolsData[tool.slug]?.description ?? tool.subtitle
+  const localTips = (t.toolsData[tool.slug] as { tips?: string[] } | undefined)?.tips ?? tool.tips
   const [files, setFiles] = useState<File[]>([])
   const [previewUrl, setPreviewUrl] = useState('')
   const [status, setStatus] = useState('')
@@ -1041,7 +1206,7 @@ export function ImageToolWorkspace({
     setBatch([])
   }, [])
 
-  const handleFiles = useCallback(async (nextFiles: File[]) => {
+  const handleFiles = useCallback(async (nextFiles: File[], source: 'upload' | 'sample' | 'chain' = 'upload') => {
     clearOutputs()
     const accepted = nextFiles.filter((file) => file.type.startsWith('image/'))
     if (!accepted.length) {
@@ -1055,14 +1220,32 @@ export function ImageToolWorkspace({
     }
     setFiles(['batch-compress', 'image-to-pdf', 'convert-image', 'convert-to-webp', 'photo-grid', 'gif-maker', 'image-collage'].includes(tool.slug) ? accepted : accepted.slice(0, 1))
     const first = accepted[0]
+    trackToolFileLoaded(tool.slug, source, first.type || 'image/*', first.size / 1024)
     setPreviewUrl(URL.createObjectURL(first))
     const bitmap = await loadBitmap(first)
     if (tool.slug === 'compress-image') {
-      setCompressPreset('high')
-      setSettings((value) => ({
-        ...value,
+      const nextSettings: ToolSettingsState = {
+        ...settings,
         format: 'image/jpeg',
-      }))
+        quality: 0.82,
+        width: bitmap.width,
+        height: bitmap.height,
+        cropWidth: bitmap.width,
+        cropHeight: bitmap.height,
+      }
+      setCompressPreset('recommended')
+      setSettings(nextSettings)
+      // Auto-run on Drop (PRD Epic 7): compress immediately with recommended preset
+      const t0 = performance.now()
+      try {
+        const autoResult = await processImage(first, 'compress-image', nextSettings)
+        setProcessed(autoResult)
+        setStatus((t.tool as { doneReady?: string }).doneReady ?? 'Done. Your result is ready to download.')
+        trackToolProcessComplete('compress-image', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'recommended')
+      } catch {
+        // Fallback: user can still click Compress manually
+      }
+      return
     }
     if (tool.slug === 'resize-image') {
       setSettings((value) => ({
@@ -1277,23 +1460,25 @@ export function ImageToolWorkspace({
         setMetadata({})
       }
     }
-  }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.tool.errorNotImage, t.tool.errorTooMany])
+  }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.tool])
 
   useEffect(() => {
     if (isTargetSizeSlug(tool.slug) || !pendingUpload?.files.length) return
     const upload = pendingUpload.files
     queueMicrotask(() => {
-      void handleFiles(upload)
+      void handleFiles(upload, 'chain')
       onPendingUploadConsumed?.()
     })
   }, [handleFiles, onPendingUploadConsumed, pendingUpload, tool.slug])
 
   const process = async (event: FormEvent) => {
     event.preventDefault()
+    const t0 = performance.now()
     setError('')
     setStatus(t.tool.processingBrowser)
     try {
       if (!files.length) throw new Error(t.tool.errorPleaseUpload)
+      const totalInputKb = files.reduce((sum, f) => sum + f.size, 0) / 1024
       if (tool.slug === 'batch-compress') {
         setBatchProgress({ done: 0, total: files.length })
         const results = await runConcurrentBatchCompress({
@@ -1315,6 +1500,7 @@ export function ImageToolWorkspace({
         })
         setBatch(results)
         setBatchProgress(null)
+        trackToolProcessComplete('batch-compress', performance.now() - t0, totalInputKb, zipBlob.size / 1024, `q${Math.round(settings.quality * 100)}`)
       } else if (tool.slug === 'image-to-pdf') {
         const blob = await createPdf(files, pdfOptions)
         setProcessed({
@@ -1323,6 +1509,7 @@ export function ImageToolWorkspace({
           size: blob.size,
           url: URL.createObjectURL(blob),
         })
+        trackToolProcessComplete('image-to-pdf', performance.now() - t0, totalInputKb, blob.size / 1024, pdfOptions.pageSize)
       } else if (tool.slug === 'gif-maker') {
         if (files.length < 2) throw new Error(t.tool.errorTwoImages)
         const blob = await createGif(files, gifOptions)
@@ -1332,10 +1519,12 @@ export function ImageToolWorkspace({
           size: blob.size,
           url: URL.createObjectURL(blob),
         })
+        trackToolProcessComplete('gif-maker', performance.now() - t0, totalInputKb, blob.size / 1024, `${gifOptions.width}x${gifOptions.height}`)
       } else if (tool.slug === 'image-collage') {
         if (!files.length) throw new Error('Please upload images first.')
         const result = await createImageCollage(files, collageOptions, collageItems.length ? collageItems : createCollageItems(files.length, collageOptions.template))
         setProcessed(result)
+        trackToolProcessComplete('image-collage', performance.now() - t0, totalInputKb, result.size / 1024, collageOptions.template)
       } else {
         let processSettings = settings
         const previewImageRect = textPreviewImageRef.current?.getBoundingClientRect()
@@ -1373,9 +1562,11 @@ export function ImageToolWorkspace({
             }
           }
         }
-        setProcessed(await processImage(files[0], tool.slug, processSettings))
+        const result = await processImage(files[0], tool.slug, processSettings)
+        setProcessed(result)
+        trackToolProcessComplete(tool.slug, performance.now() - t0, totalInputKb, result.size / 1024, isCompressTool ? compressPreset : settings.format)
       }
-      setStatus('Done. Your result is ready to download.')
+      setStatus((t.tool as { doneReady?: string }).doneReady ?? 'Done. Your result is ready to download.')
       if (tool.slug === 'meme-generator') {
         setMemeHistory((history) => ['Meme created', ...history].slice(0, 5))
       }
@@ -1392,6 +1583,8 @@ export function ImageToolWorkspace({
   }
 
   const downloadProcessedFile = (item: ProcessedFile) => {
+    const ext = item.name.split('.').pop()?.toLowerCase() || 'png'
+    trackToolDownload(tool.slug, ext, ext === 'zip')
     const link = document.createElement('a')
     link.href = item.url
     link.download = item.name
@@ -1434,11 +1627,19 @@ export function ImageToolWorkspace({
       />
     )
   }
+  const toolUi = t.tool as typeof t.tool & {
+    presetLabel?: string
+    compare?: string
+    runToDownload?: string
+    resultReady?: string
+    doneReady?: string
+    zoom?: string
+  }
   const actionSummary = resultSaved > 0
-    ? `Save ${formatSize(resultSaved)} (${resultSavedPercent}%)`
+    ? `${t.tool.saving} ${formatSize(resultSaved)} (${resultSavedPercent}%)`
     : processed
-      ? 'Result ready'
-      : 'Run the tool to prepare a download'
+      ? (toolUi.resultReady ?? 'Result ready')
+      : (toolUi.runToDownload ?? 'Run the tool to prepare a download')
   const totalOriginalSize = files.reduce((sum, file) => sum + file.size, 0)
   const totalCompressedSize = batch.reduce((sum, item) => sum + item.size, 0)
   const totalBatchSaved = totalCompressedSize > 0 ? Math.max(0, totalOriginalSize - totalCompressedSize) : 0
@@ -1901,6 +2102,33 @@ export function ImageToolWorkspace({
     }
 
     const updateActiveCropArea = (patch: Partial<CropArea>) => updateCropArea(activeCropArea.id, patch)
+    const splitCropGrid = (cols: number, rows: number) => {
+      if (!settings.width || !settings.height) return
+      clearOutputs()
+      const baseId = nextCropId
+      const areas: CropArea[] = []
+      for (let r = 0; r < rows; r += 1) {
+        const y0 = Math.round((r * settings.height) / rows)
+        const y1 = Math.round(((r + 1) * settings.height) / rows)
+        for (let c = 0; c < cols; c += 1) {
+          const x0 = Math.round((c * settings.width) / cols)
+          const x1 = Math.round(((c + 1) * settings.width) / cols)
+          areas.push({
+            id: baseId + areas.length,
+            x: x0,
+            y: y0,
+            width: Math.max(24, x1 - x0),
+            height: Math.max(24, y1 - y0),
+          })
+        }
+      }
+      setCropMode('multiple')
+      setCropAreas(areas)
+      setActiveCropId(areas[0].id)
+      setNextCropId(baseId + areas.length)
+      syncCropSettings(areas[0])
+      setStatus(`Split into ${cols}×${rows} (${areas.length} tiles). Click "Download All Areas" for a ZIP.`)
+    }
     const visibleCropAreas = cropMode === 'multiple' ? cropAreas : [activeCropArea]
     const processAllCropAreasAndDownload = async () => {
       setError('')
@@ -1963,29 +2191,59 @@ export function ImageToolWorkspace({
           <UploadDropzone multiple={false} onFiles={handleFiles} />
           <aside className="compress-tips-card">
             <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
-            <p>✓ Drag the corners or edges to adjust areas.</p>
-            <p>✓ Hold Shift to keep the aspect ratio.</p>
-            <p>✓ You can move a selected area by dragging inside.</p>
-            <p>✓ Create multiple crops for different formats.</p>
+            {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
           </aside>
         </div>
         <form className={`crop-layout ${cropMode === 'single' ? 'single-crop-layout' : ''}`} onSubmit={process}>
           <aside className="settings-panel crop-settings-panel">
-            <h3>Crop Settings</h3>
+            <h3>{RESIZE_CROP_UI[currentLang].cropSettings}</h3>
             <div className="crop-mode-grid">
-              <button className={cropMode === 'single' ? 'active' : ''} type="button" onClick={() => setCropMode('single')}><HomeIcon name="crop" /> Single Area <small>Crop one part</small></button>
-              <button className={cropMode === 'multiple' ? 'active' : ''} type="button" onClick={() => setCropMode('multiple')}><HomeIcon name="grid" /> Multiple Areas <small>Crop several parts</small></button>
+              <button className={cropMode === 'single' ? 'active' : ''} type="button" onClick={() => setCropMode('single')}><HomeIcon name="crop" /> {RESIZE_CROP_UI[currentLang].singleArea} <small>{RESIZE_CROP_UI[currentLang].singleDesc}</small></button>
+              <button className={cropMode === 'multiple' ? 'active' : ''} type="button" onClick={() => setCropMode('multiple')}><HomeIcon name="grid" /> {RESIZE_CROP_UI[currentLang].multiArea} <small>{RESIZE_CROP_UI[currentLang].multiDesc}</small></button>
             </div>
             <label>
-              Aspect Ratio
+              {RESIZE_CROP_UI[currentLang].aspectRatio}
               <select>
-                <option>Free</option>
-                <option>1:1 Square</option>
+                <option>{RESIZE_CROP_UI[currentLang].free}</option>
+                <option>{RESIZE_CROP_UI[currentLang].square}</option>
                 <option>4:3</option>
                 <option>16:9</option>
                 <option>9:16</option>
               </select>
             </label>
+            <div className="resize-section">
+              <span className="field-title">{QUICK_PRESETS_LABEL[currentLang]}</span>
+              <div className="size-pills">
+                {QUICK_CANVAS_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => {
+                      trackToolPresetClick('crop-image', preset.id)
+                      if (settings.width && settings.height) {
+                        const targetRatio = preset.width / preset.height
+                        let w = settings.width
+                        let h = Math.round(w / targetRatio)
+                        if (h > settings.height) {
+                          h = settings.height
+                          w = Math.round(h * targetRatio)
+                        }
+                        updateActiveCropArea({
+                          x: Math.max(0, Math.round((settings.width - w) / 2)),
+                          y: Math.max(0, Math.round((settings.height - h) / 2)),
+                          width: Math.max(24, w),
+                          height: Math.max(24, h),
+                        })
+                      } else {
+                        updateActiveCropArea({ width: preset.width, height: preset.height })
+                      }
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="crop-number-grid">
               <label>Crop X<input min="0" type="number" value={settings.cropX} onChange={(event) => updateActiveCropArea({ x: Number(event.target.value) })} /></label>
               <label>Crop Y<input min="0" type="number" value={settings.cropY} onChange={(event) => updateActiveCropArea({ y: Number(event.target.value) })} /></label>
@@ -1993,7 +2251,7 @@ export function ImageToolWorkspace({
               <label>Height<input min="1" type="number" value={settings.cropHeight} onChange={(event) => updateActiveCropArea({ height: Number(event.target.value) })} /></label>
             </div>
             <div className="resize-section">
-              <span className="field-title">Output Format</span>
+              <span className="field-title">{t.tool.format}</span>
               <div className="format-pills">
                 {Object.entries(formatLabels).map(([value, label]) => (
                   <button
@@ -2011,7 +2269,7 @@ export function ImageToolWorkspace({
               </div>
             </div>
             <label>
-              Image Quality {Math.round(settings.quality * 100)}%
+              {t.tool.quality} {Math.round(settings.quality * 100)}%
               <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => {
                 clearOutputs()
                 setSettings((value) => ({ ...value, quality: Number(event.target.value) }))
@@ -2019,7 +2277,7 @@ export function ImageToolWorkspace({
             </label>
             <label className="toggle-row metadata-toggle">
               <input type="checkbox" defaultChecked />
-              Keep metadata (EXIF)
+              {RESIZE_CROP_UI[currentLang].keepExif}
             </label>
             <div className="how-to-card">
               <h3>How to crop</h3>
@@ -2036,6 +2294,8 @@ export function ImageToolWorkspace({
                 {files[0] && <span>{settings.width} × {settings.height} · {formatSize(files[0].size)}</span>}
               </div>
               <div>
+                <button className="secondary" type="button" disabled={!settings.width} onClick={() => splitCropGrid(3, 3)}><HomeIcon name="grid" /> 3×3 IG Grid</button>
+                <button className="secondary" type="button" disabled={!settings.width} onClick={() => splitCropGrid(3, 1)}><HomeIcon name="grid" /> 3×1 Banner</button>
                 {cropMode === 'multiple' && <button className="secondary" type="button" onClick={addCropArea}><HomeIcon name="crop" /> Add Area</button>}
                 {cropMode === 'multiple' && <button className="secondary" type="button" onClick={() => deleteCropArea()}><HomeIcon name="trash" /> Delete Area</button>}
                 <button className="secondary" type="button">−</button>
@@ -2052,7 +2312,7 @@ export function ImageToolWorkspace({
                     <div
                       className={`crop-box ${area.id === activeCropId ? 'active-crop-box primary-box' : index % 2 === 0 ? 'yellow-box' : 'green-box'}`}
                       key={area.id}
-                      style={cropAreaStyle(area)}
+                      style={{ ...cropAreaStyle(area), touchAction: 'none' }}
                       onPointerDown={(event) => handleCropPointerDown(area, event)}
                     >
                       <span>{index + 1}</span>
@@ -3685,7 +3945,7 @@ export function ImageToolWorkspace({
                 <button type="button" onClick={() => updateRotateZoom(10)}>+</button>
                 <button type="button" onClick={() => setRotateZoom(100)}>Fit</button>
               </div>
-              <div><span>Compare</span><label className="switch"><input type="checkbox" defaultChecked /><i></i></label><button type="button" onClick={resetRotateSettings}><HomeIcon name="rotate" /> Reset</button></div>
+              <div><span>{toolUi.compare ?? 'Compare'}</span><label className="switch"><input type="checkbox" defaultChecked /><i></i></label><button type="button" onClick={resetRotateSettings}><HomeIcon name="rotate" /> {t.tool.reset}</button></div>
             </div>
             {previewUrl ? (
               <div className="rotate-compare">
@@ -3740,14 +4000,27 @@ export function ImageToolWorkspace({
       [1200, 900, 'Landscape (1200 × 900)'],
       [1920, 1080, 'Wide (1920 × 1080)'],
     ] as const
-    const addCollageFiles = (nextFiles: File[]) => {
+    const addCollageFiles = (nextFiles: File[], source: 'upload' | 'sample' = 'upload') => {
       const accepted = nextFiles.filter((file) => file.type.startsWith('image/')).slice(0, 20 - files.length)
       if (!accepted.length) return
+      trackToolFileLoaded('image-collage', source, accepted[0].type || 'image/jpeg', accepted[0].size / 1024)
       clearOutputs()
       const nextCount = files.length + accepted.length
       setFiles((current) => [...current, ...accepted].slice(0, 20))
       setCollageItems(createCollageItems(nextCount, collageOptions.template))
       if (!previewUrl) setPreviewUrl(URL.createObjectURL(accepted[0]))
+    }
+    const trySampleCollage = async () => {
+      const samples = await Promise.all([
+        createSampleCanvasFile('sample-sunset.jpg', 900, 900, ['#f97316', '#ec4899', '#fde047'], 'Sunset'),
+        createSampleCanvasFile('sample-ocean.jpg', 900, 900, ['#0284c7', '#2dd4bf', '#bae6fd'], 'Ocean'),
+        createSampleCanvasFile('sample-forest.jpg', 900, 900, ['#15803d', '#84cc16', '#fef08a'], 'Forest'),
+      ])
+      clearOutputs()
+      trackToolFileLoaded('image-collage', 'sample', 'image/jpeg', samples[0].size / 1024)
+      setFiles(samples)
+      setCollageItems(createCollageItems(samples.length, collageOptions.template))
+      setPreviewUrl(URL.createObjectURL(samples[0]))
     }
     const removeCollageFile = (index: number) => {
       clearOutputs()
@@ -3820,6 +4093,9 @@ export function ImageToolWorkspace({
               {files.map((file, index) => <button className={collageItems.some((item) => item.fileIndex === index && item.id === activeCollageItemId) ? 'active' : ''} key={`${file.name}-${index}`} type="button" onClick={() => setActiveCollageItemId(collageItems.find((item) => item.fileIndex === index)?.id ?? null)}><img src={filePreviewUrls[index]} alt="" /><span onClick={(event) => { event.stopPropagation(); removeCollageFile(index) }}>×</span></button>)}
             </div>
             <UploadButton label="Add More Images" multiple onFiles={addCollageFiles} />
+            <button className="secondary full" type="button" onClick={() => void trySampleCollage()}>
+              {SAMPLE_IMAGE_CTA[currentLang] ?? SAMPLE_IMAGE_CTA.en}
+            </button>
             <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> Tip: Drag images on the canvas to position them. Double click to edit text.</p>
             <button className="secondary full" type="button" onClick={resetTool}><HomeIcon name="rotate" /> Reset</button>
           </aside>
@@ -3829,12 +4105,12 @@ export function ImageToolWorkspace({
               <div>{(['select', 'move', 'text', 'sticker'] as const).map((mode) => <button className={collageToolMode === mode ? 'active' : ''} key={mode} type="button" onClick={() => setCollageToolMode(mode)}>{mode === 'select' ? 'Select' : mode === 'move' ? 'Move' : mode === 'text' ? 'Text' : 'Sticker'}</button>)}<button type="button" onClick={() => activeItem && setCollageItems((current) => current.filter((item) => item.id !== activeItem.id))}><HomeIcon name="trash" /> Delete</button></div>
               <div><button type="button">Undo</button><button disabled type="button">Redo</button></div>
             </div>
-            <div className="collage-canvas-wrap">
-              <div className="collage-canvas" style={{ aspectRatio: `${collageOptions.width} / ${collageOptions.height}`, background: collageOptions.background, transform: `scale(${collageZoom / 100})` }}>
+            <div className="collage-canvas-wrap" style={{ touchAction: 'none' }}>
+              <div className="collage-canvas" style={{ aspectRatio: `${collageOptions.width} / ${collageOptions.height}`, background: collageOptions.background, transform: `scale(${collageZoom / 100})`, touchAction: 'none' }}>
                 {collageItems.map((item) => {
                   const preview = filePreviewUrls[item.fileIndex]
                   if (!preview) return null
-                  return <figure className={item.id === activeCollageItemId ? 'active' : ''} key={item.id} onPointerDown={(event) => startCollageDrag(event, item)} style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.width}%`, height: `${item.height}%`, transform: `rotate(${item.rotate}deg)`, borderRadius: `${collageOptions.radius}px` }}><img src={preview} alt="" /></figure>
+                  return <figure className={item.id === activeCollageItemId ? 'active' : ''} key={item.id} onPointerDown={(event) => startCollageDrag(event, item)} style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.width}%`, height: `${item.height}%`, transform: `rotate(${item.rotate}deg)`, borderRadius: `${collageOptions.radius}px`, touchAction: 'none' }}><img src={preview} alt="" /></figure>
                 })}
                 {collageOptions.text && <strong className="collage-caption">{collageOptions.text}</strong>}
                 {collageOptions.sticker && <span className="collage-sticker one">{collageOptions.sticker}</span>}
@@ -3864,7 +4140,18 @@ export function ImageToolWorkspace({
 
           <div className="collage-download-bar">
             <span></span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Collage</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Collage</button>}
+            {processed ? (
+              <a
+                className="download-button"
+                href={processed.url}
+                download={processed.name}
+                onClick={() => trackToolDownload('image-collage', processed.name.split('.').pop() ?? 'png', false)}
+              >
+                <HomeIcon name="download" /> {RESIZE_CROP_UI[currentLang].downloadCollage}
+              </a>
+            ) : (
+              <button className="primary" type="submit"><HomeIcon name="download" /> {RESIZE_CROP_UI[currentLang].downloadCollage}</button>
+            )}
           </div>
         </form>
       </div>
@@ -4242,7 +4529,7 @@ export function ImageToolWorkspace({
           </aside>
 
           <section className="upscale-preview-card">
-            <div className="rotate-preview-toolbar"><div><span>Zoom</span><button type="button" onClick={() => setRotateZoom((value) => clamp(value - 10, 50, 200))}>−</button><strong>{rotateZoom}%</strong><button type="button" onClick={() => setRotateZoom((value) => clamp(value + 10, 50, 200))}>+</button><button type="button" onClick={() => setRotateZoom(100)}>Fit</button></div><div><span>Compare</span><label className="switch"><input checked={upscaleCompare} type="checkbox" onChange={(event) => setUpscaleCompare(event.target.checked)} /><i></i></label><button type="button" onClick={resetUpscaleSettings}><HomeIcon name="rotate" /> Reset</button></div></div>
+            <div className="rotate-preview-toolbar"><div><span>{toolUi.zoom ?? 'Zoom'}</span><button type="button" onClick={() => setRotateZoom((value) => clamp(value - 10, 50, 200))}>−</button><strong>{rotateZoom}%</strong><button type="button" onClick={() => setRotateZoom((value) => clamp(value + 10, 50, 200))}>+</button><button type="button" onClick={() => setRotateZoom(100)}>{t.tool.fit}</button></div><div><span>{toolUi.compare ?? 'Compare'}</span><label className="switch"><input checked={upscaleCompare} type="checkbox" onChange={(event) => setUpscaleCompare(event.target.checked)} /><i></i></label><button type="button" onClick={resetUpscaleSettings}><HomeIcon name="rotate" /> {t.tool.reset}</button></div></div>
             {previewUrl ? (
               <div className={`upscale-compare ${upscaleCompare ? '' : 'single-preview'}`}>
                 {upscaleCompare && <figure><span>Original<br />{originalWidth} × {originalHeight}</span><img src={previewUrl} alt="Original preview" style={{ filter: 'blur(2px)', transform: `scale(${rotateZoom / 100})` }} /></figure>}
@@ -4285,19 +4572,24 @@ export function ImageToolWorkspace({
         return next
       })
     }
-    const addGridReference = async (nextFiles: File[]) => {
+    const addGridReference = async (nextFiles: File[], source: 'upload' | 'sample' = 'upload') => {
       clearOutputs()
       const file = nextFiles.find((item) => item.type.startsWith('image/'))
       if (!file) {
         setError(gridUi.errors.upload)
         return
       }
+      trackToolFileLoaded('grid-maker', source, file.type || 'image/jpeg', file.size / 1024)
       setFiles([file])
       setPreviewUrl(URL.createObjectURL(file))
       const bitmap = await loadBitmap(file)
       setSettings((current) => ({ ...current, width: bitmap.width, height: bitmap.height }))
       bitmap.close()
       setError('')
+    }
+    const trySampleGrid = async () => {
+      const sample = await createSampleCanvasFile('sample-portrait-study.jpg', 960, 720, ['#fed7aa', '#fdba74', '#ea580c'], 'Reference Study')
+      await addGridReference([sample], 'sample')
     }
     const clearGridMakerImage = () => {
       clearOutputs()
@@ -4320,24 +4612,28 @@ export function ImageToolWorkspace({
       setGridMakerPreviewScale(100)
     }
     const exportGridMaker = async (format: OutputFormat) => {
+      const t0 = performance.now()
       setError('')
       setStatus(gridUi.status.creating.replace('{format}', formatLabels[format]))
       try {
         const result = await createGridMakerImage(files[0], gridMakerOptions, format)
         setProcessed(result)
         setStatus(gridUi.status.imageReady)
+        trackToolProcessComplete('grid-maker', performance.now() - t0, (files[0]?.size ?? 0) / 1024, result.size / 1024, `${gridMakerOptions.columns}x${gridMakerOptions.rows}`)
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : gridUi.errors.image)
         setStatus('')
       }
     }
     const exportGridMakerPdf = async () => {
+      const t0 = performance.now()
       setError('')
       setStatus(gridUi.status.creatingPdf)
       try {
         const result = await createGridMakerPdf(files[0], gridMakerOptions)
         setProcessed(result)
         setStatus(gridUi.status.pdfReady)
+        trackToolProcessComplete('grid-maker', performance.now() - t0, (files[0]?.size ?? 0) / 1024, result.size / 1024, 'pdf')
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : gridUi.errors.pdf)
         setStatus('')
@@ -4392,12 +4688,15 @@ export function ImageToolWorkspace({
                 </div>
               )}
               <UploadButton label={files[0] ? gridUi.replaceImage : gridUi.uploadImage} onFiles={addGridReference} />
+              <button className="secondary full" type="button" onClick={() => void trySampleGrid()}>
+                {SAMPLE_IMAGE_CTA[currentLang] ?? SAMPLE_IMAGE_CTA.en}
+              </button>
               <button className="secondary full" type="button" onClick={clearGridMakerImage}><HomeIcon name="rotate" /> {gridUi.createBlank}</button>
             </div>
             <p className="privacy-note"><HomeIcon name="sparkle" /> {gridUi.usageNote}</p>
           </aside>
 
-          <main className="photo-editor-card grid-maker-editor">
+          <section className="photo-editor-card grid-maker-editor">
             <div className="photo-editor-toolbar">
               <section>
                 <strong>{gridUi.gridTypeTitle}</strong>
@@ -4412,8 +4711,8 @@ export function ImageToolWorkspace({
                 <div>{gridPresets.slice(0, 4).map(([columns, rows, label]) => <button className={gridMakerOptions.columns === columns && gridMakerOptions.rows === rows ? 'active' : ''} key={label} type="button" onClick={() => updateGridMakerOptions({ columns, rows })}>{label}</button>)}</div>
               </section>
             </div>
-            <div className="grid-maker-canvas-wrap" style={{ transform: `scale(${gridMakerPreviewScale / 100})` }}>
-              <canvas ref={gridMakerCanvasRef} aria-label={gridUi.previewLabel} />
+            <div className="grid-maker-canvas-wrap" style={{ transform: `scale(${gridMakerPreviewScale / 100})`, touchAction: 'none' }}>
+              <canvas ref={gridMakerCanvasRef} aria-label={gridUi.previewLabel} style={{ touchAction: 'none' }} />
             </div>
             <div className="photo-editor-controls">
               <button type="button" onClick={() => setGridMakerPreviewScale((value) => clamp(value - 10, 50, 150))}>−</button>
@@ -4424,7 +4723,7 @@ export function ImageToolWorkspace({
             </div>
             {error && <p className="error">{error}</p>}
             {status && <p className="status">{status}</p>}
-          </main>
+          </section>
 
           <aside className="photo-right-card">
             <section className="photo-settings-section">
@@ -4443,9 +4742,18 @@ export function ImageToolWorkspace({
             </section>
           </aside>
 
-          <div className="photo-bottom-bar">
+            <div className="photo-bottom-bar">
             <span className="privacy-note"><HomeIcon name="shield" /> {gridUi.localNote}</span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {processed.name.endsWith('.pdf') ? 'PDF' : gridUi.downloadFile}</a> : null}
+            {processed ? (
+              <a
+                className="download-button"
+                href={processed.url}
+                download={processed.name}
+                onClick={() => trackToolDownload('grid-maker', processed.name.split('.').pop() ?? 'png', false)}
+              >
+                <HomeIcon name="download" /> {processed.name.endsWith('.pdf') ? 'PDF' : gridUi.downloadFile}
+              </a>
+            ) : null}
             <button className="secondary" type="button" onClick={printGridMaker}>{gridUi.print}</button>
             <button className="primary" type="button" onClick={() => void exportGridMaker('image/png')}>PNG</button>
             <button className="primary" type="button" onClick={() => void exportGridMaker('image/jpeg')}>JPG</button>
@@ -5220,13 +5528,13 @@ export function ImageToolWorkspace({
               </div>
               <div className="batch-settings-inline">
                 <label>
-                  Output format
+                  {t.tool.format}
                   <select value={settings.format} onChange={(event) => setSettings((value) => ({ ...value, format: event.target.value as OutputFormat }))}>
                     {Object.entries(formatLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
                 <label>
-                  Quality {Math.round(settings.quality * 100)}%
+                  {t.tool.quality} {Math.round(settings.quality * 100)}%
                   <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => setSettings((value) => ({ ...value, quality: Number(event.target.value) }))} />
                 </label>
               </div>
@@ -5934,7 +6242,7 @@ export function ImageToolWorkspace({
             {removeExifMode === 'location' && (
               <p className="remove-exif-mode-note">Browser processing will remove all metadata to ensure GPS data is fully cleared.</p>
             )}
-            <span className="field-title">Output format</span>
+            <span className="field-title">{t.tool.format}</span>
             <select value={settings.format} onChange={(event) => setSettings((value) => ({ ...value, format: event.target.value as OutputFormat }))}>
               <option value="image/jpeg">Keep original format</option>
               <option value="image/jpeg">JPG</option>
@@ -5942,13 +6250,13 @@ export function ImageToolWorkspace({
               <option value="image/webp">WebP</option>
             </select>
             <button className="primary full" type="submit"><HomeIcon name="sparkle" /> Remove EXIF</button>
-            <button className="secondary full" type="button" onClick={resetTool}>Reset</button>
+            <button className="secondary full" type="button" onClick={resetTool}>{t.tool.reset}</button>
           </aside>
 
           <section className="remove-exif-preview-card">
             <div className="preview-heading">
-              <h2>Preview</h2>
-              <button className="compare-button" type="button"><HomeIcon name="convert" /> Compare</button>
+              <h2>{t.tool.preview}</h2>
+              <button className="compare-button" type="button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>
             </div>
             {previewUrl ? (
               <div className="remove-exif-compare">
@@ -6016,49 +6324,49 @@ export function ImageToolWorkspace({
           </div>
         </section>
         <UploadDropzone multiple={isBatchUpload} onFiles={handleFiles} />
-        <aside className="compress-tips-card">
-          {tool.slug === 'resize-image' ? (
-            <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
-          ) : (
-            <h2><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h2>
-          )}
-          {tool.tips.map((tip) => <p key={tip}>✓ {tip}</p>)}
-        </aside>
-      </div>
-      <form className="tool-panels compress-tool-panels" onSubmit={process}>
-        <aside className="settings-panel">
-          {tool.slug === 'resize-image' ? (
-            <h3>{settingsTitle(tool, t)}</h3>
-          ) : (
-            <h2>{settingsTitle(tool, t)}</h2>
-          )}
-          {isCompressTool && (
-            <div className="preset-row">
-              <span>Preset</span>
-              <div>
-                <button className={compressPreset === 'recommended' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('recommended'); setSettings((value) => ({ ...value, quality: 0.82 })) }}>{t.tool.preset.recommended}</button>
-                <button className={compressPreset === 'smallest' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('smallest'); setSettings((value) => ({ ...value, quality: 0.62 })) }}>{t.tool.preset.smallest}</button>
-                <button className={compressPreset === 'high' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('high'); setSettings((value) => ({ ...value, quality: 1 })) }}>{t.tool.preset.high}</button>
+          <aside className="compress-tips-card">
+            {tool.slug === 'resize-image' ? (
+              <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
+            ) : (
+              <h2><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h2>
+            )}
+            {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
+          </aside>
+        </div>
+        <form className="tool-panels compress-tool-panels" onSubmit={process}>
+          <aside className="settings-panel">
+            {tool.slug === 'resize-image' ? (
+              <h3>{settingsTitle(tool, t)}</h3>
+            ) : (
+              <h2>{settingsTitle(tool, t)}</h2>
+            )}
+            {isCompressTool && (
+              <div className="preset-row">
+                <span>{toolUi.presetLabel ?? 'Preset'}</span>
+                <div>
+                  <button className={compressPreset === 'recommended' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('recommended'); setSettings((value) => ({ ...value, quality: 0.82 })); trackToolPresetClick('compress-image', 'recommended') }}>{t.tool.preset.recommended}</button>
+                  <button className={compressPreset === 'smallest' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('smallest'); setSettings((value) => ({ ...value, quality: 0.62 })); trackToolPresetClick('compress-image', 'smallest') }}>{t.tool.preset.smallest}</button>
+                  <button className={compressPreset === 'high' ? 'preset active' : 'preset'} type="button" onClick={() => { clearOutputs(); setCompressPreset('high'); setSettings((value) => ({ ...value, quality: 1 })); trackToolPresetClick('compress-image', 'high') }}>{t.tool.preset.high}</button>
+                </div>
               </div>
+            )}
+            <ToolSettings tool={tool} settings={settings} setSettings={setSettings} onSettingsChange={() => { clearOutputs(); if (isCompressTool) setCompressPreset('custom') }} />
+            <button className="primary full apply-button" type="submit">
+              {buttonLabel(tool.slug, t)}
+            </button>
+            <button
+              className="secondary full"
+              type="button"
+              onClick={resetTool}
+            >
+              {t.tool.reset}
+            </button>
+          </aside>
+          <section className="preview-panel">
+            <div className="preview-heading">
+              <h2>{t.tool.preview}</h2>
+              <button type="button" className="compare-button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>
             </div>
-          )}
-          <ToolSettings tool={tool} settings={settings} setSettings={setSettings} onSettingsChange={() => { clearOutputs(); if (isCompressTool) setCompressPreset('custom') }} />
-          <button className="primary full apply-button" type="submit">
-            {buttonLabel(tool.slug, t)}
-          </button>
-          <button
-            className="secondary full"
-            type="button"
-            onClick={resetTool}
-          >
-            {t.tool.reset}
-          </button>
-        </aside>
-        <section className="preview-panel">
-          <div className="preview-heading">
-            <h2>{t.tool.preview}</h2>
-            <button type="button" className="compare-button"><HomeIcon name="convert" /> Compare</button>
-          </div>
           {previewUrl ? (
             <div className="preview-grid">
               <figure>
@@ -6114,7 +6422,15 @@ export function ImageToolWorkspace({
             <div className="compress-action-bar">
               <span>{actionSummary}</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}>
+                <a
+                  className="download-button"
+                  href={processed.url}
+                  download={processed.name}
+                  onClick={() => {
+                    const ext = processed.name.split('.').pop()?.toLowerCase() ?? 'jpg'
+                    trackToolDownload(tool.slug, ext, ext === 'zip')
+                  }}
+                >
                   <HomeIcon name="download" /> {downloadLabel(processed, t)}
                 </a>
               ) : (
@@ -6139,6 +6455,8 @@ export function ToolSettings({
   setSettings: React.Dispatch<React.SetStateAction<ToolSettingsState>>
   onSettingsChange?: () => void
 }) {
+  const { t, lang } = useI18n()
+  const rcUi = RESIZE_CROP_UI[lang as LangCode] ?? RESIZE_CROP_UI.en
   const update = <K extends keyof ToolSettingsState>(key: K, value: ToolSettingsState[K]) => {
     onSettingsChange?.()
     setSettings((current) => ({ ...current, [key]: value }))
@@ -6170,52 +6488,76 @@ export function ToolSettings({
     return (
       <div className="resize-settings">
         <div className="resize-section">
-          <span className="field-title">Resize By</span>
+          <span className="field-title">{QUICK_PRESETS_LABEL[lang as LangCode] ?? QUICK_PRESETS_LABEL.en}</span>
+          <div className="size-pills">
+            {QUICK_CANVAS_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  onSettingsChange?.()
+                  setSettings((current) => ({
+                    ...current,
+                    resizeMode: 'pixels',
+                    keepAspect: false,
+                    width: preset.width,
+                    height: preset.height,
+                  }))
+                  trackToolPresetClick('resize-image', preset.id)
+                }}
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="resize-section">
+          <span className="field-title">{t.tool.resizeBy}</span>
           <div className="segmented-control">
             <button
               className={settings.resizeMode === 'pixels' ? 'active' : ''}
               type="button"
               onClick={() => update('resizeMode', 'pixels')}
             >
-              Pixels
+              {t.tool.pixels}
             </button>
             <button
               className={settings.resizeMode === 'percentage' ? 'active' : ''}
               type="button"
               onClick={() => update('resizeMode', 'percentage')}
             >
-              Percentage
+              {t.tool.percentage}
             </button>
           </div>
         </div>
 
         {settings.resizeMode === 'pixels' ? (
           <div className="resize-section">
-            <span className="field-title">Dimensions</span>
+            <span className="field-title">{rcUi.dimensions}</span>
             <div className="dimension-grid">
               <label>
-                Width (px)
+                {t.tool.width} (px)
                 <input min="1" type="number" value={settings.width} onChange={(event) => updateWidth(Number(event.target.value))} />
               </label>
               <label>
-                Height (px)
+                {t.tool.height} (px)
                 <input min="1" type="number" value={settings.height} onChange={(event) => updateHeight(Number(event.target.value))} />
               </label>
             </div>
             <label className="toggle-row">
               <input type="checkbox" checked={settings.keepAspect} onChange={(event) => update('keepAspect', event.target.checked)} />
-              Keep aspect ratio
+              {t.tool.keepAspect}
             </label>
           </div>
         ) : (
           <label>
-            Scale percentage {settings.percentage}%
+            {t.tool.scale} {settings.percentage}%
             <input min="1" max="400" type="range" value={settings.percentage} onChange={(event) => update('percentage', Number(event.target.value))} />
           </label>
         )}
 
         <div className="resize-section">
-          <span className="field-title">Common Sizes</span>
+          <span className="field-title">{rcUi.commonSizes}</span>
           <div className="size-pills">
             <button type="button" onClick={() => setDimensions(512, 512)}>512 × 512</button>
             <button type="button" onClick={() => setDimensions(1080, 1080)}>1080 × 1080</button>
@@ -6228,7 +6570,7 @@ export function ToolSettings({
         </div>
 
         <div className="resize-section">
-          <span className="field-title">Output Format</span>
+          <span className="field-title">{t.tool.format}</span>
           <div className="format-pills">
             {Object.entries(formatLabels).map(([value, label]) => (
               <button
@@ -6244,13 +6586,13 @@ export function ToolSettings({
         </div>
 
         <label>
-          Image Quality {Math.round(settings.quality * 100)}%
+          {t.tool.quality} {Math.round(settings.quality * 100)}%
           <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => update('quality', Number(event.target.value))} />
         </label>
 
         <label className="toggle-row metadata-toggle">
           <input type="checkbox" defaultChecked />
-          Keep metadata (EXIF)
+          {rcUi.keepExif}
         </label>
       </div>
     )
@@ -6260,7 +6602,7 @@ export function ToolSettings({
     <>
       {['compress-image', 'crop-image', 'rotate-image', 'flip-image', 'convert-image', 'add-text', 'add-watermark', 'blur-image', 'pixelate-image', 'remove-exif', 'black-and-white-image', 'invert-image-colors'].includes(tool.slug) && (
         <label>
-          Output format
+          {t.tool.format}
           <select value={settings.format} onChange={(event) => update('format', event.target.value as OutputFormat)}>
             {Object.entries(formatLabels).map(([value, label]) => (
               <option key={value} value={value}>{label}</option>
@@ -6270,13 +6612,13 @@ export function ToolSettings({
       )}
       {tool.slug === 'convert-to-webp' && (
         <label>
-          Output format
+          {t.tool.format}
           <input value="WebP" readOnly />
         </label>
       )}
       {['compress-image', 'batch-compress', 'convert-image', 'convert-to-webp'].includes(tool.slug) && (
         <label>
-          Quality {Math.round(settings.quality * 100)}%
+          {t.tool.quality} {Math.round(settings.quality * 100)}%
           <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => update('quality', Number(event.target.value))} />
         </label>
       )}
@@ -7585,10 +7927,19 @@ function isSameImageMime(format: OutputFormat, fileType: string) {
 // Implements PRD §7: binary search quality + resize fallback, auto format, status
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TARGET_SLUGS = ['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'] as const
+const TARGET_SLUGS = [
+  'compress-image-to-20kb',
+  'compress-image-to-50kb',
+  'compress-image-to-100kb',
+  'compress-image-to-200kb',
+  'compress-image-to-500kb',
+  'compress-image-to-1mb',
+] as const
 type TargetSlug = typeof TARGET_SLUGS[number]
 
 function getTargetInfo(slug: string): { kb: number; bytes: number; label: string } | null {
+  if (slug === 'compress-image-to-20kb') return { kb: 20, bytes: 20480, label: '20KB' }
+  if (slug === 'compress-image-to-50kb') return { kb: 50, bytes: 51200, label: '50KB' }
   if (slug === 'compress-image-to-100kb') return { kb: 100, bytes: 102400, label: '100KB' }
   if (slug === 'compress-image-to-200kb') return { kb: 200, bytes: 204800, label: '200KB' }
   if (slug === 'compress-image-to-500kb') return { kb: 500, bytes: 512000, label: '500KB' }
@@ -7747,14 +8098,17 @@ async function compressImageToTarget(
   let finalW = result ? result.width : bitmap.width
   let finalH = result ? result.height : bitmap.height
 
-  // Resize fallback loop (PRD: 0.85 scale, up to 8 times, stop below 320px min side)
+  // Resize fallback loop: progressive auto-downscale when quality reduction alone cannot fit target.
+  // For ultra-small targets (20KB/50KB), allow downscaling down to 96px min side across up to 16 steps.
+  const minAllowedSide = targetBytes <= 55 * 1024 ? 96 : 320
+  const maxResizeSteps = targetBytes <= 55 * 1024 ? 16 : 8
   if (!result && opts.allowResize) {
     let current = bitmap
-    for (let _i = 0; _i < 8; _i++) {
-      const scale = 0.85
-      const nw = Math.round(current.width * scale)
-      const nh = Math.round(current.height * scale)
-      if (Math.min(nw, nh) < 320) break
+    for (let _i = 0; _i < maxResizeSteps; _i++) {
+      const scale = targetBytes <= 25 * 1024 ? 0.8 : 0.85
+      const nw = Math.max(1, Math.round(current.width * scale))
+      const nh = Math.max(1, Math.round(current.height * scale))
+      if (Math.min(nw, nh) < minAllowedSide) break
 
       const tmpCanvas = document.createElement('canvas')
       const tctx = tmpCanvas.getContext('2d')!
@@ -7807,13 +8161,16 @@ async function compressImageToTarget(
 
   let status: 'success' | 'already-under' | 'failed' = 'success'
   let statusMessage: string
+  const finalSizeLabel = outSize < 1024 ? `${outSize} B` : `${(outSize / 1024).toFixed(1)} KB`
   if (outSize > targetBytes) {
     status = 'failed'
     statusMessage = `Could not reach ${targetKB}KB with current settings`
+  } else if (didResize) {
+    statusMessage = `Auto-downscaled to ${finalW}×${finalH} px · ${finalSizeLabel} (≤ ${targetKB}KB)`
   } else if (pctOfTarget < 85) {
-    statusMessage = `Compressed under ${targetKB}KB (smaller than ideal)`
+    statusMessage = `Compressed to ${finalSizeLabel} (≤ ${targetKB}KB)`
   } else {
-    statusMessage = `Compressed under ${targetKB}KB`
+    statusMessage = `Compressed under ${targetKB}KB (${finalSizeLabel})`
   }
 
   return {
@@ -7881,8 +8238,9 @@ function TargetSizeCompressor({
     setAdv(prev => ({ ...prev, ...patch }))
   }
 
-  const processFiles = async (incoming: File[]) => {
+  const processFiles = async (incoming: File[], source: 'upload' | 'chain' = 'upload') => {
     if (!incoming.length) return
+    const t0 = performance.now()
     setError('')
     setIsProcessing(true)
     const accepted = incoming.filter(f => f.type.startsWith('image/'))
@@ -7892,6 +8250,7 @@ function TargetSizeCompressor({
       return
     }
     const limited = accepted.slice(0, 20)
+    trackToolFileLoaded(tool.slug, source, limited[0].type || 'image/*', limited[0].size / 1024)
     setFiles(limited)
 
     const newResults: typeof results = []
@@ -7933,6 +8292,11 @@ function TargetSizeCompressor({
     results.forEach(r => URL.revokeObjectURL(r.url))
     setResults(newResults)
     setIsProcessing(false)
+    if (newResults.length > 0) {
+      const totalInKb = newResults.reduce((sum, r) => sum + r.result.originalSize, 0) / 1024
+      const totalOutKb = newResults.reduce((sum, r) => sum + r.result.outputSize, 0) / 1024
+      trackToolProcessComplete(tool.slug, performance.now() - t0, totalInKb, totalOutKb, targetLabel)
+    }
   }
 
   const reprocess = () => {
@@ -7943,7 +8307,7 @@ function TargetSizeCompressor({
     if (!pendingUpload?.files.length) return
     const incoming = pendingUpload.files
     queueMicrotask(() => {
-      void processFiles(incoming)
+      void processFiles(incoming, 'chain')
       onPendingUploadConsumed?.()
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -7952,9 +8316,10 @@ function TargetSizeCompressor({
   const downloadOne = (idx: number) => {
     const item = results[idx]
     if (!item) return
+    const ext = extensionFor(item.result.outputFormat)
+    trackToolDownload(tool.slug, ext, false)
     const a = document.createElement('a')
     a.href = item.url
-    const ext = extensionFor(item.result.outputFormat)
     a.download = `${fileNameWithoutExtension(item.original.name)}-${targetLabel.toLowerCase()}.${ext}`
     a.click()
   }
@@ -7965,6 +8330,7 @@ function TargetSizeCompressor({
       downloadOne(0)
       return
     }
+    trackToolDownload(tool.slug, 'zip', true)
     const JSZip = await loadJSZip()
     const zip = new JSZip()
     results.forEach((r, _i) => {
@@ -7982,6 +8348,8 @@ function TargetSizeCompressor({
   const localSubtitle = t.toolsData[tool.slug]?.description ?? tool.subtitle
 
   const relatedTargets = [
+    { slug: 'compress-image-to-20kb', label: '20KB', when: targetKB !== 20 },
+    { slug: 'compress-image-to-50kb', label: '50KB', when: targetKB !== 50 },
     { slug: 'compress-image-to-100kb', label: '100KB', when: targetKB !== 100 },
     { slug: 'compress-image-to-200kb', label: '200KB', when: targetKB !== 200 },
     { slug: 'compress-image-to-500kb', label: '500KB', when: targetKB !== 500 },
@@ -7997,8 +8365,8 @@ function TargetSizeCompressor({
           <p className="tool-lead">{localSubtitle}</p>
           <div className="trust-row">
             <span><HomeIcon name="lock" /> {t.tool.staysPrivate}</span>
-            <span><HomeIcon name="bolt" /> No upload</span>
-            <span><HomeIcon name="smile" /> Free forever</span>
+            <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
+            <span><HomeIcon name="smile" /> {t.tool.free100}</span>
           </div>
         </section>
 
@@ -8068,30 +8436,31 @@ function TargetSizeCompressor({
                   <div className="meta">
                     <div className="filename" title={r.original.name}>{r.original.name}</div>
                     <div className="sizes">
-                      <span>Original: {formatSize(r.result.originalSize)}</span>
-                      <span>Output: {formatSize(r.result.outputSize)}</span>
-                      <span className="saved">Saved {formatSize(saved)} ({savedPct}%)</span>
+                      <span>{t.tool.original}: {formatSize(r.result.originalSize)}</span>
+                      <span>{t.tool.result}: {formatSize(r.result.outputSize)}</span>
+                      <span className="saved">{t.tool.saving} {formatSize(saved)} ({savedPct}%)</span>
                     </div>
                     <div className="status-line">
                       <span className={`status-badge ${r.result.status}`}>{r.result.statusMessage}</span>
-                      <span className="target-badge">Target {targetLabel}</span>
+                      <span className="target-badge">{targetLabel}</span>
                     </div>
                     <div className="details">
                       <span>{r.result.outputFormat.replace('image/', '').toUpperCase()}</span>
                       <span>{r.result.width}×{r.result.height}</span>
                       {r.result.resized && <span className="resized">resized</span>}
-                      <span className={under ? 'ok' : 'fail'}>{pctTarget}% of target</span>
+                      <span className={under ? 'ok' : 'fail'}>{pctTarget}%</span>
                     </div>
                   </div>
                   <div className="actions">
-                    <button className="download" onClick={() => downloadOne(idx)}><HomeIcon name="download" /> Download</button>
+                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                    <button className="download" onClick={() => downloadOne(idx)}><HomeIcon name="download" /> {(t as any).targetCompressor?.download ?? 'Download'}</button>
                   </div>
                 </div>
               )
             })}
           </div>
 
-          <p className="privacy-note"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload them to our servers.</p>
+          <p className="privacy-note"><HomeIcon name="lock" /> {t.tool.privacySaved}</p>
           <PostProcessPanel
             toolSlug={tool.slug}
             blob={results[0]?.result.blob}
@@ -8104,29 +8473,29 @@ function TargetSizeCompressor({
 
       {/* Advanced settings (folded by default) */}
       <details className="target-advanced" open={advancedOpen} onToggle={(e) => setAdvancedOpen((e.target as HTMLDetailsElement).open)}>
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+        {/* eslint-disable @typescript-eslint/no-explicit-any */}
         <summary>{(t as any).targetCompressor?.advanced ?? 'Advanced settings'}</summary>
         <div className="adv-grid">
           <label>
-            Output format
+            {(t as any).targetCompressor?.outputFormat ?? 'Output format'}
             <select value={adv.format} onChange={e => { updateAdv({ format: e.target.value as TargetAdvanced['format'] }); if (results.length) reprocess() }}>
-              <option value="auto">Auto (recommended)</option>
+              <option value="auto">Auto</option>
               <option value="image/jpeg">JPG</option>
               <option value="image/webp">WebP</option>
               <option value="image/png">PNG</option>
             </select>
           </label>
           <label className="check">
-            <input type="checkbox" checked={adv.allowResize} onChange={e => { updateAdv({ allowResize: e.target.checked }); if (results.length) reprocess() }} /> Allow resizing (recommended)
+            <input type="checkbox" checked={adv.allowResize} onChange={e => { updateAdv({ allowResize: e.target.checked }); if (results.length) reprocess() }} /> {(t as any).targetCompressor?.allowResize ?? 'Allow resizing if needed'}
           </label>
           <label className="check">
-            <input type="checkbox" checked={adv.removeMetadata} onChange={e => updateAdv({ removeMetadata: e.target.checked })} /> Remove metadata
+            <input type="checkbox" checked={adv.removeMetadata} onChange={e => updateAdv({ removeMetadata: e.target.checked })} /> {(t as any).targetCompressor?.removeMetadata ?? 'Remove metadata'}
           </label>
           <label className="check">
-            <input type="checkbox" checked={adv.preserveTransparency} onChange={e => updateAdv({ preserveTransparency: e.target.checked })} /> Preserve transparency (when possible)
+            <input type="checkbox" checked={adv.preserveTransparency} onChange={e => updateAdv({ preserveTransparency: e.target.checked })} /> {(t as any).targetCompressor?.preserveAlpha ?? 'Preserve transparency (PNG/WebP)'}
           </label>
           <label>
-            Max width
+            {(t as any).targetCompressor?.maxWidth ?? 'Max width'}
             <select value={String(adv.maxWidth)} onChange={e => { const v = e.target.value === 'auto' ? 'auto' : Number(e.target.value) as TargetAdvanced['maxWidth']; updateAdv({ maxWidth: v }); if (results.length) reprocess() }}>
               <option value="auto">Auto</option>
               <option value="2560">2560 px</option>
@@ -8135,17 +8504,17 @@ function TargetSizeCompressor({
             </select>
           </label>
           <label>
-            Quality preference
+            {(t as any).targetCompressor?.qualityPref ?? 'Quality preference'}
             <select value={adv.qualityPreference} onChange={e => { updateAdv({ qualityPreference: e.target.value as TargetAdvanced['qualityPreference'] }); if (results.length) reprocess() }}>
-              <option value="best">Best quality</option>
-              <option value="smaller">Smaller file (may look softer)</option>
+              <option value="best">{(t as any).targetCompressor?.bestQuality ?? 'Best quality'}</option>
+              <option value="smaller">{(t as any).targetCompressor?.smallerFile ?? 'Smaller file (may look softer)'}</option>
             </select>
           </label>
         </div>
         <p className="adv-note">{
-          /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
           ((t as any).targetCompressor?.advNote ?? 'Changes apply on next compress. The tool always tries to stay ≤ {label} while keeping the highest viable quality.').replace('{label}', targetLabel)
         }</p>
+        {/* eslint-enable @typescript-eslint/no-explicit-any */}
       </details>
 
       {/* Related target sizes (per PRD) */}
@@ -8153,10 +8522,17 @@ function TargetSizeCompressor({
         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
         <h3>{(t as any).targetCompressor?.needDifferent ?? 'Need a different size?'}</h3>
         <div className="related-cards">
-          {relatedTargets.map(r => (
-            <a key={r.slug} href={lp(`/${r.slug}`)} className="related-card" onClick={(e) => { e.preventDefault(); navigate(lp(`/${r.slug}`)) }}>
-              <strong>Compress Image to {r.label}</strong>
+          {relatedTargets.map(r => {
+            const hubKey = r.label === '20KB' ? 'to20' : r.label === '50KB' ? 'to50' : r.label === '100KB' ? 'to100' : r.label === '200KB' ? 'to200' : r.label === '500KB' ? 'to500' : 'to1m'
+            return (
+            <a key={r.slug} href={lp(`/${r.slug}`)} className="related-card" onClick={(e) => { e.preventDefault(); navigate(`/${r.slug}`) }}>
+              {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+              <strong>{(t as any).compressImageHub?.[hubKey]?.title ?? `Compress Image to ${r.label}`}</strong>
               <span>
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                {r.label === '20KB' && ((t as any).targetCompressor?.related20 ?? 'Exam signatures, strict gov forms')}
+                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                {r.label === '50KB' && ((t as any).targetCompressor?.related50 ?? 'Exam photos, passport portals')}
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                 {r.label === '100KB' && ((t as any).targetCompressor?.related100 ?? 'Avatars, forms, small uploads')}
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -8167,7 +8543,8 @@ function TargetSizeCompressor({
                 {r.label === '1MB' && ((t as any).targetCompressor?.related1m ?? 'Phone photos, social, HR uploads')}
               </span>
             </a>
-          ))}
+            )
+          })}
           <a href={lp('/compress-image')} className="related-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image') }}>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             <strong>{(t as any).targetCompressor?.allTools ?? 'All image compression tools'}</strong>

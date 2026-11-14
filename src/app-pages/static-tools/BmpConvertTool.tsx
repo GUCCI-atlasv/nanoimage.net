@@ -30,6 +30,26 @@ const UI = {
     download: '下载 BMP',
     downloadZip: '下载 ZIP',
   },
+  hi: {
+    drop: 'JPG/JPEG फ़ाइलें यहाँ छोड़ें या चुनने के लिए क्लिक करें',
+    hint: 'JPG/JPEG/JFIF · अधिकतम 20 · अनकंप्रेस्ड 24-बिट BMP · ZIP · EXIF हटेगा',
+    before: 'पहले',
+    after: 'बाद में',
+    note: 'आउटपुट अनकंप्रेस्ड 24-बिट BMP है (कोई क्वालिटी स्लाइडर नहीं — फ़ाइल JPG से बड़ी होगी)।',
+    convert: 'JPG को BMP में बदलें',
+    download: 'BMP डाउनलोड करें',
+    downloadZip: 'ZIP डाउनलोड करें',
+  },
+  id: {
+    drop: 'Letakkan file JPG/JPEG di sini atau klik untuk memilih',
+    hint: 'JPG/JPEG/JFIF · maks. 20 · BMP 24-bit tanpa kompresi · ZIP · EXIF dihapus',
+    before: 'Sebelum',
+    after: 'Sesudah',
+    note: 'Output berupa BMP 24-bit tanpa kompresi (ukuran file lebih besar dari JPG).',
+    convert: 'Konversi JPG ke BMP',
+    download: 'Unduh BMP',
+    downloadZip: 'Unduh ZIP',
+  },
 } as const
 
 /**
@@ -45,8 +65,8 @@ export function BmpConvertTool({
   navigate: (to: string) => void
   breadcrumbLabel: string
 }) {
-  const { copy, zh } = useStaticToolCopy('jpg-to-bmp')
-  const ui = zh ? UI.zh : UI.en
+  const { copy, copyLang } = useStaticToolCopy('jpg-to-bmp')
+  const ui = UI[copyLang]
   const rootRef = useRef<HTMLDivElement>(null)
 
   useStaticToolBoot(rootRef, async () => {
@@ -97,7 +117,7 @@ export function BmpConvertTool({
           </a>
         </div>
       </div>
-      <StaticToolSeoBlocks prefix="wc" copy={copy} />
+      <StaticToolSeoBlocks prefix="wc" copy={copy} slug="jpg-to-bmp" />
     </div>
   )
 }

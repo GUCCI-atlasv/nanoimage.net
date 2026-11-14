@@ -33,6 +33,8 @@ const URL_TO_BCP47: Record<string, string> = {
   es:      'es',
   pt:      'pt',
   ru:      'ru',
+  hi:      'hi',
+  id:      'id',
 }
 
 export default async function LangHomePage({ params }: { params: Promise<{ lang: string }> }) {

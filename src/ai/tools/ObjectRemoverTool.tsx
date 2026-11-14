@@ -2,6 +2,7 @@
 import { useState, useRef, useCallback, useEffect } from 'react'
 import { useI18n, type LangCode } from '@/src/i18n'
 import { PostProcessPanel } from '@/src/components/PostProcessPanel'
+import { trackToolDownload, trackToolFileLoaded, trackToolProcessComplete } from '@/src/lib/analytics'
 import { DropZone } from '../components/DropZone'
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider'
 import {
@@ -20,7 +21,7 @@ type PendingUpload = { id: number; files: File[] }
 const BRUSH_SIZES = [8, 18, 32, 50] as const
 
 const COPY: Record<
-  'en' | 'zh' | 'ko' | 'ru',
+  'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id',
   {
     brush: string
     box: string
@@ -107,12 +108,48 @@ const COPY: Record<
     localSub: '100% локально в браузере — файл не загружается на сервер',
     rightsNote: 'Примечание: удаляйте штампы даты и водяные знаки только с собственных или разрешённых для редактирования изображений.',
   },
+  hi: {
+    brush: '🖌 ब्रश',
+    box: '▭ कॉर्नर बॉक्स',
+    erase: '◻ मास्क मिटाएं',
+    undo: '↩ पूर्ववत',
+    clear: '🗑 साफ़ करें',
+    hintObject: 'जिस वस्तु को हटाना है उस पर पेंट करें या बॉक्स खींचें (लाल = चयनित क्षेत्र · [ / ] से ब्रश आकार बदलें)',
+    hintWatermark: 'टेक्स्ट/लोगो पर पेंट करें या कैमरा डेट स्टैम्प चुनने के लिए कॉर्नर बॉक्स उपयोग करें',
+    runObject: '🪄 वस्तु हटाएं',
+    runWatermark: '🪄 वॉटरमार्क हटाएं',
+    newImg: '↩ नई इमेज',
+    keepEdit: '✏ और सुधारें',
+    download: '⬇ साफ़ PNG डाउनलोड करें',
+    filling: 'बैकग्राउंड पिक्सेल स्थानीय रूप से भरे जा रहे हैं…',
+    localSub: 'आपके ब्राउज़र में 100% ऑन-डिवाइस — कुछ भी अपलोड नहीं होता',
+    rightsNote: 'नोट: कृपया केवल उन्हीं फ़ोटो से वॉटरमार्क या डेट स्टैम्प हटाएं जिनके आप स्वामी हैं या जिन्हें एडिट करने के लिए अधिकृत हैं।',
+  },
+  id: {
+    brush: '🖌 Kuas',
+    box: '▭ Kotak Sudut',
+    erase: '◻ Hapus Masker',
+    undo: '↩ Urungkan',
+    clear: '🗑 Bersihkan',
+    hintObject: 'Sapukan kuas atau seret kotak di atas objek yang ingin dihapus (merah = area terpilih · [ / ] ubah ukuran kuas)',
+    hintWatermark: 'Sapukan di atas teks/logo atau gunakan Kotak Sudut untuk memilih cap tanggal kamera',
+    runObject: '🪄 Hapus Objek',
+    runWatermark: '🪄 Hapus Watermark',
+    newImg: '↩ Gambar baru',
+    keepEdit: '✏ Perbaiki lagi',
+    download: '⬇ Unduh PNG Bersih',
+    filling: 'Merekonstruksi piksel latar belakang…',
+    localSub: '100% di perangkat dalam browser Anda — tidak ada yang diunggah',
+    rightsNote: 'Catatan: Harap hanya hapus watermark, cap tanggal, atau tanda bukti dari foto milik Anda sendiri atau yang Anda miliki izinnya.',
+  },
 }
 
-function resolveLang(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
+function resolveLang(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id' {
   if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
   if (lang === 'ko') return 'ko'
   if (lang === 'ru') return 'ru'
+  if (lang === 'hi') return 'hi'
+  if (lang === 'id') return 'id'
   return 'en'
 }
 
@@ -199,7 +236,8 @@ export function ObjectRemoverTool({
   }, [])
 
   const loadImage = useCallback(
-    async (file: File) => {
+    async (file: File, source: 'upload' | 'chain' = 'upload') => {
+      trackToolFileLoaded(activeSlug, source, file.type, file.size / 1024)
       const bitmap = await createImageBitmap(file)
       const W = bitmap.width
       const H = bitmap.height
@@ -225,14 +263,14 @@ export function ObjectRemoverTool({
       setPhase('painting')
       renderComposite()
     },
-    [renderComposite],
+    [activeSlug, renderComposite],
   )
 
   useEffect(() => {
     if (pendingUpload?.files?.[0]) {
       const f = pendingUpload.files[0]
       onPendingUploadConsumed?.()
-      void loadImage(f)
+      void loadImage(f, 'chain')
     }
   }, [pendingUpload, onPendingUploadConsumed, loadImage])
 
@@ -341,12 +379,14 @@ export function ObjectRemoverTool({
     const mask = maskCanvasRef.current
     if (!src || !mask) return
 
+    const t0 = performance.now()
     setPhase('processing')
     setPct(0)
     try {
       const result = await inpaintMasked(src, mask, (p) => setPct(p.pct))
       setAfterCanvas(result)
       setPhase('done')
+      trackToolProcessComplete(activeSlug, performance.now() - t0, 0, 0, brushMode)
     } catch (e) {
       setError(String(e))
       setPhase('error')
@@ -355,6 +395,7 @@ export function ObjectRemoverTool({
 
   function downloadResult() {
     if (!afterCanvas) return
+    trackToolDownload(activeSlug, 'png', false)
     const a = document.createElement('a')
     a.href = afterCanvas.toDataURL('image/png')
     a.download = `${fileBaseName}-${variant === 'watermark' ? 'no-watermark' : 'cleaned'}.png`

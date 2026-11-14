@@ -6,7 +6,12 @@ import { useI18n, type LangCode } from '@/src/i18n'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { blobToFile } from '@/src/lib/workflow-chain'
-import { trackBatchDownloadZip } from '@/src/lib/analytics'
+import {
+  trackBatchDownloadZip,
+  trackToolDownload,
+  trackToolFileLoaded,
+  trackToolProcessComplete,
+} from '@/src/lib/analytics'
 import '@/src/app-pages/static-tools/static-tools.css'
 
 type PendingUpload = { id: number; files: File[] }
@@ -130,7 +135,7 @@ type ConverterCopy = {
   emptyError: string
 }
 
-const HEIC_UI: Record<'en' | 'zh' | 'ko' | 'ru', ConverterCopy> = {
+const HEIC_UI: Record<'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id', ConverterCopy> = {
   en: {
     badges: ['100% Free', 'Batch up to 50 HEICs', 'No Server Upload', 'GPS & EXIF Stripped'],
     dropTitle: 'Drop iPhone .HEIC / .HEIF photos here or click to select',
@@ -191,9 +196,39 @@ const HEIC_UI: Record<'en' | 'zh' | 'ko' | 'ru', ConverterCopy> = {
     addMoreBtn: '+ Добавить HEIC',
     emptyError: 'Не удалось декодировать файл. Убедитесь, что это корректный .heic или .heif снимок.',
   },
+  hi: {
+    badges: ['100% मुफ़्त', '50 HEIC तक बैच', 'कोई सर्वर अपलोड नहीं', 'GPS और EXIF हटता है'],
+    dropTitle: 'iPhone .HEIC / .HEIF फ़ोटो यहाँ छोड़ें या चुनने के लिए क्लिक करें',
+    dropHint: 'एक बार में अधिकतम 50 फ़ाइलें · WebAssembly से ब्राउज़र में 100% स्थानीय डिकोडिंग',
+    formatLabel: 'आउटपुट फ़ॉर्मेट',
+    qualityLabel: 'JPG क्वालिटी',
+    exifBadge: '✓ रूपांतरण के दौरान छिपे GPS कोऑर्डिनेट्स और कैमरा EXIF मेटाडेटा स्वतः हट जाते हैं',
+    convertBtn: 'अभी सभी कन्वर्ट करें',
+    convertingLabel: 'स्थानीय रूप से कन्वर्ट हो रहा है',
+    downloadOne: 'डाउनलोड',
+    downloadZip: 'सभी डाउनलोड करें (.ZIP)',
+    clearBtn: 'सभी हटाएं',
+    addMoreBtn: '+ और HEIC जोड़ें',
+    emptyError: 'एक या अधिक फ़ाइलें डिकोड नहीं हो सकीं। सुनिश्चित करें कि वे मान्य .heic या .heif फ़ोटो हैं।',
+  },
+  id: {
+    badges: ['100% Gratis', 'Batch hingga 50 HEIC', 'Tanpa Unggah Server', 'GPS & EXIF Dihapus'],
+    dropTitle: 'Letakkan foto iPhone .HEIC / .HEIF di sini atau klik untuk memilih',
+    dropHint: 'Mendukung hingga 50 file sekaligus · Didekode 100% lokal di browser via WebAssembly',
+    formatLabel: 'Format output',
+    qualityLabel: 'Kualitas JPG',
+    exifBadge: '✓ Koordinat GPS tersembunyi & metadata EXIF kamera otomatis dihapus saat konversi',
+    convertBtn: 'Konversi Semua Sekarang',
+    convertingLabel: 'Mengonversi secara lokal',
+    downloadOne: 'Unduh',
+    downloadZip: 'Unduh Semua (.ZIP)',
+    clearBtn: 'Bersihkan Semua',
+    addMoreBtn: '+ Tambah HEIC Lain',
+    emptyError: 'Tidak dapat mendekode satu atau beberapa file. Pastikan file adalah foto .heic atau .heif yang valid.',
+  },
 }
 
-const AVIF_UI: Record<'en' | 'zh' | 'ko' | 'ru', ConverterCopy> = {
+const AVIF_UI: Record<'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id', ConverterCopy> = {
   en: {
     badges: ['Lossless PNG Alpha', 'Batch up to 30 Files', 'No Server Upload', 'Instant In-Browser'],
     dropTitle: 'Drop .AVIF images here or click to select',
@@ -254,12 +289,44 @@ const AVIF_UI: Record<'en' | 'zh' | 'ko' | 'ru', ConverterCopy> = {
     addMoreBtn: '+ Добавить AVIF',
     emptyError: 'Не удалось декодировать файл AVIF. Используйте актуальную версию Chrome, Edge, Firefox или Safari.',
   },
+  hi: {
+    badges: ['लॉसलेस PNG अल्फा', '30 फ़ाइलों तक बैच', 'कोई सर्वर अपलोड नहीं', 'ब्राउज़र में तुरंत'],
+    dropTitle: '.AVIF इमेज यहाँ छोड़ें या चुनने के लिए क्लिक करें',
+    dropHint: 'Figma, Photoshop, Office के लिए पूर्ण RGBA पारदर्शिता सुरक्षित · शून्य अपलोड',
+    formatLabel: 'आउटपुट फ़ॉर्मेट',
+    qualityLabel: 'JPG क्वालिटी',
+    exifBadge: '✓ PNG मोड में पूर्ण 8-बिट अल्फा पारदर्शिता सुरक्षित रहती है',
+    convertBtn: 'अभी AVIF कन्वर्ट करें',
+    convertingLabel: 'AVIF स्थानीय रूप से डिकोड हो रहा है',
+    downloadOne: 'डाउनलोड',
+    downloadZip: 'सभी डाउनलोड करें (.ZIP)',
+    clearBtn: 'सभी हटाएं',
+    addMoreBtn: '+ और AVIF जोड़ें',
+    emptyError: 'आपका ब्राउज़र इस AVIF फ़ाइल को डिकोड नहीं कर सका। कृपया आधुनिक Chrome, Edge, Firefox या Safari उपयोग करें।',
+  },
+  id: {
+    badges: ['PNG Alfa Lossless', 'Batch hingga 30 File', 'Tanpa Unggah Server', 'Instan di Browser'],
+    dropTitle: 'Letakkan gambar .AVIF di sini atau klik untuk memilih',
+    dropHint: 'Menjaga transparansi RGBA penuh untuk Figma, Photoshop & Office · Tanpa unggah',
+    formatLabel: 'Format output',
+    qualityLabel: 'Kualitas JPG',
+    exifBadge: '✓ Saluran alfa 8-bit penuh dipertahankan dalam mode PNG (pratinjau kotak-kotak di bawah)',
+    convertBtn: 'Konversi AVIF Sekarang',
+    convertingLabel: 'Mendekode AVIF secara lokal',
+    downloadOne: 'Unduh',
+    downloadZip: 'Unduh Semua (.ZIP)',
+    clearBtn: 'Bersihkan Semua',
+    addMoreBtn: '+ Tambah AVIF Lain',
+    emptyError: 'Browser Anda tidak dapat mendekode file AVIF ini. Gunakan Chrome, Edge, Firefox, atau Safari terbaru.',
+  },
 }
 
-function resolveLangKey(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
+function resolveLangKey(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id' {
   if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
   if (lang === 'ko') return 'ko'
   if (lang === 'ru') return 'ru'
+  if (lang === 'hi') return 'hi'
+  if (lang === 'id') return 'id'
   return 'en'
 }
 
@@ -312,6 +379,7 @@ export function BatchFormatConverterTool({
   const runBatchConversion = useCallback(
     async (sourceFiles: File[], targetMime: 'image/jpeg' | 'image/png', q: number) => {
       if (!sourceFiles.length) return
+      const t0 = performance.now()
       const runId = ++runIdRef.current
       setBusy(true)
       setError('')
@@ -363,32 +431,39 @@ export function BatchFormatConverterTool({
 
       await Promise.all(Array.from({ length: Math.min(concurrency, capped.length) }, () => worker()))
       if (runId !== runIdRef.current) return
-      setItems(converted.sort((a, b) => a.idx - b.idx).map((c) => c.item))
+      const sorted = converted.sort((a, b) => a.idx - b.idx).map((c) => c.item)
+      setItems(sorted)
       setBusy(false)
+      if (sorted.length > 0) {
+        const totalInKb = sorted.reduce((acc, it) => acc + it.originalSize, 0) / 1024
+        const totalOutKb = sorted.reduce((acc, it) => acc + it.outputBlob.size, 0) / 1024
+        trackToolProcessComplete(tool.slug, performance.now() - t0, totalInKb, totalOutKb, ext)
+      }
       if (failed > 0 && converted.length === 0) {
         setError(ui.emptyError)
       }
     },
-    [maxFiles, mode, revokeAll, ui.emptyError],
+    [maxFiles, mode, revokeAll, tool.slug, ui.emptyError],
   )
 
   const handleIncomingFiles = useCallback(
-    (incoming: FileList | File[]) => {
+    (incoming: FileList | File[], source: 'upload' | 'chain' = 'upload') => {
       const arr = Array.from(incoming)
       if (!arr.length) return
+      trackToolFileLoaded(tool.slug, source, arr[0].type || mode, arr[0].size / 1024)
       const merged = [...filesRef.current, ...arr].slice(0, maxFiles)
       filesRef.current = merged
       setFiles(merged)
       void runBatchConversion(merged, outputMime, quality)
     },
-    [maxFiles, outputMime, quality, runBatchConversion],
+    [maxFiles, mode, outputMime, quality, runBatchConversion, tool.slug],
   )
 
   useEffect(() => {
     if (pendingUpload?.files?.length) {
       const incoming = pendingUpload.files
       onPendingUploadConsumed?.()
-      handleIncomingFiles(incoming)
+      handleIncomingFiles(incoming, 'chain')
     }
   }, [pendingUpload, onPendingUploadConsumed, handleIncomingFiles])
 
@@ -403,6 +478,7 @@ export function BatchFormatConverterTool({
     const totalOut = items.reduce((acc, it) => acc + it.outputBlob.size, 0)
     const savedPct = totalOrig > 0 ? Math.max(0, Math.round((1 - totalOut / totalOrig) * 100)) : 0
     trackBatchDownloadZip(items.length, savedPct)
+    trackToolDownload(tool.slug, 'zip', true)
     const url = URL.createObjectURL(zipBlob)
     const a = document.createElement('a')
     a.href = url
@@ -564,6 +640,7 @@ export function BatchFormatConverterTool({
                     download={item.outputName}
                     className="download"
                     style={{ margin: 0, padding: '7px 14px', fontSize: 13, width: 'auto' }}
+                    onClick={() => trackToolDownload(tool.slug, outputMime === 'image/png' ? 'png' : 'jpg', false)}
                   >
                     {ui.downloadOne}
                   </a>

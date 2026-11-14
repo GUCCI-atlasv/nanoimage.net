@@ -37,6 +37,32 @@ const UI = {
     compress: '压缩 GIF',
     download: '下载压缩后的 GIF',
   },
+  hi: {
+    drop: 'GIF यहाँ छोड़ें या अपलोड करने के लिए क्लिक करें',
+    before: 'पहले',
+    after: 'बाद में',
+    preset: 'लक्ष्य आकार प्रीसेट',
+    custom: 'कस्टम',
+    customKb: 'कस्टम KB',
+    scale: 'स्केल',
+    colors: 'रंग / पैलेट',
+    frameSkip: 'फ़्रेम स्किप',
+    compress: 'GIF कंप्रेस करें',
+    download: 'कंप्रेस्ड GIF डाउनलोड करें',
+  },
+  id: {
+    drop: 'Letakkan GIF di sini atau klik untuk mengunggah',
+    before: 'Sebelum',
+    after: 'Sesudah',
+    preset: 'Preset ukuran target',
+    custom: 'Kustom',
+    customKb: 'KB Kustom',
+    scale: 'Skala',
+    colors: 'Warna / palet',
+    frameSkip: 'Lewati frame',
+    compress: 'Kompres GIF',
+    download: 'Unduh GIF terkompresi',
+  },
 } as const
 
 /**
@@ -56,8 +82,8 @@ export function GifCompressorTool({
   defaultPreset?: 'discord' | '25mb' | '10mb' | '5mb' | '512kb' | '256kb'
   copySlug?: 'gif-compressor' | 'compress-gif-for-discord'
 }) {
-  const { copy, zh } = useStaticToolCopy(copySlug)
-  const ui = zh ? UI.zh : UI.en
+  const { copy, copyLang } = useStaticToolCopy(copySlug)
+  const ui = UI[copyLang]
   const rootRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(100)
   const [outResult, setOutResult] = useState<{ blob: Blob; fileName: string } | null>(null)
@@ -168,7 +194,7 @@ export function GifCompressorTool({
           navigate={navigate}
         />
       )}
-      <StaticToolSeoBlocks prefix="gc" copy={copy} />
+      <StaticToolSeoBlocks prefix="gc" copy={copy} slug={copySlug} />
     </div>
   )
 }

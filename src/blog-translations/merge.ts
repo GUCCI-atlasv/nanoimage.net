@@ -10,6 +10,8 @@ import { optimizeWebLocalizations } from './optimize-web'
 import { quickEditsLocalizations } from './quick-edits'
 import { formatGuideLocalizations } from './format-guide'
 import { protectPhotosLocalizations } from './protect-photos'
+import { imageToPdfLocalizations } from './image-to-pdf'
+import { HI_ID_BLOG_PATCHES } from './hi-id-all'
 
 type PatchEntry = {
   slug: string
@@ -61,6 +63,10 @@ const PATCHES: PatchEntry[] = [
     slug: 'protect-photos-online',
     localizations: protectPhotosLocalizations,
   },
+  {
+    slug: 'how-to-convert-image-to-pdf-online',
+    localizations: imageToPdfLocalizations,
+  },
 ]
 
 function mergeLoc(existing: BlogLoc | undefined, patch: BlogLoc): BlogLoc {
@@ -76,6 +82,16 @@ export function applyBlogTranslations(posts: BlogPost[]): BlogPost[] {
     if (english) {
       Object.assign(post, english)
     }
+
+    post.localizations = post.localizations ?? {}
+    for (const [lang, loc] of Object.entries(localizations)) {
+      post.localizations[lang] = mergeLoc(post.localizations[lang], loc)
+    }
+  }
+
+  for (const [slug, localizations] of Object.entries(HI_ID_BLOG_PATCHES)) {
+    const post = posts.find((p) => p.slug === slug)
+    if (!post) continue
 
     post.localizations = post.localizations ?? {}
     for (const [lang, loc] of Object.entries(localizations)) {

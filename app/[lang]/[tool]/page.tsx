@@ -2,10 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import AppShell from '@/components/AppShell'
 import { tools } from '@/src/data'
-import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { URL_LANG_CODES } from '@/lib/i18n-utils'
 import { buildLocaleRobotsAndAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage, getToolOpenGraphType, getToolSocialMeta, URL_TO_BCP47, BASE } from '@/lib/seo'
-import { getToolMeta, getToolSchemaData } from '@/lib/server-i18n'
+import { getAvailableToolLangs, getToolMeta, getToolSchemaData } from '@/lib/server-i18n'
 
 export function generateStaticParams() {
   return URL_LANG_CODES.flatMap((lang) =>
@@ -23,6 +22,8 @@ export async function generateMetadata(
   let { title, description } = getToolMeta(lang, slug)
   // Override for target pages (EN PRD titles; other langs fall back to getToolMeta)
   if (lang === 'en' || !lang) {
+    if (slug === 'compress-image-to-20kb') { title = 'Compress Image to 20KB Online – Free, Auto-Resize | NanoImage'; description = 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload limits — free, no upload.' }
+    if (slug === 'compress-image-to-50kb') { title = 'Compress Image to 50KB Online – Free, No Upload | NanoImage'; description = 'Compress JPG, PNG, or WebP photos to under 50KB in your browser. Perfect for government portals, exam application photos, and strict ID limits — free, private.' }
     if (slug === 'compress-image-to-100kb') { title = 'Compress Image to 100KB Online – Free, No Upload | NanoImage'; description = 'Compress JPG, PNG, or WebP images to under 100KB automatically. Your files are processed in your browser — no upload, no signup, free.' }
     if (slug === 'compress-image-to-200kb') { title = 'Compress Image to 200KB Online – Free & Private | NanoImage'; description = 'Compress JPG, PNG, or WebP photos to under 200KB in your browser. Ideal for visa, passport, ID, and document uploads. Free, private, no upload.' }
     if (slug === 'compress-image-to-500kb') { title = 'Compress Image to 500KB Online – Free, No Signup | NanoImage'; description = 'Reduce JPG, PNG, or WebP images to under 500KB in your browser. Perfect for email attachments, blog images, CMS uploads, and product photos.' }
@@ -41,7 +42,7 @@ export async function generateMetadata(
   const ogDescription = social.ogDescription ?? description
   // Localized routes must always use the translated description.
   const metaDescription = !isEnglish || slug === 'grid-maker' ? description : ogDescription
-  const availableLangs = isStaticToolSlug(slug) ? (['zh'] as const) : undefined
+  const availableLangs = getAvailableToolLangs(slug)
 
   return {
     title,
@@ -72,16 +73,23 @@ export default async function LangToolPage(
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let jsonLd: any
-  if (['compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'].includes(slug)) {
-    const h1 = slug === 'compress-image-to-100kb' ? 'Compress Image to 100KB' : slug === 'compress-image-to-200kb' ? 'Compress Image to 200KB' : slug === 'compress-image-to-500kb' ? 'Compress Image to 500KB' : 'Compress Image to 1MB'
+  if (['compress-image-to-20kb', 'compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb'].includes(slug)) {
+    const h1 = breadcrumbName || (
+      slug === 'compress-image-to-20kb' ? 'Compress Image to 20KB' :
+      slug === 'compress-image-to-50kb' ? 'Compress Image to 50KB' :
+      slug === 'compress-image-to-100kb' ? 'Compress Image to 100KB' :
+      slug === 'compress-image-to-200kb' ? 'Compress Image to 200KB' :
+      slug === 'compress-image-to-500kb' ? 'Compress Image to 500KB' :
+      'Compress Image to 1MB'
+    )
     jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'BreadcrumbList',
           itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nanoimage.net/' },
-            { '@type': 'ListItem', position: 2, name: 'Compress Image', item: 'https://nanoimage.net/compress-image' },
+            { '@type': 'ListItem', position: 1, name: homeLabel, item: `${BASE}/${lang}` },
+            { '@type': 'ListItem', position: 2, name: toolsLabel, item: toolsUrl },
             { '@type': 'ListItem', position: 3, name: h1, item: canonicalUrl },
           ],
         },

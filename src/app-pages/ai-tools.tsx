@@ -45,12 +45,28 @@ function AiToolShell({
   )
 }
 
+const BG_MODEL_NOTE = {
+  en: 'First use downloads the RMBG-1.4 model (~168 MB). Cached locally for offline reuse.',
+  zh: '首次使用需下载 RMBG-1.4 模型（约 168 MB），下载后本地缓存可离线复用。',
+  ko: '첫 사용 시 RMBG-1.4 모델(~168 MB)을 다운로드하며 이후 로컬 캐시로 빠르게 실행됩니다.',
+  ru: 'При первом запуске загружается модель RMBG-1.4 (~168 МБ), затем она кэшируется локально.',
+  hi: 'पहली बार उपयोग करने पर RMBG-1.4 मॉडल (~168 MB) डाउनलोड होता है और फिर ऑफ़लाइन उपयोग के लिए स्थानीय रूप से कैश रहता है।',
+  id: 'Penggunaan pertama mengunduh model RMBG-1.4 (~168 MB), lalu disimpan di cache lokal untuk pemakaian berikutnya.',
+}
+
 export function BackgroundRemoverPage({ tool, navigate }: { tool: Tool; navigate: (to: string) => void }) {
+  const { lang } = useI18n()
+  const noteKey: keyof typeof BG_MODEL_NOTE =
+    lang === 'zh-CN' || lang === 'zh-TW'
+      ? 'zh'
+      : lang === 'ko' || lang === 'ru' || lang === 'hi' || lang === 'id'
+      ? lang
+      : 'en'
   return (
     <AiToolShell tool={tool} navigate={navigate}>
       <BackgroundRemoverTool
         modelSizeMb={168}
-        modelNote="First use downloads the RMBG-1.4 model (~168 MB). Cached locally for offline reuse."
+        modelNote={BG_MODEL_NOTE[noteKey]}
         navigate={navigate}
       />
     </AiToolShell>

@@ -10,31 +10,38 @@ import { fr } from './fr'
 import { es } from './es'
 import { pt } from './pt'
 import { ru } from './ru'
+import { hi } from './hi'
+import { id } from './id'
+import { applyLocalePatch } from './locale-patches'
 
-export type LangCode = 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru'
+export type LangCode = 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id'
 
 export const LANGS: { code: LangCode; label: string; flag: string }[] = [
-  { code: 'en',    label: 'English',    flag: '🇺🇸' },
-  { code: 'zh-CN', label: '简体中文',   flag: '🇨🇳' },
-  { code: 'zh-TW', label: '繁體中文',   flag: '🌏' },
-  { code: 'ja',    label: '日本語',      flag: '🇯🇵' },
-  { code: 'ko',    label: '한국어',      flag: '🇰🇷' },
-  { code: 'fr',    label: 'Français',   flag: '🇫🇷' },
-  { code: 'es',    label: 'Español',    flag: '🇪🇸' },
-  { code: 'pt',    label: 'Português',  flag: '🇧🇷' },
-  { code: 'ru',    label: 'Русский',    flag: '🇷🇺' },
+  { code: 'en',    label: 'English',           flag: '🇺🇸' },
+  { code: 'zh-CN', label: '简体中文',          flag: '🇨🇳' },
+  { code: 'zh-TW', label: '繁體中文',          flag: '🌏' },
+  { code: 'ja',    label: '日本語',             flag: '🇯🇵' },
+  { code: 'ko',    label: '한국어',             flag: '🇰🇷' },
+  { code: 'fr',    label: 'Français',          flag: '🇫🇷' },
+  { code: 'es',    label: 'Español',           flag: '🇪🇸' },
+  { code: 'pt',    label: 'Português',         flag: '🇧🇷' },
+  { code: 'ru',    label: 'Русский',           flag: '🇷🇺' },
+  { code: 'hi',    label: 'हिन्दी',             flag: '🇮🇳' },
+  { code: 'id',    label: 'Bahasa Indonesia',  flag: '🇮🇩' },
 ]
 
 const translations: Record<LangCode, Translations> = {
   'en':    en,
-  'zh-CN': zhCN,
-  'zh-TW': zhTW,
-  'ja':    ja,
-  'ko':    ko,
-  'fr':    fr,
-  'es':    es,
-  'pt':    pt,
-  'ru':    ru,
+  'zh-CN': applyLocalePatch('zh-CN', zhCN),
+  'zh-TW': applyLocalePatch('zh-TW', zhTW),
+  'ja':    applyLocalePatch('ja', ja),
+  'ko':    applyLocalePatch('ko', ko),
+  'fr':    applyLocalePatch('fr', fr),
+  'es':    applyLocalePatch('es', es),
+  'pt':    applyLocalePatch('pt', pt),
+  'ru':    applyLocalePatch('ru', ru),
+  'hi':    applyLocalePatch('hi', hi),
+  'id':    applyLocalePatch('id', id),
 }
 
 // Country code → language
@@ -49,6 +56,8 @@ const COUNTRY_TO_LANG: Record<string, LangCode> = {
   CR: 'es', PA: 'es', UY: 'es',
   BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
   RU: 'ru', BY: 'ru', KZ: 'ru', UZ: 'ru',
+  IN: 'hi',
+  ID: 'id',
 }
 
 // Browser locale → language
@@ -62,6 +71,8 @@ function browserLocaleToLang(locale: string): LangCode {
   if (l.startsWith('es')) return 'es'
   if (l.startsWith('pt')) return 'pt'
   if (l.startsWith('ru')) return 'ru'
+  if (l.startsWith('hi')) return 'hi'
+  if (l.startsWith('id') || l === 'in' || l.startsWith('in-')) return 'id'
   return 'en'
 }
 

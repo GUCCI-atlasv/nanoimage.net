@@ -76,6 +76,8 @@ const URL_TO_HREFLANG: Record<string, string> = {
   es: 'es',
   pt: 'pt',
   ru: 'ru',
+  hi: 'hi',
+  id: 'id',
 }
 
 /**
@@ -191,6 +193,8 @@ export const URL_TO_OG_LOCALE: Record<string, string> = {
   es:      'es_ES',
   pt:      'pt_BR',
   ru:      'ru_RU',
+  hi:      'hi_IN',
+  id:      'id_ID',
 }
 
 /** URL lang prefix → BCP 47 tag for JSON-LD inLanguage */
@@ -204,6 +208,8 @@ export const URL_TO_BCP47: Record<string, string> = {
   es:      'es',
   pt:      'pt',
   ru:      'ru',
+  hi:      'hi',
+  id:      'id',
 }
 
 interface ToolJsonLdOptions {

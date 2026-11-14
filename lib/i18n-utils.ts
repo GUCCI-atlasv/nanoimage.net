@@ -4,16 +4,19 @@
  */
 
 /** URL slug codes used as path prefixes (English has no prefix) */
-export const URL_LANG_CODES = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'] as const
+export const URL_LANG_CODES = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'] as const
 export type UrlLangCode = (typeof URL_LANG_CODES)[number]
 
 /**
  * Core locale prefixes actively indexed in Google Search & sitemap.xml.
- * Secondary locales remain accessible for users via the language switcher,
- * but stay out of sitemap/hreflang clusters with `noindex, follow` to prevent
- * Google "Duplicate, Google chose different canonical" & thin-locale dilution.
+ * Includes high-traffic verified locales (`es`, `fr`, `pt`, `ja`, `zh-TW`)
+ * alongside `zh`, `ko`, `ru`, `hi`, `id`.
+ * Individual routes that lack real localized content (e.g. untranslated blog
+ * posts or static-only tools in unauthored locales) are excluded per-route via
+ * `availableLangs` so untranslated stubs stay `noindex, follow` and out of
+ * `sitemap.xml` / `hreflang`.
  */
-export const INDEXED_URL_LANGS = ['zh', 'ko', 'ru'] as const
+export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'] as const
 export type IndexedUrlLangCode = (typeof INDEXED_URL_LANGS)[number]
 
 export function isIndexedUrlLang(urlLang?: string | null): boolean {
@@ -31,6 +34,8 @@ export const URL_TO_LANG: Record<string, string> = {
   es: 'es',
   pt: 'pt',
   ru: 'ru',
+  hi: 'hi',
+  id: 'id',
 }
 
 /** Internal LangCode → URL prefix (null = English, no prefix) */
@@ -44,6 +49,8 @@ export const LANG_TO_URL: Record<string, string | null> = {
   es: 'es',
   pt: 'pt',
   ru: 'ru',
+  hi: 'hi',
+  id: 'id',
 }
 
 /**

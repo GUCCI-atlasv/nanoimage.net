@@ -1,7 +1,8 @@
 import type { Translations } from './en'
+import { applyLocalePatch } from './locale-patches'
 import { staticToolFaqItems } from '../app-pages/static-tools/content'
 
-export const zhTW: Translations = {
+const raw: Record<string, unknown> = {
   lang: '繁體中文',
   langCode: 'zh-TW',
   nav: {
@@ -1748,3 +1749,5 @@ export const zhTW: Translations = {
     } as Record<string, { q: string; a: string }[]>,
   },
 }
+
+export const zhTW: Translations = applyLocalePatch('zh-TW', raw)

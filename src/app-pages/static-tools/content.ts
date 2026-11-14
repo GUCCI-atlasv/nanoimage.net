@@ -44,10 +44,12 @@ export type StaticToolCopy = {
   guide?: { lead: string; path: string; label: string }
 }
 
-export type StaticCopyLang = 'en' | 'zh'
+export type StaticCopyLang = 'en' | 'zh' | 'hi' | 'id'
 
 const BADGES_EN: StaticToolCopy['badges'] = ['100% free', 'No signup', 'No upload', 'Local in browser']
 const BADGES_ZH: StaticToolCopy['badges'] = ['免费', '无需注册', '不上传', '浏览器本地']
+const BADGES_HI: StaticToolCopy['badges'] = ['100% मुफ़्त', 'बिना साइन-अप', 'कोई अपलोड नहीं', 'ब्राउज़र में स्थानीय']
+const BADGES_ID: StaticToolCopy['badges'] = ['100% gratis', 'Tanpa daftar', 'Tanpa unggah', 'Lokal di browser']
 
 export const STATIC_TOOL_COPY: Record<StaticCopyLang, Record<StaticToolSlug, StaticToolCopy>> = {
   en: {
@@ -415,11 +417,346 @@ export const STATIC_TOOL_COPY: Record<StaticCopyLang, Record<StaticToolSlug, Sta
       },
     },
   },
+
+  hi: {
+    'gif-compressor': {
+      h1: 'GIF कंप्रेसर — ब्राउज़र में GIF को 10MB से कम करें, बिना अपलोड',
+      intro:
+        '**GIF कंप्रेसर** एनिमेटेड GIF फ़ाइल का आकार घटाता है ताकि क्लिप प्लेटफ़ॉर्म सीमाओं में फिट हो सके। NanoImage सीधे **आपके ब्राउज़र में स्थानीय रूप से** GIF कंप्रेस करता है—क्वालिटी, आकार, फ़्रेम स्किप और रंग पैलेट बदलें या Discord / 10MB / 5MB / 512KB प्रीसेट चुनें। **कुछ भी अपलोड नहीं होता**; मुफ़्त, बिना खाते के। तस्वीरों से नया GIF *बनाना* है? हमारे अलग [GIF मेकर](/gif-maker) का उपयोग करें।',
+      badges: BADGES_HI,
+      faqs: [
+        {
+          q: 'बिना अपलोड किए GIF को कंप्रेस कैसे करें?',
+          a: 'ऊपर दिए टूल में अपना GIF डालें। सारी प्रोसेसिंग आपके ब्राउज़र में होती है—सर्वर पर कुछ नहीं भेजा जाता। आप DevTools में इसकी पुष्टि कर सकते हैं।',
+        },
+        {
+          q: 'GIF को 10MB (या Discord / 5MB / 512KB) तक कैसे कंप्रेस करें?',
+          a: 'लक्ष्य आकार प्रीसेट चुनें: Discord (~8MB), 10MB, 5MB, 512KB, या 256KB। कंप्रेसर रंग, स्केल और फ़्रेम घनत्व कम करके फ़ाइल को सीमा के अंदर लाता है।',
+        },
+        {
+          q: 'GIF कंप्रेसर और GIF मेकर में क्या अंतर है?',
+          a: 'GIF मेकर स्थिर तस्वीरों से नया एनिमेटेड GIF बनाता है। GIF कंप्रेसर मौजूदा GIF का फ़ाइल आकार घटाता है। पहले [GIF मेकर](/gif-maker) से बनाएं, फिर यहाँ आकार छोटा करें।',
+        },
+        {
+          q: 'कौन-सी सेटिंग्स GIF का आकार सबसे ज़्यादा कम करती हैं?',
+          a: 'कैनवास स्केल घटाना, फ़्रेम स्किप करना और कलर पैलेट (64 या 32) कम करना सबसे ज़्यादा असरदार है। पहले और बाद का आकार तुरंत देखें।',
+        },
+        {
+          q: 'क्या स्थानीय GIF कंप्रेसर अपलोड करने वाली साइटों से ज़्यादा सुरक्षित है?',
+          a: 'अपलोड-आधारित टूल आपकी फ़ाइल रिमोट सर्वर पर भेजते हैं। NanoImage पूरी तरह ब्राउज़र में काम करता है, इसलिए निजी क्लिप आपके डिवाइस से बाहर नहीं जातीं।',
+        },
+      ],
+      relatedTitle: 'संबंधित टूल',
+      related: [
+        { path: '/compress-gif-for-discord', label: 'Discord के लिए GIF कंप्रेस (~8MB)' },
+        { path: '/gif-maker', label: 'GIF मेकर' },
+        { path: '/blur-image', label: 'इमेज ब्लर करें' },
+        { path: '/change-color', label: 'रंग बदलें' },
+      ],
+    },
+    'compress-gif-for-discord': {
+      h1: 'Discord के लिए GIF 8MB / 25MB से कम करें — मुफ़्त, बिना Nitro',
+      intro:
+        'Discord की 8MB फ़ाइल सीमा से परेशान हैं? यह **Discord GIF कंप्रेसर** डिफ़ॉल्ट रूप से **~8MB नॉन-Nitro सीमा** (साथ ही Nitro Basic 25MB, 256KB इमोजी और 512KB स्टिकर सीमा) के लिए GIF को **100% ब्राउज़र में स्थानीय रूप से** छोटा करता है। बिना सर्वर अपलोड, बिना वॉटरमार्क और बिना साइन-अप के स्केल, फ़्रेम स्किप और पैलेट नियंत्रित करें। MP4 वीडियो से शुरू कर रहे हैं? पहले [वीडियो से GIF](/video-to-gif) इस्तेमाल करें।',
+      badges: BADGES_HI,
+      faqs: [
+        {
+          q: 'बिना Nitro के 2026 में Discord GIF साइज सीमा क्या है?',
+          a: 'सामान्य नॉन-Nitro Discord चैट में 8MB–10MB की सीमा होती है, जबकि कस्टम एनिमेटेड सर्वर इमोजी के लिए 256KB या उससे कम ज़रूरी है। हमारा डिफ़ॉल्ट **Discord (~8MB)** प्रीसेट सुरक्षित मार्जिन रखता है।',
+        },
+        {
+          q: '30MB GIF को स्मूथनेस खोए बिना 8MB से कम कैसे करें?',
+          a: '**Discord (~8MB)** प्रीसेट चुनें, Scale को 70–85% पर रखें और फ़्रेम हटाने से पहले Colors को 128 या 64 पर सेट करें। इससे एनिमेशन स्मूथ रहता है।',
+        },
+        {
+          q: 'क्या मैं यहाँ 256KB Discord इमोजी या एनिमेटेड अवतार बना सकता हूँ?',
+          a: 'हाँ! सर्वर इमोजी के लिए Target Size ड्रॉपडाउन में **256 KB** चुनें या अवतार/बैनर के लिए **5 MB / Discord (~8MB)** चुनें। वर्गाकार अवतार के लिए [इमेज क्रॉप](/crop-image) उपयोग करें।',
+        },
+        {
+          q: 'क्या NanoImage मेरी निजी गेमिंग क्लिप सर्वर पर अपलोड करता है?',
+          a: 'कभी नहीं। डिकोडिंग और री-एन्कोडिंग पूरी तरह आपके ब्राउज़र टैब के अंदर होती है।',
+        },
+      ],
+      relatedTitle: 'संबंधित Discord और GIF टूल',
+      related: [
+        { path: '/gif-compressor', label: 'सामान्य GIF कंप्रेसर' },
+        { path: '/video-to-gif', label: 'वीडियो से GIF' },
+        { path: '/gif-maker', label: 'GIF मेकर' },
+        { path: '/crop-image', label: 'Discord अवतार क्रॉप करें' },
+      ],
+    },
+    'png-to-webp': {
+      h1: 'PNG से WebP कन्वर्टर — मुफ़्त और स्थानीय',
+      intro:
+        '**PNG से WebP** पारदर्शी या फ़ोटो PNG को वेब के लिए छोटे WebP फ़ाइलों में बदलता है। NanoImage **आपके ब्राउज़र में स्थानीय रूप से** PNG→WebP कन्वर्ट करता है—बैच, क्वालिटी स्लाइडर, सिंगल फ़ाइल या ZIP डाउनलोड। **कोई अपलोड नहीं।** JPG के लिए [JPG से WebP](/jpg-to-webp) या सभी फ़ॉर्मेट के लिए [WebP में बदलें](/convert-to-webp) देखें।',
+      badges: BADGES_HI,
+      faqs: [
+        {
+          q: 'बिना अपलोड किए PNG को WebP में कैसे बदलें?',
+          a: 'ऊपर दिए टूल में PNG फ़ाइलें चुनें। रूपांतरण ब्राउज़र के Canvas API से होता है—सर्वर पर कुछ भी अपलोड नहीं होता।',
+        },
+        {
+          q: 'क्या PNG से WebP में पारदर्शिता (transparency) बनी रहती है?',
+          a: 'हाँ। WebP अल्फा पारदर्शिता सपोर्ट करता है, इसलिए पारदर्शी PNG फ़ाइलें WebP में भी पारदर्शी रहती हैं।',
+        },
+        {
+          q: 'PNG से WebP बनाम JPG से WebP — किसे चुनें?',
+          a: 'पारदर्शी ग्राफ़िक्स या UI आइकन के लिए [PNG से WebP](/png-to-webp) और फ़ोटो के लिए [JPG से WebP](/jpg-to-webp) इस्तेमाल करें।',
+        },
+        {
+          q: 'कई PNG को एक साथ WebP में कैसे बदलें?',
+          a: 'एक साथ 20 PNG तक जोड़ें, क्वालिटी चुनें और कन्वर्ट करें। अलग-अलग फ़ाइलें या एक साथ ZIP डाउनलोड करें।',
+        },
+        {
+          q: 'क्या स्थानीय PNG से WebP कन्वर्टर सुरक्षित है?',
+          a: 'हाँ, यह पूरी तरह डिवाइस पर चलता है और कैनवास री-ड्रॉ के ज़रिए EXIF मेटाडेटा भी हटा देता है—बिना खाता बनाए।',
+        },
+      ],
+      relatedTitle: 'संबंधित टूल',
+      related: [
+        { path: '/convert-to-webp', label: 'WebP में बदलें' },
+        { path: '/jpg-to-webp', label: 'JPG से WebP' },
+        { path: '/remove-exif', label: 'EXIF हटाएं' },
+        { path: '/jpg-to-bmp', label: 'JPG से BMP' },
+      ],
+    },
+    'jpg-to-webp': {
+      h1: 'JPG से WebP कन्वर्टर — मुफ़्त और स्थानीय',
+      intro:
+        '**JPG से WebP** (JPEG→WebP) वेबसाइट और ऐप के लिए विज़ुअल क्वालिटी बनाए रखते हुए फ़ोटो का आकार घटाता है। NanoImage **डिवाइस पर ही** कन्वर्ज़न करता है—बैच JPG, क्वालिटी नियंत्रण, WebP या ZIP डाउनलोड। **कोई अपलोड नहीं।** पारदर्शी PNG के लिए [PNG से WebP](/png-to-webp) इस्तेमाल करें।',
+      badges: BADGES_HI,
+      faqs: [
+        {
+          q: 'बिना अपलोड किए JPG को WebP में कैसे बदलें?',
+          a: 'टूल में JPG या JPEG फ़ाइलें डालें। एन्कोडिंग आपके ब्राउज़र में Canvas से होती है—बिना सर्वर अपलोड के।',
+        },
+        {
+          q: 'क्या JPG से WebP करने पर क्वालिटी ज़्यादा कम होगी?',
+          a: '80–90% जैसी उचित क्वालिटी पर WebP लगभग समान क्वालिटी में JPEG से काफी छोटा आकार देता है।',
+        },
+        {
+          q: 'JPG और JPEG से WebP में कोई अंतर है?',
+          a: 'नहीं, दोनों एक ही फ़ॉर्मेट हैं। यह पेज दोनों स्वीकार करता है।',
+        },
+        {
+          q: 'एक साथ कई JPEG को WebP में कैसे बदलें?',
+          a: 'अधिकतम 20 JPEG जोड़ें, क्वालिटी सेट करें और अलग-अलग या ZIP के रूप में डाउनलोड करें।',
+        },
+      ],
+      relatedTitle: 'संबंधित टूल',
+      related: [
+        { path: '/convert-to-webp', label: 'WebP में बदलें' },
+        { path: '/png-to-webp', label: 'PNG से WebP' },
+        { path: '/remove-exif', label: 'EXIF हटाएं' },
+        { path: '/jpg-to-bmp', label: 'JPG से BMP' },
+      ],
+    },
+    'jpg-to-bmp': {
+      h1: 'JPG से BMP कन्वर्टर — मुफ़्त और स्थानीय',
+      intro:
+        '**JPG से BMP** (JPEG→BMP) आपकी फ़ोटो से अनकंप्रेस्ड Windows Bitmap बनाता है—पुराने ऐप, प्रिंट वर्कफ़्लो और उन टूल के लिए उपयोगी जिन्हें BMP चाहिए। NanoImage इसे **डिवाइस पर स्थानीय रूप से** चलाता है: JPG/JPEG डालें, कन्वर्ट करें, BMP या ZIP डाउनलोड करें। **कोई अपलोड नहीं।** छोटी वेब फ़ाइल चाहिए? [JPG से WebP](/jpg-to-webp) आज़माएं।',
+      badges: BADGES_HI,
+      faqs: [
+        {
+          q: 'बिना अपलोड किए JPG को BMP में कैसे बदलें?',
+          a: 'JPG या JPEG फ़ाइलें डालें। Canvas और स्थानीय BMP एन्कोडर से ब्राउज़र में ही रूपांतरण हो जाता है।',
+        },
+        {
+          q: 'क्या BMP में बदलते समय मेरी JPG निजी रहती है?',
+          a: 'हाँ। फ़ाइलें आपके डिवाइस पर ही रहती हैं और कभी सर्वर पर नहीं जातीं।',
+        },
+        {
+          q: 'क्या BMP फ़ाइलें मूल JPG से बड़ी होंगी?',
+          a: 'आमतौर पर हाँ। यहाँ आउटपुट अनकंप्रेस्ड 24-बिट BMP है, इसलिए आकार बढ़ता है। छोटे आकार के लिए [JPG से WebP](/jpg-to-webp) या [इमेज कंप्रेस](/compress-image) इस्तेमाल करें।',
+        },
+        {
+          q: 'BMP की जगह PNG कब इस्तेमाल करें?',
+          a: 'जब किसी पुराने Windows ऐप को `.bmp` चाहिए तभी BMP चुनें। सामान्य लॉसलेस उपयोग के लिए PNG और वेब के लिए WebP बेहतर हैं।',
+        },
+      ],
+      relatedTitle: 'संबंधित टूल',
+      related: [
+        { path: '/jpg-to-webp', label: 'JPG से WebP' },
+        { path: '/convert-to-webp', label: 'WebP में बदलें' },
+        { path: '/convert-image', label: 'इमेज कन्वर्टर' },
+        { path: '/remove-exif', label: 'EXIF हटाएं' },
+      ],
+    },
+  },
+
+  id: {
+    'gif-compressor': {
+      h1: 'Kompresor GIF — Kompres GIF ke 10MB Secara Lokal, Tanpa Unggah',
+      intro:
+        '**Kompresor GIF** memperkecil ukuran file GIF animasi agar tetap lancar diputar dan lolos batas platform. NanoImage mengompres GIF **secara lokal di browser Anda**—atur kualitas, ukuran, lewati frame, dan palet warna, atau pilih preset seperti Discord / 10MB / 5MB / 512KB. **Tidak ada yang diunggah**; gratis, tanpa akun. Ingin *membuat* GIF baru dari gambar? Gunakan [Pembuat GIF](/gif-maker).',
+      badges: BADGES_ID,
+      faqs: [
+        {
+          q: 'Bagaimana cara mengompres GIF tanpa mengunggahnya ke server?',
+          a: 'Letakkan GIF Anda di alat di atas. Semua pemrosesan berlangsung di browser Anda—tidak ada yang dikirim ke server. Anda dapat memeriksanya di tab Network DevTools.',
+        },
+        {
+          q: 'Bagaimana cara mengompres GIF hingga di bawah 10MB (atau Discord / 5MB / 512KB)?',
+          a: 'Pilih preset ukuran target: Discord (~8MB), 10MB, 5MB, 512KB, atau 256KB. Kompresor otomatis menurunkan jumlah warna, skala, dan kepadatan frame hingga sesuai batas.',
+        },
+        {
+          q: 'Apa bedanya Kompresor GIF dan Pembuat GIF?',
+          a: 'Pembuat GIF menggabungkan gambar diam menjadi GIF animasi baru. Kompresor GIF memperkecil file GIF yang sudah ada. Gunakan [Pembuat GIF](/gif-maker) untuk membuat, lalu kompres di sini.',
+        },
+        {
+          q: 'Pengaturan apa yang paling mengecilkan ukuran GIF?',
+          a: 'Menurunkan skala kanvas, melewatkan sebagian frame, dan menurunkan palet warna (64 atau 32) memberi penghematan terbesar. Bandingkan ukuran sebelum dan sesudah di panel.',
+        },
+        {
+          q: 'Apakah kompresor GIF lokal lebih aman daripada situs yang meminta unggah?',
+          a: 'Alat berbasis unggahan mengirim file Anda ke server jarak jauh. NanoImage memproses secara lokal di perangkat Anda sehingga klip pribadi tetap aman.',
+        },
+      ],
+      relatedTitle: 'Alat terkait',
+      related: [
+        { path: '/compress-gif-for-discord', label: 'Kompres GIF untuk Discord (~8MB)' },
+        { path: '/gif-maker', label: 'Pembuat GIF' },
+        { path: '/blur-image', label: 'Buramkan Gambar' },
+        { path: '/change-color', label: 'Ubah Warna' },
+      ],
+    },
+    'compress-gif-for-discord': {
+      h1: 'Kompres GIF untuk Discord di Bawah 8MB / 25MB — Gratis, Tanpa Nitro',
+      intro:
+        'Terbentur batas unggahan Discord? **Kompresor GIF Discord** ini mengunci target **~8MB non-Nitro** (serta **25MB Nitro Basic**, 256KB untuk emoji server animasi, dan 512KB untuk stiker) dan mengecilkan GIF **100% lokal di browser Anda**. Atur skala kanvas, lewati frame, dan palet warna dengan pratinjau langsung — **tanpa unggah server**, tanpa watermark, tanpa akun. Mulai dari video MP4? Ubah dulu dengan [Video ke GIF](/video-to-gif).',
+      badges: BADGES_ID,
+      faqs: [
+        {
+          q: 'Berapa batas ukuran GIF Discord tanpa Nitro di 2026?',
+          a: 'Obrolan Discord non-Nitro membatasi lampiran sekitar 8MB–10MB, sedangkan emoji animasi server khusus maksimal 256KB. Preset default **Discord (~8MB)** memberi margin aman agar unggahan tidak gagal.',
+        },
+        {
+          q: 'Bagaimana cara mengecilkan GIF 30MB ke bawah 8MB tanpa merusak animasi?',
+          a: 'Pertahankan preset **Discord (~8MB)**, atur Skala ke 70–85%, dan turunkan Warna ke 128 atau 64 sebelum mengurangi frame. Mengurangi dimensi dan warna menjaga gerakan tetap halus.',
+        },
+        {
+          q: 'Bisakah saya mengecilkan avatar Discord animasi atau emoji 256KB di sini?',
+          a: 'Ya! Ganti dropdown Ukuran Target ke **256 KB** untuk emoji server Discord atau **5 MB / Discord (~8MB)** untuk avatar dan banner. Untuk memotong avatar persegi, gunakan [Potong Gambar](/crop-image).',
+        },
+        {
+          q: 'Apakah NanoImage mengunggah klip game atau meme pribadi saya ke server?',
+          a: 'Tidak pernah. Dekoding (`omggif`) dan pengkodean ulang berlangsung sepenuhnya di tab browser Anda.',
+        },
+      ],
+      relatedTitle: 'Alat Discord & GIF terkait',
+      related: [
+        { path: '/gif-compressor', label: 'Kompresor GIF Umum' },
+        { path: '/video-to-gif', label: 'Video ke GIF' },
+        { path: '/gif-maker', label: 'Pembuat GIF' },
+        { path: '/crop-image', label: 'Potong Avatar Discord' },
+      ],
+    },
+    'png-to-webp': {
+      h1: 'Konverter PNG ke WebP — Gratis & Lokal',
+      intro:
+        '**PNG ke WebP** memperkecil file PNG transparan atau foto menjadi file WebP yang lebih ringan untuk web. NanoImage mengonversi PNG→WebP **secara lokal di browser Anda**—batch hingga 20 file, penggeser kualitas, unduh satuan atau ZIP. **Tanpa unggah.** Butuh JPG juga? Gunakan [JPG ke WebP](/jpg-to-webp) atau [Konversi ke WebP](/convert-to-webp).',
+      badges: BADGES_ID,
+      faqs: [
+        {
+          q: 'Bagaimana cara mengubah PNG ke WebP tanpa mengunggah file?',
+          a: 'Pilih file PNG pada alat di atas. Konversi berjalan menggunakan Canvas API di browser Anda—tidak ada yang diunggah ke server.',
+        },
+        {
+          q: 'Apakah PNG ke WebP mempertahankan latar belakang transparan?',
+          a: 'Ya. WebP mendukung saluran alfa, sehingga PNG transparan tetap mempertahankan transparansinya saat dikonversi ke WebP.',
+        },
+        {
+          q: 'PNG ke WebP vs JPG ke WebP — mana yang sebaiknya dipilih?',
+          a: 'Gunakan [PNG ke WebP](/png-to-webp) untuk grafis transparan atau UI, dan [JPG ke WebP](/jpg-to-webp) untuk foto.',
+        },
+        {
+          q: 'Bagaimana cara mengonversi banyak PNG ke WebP sekaligus?',
+          a: 'Tambahkan hingga 20 file PNG, atur kualitas (80–90% untuk foto), lalu konversi dan unduh satu per satu atau sebagai ZIP.',
+        },
+        {
+          q: 'Apakah konverter lokal lebih aman dibanding alat unggah online?',
+          a: 'Alat unggah mengirim file Anda ke server jauh. NanoImage memproses PNG→WebP secara lokal dan menghapus metadata melalui kanvas—tanpa perlu akun.',
+        },
+      ],
+      relatedTitle: 'Alat terkait',
+      related: [
+        { path: '/convert-to-webp', label: 'Konversi ke WebP' },
+        { path: '/jpg-to-webp', label: 'JPG ke WebP' },
+        { path: '/remove-exif', label: 'Hapus EXIF' },
+        { path: '/jpg-to-bmp', label: 'JPG ke BMP' },
+      ],
+    },
+    'jpg-to-webp': {
+      h1: 'Konverter JPG ke WebP — Gratis & Lokal',
+      intro:
+        '**JPG ke WebP** (JPEG→WebP) memperkecil ukuran foto sambil menjaga kejernihan untuk situs web dan aplikasi. NanoImage menjalankan konversi **di perangkat Anda**—batch JPG, atur kualitas, unduh WebP atau ZIP. **Tanpa unggah.** Untuk PNG transparan gunakan [PNG ke WebP](/png-to-webp).',
+      badges: BADGES_ID,
+      faqs: [
+        {
+          q: 'Bagaimana cara mengubah JPG ke WebP tanpa mengunggah ke server?',
+          a: 'Letakkan file JPG atau JPEG ke dalam alat. Pengkodean terjadi di browser Anda dengan Canvas—tanpa unggah server.',
+        },
+        {
+          q: 'Apakah JPG ke WebP akan menurunkan kualitas gambar secara drastis?',
+          a: 'Tidak pada pengaturan kualitas 80–90%. WebP umumnya menghasilkan ukuran file lebih kecil dari JPEG pada kualitas visual serupa.',
+        },
+        {
+          q: 'Apakah ada perbedaan antara JPG dan JPEG ke WebP?',
+          a: 'Tidak ada perbedaan berarti. JPG dan JPEG adalah format yang sama; halaman ini mendukung keduanya.',
+        },
+        {
+          q: 'Bagaimana cara mengonversi banyak file JPEG ke WebP sekaligus?',
+          a: 'Tambahkan hingga 20 JPEG, atur kualitas, konversi, lalu unduh satuan atau dalam satu file ZIP.',
+        },
+      ],
+      relatedTitle: 'Alat terkait',
+      related: [
+        { path: '/convert-to-webp', label: 'Konversi ke WebP' },
+        { path: '/png-to-webp', label: 'PNG ke WebP' },
+        { path: '/remove-exif', label: 'Hapus EXIF' },
+        { path: '/jpg-to-bmp', label: 'JPG ke BMP' },
+      ],
+    },
+    'jpg-to-bmp': {
+      h1: 'Konverter JPG ke BMP — Gratis & Lokal',
+      intro:
+        '**JPG ke BMP** (JPEG→BMP) membuat file Windows Bitmap tanpa kompresi dari foto Anda—berguna untuk aplikasi lawas, alur cetak, dan perangkat lunak yang membutuhkan BMP. NanoImage bekerja **secara lokal di browser**: masukkan JPG/JPEG, konversi, unduh BMP atau ZIP. **Tanpa unggah.** Butuh file web yang lebih kecil? Coba [JPG ke WebP](/jpg-to-webp).',
+      badges: BADGES_ID,
+      faqs: [
+        {
+          q: 'Bagaimana cara mengubah JPG ke BMP online tanpa mengunggah?',
+          a: 'Masukkan file JPG atau JPEG. Pengkodean berlangsung di browser dengan Canvas dan encoder BMP lokal—tanpa unggah ke server.',
+        },
+        {
+          q: 'Apakah foto JPG saya tetap pribadi saat dikonversi ke BMP?',
+          a: 'Ya. File tetap berada di perangkat Anda dan diproses 100% secara lokal di browser.',
+        },
+        {
+          q: 'Apakah file BMP hasilnya lebih besar dari JPG?',
+          a: 'Umumnya ya. BMP di sini adalah bitmap 24-bit tanpa kompresi sehingga ukurannya lebih besar dari JPEG. Untuk ukuran kecil, gunakan [JPG ke WebP](/jpg-to-webp) atau [Kompres Gambar](/compress-image).',
+        },
+        {
+          q: 'Kapan sebaiknya memilih BMP dibanding PNG?',
+          a: 'Pilih BMP hanya jika aplikasi Windows lawas atau driver secara khusus meminta `.bmp`. Untuk penggunaan modern tanpa kehilangan kualitas, pilih PNG atau WebP.',
+        },
+      ],
+      relatedTitle: 'Alat terkait',
+      related: [
+        { path: '/jpg-to-webp', label: 'JPG ke WebP' },
+        { path: '/convert-to-webp', label: 'Konversi ke WebP' },
+        { path: '/convert-image', label: 'Konverter Gambar' },
+        { path: '/remove-exif', label: 'Hapus EXIF' },
+      ],
+    },
+  },
 }
 
-/** Resolve the copy language for a UI language code (zh-CN → zh, everything else → en). */
+/** Resolve the copy language for a UI language code. */
 export function staticCopyLang(langCode: string): StaticCopyLang {
-  return langCode === 'zh-CN' ? 'zh' : 'en'
+  if (langCode === 'zh-CN') return 'zh'
+  if (langCode === 'hi') return 'hi'
+  if (langCode === 'id') return 'id'
+  return 'en'
 }
 
 /** Strip the rich-text mini markup, leaving plain text (for JSON-LD / i18n FAQ data). */

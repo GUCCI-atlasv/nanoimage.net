@@ -30,6 +30,8 @@ const HTML_LANG: Record<string, string> = {
   es:      'es',
   pt:      'pt',
   ru:      'ru',
+  hi:      'hi',
+  id:      'id',
 }
 
 export const viewport: Viewport = {

@@ -112,6 +112,15 @@
       img.src = url;
       img.hidden = false;
       img.onload = () => URL.revokeObjectURL(url);
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'tool_file_loaded', {
+          tool_slug: cfg.mode === 'jpg' ? 'jpg-to-webp' : 'png-to-webp',
+          source: 'upload',
+          file_type: first.type || (cfg.mode === 'jpg' ? 'image/jpeg' : 'image/png'),
+          file_size_kb: Math.round(first.size / 1024),
+        });
+      }
+      void convert();
     }
   }
 
@@ -203,6 +212,7 @@
 
   async function convert() {
     if (!state.files.length) return;
+    const t0 = performance.now();
     const q = Number($('#wc-quality').value) / 100;
     setStatus('Converting…');
     $('#wc-convert').disabled = true;
@@ -217,6 +227,15 @@
       const totalOrig = state.results.reduce((a, r) => a + r.orig, 0);
       const totalNew = state.results.reduce((a, r) => a + r.size, 0);
       const saved = totalOrig ? Math.round(((totalOrig - totalNew) / totalOrig) * 100) : 0;
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'tool_process_complete', {
+          tool_slug: cfg.mode === 'jpg' ? 'jpg-to-webp' : 'png-to-webp',
+          duration_ms: Math.round(performance.now() - t0),
+          input_kb: Math.round(totalOrig / 1024),
+          output_kb: Math.round(totalNew / 1024),
+          preset_used: `q${Math.round(q * 100)}`,
+        });
+      }
       setStatus(
         'Done — ' +
           state.results.length +
@@ -287,6 +306,23 @@
       renderList();
     });
     $('#wc-convert').addEventListener('click', convert);
+    const toolSlug = cfg.mode === 'jpg' ? 'jpg-to-webp' : 'png-to-webp';
+    const dlSingle = $('#wc-download');
+    const dlZip = $('#wc-download-zip');
+    if (dlSingle) {
+      dlSingle.addEventListener('click', () => {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'tool_download', { tool_slug: toolSlug, output_format: 'webp', is_batch: false });
+        }
+      });
+    }
+    if (dlZip) {
+      dlZip.addEventListener('click', () => {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'tool_download', { tool_slug: toolSlug, output_format: 'zip', is_batch: true });
+        }
+      });
+    }
     const q = $('#wc-quality');
     const qv = $('#wc-quality-val');
     q.addEventListener('input', () => {

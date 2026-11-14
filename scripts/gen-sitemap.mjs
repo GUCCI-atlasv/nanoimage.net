@@ -20,8 +20,9 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HOST = 'https://nanoimage.net'
-const ALLOWED_PREFIXES = new Set(['zh', 'ko', 'ru'])
-const ALL_LANG_PREFIXES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'])
+const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id']
+const ALLOWED_PREFIXES = new Set(LANG_ORDER)
+const ALL_LANG_PREFIXES = new Set(LANG_ORDER)
 const OUT_DIR = join(ROOT, 'out')
 const PUBLIC_SM = join(ROOT, 'public', 'sitemap.xml')
 const OUT_SM = join(OUT_DIR, 'sitemap.xml')
@@ -34,7 +35,12 @@ const HIGH_INTENT_SLUGS = new Set([
   'background-remover',
   'upscale-image',
   'compress-image',
+  'compress-image-to-20kb',
+  'compress-image-to-50kb',
   'compress-image-to-100kb',
+  'compress-image-to-200kb',
+  'compress-image-to-500kb',
+  'compress-image-to-1mb',
   'compress-gif-for-discord',
   'gif-compressor',
   'passport-photo',
@@ -195,7 +201,7 @@ function generateFromOut() {
       href: expectedHref,
       route,
       cleanPath: parsed.cleanPath,
-      langOrder: parsed.lang ? ['zh', 'ko', 'ru'].indexOf(parsed.lang) + 1 : 0,
+      langOrder: parsed.lang ? LANG_ORDER.indexOf(parsed.lang) + 1 : 0,
       lastmod,
       ...meta,
     })

@@ -11,7 +11,7 @@ import {
 import { blobToFile, queueWorkflowFiles } from '@/src/lib/workflow-chain'
 import { trackLocalHistoryAction } from '@/src/lib/analytics'
 
-const COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
+const COPY: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id', {
   open: string
   title: string
   empty: string
@@ -44,6 +44,61 @@ const COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     reopen: '继续编辑',
     close: '关闭',
   },
+  'zh-TW': {
+    open: '本機歷史',
+    title: '最近匯出（僅存本機瀏覽器）',
+    empty: '尚無匯出紀錄。處理完成後，最多保留最近 5 張於本機 IndexedDB。',
+    privacy: '資料僅儲存在目前瀏覽器 IndexedDB，伺服器永遠看不到。',
+    shred: '全部永久清除',
+    shredConfirm: '確認永久刪除本機全部歷史紀錄？',
+    download: '重新下載',
+    reopen: '繼續編輯',
+    close: '關閉',
+  },
+  ja: {
+    open: 'ローカル履歴',
+    title: '最近の書き出し（ブラウザ内のみ）',
+    empty: '履歴はまだありません。画像を処理すると最大5件がローカルに保存されます。',
+    privacy: 'このブラウザの IndexedDB のみに保存され、サーバーには一切送信されません。',
+    shred: 'すべて完全削除',
+    shredConfirm: 'このブラウザのローカル履歴をすべて完全に削除しますか？',
+    download: 'ダウンロード',
+    reopen: '編集を続ける',
+    close: '閉じる',
+  },
+  fr: {
+    open: 'Historique local',
+    title: 'Exports récents (navigateur uniquement)',
+    empty: 'Aucun export récent. Vos 5 derniers fichiers apparaissent ici en privé.',
+    privacy: 'Stocké uniquement dans l’IndexedDB locale. NanoImage ne voit jamais vos fichiers.',
+    shred: 'Tout effacer',
+    shredConfirm: 'Supprimer définitivement tout l’historique local ?',
+    download: 'Télécharger',
+    reopen: 'Continuer l’édition',
+    close: 'Fermer',
+  },
+  es: {
+    open: 'Historial local',
+    title: 'Exportaciones recientes (solo navegador)',
+    empty: 'Aún no hay exportaciones. Procesa una imagen y aparecerá aquí de forma privada.',
+    privacy: 'Guardado solo en el IndexedDB de este navegador. Nunca en nuestros servidores.',
+    shred: 'Borrar todo',
+    shredConfirm: '¿Eliminar permanentemente todo el historial local de este navegador?',
+    download: 'Descargar',
+    reopen: 'Seguir editando',
+    close: 'Cerrar',
+  },
+  pt: {
+    open: 'Histórico local',
+    title: 'Exportações recentes (apenas navegador)',
+    empty: 'Nenhuma exportação recente ainda. Seus arquivos ficam salvos apenas aqui.',
+    privacy: 'Salvo somente no IndexedDB deste navegador. Nunca enviado a servidores.',
+    shred: 'Apagar tudo',
+    shredConfirm: 'Excluir permanentemente todo o histórico local deste navegador?',
+    download: 'Baixar',
+    reopen: 'Continuar editando',
+    close: 'Fechar',
+  },
   ko: {
     open: '로컬 기록',
     title: '최근 로컬 내보내기 (브라우저만)',
@@ -66,12 +121,33 @@ const COPY: Record<'en' | 'zh' | 'ko' | 'ru', {
     reopen: 'Продолжить правку',
     close: 'Закрыть',
   },
+  hi: {
+    open: 'स्थानीय इतिहास',
+    title: 'हाल के निर्यात (केवल ब्राउज़र में)',
+    empty: 'अभी कोई हालिया फ़ाइल नहीं है। कोई इमेज प्रोसेस करने पर वह यहाँ निजी रूप से दिखेगी।',
+    privacy: 'केवल इस ब्राउज़र के IndexedDB में सहेजा गया। NanoImage सर्वर इन्हें कभी नहीं देखता।',
+    shred: 'सब हमेशा के लिए मिटाएं',
+    shredConfirm: 'इस ब्राउज़र से सारा स्थानीय इतिहास स्थायी रूप से हटाएं?',
+    download: 'डाउनलोड करें',
+    reopen: 'एडिट जारी रखें',
+    close: 'बंद करें',
+  },
+  id: {
+    open: 'Riwayat Lokal',
+    title: 'Riwayat Ekspor Terbaru (Hanya di Browser)',
+    empty: 'Belum ada hasil ekspor. Proses gambar dan hasilnya akan tampil di sini secara pribadi.',
+    privacy: 'Hanya disimpan di IndexedDB browser ini. Server NanoImage tidak pernah melihat file Anda.',
+    shred: 'Hapus Permanen Semua',
+    shredConfirm: 'Hapus semua riwayat lokal dari browser ini secara permanen?',
+    download: 'Unduh',
+    reopen: 'Lanjut Edit',
+    close: 'Tutup',
+  },
 }
 
-function copyKey(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
-  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
-  if (lang === 'ko') return 'ko'
-  if (lang === 'ru') return 'ru'
+function copyKey(lang: LangCode): keyof typeof COPY {
+  if (lang === 'zh-CN') return 'zh'
+  if (lang === 'zh-TW' || lang === 'ja' || lang === 'ko' || lang === 'fr' || lang === 'es' || lang === 'pt' || lang === 'ru' || lang === 'hi' || lang === 'id') return lang
   return 'en'
 }
 

@@ -1,7 +1,8 @@
 import type { Translations } from './en'
+import { applyLocalePatch } from './locale-patches'
 import { staticToolFaqItems } from '../app-pages/static-tools/content'
 
-export const ru: Translations = {
+const raw: Record<string, unknown> = {
   lang: 'Русский',
   langCode: 'ru',
   nav: {
@@ -1835,3 +1836,5 @@ export const ru: Translations = {
     } as Record<string, { q: string; a: string }[]>,
   },
 }
+
+export const ru: Translations = applyLocalePatch('ru', raw)

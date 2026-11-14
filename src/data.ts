@@ -378,6 +378,28 @@ export const tools: Tool[] = [
     tips: ['Use WebP for the smallest web-ready files.', 'Lower quality creates smaller JPG and WebP files.'],
   },
   {
+    slug: 'compress-image-to-20kb',
+    name: 'Compress Image to 20KB',
+    category: 'optimize-images',
+    description: 'Automatically compress signatures, exam photos, and ID scans to under 20KB in your browser.',
+    keywords: ['compress image to 20kb', '20kb image compressor', 'reduce image to 20kb', 'signature under 20kb'],
+    mvp: true,
+    title: 'Compress Image to 20KB Online for Free',
+    subtitle: 'Automatically compress images and signature scans to under 20KB with progressive auto-resize. Free, private, no upload.',
+    tips: ['Built for strict exam signature strips and government form uploads (10–20KB).', 'Auto-downscale triggers automatically when quality reduction alone cannot fit 20KB.'],
+  },
+  {
+    slug: 'compress-image-to-50kb',
+    name: 'Compress Image to 50KB',
+    category: 'optimize-images',
+    description: 'Automatically compress passport, exam, and portal photos to under 50KB in your browser.',
+    keywords: ['compress image to 50kb', '50kb image compressor', 'reduce image to 50kb', 'photo under 50kb'],
+    mvp: true,
+    title: 'Compress Image to 50KB Online for Free',
+    subtitle: 'Compress JPG, PNG, or WebP portraits and ID photos to under 50KB locally in your browser. Auto-downscales large originals cleanly.',
+    tips: ['Ideal for India/SEA government exam portals, HR avatars, and 50KB photo slots.', 'Choose JPG for portraits; auto-resize keeps faces recognizable under 50KB.'],
+  },
+  {
     slug: 'compress-image-to-100kb',
     name: 'Compress Image to 100KB',
     category: 'optimize-images',
@@ -390,7 +412,6 @@ export const tools: Tool[] = [
   },
   {
     slug: 'compress-image-to-200kb',
-    deprecated: true, // PRD Phase 1: 程序化定值页收敛,保留 100kb,其余并入主压缩页
     name: 'Compress Image to 200KB',
     category: 'optimize-images',
     description: 'Automatically compress images to under 200KB for visa, passport, ID and document uploads.',
@@ -402,7 +423,6 @@ export const tools: Tool[] = [
   },
   {
     slug: 'compress-image-to-500kb',
-    deprecated: true, // PRD Phase 1: 程序化定值页收敛
     name: 'Compress Image to 500KB',
     category: 'optimize-images',
     description: 'Automatically reduce images to under 500KB for email, blog, CMS and product photos.',
@@ -414,7 +434,6 @@ export const tools: Tool[] = [
   },
   {
     slug: 'compress-image-to-1mb',
-    deprecated: true, // PRD Phase 1: 程序化定值页收敛
     name: 'Compress Image to 1MB',
     category: 'optimize-images',
     description: 'Automatically compress phone photos and images to under 1MB for sharing and uploads.',
@@ -1132,24 +1151,109 @@ export const blogPosts: BlogPost[] = [
   {
     slug: "how-to-crop-discord-profile-picture",
     category: "Tips",
-    title: "How to Crop a Discord Profile Picture",
-    excerpt: "Discord shows a square photo inside a circle. Crop a 512×512 PNG and keep your face in the center so the circle and status dot do not cut it off.",
+    title: "How to Crop a Discord Profile Picture (512×512 Safe Zone & Nitro GIF Guide)",
+    excerpt: "Discord displays a square avatar inside a circle with a bottom-right status dot. Crop a crisp 512×512 PNG or animated Nitro GIF PFP locally without clipping faces or logos.",
     date: '2026-10-05',
-    readTime: "2 min read",
-    metaDescription: "Discord shows a square photo inside a circle. Crop a 512×512 PNG and keep your face in the center so the circle and status dot do not cut it off.",
+    readTime: "7 min read",
+    metaDescription: "How to crop a Discord profile picture in 2026: 512×512 circular safe zone guide, Nitro animated GIF PFP workflow, plus server icon (512×512) and banner (960×540) specs.",
     coverImage: '/blog/discord-pfp-cropper.png',
-    body: "Discord displays a square image inside a circle, so the four corners are cut off. The online-status dot covers the bottom-right of that circle. Crop a square, keep your face in the safe center, and export a PNG at 512×512.\n\n![Discord profile picture before and after cropping to fit the circle](/blog/discord-pfp-cropper.png)\n\nYou upload a square. Discord draws the circle on top of it. A discord pfp cropper is just that square crop.\n\n## What the circle hides\n\nThe four corners never show. If your face sits to one side, the mask takes an ear, hair, or part of a cheek.\n\nThe status dot sits on the bottom-right of the circle. Leave that area empty. An eye, a mouth, or small text there gets covered.\n\n## Crop it\n\nOpen [Crop Image](/crop-image).\n\nClick **Upload Image**, or drag the photo onto the page.\n\nSet **Aspect Ratio** to **1:1 Square**.\n\nDrag inside the box to move it. Drag a corner or an edge to resize it. Hold **Shift** while you drag so it stays a square. Keep the face in the center. Leave a margin at the corners, and a clear gap at the bottom-right.\n\nSet **Width** and **Height** to **512**. Those fields are the crop size in pixels on your file. Check the preview. If 512 cuts the face, raise both numbers by the same amount until the face fits, and keep the crop square.\n\nUnder **Output Format**, click **PNG**. Leave **Image Quality** at 100.\n\nClick **Download Selected**.\n\nUse that PNG as your Discord avatar. If the circle still clips your face, move the square and download again.",
+    body: `Discord displays every profile picture (PFP) inside a **circular crop mask**, while still requiring you to upload a **square image**. On top of the four clipped corners, Discord overlays your **online/idle/DND status indicator** right over the bottom-right edge of that circle. If you upload an uncropped rectangle or a tight portrait, Discord automatically zooms and clips ears, hair, text, or badges.
+
+The reliable fix takes 30 seconds: crop a **1:1 square**, keep your subject inside the **central 75% circular safe zone**, leave the bottom-right corner clear, and export at **512 × 512 px** (PNG for static avatars, or compressed GIF under 8 MB for Nitro animated avatars).
+
+![Discord profile picture before and after cropping to fit the circle](/blog/discord-pfp-cropper.png)
+
+## Understanding the 512×512 Discord Circular Safe Zone
+
+When you upload a 512 × 512 square image to Discord:
+- **Minimum accepted upload:** 128 × 128 px (often looks blurry on Retina/4K monitors).
+- **Recommended master size:** **512 × 512 px** (or 1024 × 1024 px before Discord's internal scaling).
+- **Corner crop loss:** About **21.5%** of the square's surface area sits outside the inscribed circle and is completely hidden in chat, member lists, and profile popovers.
+- **Status dot dead zone:** In chat sidebars and member lists, the circular green/yellow/red status dot sits at roughly **78%–95% X and 78%–95% Y** (bottom-right quadrant). Never place small watermark text, signatures, or facial features in that lower-right corner.
+- **Avatar Decorations & Frame Rings:** If you wear a Discord Shop avatar decoration, an extra 5–8% outer perimeter can be partially overlapped by the ring effect—centering your face inside the inner 70% keeps everything clean.
+
+## Step-by-Step: Crop a Static Discord PFP Locally (Zero Upload)
+
+You do not need Photoshop or an ad-heavy online avatar maker that uploads your selfie to a remote server. Use NanoImage's local [Crop Image](/crop-image) tool directly in browser memory:
+
+1. Open [Crop Image](/crop-image) and drop your photo or illustration.
+2. Click the **Discord PFP (512×512)** preset capsule (or switch Aspect Ratio to **1:1 Square**).
+3. Drag the selection box so the subject's eyes sit slightly above the vertical center and the **four corners + bottom-right status dot area** contain only background.
+4. Hold **Shift** if dragging a corner handle to keep the aspect ratio locked at 1:1.
+5. Need exact 512 × 512 output pixels? After cropping, click **Next Step → [Resize Image](/resize-image)** and tap the **Discord PFP (512×512)** preset.
+6. Export as **PNG** (best for sharp logos, anime art, and text) or **JPG at 90%** (lighter for camera portraits).
+
+## How to Crop & Compress a Nitro Animated GIF Avatar
+
+Have Discord Nitro and want an animated GIF profile picture? Discord caps animated avatars at **8 MB–10 MB** (and rejects oversized GIFs or breaks animation if you pass them through a standard still-image cropper):
+
+1. **Square-crop the source video or frames first:** If you are starting from a 16:9 gameplay clip or MP4, trim it to 3–6 seconds with [Video to GIF](/video-to-gif) (480px wide @ 10–12 FPS) or crop your source frames in [Crop Image](/crop-image) before building a loop in [GIF Maker](/gif-maker).
+2. **Keep dimensions compact:** Animated GIFs do not need to be 1080×1080. Aim for **360×360 px to 512×512 px** so Discord's uploader processes the loop quickly without frame drops.
+3. **Shrink under 8 MB cleanly:** Drop the animated **.gif** into [Compress GIF for Discord](/compress-gif-for-discord) with the **Discord Free (~8MB)** preset selected. Lower **Colors** to 128 and **Scale** to 75%–85% before touching Frame Skip so motion stays silky smooth.
+
+## Complete 2026 Discord Image & Server Asset Dimensions Table
+
+Building out a full Discord profile or community server? Use these exact verified pixel dimensions and file caps:
+
+| Discord Asset Type | Recommended Dimensions | Aspect Ratio | Max File Size | Best NanoImage Tool |
+|---|---|---|---|---|
+| **Profile Picture (PFP)** | **512 × 512 px** (min 128×128) | 1:1 (Circular mask) | 8 MB (JPG/PNG/GIF) | [Crop Image](/crop-image) + [Resize Image](/resize-image) |
+| **Profile Banner** | **600 × 240 px** (or 1200 × 480) | 5:2 | 10 MB | [Crop Image](/crop-image) |
+| **Server Icon** | **512 × 512 px** | 1:1 (Circular mask) | 8 MB | [Crop Image](/crop-image) |
+| **Server Banner (Boost Lvl 2+)** | **960 × 540 px** (or 1920 × 1080) | 16:9 | 10 MB | [Resize Image](/resize-image) |
+| **Server Invite Splash** | **1920 × 1080 px** | 16:9 | 10 MB | [Resize Image](/resize-image) |
+| **Custom Animated Emoji** | **128 × 128 px** | 1:1 | **256 KB strict** | [Compress GIF for Discord](/compress-gif-for-discord) |
+| **Custom Server Sticker** | **320 × 320 px** | 1:1 | **512 KB strict** | [Compress GIF for Discord](/compress-gif-for-discord) |
+
+## Quick Checklist Before Uploading to Discord
+
+- **Check dark & light mode contrast:** If your PFP is a transparent PNG logo, test it against both Discord's **#313338** dark gray and pure white themes—or add a subtle backdrop with [Change Background](/change-background).
+- **Strip hidden camera GPS tags:** Taking a selfie on your phone? Exporting through [Crop Image](/crop-image) or [Remove EXIF](/remove-exif) ensures zero hidden location metadata rides along with your image.
+- **Test at 40×40 px thumbnail size:** Chat avatars render tiny in message threads. High contrast between subject and background reads far better than busy detail.`,
   },
   {
     slug: "how-to-compress-gif",
     category: "Tips",
-    title: "How to Compress a GIF for Discord (and Other Size Limits)",
-    excerpt: "Hit Discord, email, and CMS size caps by compressing GIFs locally—resize, skip frames, and cut the palette without uploading.",
-    date: '2026-09-15',
+    title: "How to Compress a GIF for Slack, Email, Shopify & Web (No Upload)",
+    excerpt: "Shrink animated GIFs for Slack emojis, email newsletters, Notion, Reddit, and Shopify product pages locally in your browser—balance scale, palette, and frame skip.",
+    date: "2026-09-15",
     readTime: "7 min read",
-    metaDescription: "Learn how to compress a GIF for Discord and other size limits. Use NanoImage’s free local GIF compressor—presets for 512KB, 5MB, and Discord—no upload.",
-    coverImage: '/assets/blog/compress-gif-cover.png',
-    body: "Discord rejects your reaction GIF. An email bounce cites attachment size. A CMS upload bar stalls at 100%. When the format is GIF, the fix is almost always the same: compress the animation until it fits—without wrecking the loop.\n\n![Before and after storyboard showing a GIF file size shrinking after compression](/assets/blog/compress-gif-demo.png)\n\n## Quick answer: how to compress a GIF\n\nTo compress a GIF, reduce colors, frames, or dimensions until the file is under your limit (for example Discord’s upload cap or a 512KB / 5MB target). A local GIF compressor does this in the browser so the file never uploads. Open NanoImage’s [GIF Compressor](/gif-compressor), pick a preset or sliders, preview, and download.\n\n## Why GIF files get huge\n\nGIF stores every frame as a palette image. File size scales with **frames × palette × resolution**:\n\n**More frames** (smooth 30fps loops, long clips) multiply the payload.\n\n**Large canvases** (1080p screen recordings turned into GIF) cost far more than a 480px reaction.\n\n**Fat palettes** (up to 256 colors per frame) keep gradients pretty but bloat bytes.\n\n**Little frame-to-frame reuse** (busy video) compresses worse than a simple emoji loop.\n\nThat is why a five-second screen recording can land at 15–40MB as a GIF even when the same clip is tiny as MP4. Compression is not “make it blurry for fun”—it is choosing which of those three axes to shrink first. If you only remember one mental model: **stop paying for pixels and frames the destination will never show clearly in a chat bubble**.\n\n## How to compress a GIF in your browser (step-by-step)\n\nOpen the [GIF Compressor](/gif-compressor) — free, no account, processed locally in your browser.\n\nDrop in your `.gif`. You should see the original size and a live preview.\n\nPick a **target preset** (Discord, 512KB, 5MB, or custom) **or** nudge quality, scale, frame skip, and palette manually.\n\nWatch the estimated size. If you are still over the limit, tighten one control at a time (see order below).\n\nDownload the compressed GIF. Nothing was uploaded to a server.\n\nBecause NanoImage runs in the browser, private memes, unreleased product loops, and work-in-progress UI recordings never leave your machine. You can confirm in DevTools → Network: no image upload requests. That privacy angle matters more for GIFs than for stills—animated captures often include unread Slack sidebars, email subjects, or staging URLs.\n\n## Discord and common size targets\n\nPlatform caps change, and Discord’s limit depends on your Nitro tier. Treat these as **working ranges**, then verify in the product UI before you publish:\n\n**Discord (typical non-Nitro / Nitro ranges):** often discussed around ~8MB for many uploads; Nitro tiers can be higher. NanoImage’s **Discord** preset targets that common ~8MB wall—if your client still rejects the file, step down to 5MB or lower.\n\n**512KB:** strict email signatures, some ticket systems, older CMS fields, sticker-like assets.\n\n**2–5MB:** many marketing CMSs, casual team-chat shares, newsletter tools with medium caps.\n\n**8MB+:** looser chat uploads and “looks fine on broadband” embeds.\n\nIf a host only says “max upload 1MB” without format nuance, assume the GIF must land **under** that number after compression—not “approximately.” When in doubt, aim 10–15% below the stated cap so encoding overhead does not push you over. Re-open the file’s properties after download; some tools report an estimate that differs slightly from the bytes written to disk.\n\n## Which settings to try first\n\nWork in this order. Each step usually saves more bytes than the next:\n\n**Resize (scale down)** — Dropping 1080p → 640px (or 480px for reactions) is the biggest win with the least “GIF looks broken” risk. Chat GIFs rarely need cinema resolution. Step-by-step: [how to resize and crop a GIF](/blog/how-to-resize-and-crop-a-gif).\n\n**Frame skip / lower frame rate** — Keeping every other frame (or capping around 10–15fps) often halves size on video-like GIFs. Fine for reactions; be gentler on UI demos where motion must stay readable.\n\n**Palette / quality** — Fewer colors flatten gradients and banding appears. Use this after resize/frames when you still need another 20–40%.\n\n**Trim duration** — If the tool or a prior edit can shorten the loop, a 2-second punchline beats an 8-second meandering clip every time.\n\nRule of thumb: **resize → frames → palette**. Jumping straight to maximum quality reduction on a still-huge canvas fights the format. If you must ship tonight and only have one slider pass, pick a preset (512KB or Discord) and let the compressor balance those levers for you—then fine-tune only if the preview looks too soft.\n\n## Create vs compress: when to use GIF Maker first\n\nCompressing assumes you already have a `.gif`. If you are starting from PNGs, JPGs, or a short sequence of stills:\n\nBuild the animation in [GIF Maker](/gif-maker) with a modest canvas and sane frame duration.\n\nExport, then run the result through [GIF Compressor](/gif-compressor) to hit the hard cap.\n\nCreating “too big” on purpose and only crushing quality at the end wastes time. Design for the limit: fewer frames, smaller width, then a light compress pass for the last kilobytes. Screen recordings that “must stay GIF” should be cropped to the active window before either tool—letterboxed desktops are pure dead weight.\n\n## FAQ\n\n**Will compressing a GIF always look worse?**\n\nNot if you resize first. Most Discord-sized reactions look fine at 400–600px wide. Ugly results usually come from crushing the palette on a still-huge canvas.\n\n**Does compression break looping?**\n\nA proper GIF compressor keeps the loop flag. If your download plays once, re-check the tool’s loop setting or re-export; NanoImage’s compressor preserves typical forever-loop behavior unless you change it upstream in the maker.\n\n**Should I switch to animated WebP instead?**\n\nWhen the destination allows it, animated WebP (or MP4/WebM) is often smaller at similar quality. Many chat apps and older email clients still expect GIF. Compress the GIF when the channel demands GIF; use a modern format when you control the page.\n\n**Is a local compressor safer than upload sites?**\n\nYes for private content. Upload-based converters send the entire animation to someone else’s disk. A browser-local tool keeps pixels on your device.\n\n**Can I compress without losing the transparent look?**\n\nGIF transparency is palette-based. Heavy palette cuts can introduce fringing. Prefer resize/frame cuts before aggressive color reduction on transparent stickers.\n\n## Compress your GIF locally\n\nReady to hit the limit? Open the [GIF Compressor](/gif-compressor), choose a Discord / 512KB / 5MB preset, and download a smaller loop—processed on your device. Building from stills? Start with [GIF Maker](/gif-maker), then compress.\n\n[Compress your GIF locally →](/gif-compressor)",
+    metaDescription: "Learn how to compress animated GIFs for Slack, email newsletters, Shopify, Reddit, and CMS uploads in your browser without losing smoothness.",
+    coverImage: "/assets/blog/compress-gif-cover.png",
+    body: `An email newsletter bounces because of a 6 MB animated banner. A Slack custom emoji fails the 128 KB upload check. A Shopify product gallery slows mobile Core Web Vitals to a crawl. Whenever an animated GIF exceeds a platform limit, you need to shrink the file size without turning the loop into a choppy slideshow.
+
+*(Targeting Discord's 8 MB free limit, 25 MB Nitro Basic tier, or 256 KB server emoji cap? Read our dedicated [Discord GIF 8MB/25MB Compression Guide](/blog/compress-gif-for-discord-under-8mb) or open [Compress GIF for Discord](/compress-gif-for-discord).)*
+
+![Before and after storyboard showing a GIF file size shrinking after compression](/assets/blog/compress-gif-demo.png)
+
+## Quick answer: how to compress a GIF locally
+
+To shrink an animated GIF without uploading it to a remote server, adjust three parameters in order: **Canvas Scale** first, **Color Palette** second, and **Frame Skip** last. Open NanoImage’s [GIF Compressor](/gif-compressor), choose a target preset (\`10MB\`, \`5MB\`, \`512KB\`, \`256KB\`, or custom KB) or tune sliders manually, preview the animation loop, and download.
+
+## 2026 Platform GIF Size Limits Cheat Sheet
+
+| Platform / Workflow | Size Ceiling | Recommended Width | Recommended NanoImage Settings |
+|---|---|---|---|
+| **Slack Custom Emoji** | 128 KB | 128 × 128 px | \`256 KB\` / Custom \`120 KB\`, Colors \`64\` |
+| **Email Newsletters (Mailchimp / Klaviyo)** | < 1 MB – 2 MB | 600 px | \`512 KB\` or Custom \`1024 KB\`, Scale \`70%\` |
+| **Shopify / Ecommerce Product Loops** | < 3 MB – 5 MB | 600 – 800 px | \`5 MB\` preset, Colors \`128\`, Frame Skip \`1\` |
+| **Notion / Linear / GitHub Docs** | 5 MB – 10 MB | 720 – 800 px | \`5 MB\` or \`10 MB\` preset |
+| **Reddit / Blog Embeds** | 10 MB – 20 MB | 480 – 720 px | \`10 MB\` preset, Scale \`75%\` |
+
+## Why GIF files get huge (and the right order to shrink them)
+
+GIF stores every frame as an indexed-color raster matrix. File size scales with **frames × palette colors × pixel area**:
+
+1. **Shrink Canvas Scale first (70%–85%):** Cutting width from 1080px to 640px eliminates ~65% of pixels per frame while preserving 100% smooth motion.
+2. **Trim Color Palette second (256 → 128 or 64):** Software demos, UI tutorials, and flat animations rarely need 256 colors per frame. Dropping to 128 or 64 colors shaves 30%–50% off file weight cleanly.
+3. **Use Frame Skip last (\`2\` or \`3\`):** Skipping every second frame halves frame count while keeping original playback duration, though fast motion can look slightly stuttery. Reserve this for strict 256 KB / 512 KB caps.
+
+## Step-by-step: compress a GIF in your browser
+
+1. Open [GIF Compressor](/gif-compressor) — 100% free, zero uploads, processed locally via \`omggif\` + \`gifenc\`.
+2. Drop your \`.gif\` file onto the dropzone to inspect its original byte size and dimensions.
+3. Select a target preset (\`10MB\`, \`5MB\`, \`512KB\`, \`256KB\`, or \`Custom\`) and tune **Scale**, **Colors**, and **Frame Skip**.
+4. Click **Compress GIF**, verify the live before/after animation preview, and download immediately. Need to build a new loop from MP4 video first? Trim a short clip in [Video to GIF](/video-to-gif) first.`,
   },
   {
     slug: "how-to-crop-image-online",
@@ -2524,6 +2628,8 @@ You need to compress one screenshot. Or resize a photo for Instagram. Or convert
 This article is a serious comparison of the four tools we'd actually recommend in 2026: **NanoImage, TinyPNG, Squoosh, and Photopea**. We're going to be honest about where each one wins and where it loses — including the one we built ourselves.
 
 **Disclosure**: NanoImage is our project. We've tried to be honest about its weaknesses too.
+
+> **Looking for a deep dive?** Read our dedicated 1v1 comparisons ([NanoImage vs TinyPNG](/blog/nanoimage-vs-tinypng), [NanoImage vs Squoosh](/blog/nanoimage-vs-squoosh), [NanoImage vs Photopea](/blog/nanoimage-vs-photopea)) or inspect real MB/speed test data in our [2026 Image Compression Benchmark](/blog/image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh).
 
 ---
 
@@ -4768,86 +4874,69 @@ PNG — самый известный формат без потерь. WebP и 
   {
     slug: 'how-to-make-passport-photo-online-for-free',
     category: 'Tips',
-    title: 'Passport Photo Requirements by Country (2026): Size, Background, Pixels & File Limits',
+    title: 'How to Take & Make a Compliant Passport Photo at Home with Your Phone (2026 Guide)',
     excerpt:
-      'Compare passport photo requirements across major countries and regions, including size families, background rules, pixel guidance, and upload limits.',
+      'Step-by-step home tutorial: shoot a shadow-free portrait with your phone, replace the background with white, crop to official presets, and export a 4×6 print sheet in your browser.',
     date: '2026-06-08',
-    readTime: '12 min read',
+    readTime: '10 min read',
     metaDescription:
-      '2026 guide to passport photo requirements by country: size, background, pixels, file limits, common rejection reasons, and final submission checklist.',
+      'How to make a passport photo at home for free: phone camera lighting setup, white background cleanup, head alignment guides, 50KB/200KB compression, and 4×6 inch print sheet layout.',
     coverImage: '/assets/blog/passport-photo-maker-cover.png',
-    body: `There is no single international passport photo size that works for every country.
+    body: `Pharmacy and photo-studio passport prints often cost $15–$20 per sheet—and still get rejected online when the clerk exports the wrong pixel size or overshoots a portal's KB limit. With a modern smartphone, natural window light, and a local browser editor, you can take, align, and print a compliant passport, visa, or ID photo at home for free without uploading your face to a remote server.
 
-What is broadly standardized is biometric quality: front-facing pose, neutral expression, visible eyes, even lighting, and a plain background. But print size, pixel dimensions, background color, and file-size limits still vary by country and portal.
+*(Looking for exact country-by-country millimeter, pixel, and background rules? See our dedicated [2026 Passport Photo Dimensions & DPI Reference Guide](/blog/passport-photo-dimensions-guide-2026).)*
 
-This 2026 guide compares common country requirements and highlights the mistakes that most often cause rejections.
+## Step 1: Set Up Lighting & Phone Camera Distance at Home
 
-## Quick Comparison
+Most home-taken passport photos fail automated biometric checks because of **wide-angle lens distortion** or **harsh wall shadows**, not camera resolution. Follow these four physical shooting rules:
 
-| Country / Region | Common Print Size | Typical Note |
-|---|---:|---|
-| United States | 2 × 2 in / 51 × 51 mm | White/off-white background, head 25-35 mm |
-| United Kingdom | 35 × 45 mm | Printed photo 45 × 35 mm |
-| Canada | 50 × 70 mm | Rules vary by route |
-| France | 35 × 45 mm | White background is not accepted |
-| Spain | 32 × 26 mm | Smaller than many EU formats |
-| China (visa) | 33 × 48 mm | White background, head-size constraints |
-| India (common Passport Seva route) | ICAO style, often 630 × 810 px | Face 80-85% |
+1. **Face a bright window:** Stand 1–1.5 meters (3–5 feet) facing a window with soft, diffused daylight. Avoid overhead ceiling bulbs that cast dark shadows under your eyes, nose, and chin.
+2. **Stand 1 meter in front of a plain wall:** Leaving space between your back and the wall prevents your head from casting a dark halo onto the background.
+3. **Never shoot an arm's-length selfie:** Phone front cameras distort noses and ears at close range. Have someone else hold the rear camera at eye level **1.5–2 meters away** (or use a tripod + 5-second timer with the 2× zoom lens).
+4. **Check biometric essentials:** Neutral expression (mouth closed), both eyes open and visible, hair tucked behind ears, no glasses (banned by US State Dept and most Schengen/ICAO portals since 2016), and plain everyday clothing that contrasts with white.
 
-Always verify the latest official portal before submission.
+## Step 2: Crop, Align & Replace Background in Your Browser
 
-## What Is Actually Standardized
+Once you have a sharp front-facing portrait on your phone or laptop:
 
-ICAO Doc 9303 focuses on biometric quality, not one global print size.
+1. Open [Passport Photo Maker](/passport-photo) — 100% client-side, so your biometric portrait never leaves your device.
+2. Pick your document preset (**US 2×2 in / 600×600 px**, **Schengen / UK 35×45 mm**, **China 33×48 mm**, **India Passport Seva**, or custom).
+3. Upload your photo and use the **Zoom**, **Horizontal**, and **Vertical** controls to center your face inside the head, eye-line, and chin alignment overlay.
+4. Open the **Background** tab and choose **Pure White (#FFFFFF)** (or light grey/cream if applying for UK/France—always verify your portal's rule). Need cleaner hair edges first? Run your portrait through [AI Background Remover](/background-remover) and chain the transparent PNG straight into Passport Photo Maker.
+5. Keep filters on **Natural**—heavy smoothing or beauty filters trigger automatic rejection on embassy systems.
 
-Common agreements:
+## Step 3: Hit Portal KB Limits Without Blurring Your Face
 
-- Front-facing portrait
-- Neutral expression
-- Eyes clearly visible
-- Even light
-- No heavy retouching
+Digital visa and exam portals enforce strict file-size ceilings that confuse studio software:
+- **India / SEA exam forms:** Often 20 KB – 50 KB → Use [Compress Image to 50KB](/compress-image-to-50kb) or the built-in 50KB target in Passport Photo Maker.
+- **US State Dept & Schengen / Embassy uploads:** Usually 200 KB – 240 KB → Export JPG or chain into [Compress Image to 200KB](/compress-image-to-200kb) so facial texture stays sharp under the cap.
+- **Format choice:** Always export **JPG** for official upload portals unless the instructions explicitly demand PNG.
 
-Common differences:
+## Step 4: Export a 4×6 Inch Print Sheet for Drugstore or Home Printing
 
-- Print size
-- Pixel dimensions
-- Background color
-- File-size limits
+Applying in person with paper photos? Instead of paying $16 for two prints:
 
-## Frequent Rejection Reasons
+1. Inside [Passport Photo Maker](/passport-photo), click **Print Sheet (4×6 in)** after aligning your portrait.
+2. NanoImage automatically arranges **6 exact-scale copies** onto a standard 4 × 6 inch (10×15 cm) 300 DPI canvas with clean cutting gaps.
+3. Download the 4×6 JPG and print it at any pharmacy kiosk (CVS, Walgreens, Boots, local print shop) as a standard **4×6 photo print** for under $0.50—then trim along the borders with scissors or a paper cutter.
 
-- Wrong pixel dimensions
-- File too large
-- Wrong background color
-- Face cropped too tightly
-- Blurry source image
-- Heavy beauty filters
+## Troubleshooting Common Home Passport Photo Rejections
 
-## 2025-2026 Caution Points
+| Rejection Error | Root Cause at Home | 10-Second Fix |
+|---|---|---|
+| **Shadow behind ears or neck** | Standing directly against the wall with overhead indoor light | Step 1 meter away from the wall and face a bright window directly |
+| **Distorted nose / narrow ears** | Holding phone camera too close at arm's length (wide-angle lens) | Stand 1.5–2 meters back and zoom in 2×, or ask someone else to snap the photo |
+| **Uneven grey/yellow background** | Warm tungsten room bulbs mixing with window daylight | Turn off indoor overhead lamps, shoot by daylight, then replace backdrop with Pure White in [Passport Photo Maker](/passport-photo) |
+| **File rejected for exceeding KB cap** | Phone camera exports 4 MB+ JPG at full 12MP resolution | Export under 50KB / 200KB directly or chain to [Compress Image to 200KB](/compress-image-to-200kb) |
+| **Head size ratio too small or large** | Uncropped portrait or tight chest crop | Align crown and chin strictly to the on-screen head guide lines before downloading |
 
-- India routes can differ across Passport Seva, OCI, visa, and consular flows
-- France does not accept white background for official identity photos
-- Spain often uses 32 × 26 mm
-- China visa routes often use 33 × 48 mm
+## Final 60-Second Rejection-Proof Checklist
 
-## Submission Checklist
-
-1. Confirm the exact document type.  
-2. Confirm the exact official portal.  
-3. Match print size and pixel dimensions.  
-4. Check file format and file-size limit.  
-5. Verify background color and face position.
-
-## Privacy
-
-Passport and ID photos are sensitive. Browser-based local processing helps reduce server uploads.
-
-NanoImage Passport Photo Maker helps you prepare size, background, DPI, and file-size constraints in one workflow.
-
-## Edit & optimize passport photos
-
-After preparing your photo, use [Compress Image to 200KB](/compress-image-to-200kb) when forms enforce a limit. Browse [edit images online](/tools/edit-images) and [Passport Photo Maker](/passport-photo).`,
+- Eyes level, open, and completely unobstructed by hair or frames.
+- Uniform white/off-white background with zero cast shadows behind ears or shoulders.
+- Exact pixel dimensions verified (e.g., **600×600 px** for US 2×2", **413×531 px** for 35×45 mm @ 300 DPI).
+- File size within portal min/max KB range.
+- Verify the latest official government instructions on [Passport Photo Dimensions Guide 2026](/blog/passport-photo-dimensions-guide-2026) before submitting.`,
     localizations: {
       'zh-CN': {
         category: '技巧',

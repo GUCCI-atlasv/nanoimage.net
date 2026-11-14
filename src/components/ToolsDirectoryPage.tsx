@@ -33,6 +33,51 @@ const DIRECTORY_COPY: Partial<Record<LangCode, {
     guidesTitle: '精选图片优化与隐私保护指南',
     languagesTitle: '核心多语言版本',
   },
+  'zh-TW': {
+    title: '全部免費本地圖片工具目錄（HTML 導覽地圖）',
+    subtitle: 'NanoImage 全系列工具 100% 基於瀏覽器 Canvas、WebAssembly 與裝置端 WebGPU 本地執行 —— 無需上傳伺服器、無需註冊帳號、永久免費。',
+    highIntentTitle: '高頻參數與合規預設入口',
+    highIntentDesc: '針對報名系統 KB 限制、證件照規範與無損 WebP 轉檔的一鍵直達工具。',
+    allCategoriesTitle: '依功能分類瀏覽全部工具',
+    guidesTitle: '精選圖片優化與隱私保護指南',
+    languagesTitle: '支援語言版本',
+  },
+  ja: {
+    title: '無料ブラウザ画像ツール全一覧（ディレクトリ）',
+    subtitle: 'NanoImageのすべてのツールはブラウザ内の Canvas / WebAssembly / WebGPU で100%ローカル動作します。アップロード不要・登録不要・完全無料。',
+    highIntentTitle: '人気の目的別プリセット・ツール',
+    highIntentDesc: '厳格なファイルサイズ制限、証明写真規格、高速WebP変換などに即座にアクセスできます。',
+    allCategoriesTitle: 'カテゴリ別にすべてのツールを見る',
+    guidesTitle: '画像最適化・プライバシーガイド',
+    languagesTitle: '対応言語一覧',
+  },
+  fr: {
+    title: 'Annuaire complet des outils image gratuits (100 % navigateur)',
+    subtitle: 'Chaque outil NanoImage fonctionne 100 % localement via Canvas, WebAssembly et WebGPU — sans téléversement serveur, sans inscription, gratuit à vie.',
+    highIntentTitle: 'Outils populaires à haute intention',
+    highIntentDesc: 'Accédez directement aux flux préconfigurés pour limites de poids, photos d’identité et conversion WebP.',
+    allCategoriesTitle: 'Parcourir les outils par catégorie',
+    guidesTitle: 'Guides d’optimisation et de confidentialité',
+    languagesTitle: 'Langues disponibles',
+  },
+  es: {
+    title: 'Directorio completo de herramientas de imagen gratis',
+    subtitle: 'Cada herramienta NanoImage funciona 100 % en local en tu navegador mediante Canvas, WebAssembly y WebGPU — sin subidas ni cuentas.',
+    highIntentTitle: 'Flujos populares y preajustes clave',
+    highIntentDesc: 'Accede al instante a herramientas listas para límites estrictos de KB, foto de pasaporte y WebP.',
+    allCategoriesTitle: 'Explorar herramientas por categoría',
+    guidesTitle: 'Guías destacadas de optimización y privacidad',
+    languagesTitle: 'Idiomas disponibles',
+  },
+  pt: {
+    title: 'Diretório completo de ferramentas de imagem gratuitas',
+    subtitle: 'Cada ferramenta NanoImage roda 100% localmente no seu navegador via Canvas, WebAssembly e WebGPU — sem upload, sem conta e grátis.',
+    highIntentTitle: 'Fluxos populares e predefinições',
+    highIntentDesc: 'Acesse direto ferramentas prontas para limites rígidos de KB, foto de passaporte e conversão WebP.',
+    allCategoriesTitle: 'Explorar ferramentas por categoria',
+    guidesTitle: 'Guias em destaque de otimização e privacidade',
+    languagesTitle: 'Idiomas disponíveis',
+  },
   ko: {
     title: '전체 무료 브라우저 이미지 도구 디렉토리',
     subtitle: '모든 NanoImage 도구는 브라우저 내에서 100% 로컬로 작동합니다 — 서버 업로드 없음, 회원가입 불필요, 평생 무료.',
@@ -50,6 +95,24 @@ const DIRECTORY_COPY: Partial<Record<LangCode, {
     allCategoriesTitle: 'Все инструменты по категориям',
     guidesTitle: 'Полезные руководства по оптимизации и приватности',
     languagesTitle: 'Основные языковые версии',
+  },
+  hi: {
+    title: 'सभी मुफ़्त ब्राउज़र इमेज टूल निर्देशिका',
+    subtitle: 'हर NanoImage टूल Canvas, WebAssembly और WebGPU के ज़रिए 100% आपके ब्राउज़र में स्थानीय रूप से चलता है — शून्य सर्वर अपलोड, बिना खाता, हमेशा मुफ़्त।',
+    highIntentTitle: 'लोकप्रिय हाई-इंटेंट प्रीसेट वर्कफ़्लो',
+    highIntentDesc: 'सरकारी पोर्टल KB सीमाओं, Discord GIF सीमा और आधिकारिक पासपोर्ट फ़ोटो मानकों के लिए पहले से तैयार टूल।',
+    allCategoriesTitle: 'श्रेणी के अनुसार सभी टूल देखें',
+    guidesTitle: 'प्रमुख इमेज ऑप्टिमाइज़ेशन और गोपनीयता गाइड',
+    languagesTitle: 'प्रमुख समर्थित भाषाएँ',
+  },
+  id: {
+    title: 'Direktori Semua Alat Gambar Browser Gratis',
+    subtitle: 'Setiap alat NanoImage berjalan 100% lokal di browser Anda via Canvas, WebAssembly, dan WebGPU — tanpa unggah server, tanpa akun, gratis selamanya.',
+    highIntentTitle: 'Alur Kerja Preset Populer & Kepatuhan',
+    highIntentDesc: 'Langsung gunakan alat siap pakai untuk batas ukuran unggahan ketat, batas Discord, dan ukuran pasfoto resmi.',
+    allCategoriesTitle: 'Jelajahi Alat per Kategori',
+    guidesTitle: 'Panduan Unggulan Optimasi & Privasi Gambar',
+    languagesTitle: 'Bahasa Utama yang Didukung',
   },
 }
 
@@ -122,7 +185,11 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
   const catI18n = t.categories as Record<string, { title?: string; description?: string }>
   const activeTools = tools.filter((tool) => !tool.deprecated)
-  const topGuides = [...blogPosts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6)
+  const urlLang = LANG_TO_URL[lang]
+  const topGuides = [...blogPosts]
+    .filter((post) => !urlLang || isBlogLangAvailable(urlLang, post.slug))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 6)
 
   return (
     <section className="page tools-directory-page">
@@ -227,8 +294,15 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
         <strong>{copy.languagesTitle}:</strong>
         <a href="/tools">English</a>
         <a href="/zh/tools">简体中文</a>
+        <a href="/zh-TW/tools">繁體中文</a>
+        <a href="/ja/tools">日本語</a>
         <a href="/ko/tools">한국어</a>
+        <a href="/es/tools">Español</a>
+        <a href="/fr/tools">Français</a>
+        <a href="/pt/tools">Português</a>
         <a href="/ru/tools">Русский</a>
+        <a href="/hi/tools">हिन्दी</a>
+        <a href="/id/tools">Bahasa Indonesia</a>
       </nav>
     </section>
   )

@@ -48,6 +48,40 @@ const UI = {
     download: '下载 WebP',
     downloadZip: '下载 ZIP',
   },
+  hi: {
+    png: {
+      drop: 'PNG फ़ाइलें यहाँ छोड़ें या चुनने के लिए क्लिक करें',
+      hint: 'केवल PNG · अधिकतम 20 · क्वालिटी + ZIP',
+      convert: 'PNG को WebP में बदलें',
+    },
+    jpg: {
+      drop: 'JPG/JPEG फ़ाइलें यहाँ छोड़ें या चुनने के लिए क्लिक करें',
+      hint: 'JPG/JPEG · अधिकतम 20 · क्वालिटी + ZIP · EXIF हटेगा',
+      convert: 'JPG को WebP में बदलें',
+    },
+    before: 'पहले',
+    after: 'बाद में',
+    quality: 'क्वालिटी',
+    download: 'WebP डाउनलोड करें',
+    downloadZip: 'ZIP डाउनलोड करें',
+  },
+  id: {
+    png: {
+      drop: 'Letakkan file PNG di sini atau klik untuk memilih',
+      hint: 'Hanya PNG · maks. 20 · kualitas + ZIP',
+      convert: 'Konversi PNG ke WebP',
+    },
+    jpg: {
+      drop: 'Letakkan file JPG/JPEG di sini atau klik untuk memilih',
+      hint: 'JPG/JPEG · maks. 20 · kualitas + ZIP · EXIF dihapus',
+      convert: 'Konversi JPG ke WebP',
+    },
+    before: 'Sebelum',
+    after: 'Sesudah',
+    quality: 'Kualitas',
+    download: 'Unduh WebP',
+    downloadZip: 'Unduh ZIP',
+  },
 } as const
 
 /**
@@ -65,8 +99,8 @@ export function WebpConvertTool({
   navigate: (to: string) => void
   breadcrumbLabel: string
 }) {
-  const { copy, zh } = useStaticToolCopy(mode === 'png' ? 'png-to-webp' : 'jpg-to-webp')
-  const ui = zh ? UI.zh : UI.en
+  const { copy, copyLang } = useStaticToolCopy(mode === 'png' ? 'png-to-webp' : 'jpg-to-webp')
+  const ui = UI[copyLang]
   const modeUi = ui[mode]
   const rootRef = useRef<HTMLDivElement>(null)
   const [convertedFiles, setConvertedFiles] = useState<File[]>([])
@@ -150,7 +184,7 @@ export function WebpConvertTool({
           navigate={navigate}
         />
       )}
-      <StaticToolSeoBlocks prefix="wc" copy={copy} />
+      <StaticToolSeoBlocks prefix="wc" copy={copy} slug={mode === 'png' ? 'png-to-webp' : 'jpg-to-webp'} />
     </div>
   )
 }

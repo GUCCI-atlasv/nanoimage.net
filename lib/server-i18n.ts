@@ -11,7 +11,11 @@ import { fr } from '@/src/i18n/fr'
 import { es } from '@/src/i18n/es'
 import { pt } from '@/src/i18n/pt'
 import { ru } from '@/src/i18n/ru'
-import { URL_TO_LANG } from './i18n-utils'
+import { hi } from '@/src/i18n/hi'
+import { id } from '@/src/i18n/id'
+import { applyLocalePatch } from '@/src/i18n/locale-patches'
+import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
+import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { tools } from '@/src/data'
 import { TOOL_SEO_EXTRAS, buildToolsCategoryUrl, buildToolsIndexUrl, fitTitle, TITLE_MAX_LENGTH, type ToolSeoExtras } from './seo'
 
@@ -19,14 +23,16 @@ type Translations = typeof en
 
 const TRANSLATIONS: Record<string, Translations> = {
   en,
-  'zh-CN': zhCN,
-  'zh-TW': zhTW,
-  ja,
-  ko,
-  fr,
-  es,
-  pt,
-  ru,
+  'zh-CN': applyLocalePatch('zh-CN', zhCN),
+  'zh-TW': applyLocalePatch('zh-TW', zhTW),
+  ja:      applyLocalePatch('ja', ja),
+  ko:      applyLocalePatch('ko', ko),
+  fr:      applyLocalePatch('fr', fr),
+  es:      applyLocalePatch('es', es),
+  pt:      applyLocalePatch('pt', pt),
+  ru:      applyLocalePatch('ru', ru),
+  hi:      applyLocalePatch('hi', hi),
+  id:      applyLocalePatch('id', id),
 }
 
 /** Get the full translation object for a URL lang prefix (e.g. 'zh', 'fr'). */
@@ -47,6 +53,8 @@ const META_DESC_SUFFIX: Record<string, string> = {
   es:      'Compatible con JPG, PNG, WebP. Procesamiento 100% en el navegador. Sin subida, sin cuenta, gratis para siempre.',
   pt:      'Suporta JPG, PNG, WebP. Processamento 100% no navegador. Sem upload, sem conta, gratuito para sempre.',
   ru:      'Поддержка JPG, PNG, WebP. 100% в браузере. Без загрузки, без аккаунта, бесплатно навсегда.',
+  hi:      'JPG, PNG, WebP समर्थित। 100% ब्राउज़र में प्रोसेसिंग। बिना अपलोड, बिना खाता, हमेशा मुफ़्त।',
+  id:      'Mendukung JPG, PNG, WebP. 100% di browser. Tanpa unggah, tanpa akun, gratis selamanya.',
 }
 
 const META_DESC_MAX: Record<string, number> = { 'zh-CN': 120, 'zh-TW': 120, ja: 120 }
@@ -81,6 +89,8 @@ const TOOL_SUFFIX_TOKENS: Record<string, string[]> = {
   es:      ['online', 'gratis'],
   pt:      ['online', 'grátis'],
   ru:      ['онлайн', 'бесплатно'],
+  hi:      ['ऑनलाइन', 'मुफ़्त'],
+  id:      ['Online', 'Gratis'],
 }
 
 /** Languages whose modifier tokens join without a separator. Korean is excluded — it is space-separated. */
@@ -158,6 +168,50 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
       description: '在浏览器中将 JPG 或 JPEG 转为 BMP。免费、无需上传、无需注册 — NanoImage 本地私密转换。',
     },
   },
+  hi: {
+    'gif-compressor': {
+      title: 'GIF कंप्रेसर — ब्राउज़र में 10MB से कम करें, बिना अपलोड | NanoImage',
+      description: 'ब्राउज़र में GIF को 10MB (या Discord ~8MB, 5MB, 512KB, 256KB) तक कंप्रेस करें। क्वालिटी, फ़्रेम और रंग पैलेट नियंत्रण — मुफ़्त, बिना अपलोड।',
+    },
+    'compress-gif-for-discord': {
+      title: 'Discord के लिए GIF 8MB से कम करें — मुफ़्त, बिना Nitro | NanoImage',
+      description: 'बिना Nitro के Discord की 8MB / 10MB सीमा या 256KB इमोजी सीमा के भीतर एनिमेटेड GIF छोटा करें। मुफ़्त, स्थानीय, शून्य अपलोड।',
+    },
+    'png-to-webp': {
+      title: 'PNG से WebP कन्वर्टर — मुफ़्त, स्थानीय, बिना अपलोड | NanoImage',
+      description: 'ब्राउज़र में PNG को WebP में बदलें। बैच फ़ाइलें, क्वालिटी नियंत्रण, ZIP डाउनलोड — मुफ़्त और निजी।',
+    },
+    'jpg-to-webp': {
+      title: 'JPG से WebP कन्वर्टर — मुफ़्त स्थानीय JPEG→WebP | NanoImage',
+      description: 'ब्राउज़र में JPG/JPEG को WebP में बदलें। बैच रूपांतरण, क्वालिटी नियंत्रण, बिना अपलोड।',
+    },
+    'jpg-to-bmp': {
+      title: 'JPG से BMP कन्वर्टर — मुफ़्त, स्थानीय, बिना अपलोड | NanoImage',
+      description: 'ब्राउज़र में JPG या JPEG को BMP में बदलें। मुफ़्त, बिना अपलोड, बिना साइन-अप — NanoImage पर निजी रूपांतरण।',
+    },
+  },
+  id: {
+    'gif-compressor': {
+      title: 'Kompresor GIF — Kompres GIF ke 10MB Lokal | NanoImage',
+      description: 'Kompres GIF hingga di bawah 10MB (atau Discord ~8MB, 5MB, 512KB, 256KB) di browser Anda. Gratis, tanpa unggah, tanpa daftar.',
+    },
+    'compress-gif-for-discord': {
+      title: 'Kompres GIF untuk Discord di Bawah 8MB – Gratis | NanoImage',
+      description: 'Perkecil GIF animasi agar lolos batas 8MB / 10MB non-Nitro Discord atau 256KB emoji di browser. Gratis, lokal, tanpa watermark.',
+    },
+    'png-to-webp': {
+      title: 'Konverter PNG ke WebP — Gratis, Lokal, Tanpa Unggah | NanoImage',
+      description: 'Konversi PNG ke WebP di browser Anda. Dukung batch, kontrol kualitas, unduh ZIP — gratis dan pribadi di NanoImage.',
+    },
+    'jpg-to-webp': {
+      title: 'Konverter JPG ke WebP — Gratis Lokal JPEG→WebP | NanoImage',
+      description: 'Ubah JPG/JPEG ke WebP di browser Anda. Konversi massal, atur kualitas, tanpa unggah server.',
+    },
+    'jpg-to-bmp': {
+      title: 'Konverter JPG ke BMP — Gratis, Lokal, Tanpa Unggah | NanoImage',
+      description: 'Ubah JPG atau JPEG ke BMP di browser Anda. Gratis, tanpa unggah, tanpa daftar — konversi lokal pribadi di NanoImage.',
+    },
+  },
 }
 
 /** Build localised title + description for a tool page. */
@@ -192,6 +246,18 @@ export function getToolMeta(
       return {
         title: 'Compress Image Online – Free, Private Image Compressor | NanoImage',
         description: 'Compress JPG, PNG, WebP, and GIF images online for free. Reduce image file size in your browser with no upload, no signup, and full privacy.',
+      }
+    }
+    if (slug === 'compress-image-to-20kb') {
+      return {
+        title: 'Compress Image to 20KB Online – Free, Auto-Resize | NanoImage',
+        description: 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload limits — free, no upload.',
+      }
+    }
+    if (slug === 'compress-image-to-50kb') {
+      return {
+        title: 'Compress Image to 50KB Online – Free, No Upload | NanoImage',
+        description: 'Compress JPG, PNG, or WebP photos to under 50KB in your browser. Perfect for government portals, exam application photos, and strict ID limits — free, private.',
       }
     }
     if (slug === 'compress-image-to-100kb') {
@@ -308,6 +374,14 @@ export const HOME_META: Record<string, PageMeta> = {
     title: "NanoImage — 30 бесплатных инструментов для изображений. Без загрузки. Без аккаунта.",
     description: "Сжимайте, изменяйте размер, обрезайте, конвертируйте и редактируйте изображения с ИИ на устройстве — всё в браузере. Ваши файлы никогда не покидают устройство. Бесплатно навсегда.",
   },
+  hi: {
+    title: "NanoImage — 30 मुफ़्त इमेज टूल। कोई अपलोड नहीं। कोई खाता नहीं।",
+    description: "ब्राउज़र में 100% स्थानीय रूप से इमेज कंप्रेस, रीसाइज़, क्रॉप, कन्वर्ट और ऑन-डिवाइस AI एडिट करें। आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं। हमेशा मुफ़्त।",
+  },
+  id: {
+    title: "NanoImage — 30 Alat Gambar Gratis. Tanpa Unggah. Tanpa Akun.",
+    description: "Kompres, ubah ukuran, potong, konversi, dan edit gambar dengan AI — 100% di browser Anda. File Anda tidak pernah meninggalkan perangkat. Gratis selamanya.",
+  },
 }
 
 export const TOOLS_INDEX_META: Record<string, PageMeta> = {
@@ -321,15 +395,50 @@ export const TOOLS_INDEX_META: Record<string, PageMeta> = {
     description:
       '浏览 NanoImage 全部 30+ 款免上传本地图片工具：压缩至 100KB、Discord 8MB 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。',
   },
+  'zh-TW': {
+    title: '全部免費線上圖片工具目錄 — 100% 瀏覽器本地處理 | NanoImage',
+    description:
+      '瀏覽 NanoImage 全部 30+ 款免上傳本地圖片工具：壓縮至 100KB、證件照製作、端側 AI 去背、格式轉換與 EXIF 隱私清除。',
+  },
+  ja: {
+    title: '無料オンライン画像ツール一覧 — 100%ブラウザ完結 | NanoImage',
+    description:
+      'アップロード不要・完全無料のブラウザ画像ツール一覧：100KB圧縮、証明写真作成、オンデバイスAI背景透過、WebP変換、EXIF削除など30種以上。',
+  },
   ko: {
     title: '전체 무료 온라인 이미지 도구 모음 — 100% 브라우저 처리 | NanoImage',
     description:
       '100KB 이미지 압축, Discord GIF 압축, 여권 사진 만들기, 온디바이스 AI 배경제거, WebP 변환 등 NanoImage의 모든 무료 도구를 한눈에 확인하세요.',
   },
+  fr: {
+    title: 'Annuaire de tous les outils image gratuits – 100% navigateur | NanoImage',
+    description:
+      'Parcourez plus de 30 outils image locaux sur NanoImage : compression, redimensionnement, photo passeport, suppression d’arrière-plan IA, WebP et suppression EXIF.',
+  },
+  es: {
+    title: 'Directorio de herramientas de imagen gratis – 100% navegador | NanoImage',
+    description:
+      'Explora más de 30 herramientas de imagen locales en NanoImage: comprimir, redimensionar, foto de pasaporte, borrar fondo con IA, WebP y eliminar EXIF.',
+  },
+  pt: {
+    title: 'Diretório de ferramentas de imagem grátis – 100% navegador | NanoImage',
+    description:
+      'Explore mais de 30 ferramentas de imagem locais no NanoImage: comprimir, redimensionar, foto de passaporte, remover fundo com IA, WebP e remover EXIF.',
+  },
   ru: {
     title: 'Все бесплатные онлайн-инструменты для фото — 100% в браузере | NanoImage',
     description:
       'Полный каталог бесплатных браузерных инструментов NanoImage: сжатие до 100 КБ, GIF для Discord, фото на паспорт, ИИ-удаление фона, WebP и очистка EXIF.',
+  },
+  hi: {
+    title: 'सभी मुफ़्त ऑनलाइन इमेज टूल निर्देशिका — 100% ब्राउज़र में | NanoImage',
+    description:
+      'NanoImage के सभी 30+ क्लाइंट-साइड इमेज टूल देखें: 100KB कम्प्रेशन, Discord GIF कंप्रेसर, पासपोर्ट फ़ोटो मेकर, ऑन-डिवाइस AI बैकग्राउंड रिमूवर, WebP कन्वर्टर और EXIF रिमूवर।',
+  },
+  id: {
+    title: 'Direktori Semua Alat Gambar Online Gratis – 100% di Browser | NanoImage',
+    description:
+      'Jelajahi 30+ alat gambar lokal gratis di NanoImage: kompres ke 100KB, kompresor GIF Discord, pembuat foto paspor, hapus latar belakang AI, konverter WebP, dan hapus EXIF.',
   },
 }
 
@@ -344,15 +453,50 @@ export const SITEMAP_META: Record<string, PageMeta> = {
     description:
       'NanoImage.net 静态 HTML 网站地图：汇总 HEIC 转 JPG、AVIF 转 PNG、端侧 AI 抠图去水印、压缩尺寸等全部本地图片工具与优化教程链接。',
   },
+  'zh-TW': {
+    title: '全站網站地圖 (HTML Sitemap) — 全部工具與教學 | NanoImage',
+    description:
+      'NanoImage.net 靜態 HTML 網站地圖：匯總所有瀏覽器本地圖片工具、分類聚合頁、CLI 文件與使用教學連結。',
+  },
+  ja: {
+    title: 'HTMLサイトマップ — 全画像ツール＆ガイド | NanoImage',
+    description:
+      'NanoImage.netのHTMLサイトマップ：すべてのブラウザ完結型画像変換・圧縮・AI編集ツール、カテゴリハブ、ガイドへの直接リンク一覧。',
+  },
   ko: {
     title: '전체 사이트맵 (HTML Sitemap) — 무료 이미지 도구 및 가이드 | NanoImage',
     description:
       'NanoImage.net의 모든 브라우저 로컬 이미지 변환, 압축, AI 배경제거·워터마크 제거 도구 및 튜토리얼 전체 링크 목록입니다.',
   },
+  fr: {
+    title: 'Plan du site HTML – Tous les outils image & guides | NanoImage',
+    description:
+      'Plan du site complet de NanoImage.net : liens directs vers chaque outil de compression, conversion, retouche IA, catégorie et guide pratique.',
+  },
+  es: {
+    title: 'Mapa del sitio HTML – Todas las herramientas y guías | NanoImage',
+    description:
+      'Mapa completo de NanoImage.net: enlaces directos a cada herramienta local de compresión, conversión, edición con IA, categorías y guías.',
+  },
+  pt: {
+    title: 'Mapa do site HTML – Todas as ferramentas e guias | NanoImage',
+    description:
+      'Mapa completo do site NanoImage.net: links diretos para todas as ferramentas locais de compressão, conversão, edição com IA, categorias e guias.',
+  },
   ru: {
     title: 'HTML-карта сайта — все инструменты и руководства | NanoImage',
     description:
       'Полная HTML-карта сайта NanoImage.net: прямые ссылки на конвертеры HEIC в JPG, AVIF в PNG, сжатие, ИИ-удаление фона и водяных знаков.',
+  },
+  hi: {
+    title: 'HTML साइटमैप – सभी ब्राउज़र इमेज टूल और गाइड | NanoImage',
+    description:
+      'NanoImage.net का संपूर्ण HTML साइटमैप: HEIC से JPG, AVIF से PNG, 100KB कम्प्रेशन, AI बैकग्राउंड व वॉटरमार्क रिमूवर, श्रेणी हब और गाइड के सीधे लिंक।',
+  },
+  id: {
+    title: 'Peta Situs HTML – Semua Alat Gambar & Panduan | NanoImage',
+    description:
+      'Peta situs HTML lengkap NanoImage.net: tautan langsung ke semua konverter HEIC ke JPG, AVIF ke PNG, kompresor, penghapus latar AI, kategori, dan panduan.',
   },
 }
 
@@ -393,6 +537,14 @@ export const BLOG_META: Record<string, PageMeta> = {
     title: "Блог NanoImage - Руководства по инструментам для изображений",
     description: "Советы, руководства и обновления по сжатию, изменению размера и конвертации изображений от команды NanoImage.",
   },
+  hi: {
+    title: "NanoImage ब्लॉग - इमेज टूल गाइड और टिप्स",
+    description: "NanoImage टीम की ओर से इमेज कम्प्रेशन, रीसाइज़, फ़ॉर्मेट रूपांतरण और गोपनीयता पर उपयोगी टिप्स और गाइड।",
+  },
+  id: {
+    title: "Blog NanoImage - Panduan Alat Gambar & Tips",
+    description: "Tips, panduan, dan pembaruan tentang kompresi gambar, ubah ukuran, konversi format, dan privasi dari tim NanoImage.",
+  },
 }
 
 export const HOW_META: Record<string, PageMeta> = {
@@ -431,6 +583,14 @@ export const HOW_META: Record<string, PageMeta> = {
   ru: {
     title: "Как работает NanoImage - Бесплатные инструменты для изображений в браузере",
     description: "Узнайте, как NanoImage обрабатывает изображения на 100% в браузере через Canvas API. Без загрузки на сервер, без аккаунта.",
+  },
+  hi: {
+    title: "NanoImage कैसे काम करता है - मुफ़्त ब्राउज़र इमेज टूल",
+    description: "जानें कि NanoImage Canvas API की मदद से 100% आपके ब्राउज़र में इमेज कैसे प्रोसेस करता है — कोई सर्वर अपलोड नहीं, कोई खाता नहीं।",
+  },
+  id: {
+    title: "Cara Kerja NanoImage - Alat Gambar Gratis di Browser",
+    description: "Pelajari cara NanoImage memproses gambar Anda 100% di browser menggunakan Canvas API. Tanpa unggah server, tanpa akun.",
   },
 }
 
@@ -471,6 +631,14 @@ export const CLI_META: Record<string, PageMeta> = {
     title: "NanoImage CLI - Инструмент обработки изображений командной строки",
     description: "Обрабатывайте изображения из терминала. Сжатие, изменение размера, конвертация с NanoImage CLI. Установка через npm.",
   },
+  hi: {
+    title: "NanoImage CLI - कमांड लाइन इमेज प्रोसेसिंग टूल",
+    description: "टर्मिनल से इमेज प्रोसेस करें। NanoImage CLI से कंप्रेस, रीसाइज़ और कन्वर्ट करें। npm से इंस्टॉल करें।",
+  },
+  id: {
+    title: "NanoImage CLI - Alat Pengolahan Gambar Baris Perintah",
+    description: "Proses gambar dari terminal. Kompres, ubah ukuran, konversi, dan lainnya dengan NanoImage CLI. Instal via npm.",
+  },
 }
 
 export const DOCS_CLI_META: Record<string, PageMeta> = {
@@ -510,6 +678,14 @@ export const DOCS_CLI_META: Record<string, PageMeta> = {
     title: "Документация NanoImage CLI - Справочник команд",
     description: "Полная документация NanoImage CLI. Изучите все команды: compress, resize, convert, webp, remove-exif и другие.",
   },
+  hi: {
+    title: "NanoImage CLI दस्तावेज़ - कमांड संदर्भ",
+    description: "NanoImage CLI के सभी कमांड (compress, resize, convert, webp, remove-exif आदि) की पूरी संदर्भ मार्गदर्शिका।",
+  },
+  id: {
+    title: "Dokumentasi NanoImage CLI - Referensi Perintah",
+    description: "Dokumentasi lengkap NanoImage CLI. Pelajari semua perintah: compress, resize, convert, webp, remove-exif, dan lainnya.",
+  },
 }
 
 export const PRIVACY_META: Record<string, PageMeta> = {
@@ -522,6 +698,8 @@ export const PRIVACY_META: Record<string, PageMeta> = {
   es: { title: "Política de privacidad - NanoImage", description: "Política de privacidad de NanoImage. Tus imágenes se procesan localmente y nunca se suben a nuestros servidores." },
   pt: { title: "Política de privacidade - NanoImage", description: "Política de privacidade do NanoImage. Suas imagens são processadas localmente e nunca enviadas para nossos servidores." },
   ru: { title: "Политика конфиденциальности - NanoImage", description: "Политика конфиденциальности NanoImage. Ваши изображения обрабатываются локально и никогда не загружаются на наши серверы." },
+  hi: { title: "गोपनीयता नीति - NanoImage", description: "NanoImage गोपनीयता नीति। आपकी इमेज स्थानीय रूप से प्रोसेस होती हैं और कभी हमारे सर्वर पर अपलोड नहीं की जातीं।" },
+  id: { title: "Kebijakan Privasi - NanoImage", description: "Kebijakan privasi NanoImage. Gambar Anda diproses secara lokal dan tidak pernah diunggah ke server kami." },
 }
 
 export const TERMS_META: Record<string, PageMeta> = {
@@ -534,6 +712,8 @@ export const TERMS_META: Record<string, PageMeta> = {
   es: { title: "Términos de uso - NanoImage", description: "Términos de uso de las herramientas de procesamiento de imágenes NanoImage." },
   pt: { title: "Termos de uso - NanoImage", description: "Termos de uso das ferramentas de processamento de imagens NanoImage." },
   ru: { title: "Условия использования - NanoImage", description: "Условия использования инструментов обработки изображений NanoImage." },
+  hi: { title: "उपयोग की शर्तें - NanoImage", description: "NanoImage इमेज प्रोसेसिंग टूल की उपयोग की शर्तें।" },
+  id: { title: "Ketentuan Penggunaan - NanoImage", description: "Ketentuan penggunaan alat pengolahan gambar NanoImage." },
 }
 
 /**
@@ -584,6 +764,20 @@ export function getToolSchemaData(
     breadcrumbName,
     toolSeo: extras,
   }
+}
+
+/**
+ * Return the subset of INDEXED_URL_LANGS where `slug` actually has localized
+ * tool metadata/copy (so untranslated stubs never get indexed or pollute hreflang).
+ */
+export function getAvailableToolLangs(slug: string): readonly string[] {
+  if (isStaticToolSlug(slug)) return ['zh', 'hi', 'id']
+  return INDEXED_URL_LANGS.filter((urlLang) => {
+    const langCode = URL_TO_LANG[urlLang]
+    const t = langCode ? TRANSLATIONS[langCode] : undefined
+    const entry = (t?.toolsData as Record<string, { name?: string }> | undefined)?.[slug]
+    return Boolean(entry?.name)
+  })
 }
 
 /**

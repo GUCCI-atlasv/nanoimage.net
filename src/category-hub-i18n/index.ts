@@ -9,6 +9,8 @@ import { frCategoryHubPages } from './fr-pages'
 import { esCategoryHubPages } from './es-pages'
 import { ptCategoryHubPages } from './pt-pages'
 import { ruCategoryHubPages } from './ru-pages'
+import { hiCategoryHubPages } from './hi-pages'
+import { idCategoryHubPages } from './id-pages'
 
 const PAGES_BY_LANG: Record<LangCode, CategoryHubPages | CategoryHubPagesPartial> = {
   en: enCategoryHubPages,
@@ -20,6 +22,8 @@ const PAGES_BY_LANG: Record<LangCode, CategoryHubPages | CategoryHubPagesPartial
   es: esCategoryHubPages,
   pt: ptCategoryHubPages,
   ru: ruCategoryHubPages,
+  hi: hiCategoryHubPages,
+  id: idCategoryHubPages,
 }
 
 /**

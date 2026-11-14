@@ -138,6 +138,14 @@
       img.src = url;
       img.hidden = false;
       img.onload = () => URL.revokeObjectURL(url);
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'tool_file_loaded', {
+          tool_slug: 'jpg-to-bmp',
+          source: 'upload',
+          file_type: first.type || 'image/jpeg',
+          file_size_kb: Math.round(first.size / 1024),
+        });
+      }
     }
   }
 
@@ -227,6 +235,7 @@
 
   async function convert() {
     if (!state.files.length) return;
+    const t0 = performance.now();
     setStatus('Converting…');
     $('#wc-convert').disabled = true;
     state.results = [];
@@ -239,6 +248,15 @@
       }
       const totalOrig = state.results.reduce((a, r) => a + r.orig, 0);
       const totalNew = state.results.reduce((a, r) => a + r.size, 0);
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', 'tool_process_complete', {
+          tool_slug: 'jpg-to-bmp',
+          duration_ms: Math.round(performance.now() - t0),
+          input_kb: Math.round(totalOrig / 1024),
+          output_kb: Math.round(totalNew / 1024),
+          preset_used: '24bit-bmp',
+        });
+      }
       const delta = totalOrig ? Math.round(((totalNew - totalOrig) / totalOrig) * 100) : 0;
       setStatus(
         'Done — ' +
@@ -310,6 +328,22 @@
       renderList();
     });
     $('#wc-convert').addEventListener('click', convert);
+    const dlSingle = $('#wc-download');
+    const dlZip = $('#wc-download-zip');
+    if (dlSingle) {
+      dlSingle.addEventListener('click', () => {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'tool_download', { tool_slug: 'jpg-to-bmp', output_format: 'bmp', is_batch: false });
+        }
+      });
+    }
+    if (dlZip) {
+      dlZip.addEventListener('click', () => {
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'tool_download', { tool_slug: 'jpg-to-bmp', output_format: 'zip', is_batch: true });
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

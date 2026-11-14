@@ -2,6 +2,7 @@
 import {
   useState, useRef, useCallback, useEffect, type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { useI18n, type LangCode } from '@/src/i18n'
 import { DropZone } from '../components/DropZone'
 import { ModelLoader } from '../components/ModelLoader'
 import { useCapability } from '../components/CapabilityBanner'
@@ -15,7 +16,185 @@ import { blurBackground, type BlurPhase } from '../lib/portraitBlur'
 
 type Tab = 'crop' | 'blur'
 
+const SC_COPY: Record<'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id', {
+  tabCrop: string
+  tabBlur: string
+  changeImg: string
+  verifyLead: string
+  verifyBody: string
+  targetRatio: string
+  dragHint: string
+  autoDetect: string
+  downloadCrop: string
+  yourImg: string
+  blurNoteLead: string
+  blurNoteBody: string
+  blurStrength: string
+  subtle: string
+  heavy: string
+  processing: string
+  applyBlur: string
+  tryAgain: string
+  after: string
+  before: string
+  downloadPng: string
+  reapply: string
+}> = {
+  en: {
+    tabCrop: '✂️ Smart Crop',
+    tabBlur: '🌫️ Portrait Blur',
+    changeImg: '← Change image',
+    verifyLead: '🔒 Verify it yourself:',
+    verifyBody: 'Open DevTools → Network → use the tool. You’ll see zero image upload requests. Smart Crop uses no network at all; Portrait Blur only downloads the 3 MB model once.',
+    targetRatio: 'Target ratio',
+    dragHint: 'Drag the box to reposition · drag corners to resize · maintains aspect ratio',
+    autoDetect: '✨ Auto-detect subject',
+    downloadCrop: '⬇ Download crop',
+    yourImg: 'Your image',
+    blurNoteLead: 'First run:',
+    blurNoteBody: 'downloads the MediaPipe selfie segmentation model (~3 MB) and caches it for offline use. Subsequent runs are instant.',
+    blurStrength: 'Blur strength',
+    subtle: 'Subtle',
+    heavy: 'Heavy',
+    processing: '⏳ Processing…',
+    applyBlur: '🌫️ Apply blur',
+    tryAgain: 'Try again',
+    after: 'After',
+    before: 'Before',
+    downloadPng: '⬇ Download PNG',
+    reapply: 'Adjust & reapply',
+  },
+  zh: {
+    tabCrop: '✂️ 智能裁剪',
+    tabBlur: '🌫️ 人像背景虚化',
+    changeImg: '← 更换图片',
+    verifyLead: '🔒 亲自验证隐私：',
+    verifyBody: '打开 DevTools → Network，使用过程中没有任何图片上传请求。智能裁剪完全离线，人像虚化仅首次下载约 3 MB 模型。',
+    targetRatio: '目标比例',
+    dragHint: '拖动选框移动位置 · 拖动四角调整大小 · 保持宽高比',
+    autoDetect: '✨ 自动识别主体',
+    downloadCrop: '⬇ 下载裁剪结果',
+    yourImg: '当前图片',
+    blurNoteLead: '首次使用：',
+    blurNoteBody: '将下载约 3 MB 的 MediaPipe 人像分割模型并缓存在本地，后续使用即时响应。',
+    blurStrength: '虚化强度',
+    subtle: '柔和',
+    heavy: '强烈',
+    processing: '⏳ 处理中…',
+    applyBlur: '🌫️ 应用背景虚化',
+    tryAgain: '重试',
+    after: '处理后',
+    before: '原图',
+    downloadPng: '⬇ 下载 PNG',
+    reapply: '重新调整',
+  },
+  ko: {
+    tabCrop: '✂️ 스마트 자르기',
+    tabBlur: '🌫️ 인물 배경 흐림',
+    changeImg: '← 이미지 변경',
+    verifyLead: '🔒 직접 확인하세요:',
+    verifyBody: 'DevTools → Network에서 이미지 업로드 요청이 전혀 없음을 확인할 수 있습니다.',
+    targetRatio: '목표 비율',
+    dragHint: '상자를 드래그해 이동 · 모서리를 드래그해 크기 조정 · 비율 유지',
+    autoDetect: '✨ 피사체 자동 감지',
+    downloadCrop: '⬇ 자르기 결과 다운로드',
+    yourImg: '내 이미지',
+    blurNoteLead: '첫 실행:',
+    blurNoteBody: 'MediaPipe 인물 분할 모델(~3 MB)을 한 번 다운로드하여 오프라인용으로 캐시합니다.',
+    blurStrength: '흐림 강도',
+    subtle: '약하게',
+    heavy: '강하게',
+    processing: '⏳ 처리 중…',
+    applyBlur: '🌫️ 배경 흐림 적용',
+    tryAgain: '다시 시도',
+    after: '적용 후',
+    before: '원본',
+    downloadPng: '⬇ PNG 다운로드',
+    reapply: '다시 조정',
+  },
+  ru: {
+    tabCrop: '✂️ Умная обрезка',
+    tabBlur: '🌫️ Размытие фона портрета',
+    changeImg: '← Другое фото',
+    verifyLead: '🔒 Проверьте сами:',
+    verifyBody: 'Откройте DevTools → Network: никаких запросов на отправку фото на сервер нет.',
+    targetRatio: 'Соотношение сторон',
+    dragHint: 'Перетаскивайте рамку · тяните углы для масштаба · пропорции сохраняются',
+    autoDetect: '✨ Найти объект автоматически',
+    downloadCrop: '⬇ Скачать фрагмент',
+    yourImg: 'Ваше фото',
+    blurNoteLead: 'Первый запуск:',
+    blurNoteBody: 'загружается модель сегментации (~3 МБ) и кэшируется для дальнейшей работы офлайн.',
+    blurStrength: 'Сила размытия',
+    subtle: 'Мягкое',
+    heavy: 'Сильное',
+    processing: '⏳ Обработка…',
+    applyBlur: '🌫️ Применить размытие',
+    tryAgain: 'Повторить',
+    after: 'После',
+    before: 'До',
+    downloadPng: '⬇ Скачать PNG',
+    reapply: 'Изменить',
+  },
+  hi: {
+    tabCrop: '✂️ स्मार्ट क्रॉप',
+    tabBlur: '🌫️ पोर्ट्रेट ब्लर',
+    changeImg: '← इमेज बदलें',
+    verifyLead: '🔒 खुद जांचें:',
+    verifyBody: 'DevTools → Network खोलें — आपको शून्य इमेज अपलोड अनुरोध दिखेंगे। स्मार्ट क्रॉप बिना नेटवर्क चलता है; पोर्ट्रेट ब्लर केवल पहली बार 3 MB मॉडल कैश करता है।',
+    targetRatio: 'लक्ष्य अनुपात',
+    dragHint: 'जगह बदलने के लिए बॉक्स खींचें · आकार बदलने के लिए कोने खींचें · अनुपात बना रहता है',
+    autoDetect: '✨ विषय स्वतः पहचानें',
+    downloadCrop: '⬇ क्रॉप डाउनलोड करें',
+    yourImg: 'आपकी इमेज',
+    blurNoteLead: 'पहली बार:',
+    blurNoteBody: 'MediaPipe सेल्फ़ी सेगमेंटेशन मॉडल (~3 MB) डाउनलोड होकर ऑफ़लाइन उपयोग के लिए कैश हो जाता है।',
+    blurStrength: 'ब्लर तीव्रता',
+    subtle: 'हल्का',
+    heavy: 'गहरा',
+    processing: '⏳ प्रोसेस हो रहा है…',
+    applyBlur: '🌫️ ब्लर लागू करें',
+    tryAgain: 'फिर प्रयास करें',
+    after: 'बाद में',
+    before: 'पहले',
+    downloadPng: '⬇ PNG डाउनलोड करें',
+    reapply: 'बदलें और पुनः लागू करें',
+  },
+  id: {
+    tabCrop: '✂️ Potong Cerdas',
+    tabBlur: '🌫️ Blur Potret',
+    changeImg: '← Ganti gambar',
+    verifyLead: '🔒 Verifikasi sendiri:',
+    verifyBody: 'Buka DevTools → Network — Anda akan melihat nol permintaan unggah gambar. Potong Cerdas berjalan tanpa jaringan; Blur Potret hanya mengunduh model 3 MB sekali saja.',
+    targetRatio: 'Rasio target',
+    dragHint: 'Seret kotak untuk memindahkan · seret sudut untuk mengubah ukuran · rasio terjaga',
+    autoDetect: '✨ Deteksi subjek otomatis',
+    downloadCrop: '⬇ Unduh hasil potong',
+    yourImg: 'Gambar Anda',
+    blurNoteLead: 'Pemakaian pertama:',
+    blurNoteBody: 'mengunduh model segmentasi MediaPipe (~3 MB) sekali dan menyimpannya di cache untuk pemakaian berikutnya.',
+    blurStrength: 'Kekuatan blur',
+    subtle: 'Halus',
+    heavy: 'Kuat',
+    processing: '⏳ Memproses…',
+    applyBlur: '🌫️ Terapkan blur',
+    tryAgain: 'Coba lagi',
+    after: 'Sesudah',
+    before: 'Sebelum',
+    downloadPng: '⬇ Unduh PNG',
+    reapply: 'Atur ulang & terapkan',
+  },
+}
+
+function resolveScLang(lang: LangCode): keyof typeof SC_COPY {
+  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
+  if (lang === 'ko' || lang === 'ru' || lang === 'hi' || lang === 'id') return lang
+  return 'en'
+}
+
 export function SmartCropTool() {
+  const { lang } = useI18n()
+  const copy = SC_COPY[resolveScLang(lang)]
   const cap = useCapability()
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null)
   const [fileName, setFileName] = useState('image')
@@ -42,10 +221,10 @@ export function SmartCropTool() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '.75rem' }}>
             <div className="tab-bar">
               <button className={`tab-btn${tab === 'crop' ? ' active' : ''}`} onClick={() => setTab('crop')}>
-                ✂️ Smart Crop
+                {copy.tabCrop}
               </button>
               <button className={`tab-btn${tab === 'blur' ? ' active' : ''}`} onClick={() => setTab('blur')}>
-                🌫️ Portrait Blur
+                {copy.tabBlur}
               </button>
             </div>
             <button
@@ -53,15 +232,15 @@ export function SmartCropTool() {
               style={{ fontSize: '13px', padding: '7px 14px' }}
               onClick={() => setBitmap(null)}
             >
-              ← Change image
+              {copy.changeImg}
             </button>
           </div>
 
           {tab === 'crop' && (
-            <CropPanel bitmap={bitmap} fileName={fileName} />
+            <CropPanel bitmap={bitmap} fileName={fileName} copy={copy} />
           )}
           {tab === 'blur' && (
-            <BlurPanel bitmap={bitmap} fileName={fileName} preferGpu={cap?.tier === 'webgpu'} />
+            <BlurPanel bitmap={bitmap} fileName={fileName} preferGpu={cap?.tier === 'webgpu'} copy={copy} />
           )}
         </>
       )}
@@ -79,9 +258,7 @@ export function SmartCropTool() {
           color: '#166534',
         }}
       >
-        <strong>🔒 Verify it yourself:</strong> Open DevTools → Network → use the tool.
-        You&apos;ll see <em>zero image upload requests</em>. Smart Crop uses no network at all;
-        Portrait Blur only downloads the 3 MB model once.
+        <strong>{copy.verifyLead}</strong> {copy.verifyBody}
       </div>
     </div>
   )
@@ -91,7 +268,7 @@ export function SmartCropTool() {
 
 const MAX_DISPLAY = 780 // px wide limit for canvas display
 
-function CropPanel({ bitmap, fileName }: { bitmap: ImageBitmap; fileName: string }) {
+function CropPanel({ bitmap, fileName, copy }: { bitmap: ImageBitmap; fileName: string; copy: (typeof SC_COPY)['en'] }) {
   const [ratio, setRatio] = useState<AspectRatio>(ASPECT_RATIOS[0])
   const [cropBox, setCropBox] = useState<CropBox | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -233,7 +410,7 @@ function CropPanel({ bitmap, fileName }: { bitmap: ImageBitmap; fileName: string
       {/* Ratio selector */}
       <div>
         <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', margin: '0 0 .5rem' }}>
-          Target ratio
+          {copy.targetRatio}
         </p>
         <div className="ratio-pills">
           {ASPECT_RATIOS.map((r) => (
@@ -261,7 +438,7 @@ function CropPanel({ bitmap, fileName }: { bitmap: ImageBitmap; fileName: string
       </div>
 
       <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0 }}>
-        Drag the box to reposition · drag corners to resize · maintains aspect ratio
+        {copy.dragHint}
       </p>
 
       {/* Actions */}
@@ -270,10 +447,10 @@ function CropPanel({ bitmap, fileName }: { bitmap: ImageBitmap; fileName: string
           className="btn btn-secondary"
           onClick={() => { const box = findBestCrop(bitmap, ratio); setCropBox(box) }}
         >
-          ✨ Auto-detect subject
+          {copy.autoDetect}
         </button>
         <button className="btn btn-primary" onClick={download} disabled={!cropBox}>
-          ⬇ Download crop
+          {copy.downloadCrop}
         </button>
       </div>
 
@@ -289,11 +466,12 @@ function CropPanel({ bitmap, fileName }: { bitmap: ImageBitmap; fileName: string
 // ── Portrait Blur Panel ───────────────────────────────────────────────────────
 
 function BlurPanel({
-  bitmap, fileName, preferGpu,
+  bitmap, fileName, preferGpu, copy,
 }: {
   bitmap: ImageBitmap
   fileName: string
   preferGpu: boolean
+  copy: (typeof SC_COPY)['en']
 }) {
   const [blurStrength, setBlurStrength] = useState(12)
   const [phase, setPhase] = useState<BlurPhase>('idle')
@@ -333,7 +511,7 @@ function BlurPanel({
       {phase !== 'done' && (
         <div>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', margin: '0 0 .5rem' }}>
-            Your image
+            {copy.yourImg}
           </p>
           <div style={{ borderRadius: 12, overflow: 'hidden', border: '1.5px solid var(--line)', background: '#111', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <OriginalPreview bitmap={bitmap} />
@@ -353,15 +531,14 @@ function BlurPanel({
           lineHeight: 1.6,
         }}
       >
-        <strong>First run:</strong> downloads the MediaPipe selfie segmentation model (~3 MB)
-        and caches it for offline use. Subsequent runs are instant.
+        <strong>{copy.blurNoteLead}</strong> {copy.blurNoteBody}
       </div>
 
       {/* Blur strength */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '.5rem' }}>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--ink)', margin: 0 }}>
-            Blur strength
+            {copy.blurStrength}
           </p>
           <span style={{ fontSize: '13px', color: 'var(--ai-accent)', fontWeight: 700 }}>
             {blurStrength}
@@ -374,17 +551,17 @@ function BlurPanel({
           className="blur-slider"
           style={{ '--pct': `${((blurStrength - 2) / 38) * 100}%` } as React.CSSProperties}
           onChange={(e) => setBlurStrength(Number(e.target.value))}
-          aria-label="Blur strength"
+          aria-label={copy.blurStrength}
         />
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--muted)', marginTop: '.25rem' }}>
-          <span>Subtle</span><span>Heavy</span>
+          <span>{copy.subtle}</span><span>{copy.heavy}</span>
         </div>
       </div>
 
       {/* Apply button */}
       {phase !== 'done' && (
         <button className="btn btn-primary" onClick={applyBlur} disabled={isLoading} style={{ alignSelf: 'flex-start' }}>
-          {isLoading ? '⏳ Processing…' : '🌫️ Apply blur'}
+          {isLoading ? copy.processing : copy.applyBlur}
         </button>
       )}
 
@@ -405,7 +582,7 @@ function BlurPanel({
             style={{ marginLeft: 'auto', padding: '6px 12px', fontSize: '13px' }}
             onClick={() => { setPhase('idle'); setErrorMsg('') }}
           >
-            Try again
+            {copy.tryAgain}
           </button>
         </div>
       )}
@@ -420,14 +597,14 @@ function BlurPanel({
               style={{ fontSize: '13px', padding: '6px 14px', borderRadius: '8px' }}
               onClick={() => setShowOriginal(false)}
             >
-              After
+              {copy.after}
             </button>
             <button
               className={`tab-btn${showOriginal ? ' active' : ''}`}
               style={{ fontSize: '13px', padding: '6px 14px', borderRadius: '8px' }}
               onClick={() => setShowOriginal(true)}
             >
-              Before
+              {copy.before}
             </button>
           </div>
 
@@ -450,13 +627,13 @@ function BlurPanel({
 
           <div style={{ display: 'flex', gap: '.75rem', flexWrap: 'wrap' }}>
             <button className="btn btn-primary" onClick={download}>
-              ⬇ Download PNG
+              {copy.downloadPng}
             </button>
             <button
               className="btn btn-secondary"
               onClick={() => { setPhase('idle'); setResultCanvas(null) }}
             >
-              Adjust &amp; reapply
+              {copy.reapply}
             </button>
           </div>
         </div>

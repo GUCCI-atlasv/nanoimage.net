@@ -1,13 +1,14 @@
 'use client'
 import { useI18n, useLangPath } from '@/src/i18n'
-import { STATIC_TOOL_COPY, staticCopyLang, type StaticToolCopy, type StaticToolSlug } from './content'
+import { ToolSeoContent } from '@/src/components/tool-seo'
+import { STATIC_TOOL_COPY, staticCopyLang, type StaticCopyLang, type StaticToolCopy, type StaticToolSlug } from './content'
 import { renderRichText } from './rich-text'
 
-/** Resolve the (en | zh) copy for a static tool in the current UI language. */
-export function useStaticToolCopy(slug: StaticToolSlug): { copy: StaticToolCopy; zh: boolean } {
+/** Resolve the copy for a static tool in the current UI language. */
+export function useStaticToolCopy(slug: StaticToolSlug): { copy: StaticToolCopy; zh: boolean; copyLang: StaticCopyLang } {
   const { lang } = useI18n()
   const copyLang = staticCopyLang(lang)
-  return { copy: STATIC_TOOL_COPY[copyLang][slug], zh: copyLang === 'zh' }
+  return { copy: STATIC_TOOL_COPY[copyLang][slug], zh: copyLang === 'zh', copyLang }
 }
 
 /** Hero heading + intro + badges, shared by all static tools. */
@@ -32,23 +33,34 @@ export function StaticToolHero({
   )
 }
 
-/** Visible FAQ H2 blocks + related tools (mirrors the production static pages). */
+/** Visible SEO content, FAQ H2 section (matching FAQPage JSON-LD), and related tools. */
 export function StaticToolSeoBlocks({
   prefix,
   copy,
+  slug,
 }: {
   prefix: 'gc' | 'wc'
   copy: StaticToolCopy
+  slug?: StaticToolSlug
 }) {
+  const { t } = useI18n()
   const lp = useLangPath()
   return (
     <>
-      {copy.faqs.map((faq) => (
-        <section className={`${prefix}-seo-block`} key={faq.q}>
-          <h2>{faq.q}</h2>
-          <p>{renderRichText(faq.a, lp)}</p>
-        </section>
-      ))}
+      {slug ? <ToolSeoContent slug={slug} hideRelated /> : null}
+      <section className={`${prefix}-seo-block tool-faq-section`}>
+        <h2 className="tool-faq-title">{t.faqs.title}</h2>
+        <dl className="tool-faq-list">
+          {copy.faqs.map((faq) => (
+            <div key={faq.q} className="tool-faq-item">
+              <dt className="tool-faq-question">{faq.q}</dt>
+              <dd className="tool-faq-answer">
+                <p>{renderRichText(faq.a, lp)}</p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
       <section className={`${prefix}-seo-block`}>
         <h2>{copy.relatedTitle}</h2>
         <p className={`${prefix}-related`}>

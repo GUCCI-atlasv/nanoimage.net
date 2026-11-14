@@ -8,17 +8,23 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-const COPY: Record<'en' | 'zh' | 'ko' | 'ru', { install: string; installed: string; tip: string }> = {
+const COPY: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id', { install: string; installed: string; tip: string }> = {
   en: { install: 'Install App (Offline Ready)', installed: 'Installed', tip: 'Works offline on flights & air-gapped PCs' },
   zh: { install: '安装桌面应用（离线可用）', installed: '已安装', tip: '断网/保密电脑也能直接打开即用' },
+  'zh-TW': { install: '安裝桌面應用（離線可用）', installed: '已安裝', tip: '離線環境也能直接開啟使用' },
+  ja: { install: 'アプリをインストール（オフライン対応）', installed: 'インストール済み', tip: 'オフライン環境でも動作します' },
   ko: { install: '앱 설치 (오프라인 가능)', installed: '설치됨', tip: '비행기·오프라인 PC에서도 바로 사용' },
+  fr: { install: 'Installer l’app (Hors ligne)', installed: 'Installée', tip: 'Fonctionne hors ligne sur votre appareil' },
+  es: { install: 'Instalar app (Sin conexión)', installed: 'Instalada', tip: 'Funciona sin conexión en tu dispositivo' },
+  pt: { install: 'Instalar app (Offline)', installed: 'Instalado', tip: 'Funciona offline no seu dispositivo' },
   ru: { install: 'Установить приложение', installed: 'Установлено', tip: 'Работает офлайн без интернета' },
+  hi: { install: 'ऐप इंस्टॉल करें (ऑफ़लाइन)', installed: 'इंस्टॉल है', tip: 'बिना इंटरनेट के भी ऑफ़लाइन काम करता है' },
+  id: { install: 'Instal Aplikasi (Siap Offline)', installed: 'Terinstal', tip: 'Berjalan offline tanpa koneksi internet' },
 }
 
-function copyKey(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' {
-  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
-  if (lang === 'ko') return 'ko'
-  if (lang === 'ru') return 'ru'
+function copyKey(lang: LangCode): keyof typeof COPY {
+  if (lang === 'zh-CN') return 'zh'
+  if (lang === 'zh-TW' || lang === 'ja' || lang === 'ko' || lang === 'fr' || lang === 'es' || lang === 'pt' || lang === 'ru' || lang === 'hi' || lang === 'id') return lang
   return 'en'
 }
 

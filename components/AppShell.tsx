@@ -1,6 +1,5 @@
 'use client'
 import { useCallback, useEffect, useState } from 'react'
-import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import {
   Header,
@@ -15,6 +14,7 @@ import {
   CliPage,
   DocsCliPage,
 } from '@/src/App'
+import { ToolPage } from '@/src/app-pages/tool-page'
 import { ToolsDirectoryPage } from '@/src/components/ToolsDirectoryPage'
 import { HtmlSitemapPage } from '@/src/components/HtmlSitemapPage'
 import { tools, blogPosts } from '@/src/data'
@@ -26,11 +26,6 @@ import {
   queueWorkflowFiles,
   subscribeWorkflowFiles,
 } from '@/src/lib/workflow-chain'
-
-const ToolPage = dynamic(
-  () => import('@/src/app-pages/tool-page').then((m) => ({ default: m.ToolPage })),
-  { ssr: true, loading: () => <div className="tool-loading" aria-busy="true" /> },
-)
 
 type PendingUpload = { id: number; files: File[] }
 

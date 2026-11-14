@@ -1,9 +1,13 @@
 import { blogPosts } from '@/src/data'
 import type { LangCode } from '@/src/i18n'
+import { LANG_TO_URL } from '@/lib/i18n-utils'
+import { isBlogLangAvailable } from '@/lib/blog-langs'
 import { getCategoryHubPageContent, type CategoryHubCategoryId, type CategoryHubPageContent } from '@/src/category-hub-i18n'
 import type { CategoryHubConfig } from '@/src/category-hub-i18n/merge'
 
 export const TOOL_MENU_EXCLUDED_SLUGS = new Set([
+  'compress-image-to-20kb',
+  'compress-image-to-50kb',
   'compress-image-to-100kb',
   'compress-image-to-200kb',
   'compress-image-to-500kb',
@@ -86,7 +90,9 @@ export function getCategoryHub(lang: LangCode, categoryId: string): CategoryHubC
 }
 
 export function getCategoryHubBlogGuides(slugs: string[], lang: LangCode) {
+  const urlLang = LANG_TO_URL[lang]
   return slugs
+    .filter((slug) => !urlLang || isBlogLangAvailable(urlLang, slug))
     .map((slug) => {
       const post = blogPosts.find((p) => p.slug === slug)
       if (!post) return null
