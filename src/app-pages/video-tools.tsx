@@ -6,6 +6,7 @@ import { useI18n } from '@/src/i18n'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon } from '@/src/shared/tool-icons'
 import { trackToolDownload, trackToolFileLoaded, trackToolProcessComplete } from '@/src/lib/analytics'
+import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 
 type GifVideoOptions = {
   width: number
@@ -33,6 +34,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
   const [error, setError] = useState('')
   const [resultUrl, setResultUrl] = useState('')
   const [resultSize, setResultSize] = useState(0)
+  const [resultBlob, setResultBlob] = useState<Blob | null>(null)
   const [converting, setConverting] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const [options, setOptions] = useState<GifVideoOptions>({
@@ -282,6 +284,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'image/gif' })
       setResultUrl(URL.createObjectURL(blob))
       setResultSize(blob.size)
+      setResultBlob(blob)
       setStatus(t.videoGif.resultTitle)
       trackToolProcessComplete(
         'video-to-gif',
@@ -349,6 +352,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
     setError('')
     setResultUrl('')
     setResultSize(0)
+    setResultBlob(null)
     setProgress(0)
   }
 
@@ -561,6 +565,18 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
               </a>
               <button type="button" className="secondary" onClick={reset}>{t.videoGif.startOver}</button>
             </div>
+
+            {/* PostProcessPanel for seamless chaining into Discord GIF Compressor / Meme / GIF Maker */}
+            {resultBlob && (
+              <div style={{ marginTop: '1.25rem' }}>
+                <PostProcessPanel
+                  toolSlug="video-to-gif"
+                  blob={resultBlob}
+                  fileName={`${videoFile?.name.replace(/\.[^.]+$/, '') ?? 'clip'}.gif`}
+                  navigate={navigate}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -573,9 +589,9 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
           <label className="video-setting-label">
             {t.videoGif.outputSizeLabel}
             <select value={options.width === 320 ? '320' : options.width === 480 ? '480' : options.width === 720 ? '720' : 'custom'} onChange={(e) => { if (e.target.value !== 'custom') updateOption('width', Number(e.target.value)) }}>
-              <option value="320">320px</option>
-              <option value="480">480px (Recommended)</option>
-              <option value="720">720px Max</option>
+              <option value="320">320px (Meme / 表情包)</option>
+              <option value="480">480px (Standard / 推荐)</option>
+              <option value="720">720px (HD Max / 高清)</option>
               <option value="custom">{t.videoGif.outputSizeCustom}</option>
             </select>
             <div className="video-custom-width"><input type="number" min={120} max={720} value={options.width} onChange={(e) => updateOption('width', Math.max(120, Math.min(720, Number(e.target.value))))} /> px</div>
