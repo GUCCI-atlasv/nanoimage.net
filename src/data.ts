@@ -1102,13 +1102,13 @@ export const tools: Tool[] = [
     slug: 'video-to-gif',
     name: 'Video to GIF',
     category: 'video-tools',
-    description: 'Convert a video clip to an animated GIF.',
-    keywords: ['video', 'gif', 'convert', 'mp4', 'animation'],
+    description: 'Convert a video clip to an animated GIF or meme.',
+    keywords: ['video to gif', 'video into gif', 'make gif from video', 'gif maker', 'gif制作', '视频转gif', '表情包制作', 'gif converter', 'convert video to gif free', 'ezgif alternative'],
     mvp: true,
     badge: 'GIF',
-    title: 'Video to GIF Converter Online for Free',
-    subtitle: 'Convert a part of your video to a high-quality GIF. All processing happens in your browser.',
-    tips: ['Short clips under 15 seconds work best.', 'Lower FPS and smaller width create smaller GIFs.'],
+    title: 'Video to GIF Converter Online — Free & High Quality Meme Maker',
+    subtitle: 'Convert any video clip into smooth animated GIFs or memes locally in your browser. No server uploads, no watermarks, 100% free.',
+    tips: ['Choose 320px width and 10 FPS for lightweight chat memes and stickers.', 'Short clips under 5 seconds create the punchiest reaction loops.'],
   },
   {
     slug: 'video-to-mp3',
@@ -1126,6 +1126,51 @@ export const tools: Tool[] = [
 ]
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: "how-to-make-a-gif-from-video",
+    category: "Tips",
+    title: "How to Make a GIF from a Video (Free Meme & Sticker Maker Online)",
+    excerpt: "Turn any MP4, MOV, or phone recording into an animated GIF meme or sticker in your browser. Trim punchlines, customize 320px/480px, and keep files small for WeChat and Discord.",
+    date: '2026-12-02',
+    readTime: "6 min read",
+    metaDescription: "Learn how to turn a video into a GIF meme or reaction sticker for free in your browser. Trim clips, tune FPS and width, and export lightweight GIFs without watermarks or uploads.",
+    coverImage: '/assets/blog/compress-gif-cover.png',
+    body: `Want to capture a hilarious moment from an iPhone video, movie, or gameplay clip and turn it into a custom GIF meme or animated sticker? You don't need heavy video editing software, paid apps, or sketchy uploaders that slap a huge watermark on your memes.
+
+With NanoImage's free [Video to GIF Converter](/video-to-gif), you can convert any **MP4, MOV, or WebM** clip into a smooth, high-quality animated GIF directly inside your browser. No files are uploaded to any server, no accounts required, and zero watermarks.
+
+## The Secret to Great GIF Memes: Short, Snappy & Compact
+
+The biggest mistake people make when making a GIF meme is converting too much footage:
+- **Keep it under 5 seconds:** The funniest reaction GIFs and memes highlight a single punchline, facial expression, or motion. 1 to 4 seconds creates the tightest, most shareable loop.
+- **Choose the right width:** You don't need 1080p for chat apps. A **320px width** is the sweet spot for WeChat stickers, Discord chat reactions, Reddit comments, and Telegram. It looks pin-sharp on retina screens while keeping file sizes featherweight (usually **300KB to 900KB**).
+- **10 FPS is all you need:** Standard video runs at 30 or 60 FPS, but GIF stores individual uncompressed frames. Dropping to **10 FPS** cuts file size by 60% with virtually no perceived drop in humor or fluid motion.
+
+## Step-by-Step: Turn Video into a GIF Meme in 30 Seconds
+
+1. **Open [Video to GIF](/video-to-gif) and choose your video:** Drag and drop your MP4 or iPhone MOV recording (up to 100MB). All processing happens in local browser memory.
+2. **Trim the punchline with the built-in player:** Watch your clip right inside Step 2, then drag the start and end handles on the timeline strip to lock in the exact 1–4 second segment.
+3. **Select 320px (Meme / 表情包) and 10 FPS:** On the right sidebar (or options below), set Output Size to **320px** and FPS to **10**.
+4. **Click "Convert to GIF":** Within seconds, your GIF is encoded locally on your device.
+5. **Download or Chain to Next Steps:** Click **Download GIF** to save. If you need it strictly under 256KB or want to fit Discord Nitro limits, click the recommended next action in the bottom panel to pass the file straight to [Compress GIF for Discord](/compress-gif-for-discord).
+
+## How to Add Your Converted GIF as a WeChat or Discord Sticker
+
+- **WeChat (微信表情包):** WeChat has a 1MB limit for custom animated stickers (up to 5MB on recent builds). Because our 320px output is usually around 500KB, simply send the GIF to any chat (or File Transfer), long-press the image, and tap **"Add to Stickers" (添加为表情)**.
+- **Discord & Slack:** Drag the exported .gif straight into chat or upload it in your Server Settings under **Emoji / Stickers**. If it needs further size reduction, use [Compress GIF for Discord](/compress-gif-for-discord).
+- **Adding Captions:** Want bold top/bottom text? Head over to [Meme Generator](/meme-generator) to add custom punchline text.
+
+## Recommended Settings Comparison Table
+
+| Use Case | Suggested Width | Target FPS | Typical Length | Average File Size |
+|---|---|---|---|---|
+| **Chat Stickers (WeChat/QQ)** | 320 px | 10 FPS | 1.5 – 3.0s | ~300 KB – 800 KB |
+| **Discord Reaction Memes** | 320 px – 480 px | 10 FPS | 2.0 – 4.0s | ~600 KB – 1.8 MB |
+| **Reddit & Forum Loops** | 480 px | 12 FPS | 3.0 – 6.0s | ~2.0 MB – 4.5 MB |
+| **High-Detail Product Demos** | 720 px | 15 FPS | 5.0 – 10.0s | ~6.0 MB – 15 MB |
+
+Ready to make your own? Head over to [Video to GIF](/video-to-gif) and create your first meme in seconds!`,
+  },
   {
     slug: "how-to-resize-and-crop-a-gif",
     category: "Tips",
