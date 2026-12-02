@@ -343,6 +343,7 @@ const CHAIN_MAP: Record<string, string[]> = {
   'jpg-to-webp': ['compress-image', 'resize-image', 'remove-exif'],
   'gif-compressor': ['compress-gif-for-discord', 'gif-maker'],
   'compress-gif-for-discord': ['gif-compressor', 'gif-maker'],
+  'video-to-gif': ['compress-gif-for-discord', 'gif-compressor', 'gif-maker'],
 }
 
 export function getRecommendedNextActions(currentSlug: string, lang: LangCode): RecommendedAction[] {
