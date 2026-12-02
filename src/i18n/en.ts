@@ -3035,9 +3035,11 @@ export const en = {
         { q: 'Can I add multiple watermarks to one image?', a: 'Yes. Each watermark you add appears as a separate layer in the Layers panel. You can select, move, or remove individual layers, making it easy to combine a text watermark with a logo watermark on the same image.' },
       ],
       'video-to-gif': [
-        { q: 'Does Video to GIF run locally in the browser without uploading my video?', a: 'Yes. MP4, MOV, and WebM clips (up to 100MB / 60s) are decoded and quantized to GIF entirely in browser memory—nothing leaves your device.' },
-        { q: 'Why is each output GIF clip limited to 15 seconds?', a: 'GIF stores uncompressed raster frames in RAM during encoding. Capping clips at 15 seconds and 720px width prevents browser out-of-memory crashes and keeps output files shareable.' },
-        { q: 'What settings give the best size-to-smoothness balance?', a: 'Start with 480px width and 10 FPS (around 4–7 MB for a 10-second clip). If you need to post to Discord under 8MB, chain the result into Compress GIF for Discord.' },
+        { q: 'How do I turn a video clip into a GIF meme or sticker for Discord/WeChat?', a: 'Upload your MP4 or MOV clip, use the integrated player and timeline handles to select a 1 to 5 second punchline or reaction segment, choose 320px width (optimal for memes and stickers), keep FPS at 10, and click Convert to GIF. The resulting GIF usually stays well under 1MB–2MB, making it lightweight for messaging apps.' },
+        { q: 'Does Video to GIF run locally in the browser without uploading my video?', a: 'Yes. MP4, MOV, and WebM clips (up to 100MB / 60s) are decoded and quantized to GIF entirely in browser memory using WebAssembly and hardware acceleration—your personal videos never leave your device.' },
+        { q: 'Why is each output GIF clip limited to 15 seconds?', a: 'GIF stores uncompressed raster frames in RAM during encoding. Capping clips at 15 seconds and 720px width prevents browser out-of-memory crashes and keeps output files shareable across social media.' },
+        { q: 'What settings give the best size-to-smoothness balance for memes?', a: 'For reaction memes and animated stickers, select 320px width, 10 FPS, and a 2–4 second duration. For high-detail gameplay or product demos, choose 480px width.' },
+        { q: 'How can I compress my converted GIF further for Discord under 8MB or 256KB?', a: 'Once your GIF is created, click the recommended next action in the bottom panel to pass the file directly in memory into Compress GIF for Discord, without re-uploading.' },
       ],
       'video-to-mp3': [
         { q: 'Can Video to MP3 run in the browser?', a: 'It uses browser audio tools, but performance depends on the device.' },
