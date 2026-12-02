@@ -69,9 +69,9 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   const seekVideo = useCallback((video: HTMLVideoElement, time: number) =>
     new Promise<void>((resolve) => {
-      let timer: ReturnType<typeof setTimeout>
+      let timer: ReturnType<typeof setTimeout> | undefined = undefined
       const onSeeked = () => {
-        clearTimeout(timer)
+        if (timer !== undefined) clearTimeout(timer)
         video.removeEventListener('seeked', onSeeked)
         resolve()
       }
@@ -656,9 +656,9 @@ export function VideoToMp3Page({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   const seekVideoMp3 = useCallback((video: HTMLVideoElement, time: number) =>
     new Promise<void>((resolve) => {
-      let timer: ReturnType<typeof setTimeout>
+      let timer: ReturnType<typeof setTimeout> | undefined = undefined
       const onSeeked = () => {
-        clearTimeout(timer)
+        if (timer !== undefined) clearTimeout(timer)
         video.removeEventListener('seeked', onSeeked)
         resolve()
       }
