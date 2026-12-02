@@ -69,42 +69,94 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   const seekVideo = useCallback((video: HTMLVideoElement, time: number) =>
     new Promise<void>((resolve) => {
-      const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve() }
+      let timer: ReturnType<typeof setTimeout>
+      const onSeeked = () => {
+        clearTimeout(timer)
+        video.removeEventListener('seeked', onSeeked)
+        resolve()
+      }
+      // Timeout fallback (2s) to prevent hanging forever on iOS/mobile if seeked event is dropped
+      timer = setTimeout(() => {
+        video.removeEventListener('seeked', onSeeked)
+        resolve()
+      }, 2000)
       video.addEventListener('seeked', onSeeked)
-      video.currentTime = time
+      video.currentTime = Math.min(Math.max(0, time), Math.max(0, (video.duration || 1) - 0.05))
     }), [])
 
   const generateThumbnails = useCallback(async (video: HTMLVideoElement, dur: number) => {
-    const count = 12
+    // Generate fewer thumbnails on narrow screens for faster decoding on mobile
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640
+    const count = isMobile ? 6 : 12
     const canvas = document.createElement('canvas')
     canvas.width = 120
     canvas.height = 68
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
     const thumbs: string[] = []
-    for (let i = 0; i < count; i++) {
-      const t = (i / (count - 1)) * dur
-      await seekVideo(video, t)
-      ctx.drawImage(video, 0, 0, 120, 68)
-      thumbs.push(canvas.toDataURL('image/jpeg', 0.6))
+    try {
+      for (let i = 0; i < count; i++) {
+        const t = (i / Math.max(count - 1, 1)) * dur
+        await seekVideo(video, t)
+        ctx.drawImage(video, 0, 0, 120, 68)
+        thumbs.push(canvas.toDataURL('image/jpeg', 0.6))
+      }
+      setThumbnails(thumbs)
+    } catch (e) {
+      console.warn('[VideoToGif] Thumbnail generation warning:', e)
     }
-    setThumbnails(thumbs)
   }, [seekVideo])
 
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return
     const video = videoRef.current
-    const onMeta = async () => {
+    let active = true
+
+    const onReady = async () => {
+      if (!active) return
       const dur = video.duration
-      if (!isFinite(dur) || dur <= 0) { setError(t.videoGif.errorCannotRead); return }
-      if (dur > 60) { setError(t.videoGif.errorTooLong); return }
+      if (!isFinite(dur) || dur <= 0) {
+        setError(t.videoGif.errorCannotRead)
+        return
+      }
+      if (dur > 60) {
+        setError(t.videoGif.errorTooLong)
+        return
+      }
       setVideoDuration(dur)
       setStartTime(0)
       setEndTime(Math.min(5, dur))
       setError('')
-      await generateThumbnails(video, dur)
+
+      // Wait until at least current frame data is available (readyState >= 2) before drawing
+      if (video.readyState < 2) {
+        await new Promise<void>((res) => {
+          const handler = () => {
+            video.removeEventListener('loadeddata', handler)
+            video.removeEventListener('canplay', handler)
+            res()
+          }
+          video.addEventListener('loadeddata', handler)
+          video.addEventListener('canplay', handler)
+          setTimeout(handler, 1500)
+        })
+      }
+
+      if (active) {
+        await generateThumbnails(video, dur)
+      }
     }
-    video.addEventListener('loadedmetadata', onMeta)
-    return () => video.removeEventListener('loadedmetadata', onMeta)
+
+    if (video.readyState >= 1) {
+      void onReady()
+    } else {
+      video.addEventListener('loadedmetadata', onReady)
+    }
+
+    return () => {
+      active = false
+      video.removeEventListener('loadedmetadata', onReady)
+    }
   }, [generateThumbnails, t.videoGif.errorCannotRead, t.videoGif.errorTooLong, videoUrl])
 
   const updateOption = <K extends keyof GifVideoOptions>(key: K, value: GifVideoOptions[K]) =>
@@ -258,8 +310,26 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   return (
     <div className="video-tool-layout">
-      {/* Hidden video element */}
-      {videoUrl && <video ref={videoRef} src={videoUrl} preload="auto" style={{ display: 'none' }} />}
+      {/* Invisible video element with playsInline/muted so mobile WebKit/iOS decodes frames properly */}
+      {videoUrl && (
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          playsInline
+          muted
+          preload="auto"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            top: '-9999px',
+            left: '-9999px',
+            width: '1px',
+            height: '1px',
+            opacity: 0,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* Left / Main column */}
       <div className="video-main-col">
@@ -586,42 +656,91 @@ export function VideoToMp3Page({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   const seekVideoMp3 = useCallback((video: HTMLVideoElement, time: number) =>
     new Promise<void>((resolve) => {
-      const onSeeked = () => { video.removeEventListener('seeked', onSeeked); resolve() }
+      let timer: ReturnType<typeof setTimeout>
+      const onSeeked = () => {
+        clearTimeout(timer)
+        video.removeEventListener('seeked', onSeeked)
+        resolve()
+      }
+      timer = setTimeout(() => {
+        video.removeEventListener('seeked', onSeeked)
+        resolve()
+      }, 2000)
       video.addEventListener('seeked', onSeeked)
-      video.currentTime = time
+      video.currentTime = Math.min(Math.max(0, time), Math.max(0, (video.duration || 1) - 0.05))
     }), [])
 
   const generateThumbnailsMp3 = useCallback(async (video: HTMLVideoElement, dur: number) => {
-    const count = 12
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 640
+    const count = isMobile ? 6 : 12
     const canvas = document.createElement('canvas')
     canvas.width = 120
     canvas.height = 68
-    const ctx = canvas.getContext('2d')!
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
     const thumbs: string[] = []
-    for (let i = 0; i < count; i++) {
-      const t = (i / (count - 1)) * dur
-      await seekVideoMp3(video, t)
-      ctx.drawImage(video, 0, 0, 120, 68)
-      thumbs.push(canvas.toDataURL('image/jpeg', 0.6))
+    try {
+      for (let i = 0; i < count; i++) {
+        const t = (i / Math.max(count - 1, 1)) * dur
+        await seekVideoMp3(video, t)
+        ctx.drawImage(video, 0, 0, 120, 68)
+        thumbs.push(canvas.toDataURL('image/jpeg', 0.6))
+      }
+      setThumbnails(thumbs)
+    } catch (e) {
+      console.warn('[VideoToMp3] Thumbnail generation warning:', e)
     }
-    setThumbnails(thumbs)
   }, [seekVideoMp3])
 
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return
     const video = videoRef.current
-    const onMeta = async () => {
+    let active = true
+
+    const onReady = async () => {
+      if (!active) return
       const dur = video.duration
-      if (!isFinite(dur) || dur <= 0) { setError(t.videoMp3.errorCannotExtract); return }
-      if (dur > 600) { setError(t.videoMp3.errorTooLong); return }
+      if (!isFinite(dur) || dur <= 0) {
+        setError(t.videoMp3.errorCannotExtract)
+        return
+      }
+      if (dur > 600) {
+        setError(t.videoMp3.errorTooLong)
+        return
+      }
       setVideoDuration(dur)
       setStartTime(0)
       setEndTime(dur)
       setError('')
-      await generateThumbnailsMp3(video, dur)
+
+      if (video.readyState < 2) {
+        await new Promise<void>((res) => {
+          const handler = () => {
+            video.removeEventListener('loadeddata', handler)
+            video.removeEventListener('canplay', handler)
+            res()
+          }
+          video.addEventListener('loadeddata', handler)
+          video.addEventListener('canplay', handler)
+          setTimeout(handler, 1500)
+        })
+      }
+
+      if (active) {
+        await generateThumbnailsMp3(video, dur)
+      }
     }
-    video.addEventListener('loadedmetadata', onMeta)
-    return () => video.removeEventListener('loadedmetadata', onMeta)
+
+    if (video.readyState >= 1) {
+      void onReady()
+    } else {
+      video.addEventListener('loadedmetadata', onReady)
+    }
+
+    return () => {
+      active = false
+      video.removeEventListener('loadedmetadata', onReady)
+    }
   }, [generateThumbnailsMp3, t.videoMp3.errorCannotExtract, t.videoMp3.errorTooLong, videoUrl])
 
   const updateOption = <K extends keyof Mp3AudioOptions>(key: K, value: Mp3AudioOptions[K]) =>
@@ -821,7 +940,25 @@ export function VideoToMp3Page({ tool, navigate }: { tool: Tool; navigate: (to: 
 
   return (
     <div className="video-tool-layout">
-      {videoUrl && <video ref={videoRef} src={videoUrl} preload="auto" style={{ display: 'none' }} />}
+      {videoUrl && (
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          playsInline
+          muted
+          preload="auto"
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            top: '-9999px',
+            left: '-9999px',
+            width: '1px',
+            height: '1px',
+            opacity: 0,
+            pointerEvents: 'none',
+          }}
+        />
+      )}
 
       {/* Left / Main column */}
       <div className="video-main-col">
