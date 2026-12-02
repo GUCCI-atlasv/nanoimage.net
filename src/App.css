@@ -9568,6 +9568,28 @@ figcaption {
   font-size: 0.82rem;
 }
 
+/* Video player preview container in Select Clip */
+.video-clip-player-wrap {
+  position: relative;
+  width: 100%;
+  max-height: 380px;
+  background: #000;
+  border-radius: 0.85rem;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-clip-player {
+  max-width: 100%;
+  max-height: 380px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
 /* Timeline */
 .video-timeline-wrap {
   display: flex;
