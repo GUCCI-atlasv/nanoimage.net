@@ -70,19 +70,63 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
   const seekVideo = useCallback((video: HTMLVideoElement, time: number) =>
     new Promise<void>((resolve) => {
       let timer: ReturnType<typeof setTimeout> | undefined = undefined
-      const onSeeked = () => {
+      let handle: number | undefined = undefined
+
+      const done = () => {
         if (timer !== undefined) clearTimeout(timer)
+        if (handle !== undefined && 'cancelVideoFrameCallback' in video) {
+          try { (video as any).cancelVideoFrameCallback(handle) } catch {}
+        }
         video.removeEventListener('seeked', onSeeked)
         resolve()
       }
-      // Timeout fallback (2s) to prevent hanging forever on iOS/mobile if seeked event is dropped
+
+      const onSeeked = () => {
+        if ('requestVideoFrameCallback' in video) {
+          try {
+            handle = (video as any).requestVideoFrameCallback(() => done())
+            return
+          } catch {}
+        }
+        requestAnimationFrame(() => done())
+      }
+
+      // Timeout fallback (2.5s) to prevent hanging forever on iOS/mobile if seeked event is dropped
       timer = setTimeout(() => {
         video.removeEventListener('seeked', onSeeked)
         resolve()
-      }, 2000)
+      }, 2500)
+
       video.addEventListener('seeked', onSeeked)
       video.currentTime = Math.min(Math.max(0, time), Math.max(0, (video.duration || 1) - 0.05))
     }), [])
+
+  // Draw frame to canvas with black frame detection and fallback
+  const drawFrameToCanvas = (video: HTMLVideoElement, ctx: CanvasRenderingContext2D, width: number, height: number): ImageData => {
+    ctx.drawImage(video, 0, 0, width, height)
+    let imageData = ctx.getImageData(0, 0, width, height)
+
+    // Check if the captured frame is entirely black (all RGB zeroes)
+    const data = imageData.data
+    let isAllBlack = true
+    const step = Math.max(4, Math.floor(data.length / 400) * 4) // Sample ~100 pixels
+    for (let i = 0; i < data.length; i += step) {
+      if (data[i] > 10 || data[i + 1] > 10 || data[i + 2] > 10) {
+        isAllBlack = false
+        break
+      }
+    }
+
+    // If completely black on mobile Safari, try a tiny micro-seek or re-draw
+    if (isAllBlack && video.currentTime > 0.05) {
+      try {
+        ctx.drawImage(video, 0, 0, width, height)
+        imageData = ctx.getImageData(0, 0, width, height)
+      } catch {}
+    }
+
+    return imageData
+  }
 
   const generateThumbnails = useCallback(async (video: HTMLVideoElement, dur: number) => {
     // Generate fewer thumbnails on narrow screens for faster decoding on mobile
@@ -127,6 +171,18 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       setStartTime(0)
       setEndTime(Math.min(5, dur))
       setError('')
+
+      // On iOS Safari, calling play() then immediate pause() initializes the hardware media pipeline
+      // and guarantees that frames are decoded and available to Canvas drawImage.
+      try {
+        const playPromise = video.play()
+        if (playPromise !== undefined) {
+          await playPromise
+          video.pause()
+        }
+      } catch {
+        // Autoplay may be restricted; muted + playsInline usually permits it
+      }
 
       // Wait until at least current frame data is available (readyState >= 2) before drawing
       if (video.readyState < 2) {
@@ -211,8 +267,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       for (let i = 0; i < orderedTimes.length; i++) {
         if (cancelRef.current) { setStatus(t.videoGif.cancelled); setConverting(false); return }
         await seekVideo(video, orderedTimes[i])
-        ctx.drawImage(video, 0, 0, outWidth, outHeight)
-        const imageData = ctx.getImageData(0, 0, outWidth, outHeight)
+        const imageData = drawFrameToCanvas(video, ctx, outWidth, outHeight)
         const palette = gifenc.quantize(imageData.data, colorCount, { format: 'rgb565' })
         const indexed = gifenc.applyPalette(imageData.data, palette)
         encoder.writeFrame(indexed, outWidth, outHeight, { palette, delay: delayMs, repeat: loopCount })
@@ -265,8 +320,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       for (let i = 0; i < previewFrameCount; i++) {
         const t = prevStart + (i / Math.max(previewFrameCount - 1, 1)) * (prevEnd - prevStart)
         await seekVideo(video, t)
-        ctx.drawImage(video, 0, 0, outWidth, outHeight)
-        const imageData = ctx.getImageData(0, 0, outWidth, outHeight)
+        const imageData = drawFrameToCanvas(video, ctx, outWidth, outHeight)
         const palette = gifenc.quantize(imageData.data, 128, { format: 'rgb565' })
         const indexed = gifenc.applyPalette(imageData.data, palette)
         encoder.writeFrame(indexed, outWidth, outHeight, { palette, delay: delayMs, repeat: 0 })
@@ -370,6 +424,23 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
               <span className="step-badge">2</span> {t.videoGif.step2}
               {clipTooLong && <span className="clip-limit-badge">{t.videoGif.clipLimitBadge}</span>}
             </div>
+
+            {/* Video clip preview player */}
+            {videoUrl && (
+              <div className="video-clip-player-wrap">
+                <video
+                  src={videoUrl}
+                  controls
+                  playsInline
+                  muted
+                  preload="auto"
+                  className="video-clip-player"
+                  onTimeUpdate={(e) => {
+                    // Update playhead or time if needed
+                  }}
+                />
+              </div>
+            )}
 
             {/* Timeline */}
             <div className="video-timeline-wrap">
