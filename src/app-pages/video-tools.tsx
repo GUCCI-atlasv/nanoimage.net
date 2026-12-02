@@ -74,19 +74,21 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
       const done = () => {
         if (timer !== undefined) clearTimeout(timer)
-        if (handle !== undefined && 'cancelVideoFrameCallback' in video) {
-          try { (video as any).cancelVideoFrameCallback(handle) } catch {}
+        const v = video as HTMLVideoElement & { cancelVideoFrameCallback?: (id: number) => void }
+        if (handle !== undefined && typeof v.cancelVideoFrameCallback === 'function') {
+          try { v.cancelVideoFrameCallback(handle) } catch { /* ignore */ }
         }
         video.removeEventListener('seeked', onSeeked)
         resolve()
       }
 
       const onSeeked = () => {
-        if ('requestVideoFrameCallback' in video) {
+        const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }
+        if (typeof v.requestVideoFrameCallback === 'function') {
           try {
-            handle = (video as any).requestVideoFrameCallback(() => done())
+            handle = v.requestVideoFrameCallback(() => done())
             return
-          } catch {}
+          } catch { /* ignore */ }
         }
         requestAnimationFrame(() => done())
       }
@@ -122,7 +124,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
       try {
         ctx.drawImage(video, 0, 0, width, height)
         imageData = ctx.getImageData(0, 0, width, height)
-      } catch {}
+      } catch { /* ignore */ }
     }
 
     return imageData
@@ -435,9 +437,6 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
                   muted
                   preload="auto"
                   className="video-clip-player"
-                  onTimeUpdate={(e) => {
-                    // Update playhead or time if needed
-                  }}
                 />
               </div>
             )}
