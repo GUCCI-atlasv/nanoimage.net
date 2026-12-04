@@ -8,7 +8,7 @@ import { getAvailableToolLangs, getToolMeta, getToolSchemaData } from '@/lib/ser
 
 export function generateStaticParams() {
   return URL_LANG_CODES.flatMap((lang) =>
-    tools.map((t) => ({ lang, tool: t.slug })),
+    tools.filter((t) => !t.deprecated).map((t) => ({ lang, tool: t.slug })),
   )
 }
 
@@ -17,7 +17,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { lang, tool: slug } = await params
   const tool = tools.find((t) => t.slug === slug)
-  if (!tool) return { title: 'Not Found' }
+  if (!tool || tool.deprecated) return { title: 'Not Found' }
 
   let { title, description } = getToolMeta(lang, slug)
   // Override for target pages (EN PRD titles; other langs fall back to getToolMeta)
@@ -64,7 +64,7 @@ export default async function LangToolPage(
 ) {
   const { lang, tool: slug } = await params
   const tool = tools.find((t) => t.slug === slug)
-  if (!tool) notFound()
+  if (!tool || tool.deprecated) notFound()
 
   const { title, description } = getToolMeta(lang, slug)
   const canonicalUrl = `${BASE}/${lang}/${slug}`

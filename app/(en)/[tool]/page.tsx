@@ -6,7 +6,7 @@ import { buildAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage
 import { getAvailableToolLangs, getToolSchemaData } from '@/lib/server-i18n'
 
 export function generateStaticParams() {
-  return tools.map((t) => ({ tool: t.slug }))
+  return tools.filter((t) => !t.deprecated).map((t) => ({ tool: t.slug }))
 }
 
 export async function generateMetadata(
@@ -14,7 +14,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
   const { tool: slug } = await params
   const tool = tools.find((t) => t.slug === slug)
-  if (!tool) return { title: 'Not Found' }
+  if (!tool || tool.deprecated) return { title: 'Not Found' }
 
   // Special SEO for target-size landing pages (per PRD)
   let pageTitle = stripBrandSuffix(tool.title)
@@ -60,7 +60,7 @@ export default async function ToolPage(
 ) {
   const { tool: slug } = await params
   const tool = tools.find((t) => t.slug === slug)
-  if (!tool) notFound()
+  if (!tool || tool.deprecated) notFound()
 
   const url = `${BASE}/${slug}`
   const { faqs, toolSection, appDescription, homeLabel, toolsLabel, toolsUrl, breadcrumbName, toolSeo } =

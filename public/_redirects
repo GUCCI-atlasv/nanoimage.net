@@ -74,18 +74,15 @@
 /remove-watermark  /watermark-remover  301
 /remove-watermark/  /watermark-remover  301
 
-# ── PREPARED (2026-07 整合优化 PRD Phase 1): 站点瘦身 301 ──
-# 状态: 观察期 (deprecated 页已 noindex + 移出导航/sitemap, 自部署日起观察 2 周)
-# 启用方法: 确认 GSC/Bing 无流量损失后, 取消下方注释, 并同步删除对应页面
-#   (src/data.ts 中删除 7 个 deprecated 工具条目 + tool-page.tsx 对应实现)。
-# 注意: 启用时静态规则须保持在 dynamic (:lang/*) 规则之前。
-#/video-to-mp3  /  301
-#/meme-generator  /add-text  301
-#/photo-grid  /image-collage  301
-#/smart-crop  /crop-image  301
-#/compress-image-to-200kb  /compress-image  301
-#/compress-image-to-500kb  /compress-image  301
-#/compress-image-to-1mb  /compress-image  301
+# ── 4 Retired tools 301 redirects (PRD P0-3) ──
+/video-to-mp3  /  301
+/video-to-mp3/  /  301
+/meme-generator  /add-text  301
+/meme-generator/  /add-text  301
+/photo-grid  /image-collage  301
+/photo-grid/  /image-collage  301
+/smart-crop  /crop-image  301
+/smart-crop/  /crop-image  301
 
 # ── Static: legacy root blog slugs ──
 /blog/compress-images-for-email  /blog/how-to-compress-images-without-losing-quality  301
@@ -888,14 +885,18 @@
 /:lang/blog/instagram-image-sizes  /blog/instagram-image-sizes  301
 /:lang/blog/social-media-image-sizes  /blog/social-media-image-sizes  301
 
-# ── PREPARED (PRD Phase 1): 瘦身 301 的多语言版本, 与上方静态块同时启用 ──
-#/:lang/video-to-mp3  /:lang  301
-#/:lang/meme-generator  /:lang/add-text  301
-#/:lang/photo-grid  /:lang/image-collage  301
-#/:lang/smart-crop  /:lang/crop-image  301
-#/:lang/compress-image-to-200kb  /:lang/compress-image  301
-#/:lang/compress-image-to-500kb  /:lang/compress-image  301
-#/:lang/compress-image-to-1mb  /:lang/compress-image  301
+/:lang/blog/how-to-make-a-gif-from-video  /blog/how-to-make-a-gif-from-video  301
+/:lang/blog/how-to-make-a-gif-from-video/  /blog/how-to-make-a-gif-from-video  301
+
+# ── 4 Retired tools 301 redirects for localized URLs (PRD P0-3) ──
+/:lang/video-to-mp3  /:lang  301
+/:lang/video-to-mp3/  /:lang  301
+/:lang/meme-generator  /:lang/add-text  301
+/:lang/meme-generator/  /:lang/add-text  301
+/:lang/photo-grid  /:lang/image-collage  301
+/:lang/photo-grid/  /:lang/image-collage  301
+/:lang/smart-crop  /:lang/crop-image  301
+/:lang/smart-crop/  /:lang/crop-image  301
 
 # ── Catch-all: strip trailing slash for remaining real pages (*.html export) ──
 # Specific rules above take precedence. CF does NOT auto-normalize trailing

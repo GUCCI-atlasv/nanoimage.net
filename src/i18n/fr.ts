@@ -1102,9 +1102,10 @@ const raw: Record<string, unknown> = {
     } as Record<string, string>,
     relatedToolsHintsByPage: {
       'add-text': {
-        'add-watermark': 'Protégez vos images avec filigranes texte ou logo',
-        'gif-maker': 'Créez ou modifiez des GIF animés avec texte',
-        'meme-generator': 'Mise en page meme avec texte haut et bas',
+        'change-color': 'Changer la couleur d\'image avant d\'ajouter du texte',
+        'change-background': 'Changer le fond d\'image ou mettre un fond blanc',
+        'enhance-image': 'Améliorer la qualité d\'image pour une meilleure netteté',
+        'black-and-white-image': 'Convertir l\'image en noir et blanc contrasté',
       },
       'rotate-image': {
         'flip-image': 'Miroir sans changer l\'angle',
@@ -1118,22 +1119,29 @@ const raw: Record<string, unknown> = {
         'compress-image': 'Réduire la taille après export',
       },
       'change-background': {
-        'crop-image': 'Rognez le sujet avant de changer l\'arrière-plan',
-        'enhance-image': 'Éclaircissez la photo après le changement de fond',
-        'change-color': 'Remplacez les couleurs dans les zones sélectionnées',
-        'add-watermark': 'Ajoutez du texte ou un logo après l\'édition',
+        'change-color': 'Changer la couleur d\'image ou teinter des vêtements',
+        'add-text': 'Ajouter du texte à une image sur fond blanc',
+        'enhance-image': 'Améliorer la qualité d\'image après changement de fond',
+        'black-and-white-image': 'Convertir l\'image en noir et blanc pour silhouettes',
       },
       'enhance-image': {
-        'change-background': 'Changez ou nettoyez le fond d\'abord',
-        'crop-image': 'Rognez avant d\'améliorer la luminosité',
         'upscale-image': 'Agrandissez pour l\'impression en haute résolution',
-        'change-color': 'Affinez les couleurs dans les zones sélectionnées',
+        'change-background': 'Changer le fond d\'image ou mettre un fond blanc',
+        'change-color': 'Changer la couleur d\'image dans les zones choisies',
+        'add-text': 'Ajouter du texte à une image améliorée',
+        'black-and-white-image': 'Convertir image en noir et blanc de haute qualité',
       },
       'change-color': {
         'change-background': 'Changer la couleur de fond d\'image en ligne',
-        'enhance-image': 'Ajuster luminosité et contraste après recolorisation',
-        'crop-image': 'Rogner le sujet avant les modifications de couleur locales',
         'add-text': 'Ajouter des légendes après les changements de couleur',
+        'enhance-image': 'Améliorer la qualité d\'image, luminosité et contraste',
+        'black-and-white-image': 'Convertir l\'image en noir et blanc ou sépia',
+      },
+      'black-and-white-image': {
+        'enhance-image': 'Améliorer la qualité d\'image et le contraste avant conversion',
+        'change-color': 'Changer la couleur d\'image de manière sélective',
+        'add-text': 'Ajouter du texte sur une image noir et blanc',
+        'change-background': 'Changer le fond d\'image ou mettre un fond blanc',
       },
       'convert-image': {
         'image-to-pdf': 'Fusionner les images converties en un PDF',
@@ -1146,7 +1154,7 @@ const raw: Record<string, unknown> = {
         'crop-image': 'Recadrer la référence avant d’ajouter la grille',
         'image-to-pdf': 'Exporter la grille de dessin en PDF imprimable',
         'add-text': 'Ajouter des notes à une grille avec repères',
-        'photo-grid': 'Assembler plusieurs photos en grille',
+        'image-collage': 'Assembler plusieurs photos en collage',
         'convert-image': 'Convertir la grille exportée vers un autre format',
       },
     } as Record<string, Record<string, string>>,
@@ -1484,10 +1492,63 @@ const raw: Record<string, unknown> = {
           'Format, qualité, puis téléchargement.',
         ],
       },
-    } as Record<string, { desc: string; howToTitle: string; howTo: string[] }>,
+      'black-and-white-image': {
+        introTitle: 'Convertir une image en noir et blanc en ligne — 4 modes monochromes',
+        desc: 'Convertissez gratuitement vos photos et scans de documents en noir et blanc : niveaux de gris standard, haut contraste pour le portrait et la photo de rue, binaire 1-bit pour l’économie d’encre et sépia vintage. 100% exécuté localement dans votre navigateur sans téléversement.',
+        blocks: [
+          {
+            title: '4 modes noir et blanc adaptés à vos besoins',
+            body: 'Profitez de 4 algorithmes dédiés : Niveaux de gris standard pour les paysages ; Haut contraste pour des noirs intenses et un rendu argentique ; Binaire pur (1-bit) pour des documents nets et lisibles ; et Sépia vintage pour sublimer vos photos rétro.',
+          },
+          {
+            title: 'Mode binaire pur : Scans de documents et économie de toner',
+            body: 'La numérisation de contrats, reçus ou factures au smartphone laisse souvent des fonds jaunis ou des ombres. Le mode binaire force chaque pixel à être noir pur (#000000) ou blanc pur (#FFFFFF), ce qui économise l’encre et améliore la reconnaissance OCR.',
+          },
+          {
+            title: 'Curseurs d’ajustement : Intensité, luminosité et contraste',
+            body: 'Réglez l’intensité du noir et blanc (10% à 100%), ainsi que la luminosité et le contraste en direct. En mode binaire, réglez avec précision le seuil de bascule noir/blanc.',
+          },
+          {
+            title: 'Ce que cet outil ne peut pas faire (Limites et alternatives)',
+            body: 'Cet outil convertit les images en noir et blanc ou sépia ; il ne peut pas coloriser une photo noir et blanc. Pour restaurer et coloriser une vieille photo de famille avec l’IA, utilisez [Restaurer des photos](/fr/photo-restore). Pour ne remplacer qu’une couleur précise en gardant le reste, utilisez [Changer de couleur](/fr/change-color).',
+          },
+          {
+            title: 'Confidentialité 100% locale dans le navigateur',
+            body: 'Tout le traitement s’effectue dans la mémoire de votre appareil via l’accélération matérielle Canvas ; vos photos ne sont jamais envoyées sur un serveur.',
+          },
+        ],
+        tables: [
+          {
+            title: 'Quel mode noir et blanc choisir ?',
+            lead: 'Sélectionnez l’algorithme optimal en fonction de votre image et de votre objectif :',
+            headers: ['Mode', 'Idéal pour', 'Caractéristiques', 'Format recommandé'],
+            rows: [
+              ['Niveaux de gris standard', 'Photos courantes et paysages', 'Dégradé naturel sur 256 nuances de gris', 'JPG / WebP'],
+              ['Haut contraste', 'Portraits, rue et architecture', 'Noirs profonds et hautes lumières éclatantes', 'JPG (Haute qualité)'],
+              ['Binaire pur (1-bit)', 'Contrats, reçus, cours et factures', 'Uniquement des pixels noirs et blancs purs ; économie d’encre', 'PNG (Sans perte)'],
+              ['Sépia vintage', 'Portraits rétro et albums de famille', 'Teinte chaude monochrome brun-doré rétro', 'JPG / PNG'],
+            ],
+          },
+        ],
+        howToTitle: 'Comment convertir une image en noir et blanc en 3 étapes',
+        howTo: [
+          'Téléversez votre image JPG, PNG ou WebP, ou cliquez sur « Essayer avec un exemple ».',
+          'Sélectionnez votre mode (Gris, Haut contraste, Binaire ou Sépia) et ajustez les curseurs en temps réel.',
+          'Téléchargez votre image monochrome haute résolution ou enchaînez vers /enhance-image.',
+        ],
+      },
+    } as Record<string, { introTitle?: string; desc: string; blocks?: { title: string; body: string }[]; tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]; comparisons?: { title: string; lead?: string; items: { beforeImage: string; afterImage: string; beforeLabel?: string; afterLabel?: string; alt: string; caption: string; settings: string }[] }; howToTitle: string; howToStepNames?: string[]; howTo: string[] }>,
     items: {
       // Static tools synced from production (2026-10)
       ...staticToolFaqItems('en'),
+      'black-and-white-image': [
+        { q: 'Comment convertir une image en noir et blanc en ligne ?', a: 'Téléversez simplement votre photo et la conversion s\'effectue instantanément dans votre navigateur. Vous disposez de 4 modes : niveaux de gris standard, haut contraste, noir et blanc binaire pour documents et sépia vintage. Gratuit et sans inscription.' },
+        { q: 'Ce convertisseur noir et blanc est-il gratuit et confidentiel ?', a: 'Oui, 100 % gratuit, sans filigrane et sans limite. Tous les calculs s\'exécutent en local dans la mémoire de votre navigateur ; vos images ne sont jamais téléversées sur un serveur distant.' },
+        { q: 'La conversion réduit-elle la résolution ou la netteté ?', a: 'Absolument pas. La conversion préserve la résolution originale à 100 %. Exportez en PNG pour une netteté maximale ou en JPG/WebP pour un fichier plus léger.' },
+        { q: 'Quel mode noir et blanc choisir pour mon image ?', a: 'Pour les photos générales, choisissez « Niveaux de gris » ; pour les portraits ou la photo de rue, préférez « Haut contraste » ; pour les documents scannés et reçus, utilisez « Binaire pur » pour économiser l\'encre ; et pour un aspect rétro, utilisez « Sépia vintage ».' },
+        { q: 'Puis-je ajuster la luminosité et le contraste après conversion ?', a: 'Oui. Des curseurs d\'intensité, de luminosité et de contraste vous permettent d\'affiner le rendu en temps réel. En mode binaire, réglez le seuil exact de noir et de blanc.' },
+        { q: 'Peut-on coloriser une photo noir et blanc ?', a: 'Cet outil est dédié à la conversion en noir et blanc. Pour restaurer et coloriser une vieille photo de famille en noir et blanc avec l\'IA, utilisez notre outil dédié Restaurer des photos.' },
+      ],
       'passport-photo': [
         { q: 'L’outil est-il gratuit ?', a: 'Oui. Il est gratuit, sans compte et sans filigrane.' },
         { q: 'Ma photo est-elle uploadée ?', a: 'Non. Le traitement se fait dans votre navigateur.' },

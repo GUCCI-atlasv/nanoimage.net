@@ -156,20 +156,18 @@ Les images ne se contentent pas d'être éditées — elles se créent aussi. La
 
 Utilisez [Créateur de GIF](/gif-maker) pour animer plusieurs images — réactions, aperçus produits, avant/après et explications visuelles légères.
 
-Utilisez [Générateur de mèmes](/meme-generator) pour ajouter rapidement du texte en gras en haut et en bas. Pour plus de contrôle typographique, essayez [Ajouter du texte à une image](/add-text).
+Utilisez [Ajouter du texte à une image](/add-text) pour ajouter rapidement du texte en gras façon mème, des légendes ou des filigranes avec un contrôle complet des polices et des calques.
 
-Utilisez [Créateur de collage](/image-collage) pour combiner plusieurs photos — posts Instagram, mood boards, récaps d'événements et vitrines produits.
-
-Utilisez [Grille photo](/photo-grid) pour des mises en page 2×2, 3×3 et 4×4 structurées — portfolios, comparaisons et posts sociaux nécessitant alignement et cohérence.
+Utilisez [Créateur de collage](/image-collage) pour combiner plusieurs photos dans une mise en page ou une grille nette — posts Instagram, mood boards, récaps d'événements et vitrines produits.
 
 Utilisez [Créateur de grille](/grid-maker) pour ajouter une grille de dessin à une photo de référence ou créer des grilles imprimables vides pour artistes, étudiants et enseignants.
 
 Les flux créatifs passent souvent par plusieurs outils : [recadrer en ligne](/crop-image) avant un collage, [redimensionner en ligne](/resize-image) avant une grille, [compresser en ligne](/compress-image) avant envoi, ou [ajouter un filigrane](/add-watermark) sur le visuel final. NanoImage garde la création légère — rapide, gratuite, privée, sans inscription.`,
     scenarios: [
       { question: 'Besoin d\'un GIF animé ?', toolSlug: 'gif-maker' },
-      { question: 'Besoin de texte style mème ?', toolSlug: 'meme-generator' },
+      { question: 'Besoin de texte style mème ?', toolSlug: 'add-text' },
       { question: 'Combiner plusieurs photos ?', toolSlug: 'image-collage' },
-      { question: 'Besoin d\'une grille alignée ?', toolSlug: 'photo-grid' },
+      { question: 'Besoin d\'une grille alignée ?', toolSlug: 'image-collage' },
       { question: 'Besoin d\'une grille de référence pour dessiner ?', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -253,16 +251,14 @@ Les fichiers vidéo sont utiles, mais pas toujours les plus faciles à partager.
 
 Utilisez [Convertisseur vidéo en GIF](/video-to-gif) pour réactions, tutoriels, aperçus produits, posts sociaux et explications visuelles rapides. Les GIF bouclent automatiquement et s'intègrent souvent plus facilement que les vidéos.
 
-Utilisez [Convertisseur vidéo en MP3](/video-to-mp3) pour extraire l'audio de notes vocales, cours, interviews, enregistrements d'écran et clips de référence.
+Cette catégorie est un utilitaire léger — importer ou sélectionner une vidéo, choisir la sortie, traiter et télécharger. Les outils vidéo se connectent au reste de NanoImage : convertir en GIF puis [compresser](/compress-image) ou [recadrer](/crop-image) ; optimiser avec [compresser un GIF pour Discord](/compress-gif-for-discord).
 
-Cette catégorie est un utilitaire léger — importer ou sélectionner une vidéo, choisir la sortie, traiter et télécharger. Les outils vidéo se connectent au reste de NanoImage : convertir en GIF puis [compresser](/compress-image) ou [recadrer](/crop-image) ; extraire MP3 pour podcasts ou notes.
-
-Les GIF conviennent aux clips courts et mouvements simples. L'extraction MP3 est idéale quand vous n'avez besoin que du son. Si le traitement se fait dans le navigateur pour les fichiers pris en charge, les fichiers restent sur votre appareil — consultez l'avis de confidentialité de chaque outil.`,
+Les GIF conviennent aux clips courts et mouvements simples. Si le traitement se fait dans le navigateur pour les fichiers pris en charge, les fichiers restent sur votre appareil — consultez l'avis de confidentialité de chaque outil.`,
     scenarios: [
       { question: 'Besoin d\'une boucle pour chat ou réseaux ?', toolSlug: 'video-to-gif' },
-      { question: 'Besoin de l\'audio seulement ?', toolSlug: 'video-to-mp3' },
+      { question: 'Besoin de compresser un GIF pour Discord ?', toolSlug: 'compress-gif-for-discord' },
       { question: 'GIF trop lourd après conversion ?', toolSlug: 'compress-image' },
-      { question: 'Besoin de texte mème sur une image ?', toolSlug: 'meme-generator' },
+      { question: 'Besoin de texte mème sur une image ?', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'Quelle durée de vidéo pour un GIF ?', a: 'Les clips courts (quelques secondes à ~15 s) fonctionnent le mieux. Les clips plus longs produisent des GIF très volumineux.' },

@@ -1115,7 +1115,7 @@ const raw: Record<string, unknown> = {
       'add-text': {
         'add-watermark': '텍스트·로고로 이미지 보호',
         'gif-maker': '텍스트가 있는 GIF 제작·편집',
-        'meme-generator': '밈 스타일 상·하단 텍스트 레이아웃',
+        'enhance-image': '더 선명한 텍스트 가독성을 위해 이미지 보정',
       },
       'rotate-image': {
         'flip-image': '각도 없이 좌우·상하 반전',
@@ -1157,7 +1157,7 @@ const raw: Record<string, unknown> = {
         'crop-image': '그리드 추가 전 참고 이미지 구도 자르기',
         'image-to-pdf': '드로잉 그리드를 인쇄용 PDF로 내보내기',
         'add-text': '라벨이 있는 그리드에 설명 텍스트 추가',
-        'photo-grid': '여러 사진을 그리드 콜라주로 배치',
+        'image-collage': '여러 사진을 콜라주로 배치',
         'convert-image': '내보낸 그리드를 다른 형식으로 변환',
       },
     } as Record<string, Record<string, string>>,

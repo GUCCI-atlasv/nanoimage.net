@@ -17,12 +17,12 @@ export const hiCategoryHubPages: CategoryHubPagesPartial = {
 - [AI बैकग्राउंड रिमूवर](/background-remover): पोर्ट्रेट, प्रोडक्ट या पासपोर्ट फ़ोटो से बैकग्राउंड हटाकर पारदर्शी PNG डाउनलोड करें।
 - [ऑब्जेक्ट रिमूवर](/object-remover): ब्रश से अनचाहे लोगों, वस्तुओं या निशानों को हटाएं।
 - [फ़ोटो रीस्टोर](/photo-restore): पुरानी धुंधली पारिवारिक तस्वीरों को निखारें और ब्लैक-एंड-व्हाइट फ़ोटो में रंग भरें।
-- [स्मार्ट क्रॉप और ब्लर](/smart-crop): मुख्य विषय को फ़ोकस में रखकर ऑटो-क्रॉप करें या बैकग्राउंड ब्लर लगाएं।`,
+- [इमेज क्रॉप](/crop-image): मुख्य विषय को फ़ोकस में रखकर सटीक अनुपात में क्रॉप करें।`,
     scenarios: [
       { question: 'पारदर्शी PNG चाहिए?', toolSlug: 'background-remover' },
       { question: 'किसी वस्तु या दाग को हटाना है?', toolSlug: 'object-remover' },
       { question: 'पुरानी फ़ोटो रीस्टोर या रंगीन करनी है?', toolSlug: 'photo-restore' },
-      { question: 'ऑटो-क्रॉप या पोर्ट्रेट ब्लर चाहिए?', toolSlug: 'smart-crop' },
+      { question: 'इमेज क्रॉप या बैकग्राउंड ब्लर चाहिए?', toolSlug: 'crop-image' },
       { question: 'बड़ी और स्पष्ट इमेज चाहिए?', toolSlug: 'upscale-image' },
     ],
     faqs: [
@@ -146,12 +146,12 @@ export const hiCategoryHubPages: CategoryHubPagesPartial = {
     },
     introMarkdown: `## साझा करने योग्य GIF, मीम, कोलाज और ग्रिड बनाएं
 
-[ऑनलाइन इमेज क्रिएशन](/tools/create-more) में आपको [GIF मेकर](/gif-maker), [मीम जेनरेटर](/meme-generator), [कोलाज मेकर](/image-collage), [फ़ोटो ग्रिड](/photo-grid) और कलाकारों के लिए [ड्राइंग ग्रिड मेकर](/grid-maker) मिलते हैं — सब 100% ब्राउज़र में।`,
+[ऑनलाइन इमेज क्रिएशन](/tools/create-more) में आपको [GIF मेकर](/gif-maker), [इमेज में टेक्स्ट जोड़ें](/add-text), [कोलाज मेकर](/image-collage) और कलाकारों के लिए [ड्राइंग ग्रिड मेकर](/grid-maker) मिलते हैं — सब 100% ब्राउज़र में।`,
     scenarios: [
       { question: 'एनिमेटेड GIF चाहिए?', toolSlug: 'gif-maker' },
-      { question: 'मीम-स्टाइल टेक्स्ट जोड़ना है?', toolSlug: 'meme-generator' },
+      { question: 'मीम-स्टाइल टेक्स्ट जोड़ना है?', toolSlug: 'add-text' },
       { question: 'कई फ़ोटो को कोलाज में जोड़ना है?', toolSlug: 'image-collage' },
-      { question: 'साफ़ ग्रिड लेआउट चाहिए?', toolSlug: 'photo-grid' },
+      { question: 'साफ़ ग्रिड लेआउट चाहिए?', toolSlug: 'image-collage' },
       { question: 'ड्राइंग के लिए रेफ़रेंस ग्रिड चाहिए?', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -204,12 +204,12 @@ export const hiCategoryHubPages: CategoryHubPagesPartial = {
     },
     introMarkdown: `## सरल ब्राउज़र वीडियो टूल: वीडियो से GIF और MP3
 
-चैट या सोशल मीडिया के लिए लूपिंग क्लिप बनाने हेतु [वीडियो से GIF कन्वर्टर](/video-to-gif) उपयोग करें, और लेक्चर या वॉयस नोट्स से ऑडियो निकालने के लिए [वीडियो से MP3 कन्वर्टर](/video-to-mp3) का इस्तेमाल करें।`,
+चैट या सोशल मीडिया के लिए लूपिंग क्लिप बनाने हेतु [वीडियो से GIF कन्वर्टर](/video-to-gif) उपयोग करें।`,
     scenarios: [
       { question: 'चैट या सोशल मीडिया के लिए लूपिंग GIF चाहिए?', toolSlug: 'video-to-gif' },
-      { question: 'वीडियो से केवल ऑडियो (MP3) चाहिए?', toolSlug: 'video-to-mp3' },
+      { question: 'GIF का साइज़ Discord के लिए कम करना है?', toolSlug: 'compress-gif-for-discord' },
       { question: 'कन्वर्ट करने के बाद GIF बहुत बड़ा है?', toolSlug: 'compress-image' },
-      { question: 'फ़्रेम पर मीम टेक्स्ट चाहिए?', toolSlug: 'meme-generator' },
+      { question: 'फ़्रेम पर मीम टेक्स्ट चाहिए?', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'GIF बनाने के लिए वीडियो कितना लंबा होना चाहिए?', a: 'कुछ सेकंड से लेकर ~15 सेकंड तक की छोटी क्लिप सबसे अच्छी रहती हैं।' },

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ChangeEvent, DragEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { tools, type Tool } from '@/src/data'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
+import { langPath } from '@/lib/i18n-utils'
 import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
 import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
@@ -12,11 +13,13 @@ import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { runConcurrentBatchCompress } from '@/src/lib/batch-worker-pool'
 import {
   trackBatchDownloadZip,
+  trackToolChainClick,
   trackToolDownload,
   trackToolFileLoaded,
   trackToolPresetClick,
   trackToolProcessComplete,
 } from '@/src/lib/analytics'
+import { queueWorkflowFiles, blobToFile } from '@/src/lib/workflow-chain'
 import { ToolSeoContent, ToolFaqSection } from '@/src/components/tool-seo'
 import { VideoToGifPage, VideoToMp3Page } from '@/src/app-pages/video-tools'
 import {
@@ -76,7 +79,18 @@ type ToolSettingsState = {
   blurAreas?: CropArea[]
   pixelateAreas?: CropArea[]
   colorAreas?: ColorArea[]
+  colorPickMode?: 'pick' | 'brush'
+  colorScope?: 'global' | 'connected'
+  preserveLuminance?: boolean
+  pickedColorRgb?: { r: number; g: number; b: number } | null
+  pickedPoint?: { x: number; y: number } | null
   backgroundAreas?: BackgroundArea[]
+  cutoutCanvas?: HTMLCanvasElement | null
+  bwMode?: 'grayscale' | 'high-contrast' | 'binary' | 'sepia'
+  bwIntensity?: number
+  bwBrightness?: number
+  bwContrast?: number
+  bwThreshold?: number
   watermarkMode: 'text' | 'image'
   watermarkImageDataUrl: string
   watermarkImageName: string
@@ -339,6 +353,25 @@ async function createSampleCanvasFile(name: string, w: number, h: number, palett
   ctx.fillText(title, w * 0.5, h * 0.9)
   const blob = await new Promise<Blob>((resolve) => c.toBlob((b) => resolve(b ?? new Blob()), 'image/jpeg', 0.9))
   return new File([blob], name, { type: 'image/jpeg' })
+}
+
+async function getSampleFileForTool(slug: string): Promise<File> {
+  if (slug === 'change-color') {
+    return createSampleCanvasFile('sample-color.jpg', 800, 600, ['#2563eb', '#1d4ed8', '#f59e0b'], 'T-Shirt / Color Sample')
+  }
+  if (slug === 'change-background') {
+    return createSampleCanvasFile('sample-portrait.jpg', 800, 800, ['#cbd5e1', '#94a3b8', '#0f172a'], 'Studio Portrait')
+  }
+  if (slug === 'enhance-image') {
+    return createSampleCanvasFile('sample-scenery.jpg', 960, 640, ['#64748b', '#475569', '#e2e8f0'], 'Low Light Landscape')
+  }
+  if (slug === 'add-text') {
+    return createSampleCanvasFile('sample-card.jpg', 960, 640, ['#f97316', '#ec4899', '#fde047'], 'Postcard / Banner')
+  }
+  if (slug === 'black-and-white-image') {
+    return createSampleCanvasFile('sample-photo.jpg', 900, 600, ['#6b7280', '#374151', '#f3f4f6'], 'High Tonal Photo')
+  }
+  return createSampleCanvasFile('sample-image.jpg', 800, 600, ['#3b82f6', '#8b5cf6', '#f43f5e'], 'Sample Image')
 }
 
 const mvpSlugs = new Set(tools.filter((tool) => tool.mvp).map((tool) => tool.slug))
@@ -969,12 +1002,13 @@ export function ImageToolWorkspace({
   const [changeColorHistory, setChangeColorHistory] = useState<string[]>(['Original'])
   const [backgroundAreas, setBackgroundAreas] = useState<BackgroundArea[]>([])
   const [backgroundCompare, setBackgroundCompare] = useState(true)
+  const [cutoutSubjectCanvas, setCutoutSubjectCanvas] = useState<HTMLCanvasElement | null>(null)
   const [upscaleCompare, setUpscaleCompare] = useState(true)
   const [upscaleCustomMode, setUpscaleCustomMode] = useState(false)
   const [memePanel, setMemePanel] = useState<'text' | 'image'>('text')
   const [memeHistory, setMemeHistory] = useState<string[]>(['Meme created'])
   const [convertSort, setConvertSort] = useState<'custom' | 'name' | 'size'>('name')
-  const [enhancePanel, setEnhancePanel] = useState<'adjust' | 'filters'>('adjust')
+  const [enhancePanel, setEnhancePanel] = useState<'auto' | 'adjust' | 'filters'>('auto')
   const [pdfSort, setPdfSort] = useState<'custom' | 'name' | 'size'>('custom')
   const [pdfOptions, setPdfOptions] = useState<PdfOptions>({
     pageSize: 'a4',
@@ -1103,6 +1137,16 @@ export function ImageToolWorkspace({
     pixelSize: 12,
     background: '#ffffff',
     colorTolerance: 78,
+    colorPickMode: 'pick',
+    colorScope: 'global',
+    preserveLuminance: true,
+    pickedColorRgb: null,
+    pickedPoint: null,
+    bwMode: 'grayscale',
+    bwIntensity: 100,
+    bwBrightness: 0,
+    bwContrast: 0,
+    bwThreshold: 128,
     backgroundMode: 'color',
     backgroundImageDataUrl: '',
     backgroundImageName: '',
@@ -1128,6 +1172,14 @@ export function ImageToolWorkspace({
   useEffect(() => () => {
     if (processed) URL.revokeObjectURL(processed.url)
   }, [processed])
+
+  useEffect(() => {
+    if (tool.slug === 'black-and-white-image' && files[0]) {
+      void processImage(files[0], 'black-and-white-image', settings).then((res) => {
+        setProcessed(res)
+      }).catch(() => {})
+    }
+  }, [tool.slug, files, settings.bwMode, settings.bwIntensity, settings.bwBrightness, settings.bwContrast, settings.bwThreshold])
 
   useEffect(() => () => {
     batch.forEach((item) => URL.revokeObjectURL(item.url))
@@ -1333,24 +1385,50 @@ export function ImageToolWorkspace({
       setChangeColorAreas([])
       setChangeColorHistory([t.changeColorPage.historyOriginal])
       setRotateZoom(100)
-      setSettings((value) => ({
-        ...value,
+      let sampleRgb: { r: number; g: number; b: number } | null = null
+      try {
+        const sc = document.createElement('canvas')
+        sc.width = bitmap.width
+        sc.height = bitmap.height
+        const sctx = sc.getContext('2d')
+        if (sctx) {
+          sctx.drawImage(bitmap, 0, 0)
+          const px = sctx.getImageData(clamp(Math.round(bitmap.width * 0.35), 0, bitmap.width - 1), clamp(Math.round(bitmap.height * 0.35), 0, bitmap.height - 1), 1, 1).data
+          sampleRgb = { r: px[0], g: px[1], b: px[2] }
+        }
+      } catch {
+        // fallback
+      }
+      const initialSettings: ToolSettingsState = {
+        ...settings,
         background: '#7d52ff',
+        colorPickMode: 'pick',
+        colorScope: 'global',
+        preserveLuminance: true,
+        pickedColorRgb: sampleRgb,
+        pickedPoint: { x: Math.round(bitmap.width * 0.35), y: Math.round(bitmap.height * 0.35) },
         cropX: Math.round(bitmap.width * 0.36),
         cropY: Math.round(bitmap.height * 0.34),
         cropWidth: size,
         cropHeight: size,
-        colorTolerance: 78,
+        colorTolerance: 38,
         colorAreas: [],
-      }))
+      }
+      setSettings(initialSettings)
+      const t0 = performance.now()
+      void processImage(first, 'change-color', initialSettings).then((autoResult) => {
+        setProcessed(autoResult)
+        trackToolProcessComplete('change-color', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'point-recolor')
+      }).catch(() => {})
     }
     if (tool.slug === 'change-background') {
       const size = Math.round(Math.min(bitmap.width, bitmap.height) * 0.24)
       setBackgroundAreas([])
       setBackgroundCompare(true)
       setRotateZoom(100)
-      setSettings((value) => ({
-        ...value,
+      setCutoutSubjectCanvas(null)
+      const initialSettings: ToolSettingsState = {
+        ...settings,
         background: '#ffffff',
         colorTolerance: 72,
         cropX: Math.max(0, Math.round(bitmap.width * 0.08)),
@@ -1361,13 +1439,39 @@ export function ImageToolWorkspace({
         backgroundMode: 'color',
         backgroundImageDataUrl: '',
         backgroundImageName: '',
-      }))
+      }
+      setSettings(initialSettings)
+      const t0 = performance.now()
+      void (async () => {
+        try {
+          const { detectCapability } = await import('@/src/ai/lib/capability')
+          const { removeBackground, compositeOnColor } = await import('@/src/ai/lib/runModel')
+          const cap = await detectCapability()
+          if (cap.tier === 'unsupported') return
+          const bgRes = await removeBackground(first, cap.tier)
+          setCutoutSubjectCanvas(bgRes.canvas)
+          setSettings((prev) => ({ ...prev, cutoutCanvas: bgRes.canvas }))
+          const comp = compositeOnColor(bgRes.canvas, '#ffffff')
+          const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
+          const autoRes: ProcessedFile = {
+            name: `${fileNameWithoutExtension(first.name)}-white.png`,
+            url: URL.createObjectURL(blob),
+            blob,
+            size: blob.size,
+          }
+          setProcessed(autoRes)
+          setStatus(t.changeBackgroundPage.successTitle)
+          trackToolProcessComplete('change-background', performance.now() - t0, first.size / 1024, autoRes.size / 1024, 'ai-cutout-white')
+        } catch {
+          // fallback
+        }
+      })()
     }
     if (tool.slug === 'enhance-image') {
       setRotateZoom(100)
-      setEnhancePanel('adjust')
-      setSettings((value) => ({
-        ...value,
+      setEnhancePanel('auto')
+      const autoSettings: ToolSettingsState = {
+        ...settings,
         brightness: 12,
         contrast: 18,
         saturation: 20,
@@ -1379,7 +1483,31 @@ export function ImageToolWorkspace({
         clarity: 15,
         warmth: 5,
         tint: 0,
-      }))
+      }
+      setSettings(autoSettings)
+      const t0 = performance.now()
+      void processImage(first, 'enhance-image', autoSettings).then((autoResult) => {
+        setProcessed(autoResult)
+        setStatus(t.enhanceImagePage.presetAutoEnhance)
+        trackToolProcessComplete('enhance-image', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'auto-enhance')
+      }).catch(() => {})
+    }
+    if (tool.slug === 'black-and-white-image') {
+      const bwSettings: ToolSettingsState = {
+        ...settings,
+        bwMode: 'grayscale',
+        bwIntensity: 100,
+        bwBrightness: 0,
+        bwContrast: 0,
+        bwThreshold: 128,
+      }
+      setSettings(bwSettings)
+      const t0 = performance.now()
+      void processImage(first, 'black-and-white-image', bwSettings).then((autoResult) => {
+        setProcessed(autoResult)
+        setStatus(t.toolsData['black-and-white-image']?.name ?? 'Black and white converted')
+        trackToolProcessComplete('black-and-white-image', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'grayscale')
+      }).catch(() => {})
     }
     if (tool.slug === 'photo-grid') {
       setPhotoGridZoom(100)
@@ -1461,6 +1589,11 @@ export function ImageToolWorkspace({
       }
     }
   }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.tool])
+
+  const handleTrySample = useCallback(async () => {
+    const sample = await getSampleFileForTool(tool.slug)
+    await handleFiles([sample], 'sample')
+  }, [tool.slug, handleFiles])
 
   useEffect(() => {
     if (isTargetSizeSlug(tool.slug) || !pendingUpload?.files.length) return
@@ -2188,7 +2321,7 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="smile" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
             <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
             {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
@@ -2332,7 +2465,7 @@ export function ImageToolWorkspace({
               <button className="secondary" type="button" onClick={resetCropSelection}><HomeIcon name="rotate" /> Reset</button>
               <span className="privacy-note"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload your files.</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {cropMode === 'multiple' ? 'Download All Areas' : 'Download Selected'}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('crop-image', processed.name.split('.').pop() ?? 'png', cropMode === 'multiple')}><HomeIcon name="download" /> {cropMode === 'multiple' ? 'Download All Areas' : 'Download Selected'}</a>
               ) : (
                 <button className="primary" type="button" onClick={() => cropMode === 'multiple' ? processAllCropAreasAndDownload() : processCropAndDownload()}><HomeIcon name="download" /> {cropMode === 'multiple' ? 'Download All Areas' : 'Download Selected'}</button>
               )}
@@ -2341,7 +2474,7 @@ export function ImageToolWorkspace({
 
           {cropMode === 'multiple' && <aside className="cropped-areas-card">
             <div className="areas-heading">
-              <h2>Cropped Areas ({cropAreas.length})</h2>
+              <p className="panel-title cropped-areas-title">Cropped Areas ({cropAreas.length})</p>
               <button type="button" onClick={addCropArea}>Add Area</button>
             </div>
             {cropAreas.map((area, index) => (
@@ -2377,9 +2510,24 @@ export function ImageToolWorkspace({
       Wood: cb.presetWood,
       Marble: cb.presetMarble,
     }
-    const updateBackground = (background: string) => {
+    const updateBackground = async (background: string) => {
       clearOutputs()
       setSettings((current) => ({ ...current, background, backgroundMode: 'color' }))
+      if (cutoutSubjectCanvas) {
+        try {
+          const { compositeOnColor } = await import('@/src/ai/lib/runModel')
+          const comp = compositeOnColor(cutoutSubjectCanvas, background)
+          const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
+          setProcessed({
+            name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-bg.png`,
+            url: URL.createObjectURL(blob),
+            blob,
+            size: blob.size,
+          })
+        } catch {
+          // ignore
+        }
+      }
     }
     const updateBackgroundBrushSize = (size: number) => {
       clearOutputs()
@@ -2395,20 +2543,46 @@ export function ImageToolWorkspace({
         }
       })
     }
-    const setBackgroundMode = (backgroundMode: BackgroundMode) => {
+    const setBackgroundMode = async (backgroundMode: BackgroundMode) => {
       clearOutputs()
+      const nextBg = backgroundMode === 'gradient'
+        ? '#7d52ff'
+        : backgroundMode === 'transparent'
+          ? 'transparent'
+          : backgroundMode === 'color' && settings.background === 'transparent'
+            ? '#ffffff'
+            : settings.background
       setSettings((current) => ({
         ...current,
         backgroundMode,
         format: backgroundMode === 'transparent' ? 'image/png' : current.format,
-        background: backgroundMode === 'gradient'
-          ? '#7d52ff'
-          : backgroundMode === 'transparent'
-            ? 'transparent'
-            : backgroundMode === 'color' && current.background === 'transparent'
-              ? '#ffffff'
-              : current.background,
+        background: nextBg,
       }))
+      if (cutoutSubjectCanvas) {
+        try {
+          if (backgroundMode === 'transparent') {
+            const blob = await new Promise<Blob>((res) => cutoutSubjectCanvas.toBlob((b) => res(b ?? new Blob()), 'image/png'))
+            setProcessed({
+              name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-transparent.png`,
+              url: URL.createObjectURL(blob),
+              blob,
+              size: blob.size,
+            })
+          } else if (backgroundMode === 'color') {
+            const { compositeOnColor } = await import('@/src/ai/lib/runModel')
+            const comp = compositeOnColor(cutoutSubjectCanvas, nextBg)
+            const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
+            setProcessed({
+              name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-bg.png`,
+              url: URL.createObjectURL(blob),
+              blob,
+              size: blob.size,
+            })
+          }
+        } catch {
+          // ignore
+        }
+      }
     }
     const resetBackgroundSettings = () => {
       clearOutputs()
@@ -2424,6 +2598,9 @@ export function ImageToolWorkspace({
         backgroundImageName: '',
         backgroundAreas: [],
       }))
+      if (cutoutSubjectCanvas) {
+        void updateBackground('#ffffff')
+      }
     }
     const handleBackgroundImage = async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0]
@@ -2547,9 +2724,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
-            <h2 className="change-bg-tips-title"><HomeIcon name="sparkle" /> {cb.tipsTitle}</h2>
+            <p className="change-bg-tips-title"><HomeIcon name="sparkle" /> {cb.tipsTitle}</p>
             <p>✓ {cb.tip1}</p>
             <p>✓ {cb.tip2}</p>
             <p>✓ {cb.tip3}</p>
@@ -2559,12 +2736,74 @@ export function ImageToolWorkspace({
 
         <form className="change-bg-layout" onSubmit={process}>
           <aside className="settings-panel change-bg-settings-panel">
+            {lang === 'zh-CN' || lang === 'zh-TW' ? (
+              <section className="id-photo-preset-section">
+                <p className="change-bg-panel-label">🪪 标准证件照底色</p>
+                <div className="id-photo-preset-buttons">
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background === '#ffffff' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#ffffff')}
+                  >
+                    <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
+                    <div><strong>白底</strong><small>#FFFFFF</small></div>
+                  </button>
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background.toLowerCase() === '#438edb' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#438EDB')}
+                  >
+                    <span style={{ background: '#438EDB' }} />
+                    <div><strong>蓝底</strong><small>#438EDB</small></div>
+                  </button>
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background.toLowerCase() === '#d9001b' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#D9001B')}
+                  >
+                    <span style={{ background: '#D9001B' }} />
+                    <div><strong>红底</strong><small>#D9001B</small></div>
+                  </button>
+                </div>
+              </section>
+            ) : (
+              <section className="id-photo-preset-section">
+                <p className="change-bg-panel-label">🛒 E-Commerce & ID Presets</p>
+                <div className="id-photo-preset-buttons">
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background === '#ffffff' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#ffffff')}
+                  >
+                    <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
+                    <div><strong>White</strong><small>#FFFFFF</small></div>
+                  </button>
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background.toLowerCase() === '#438edb' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#438EDB')}
+                  >
+                    <span style={{ background: '#438EDB' }} />
+                    <div><strong>ID Blue</strong><small>#438EDB</small></div>
+                  </button>
+                  <button
+                    type="button"
+                    className={`id-preset-btn ${settings.background.toLowerCase() === '#d9001b' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                    onClick={() => void updateBackground('#D9001B')}
+                  >
+                    <span style={{ background: '#D9001B' }} />
+                    <div><strong>ID Red</strong><small>#D9001B</small></div>
+                  </button>
+                </div>
+              </section>
+            )}
+
             <p className="change-bg-panel-label">{cb.settingsTitle}</p>
             <div className="background-tabs">
-              <button className={settings.backgroundMode === 'color' ? 'active' : ''} type="button" onClick={() => setBackgroundMode('color')}>{cb.tabColor}</button>
-              <button className={settings.backgroundMode === 'image' ? 'active' : ''} type="button" onClick={() => setBackgroundMode('image')}><HomeIcon name="image" /> {cb.tabImage}</button>
-              <button className={settings.backgroundMode === 'gradient' ? 'active' : ''} type="button" onClick={() => setBackgroundMode('gradient')}>{cb.tabGradient}</button>
-              <button className={settings.backgroundMode === 'transparent' ? 'active' : ''} type="button" onClick={() => setBackgroundMode('transparent')}>{cb.tabTransparent}</button>
+              <button className={settings.backgroundMode === 'color' ? 'active' : ''} type="button" onClick={() => void setBackgroundMode('color')}>{cb.tabColor}</button>
+              <button className={settings.backgroundMode === 'image' ? 'active' : ''} type="button" onClick={() => void setBackgroundMode('image')}><HomeIcon name="image" /> {cb.tabImage}</button>
+              <button className={settings.backgroundMode === 'gradient' ? 'active' : ''} type="button" onClick={() => void setBackgroundMode('gradient')}>{cb.tabGradient}</button>
+              <button className={settings.backgroundMode === 'transparent' ? 'active' : ''} type="button" onClick={() => void setBackgroundMode('transparent')}>{cb.tabTransparent}</button>
             </div>
             <label>
               <input type="color" value={settings.background === 'transparent' ? '#ffffff' : settings.background} onChange={(event) => updateBackground(event.target.value)} />
@@ -2642,9 +2881,28 @@ export function ImageToolWorkspace({
             {error && <p className="error">{error}</p>}
             <div className="change-bg-bottom-bar">
               <button className="secondary" type="button" onClick={resetBackgroundSettings}><HomeIcon name="rotate" /> {cb.reset}</button>
+              {processed && (
+                <button
+                  type="button"
+                  className="secondary chain-passport-btn"
+                  onClick={() => {
+                    if (!files[0]) return
+                    trackToolChainClick('change-background', 'passport-photo')
+                    const f = blobToFile(processed.blob, `${fileNameWithoutExtension(files[0].name)}-id.png`)
+                    queueWorkflowFiles([f], 'passport-photo', 'change-background')
+                    if (navigate) {
+                      navigate(langPath(currentLang, '/passport-photo'))
+                    } else if (typeof window !== 'undefined') {
+                      window.location.href = langPath(currentLang, '/passport-photo')
+                    }
+                  }}
+                >
+                  🪪 {lang === 'zh-CN' ? '裁成证件照尺寸' : lang === 'es' ? 'Recortar a pasaporte' : 'Crop to Passport Size'}
+                </button>
+              )}
               <span></span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {cb.downloadImage}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('change-background', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {cb.downloadImage}</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> {cb.downloadImage}</button>
               )}
@@ -2709,9 +2967,66 @@ export function ImageToolWorkspace({
       background: area.color,
       transform: `translate(-50%, -50%) scale(${colorScale})`,
     }) as CSSProperties)
+    const recomputeColorPreview = async (newSettings: ToolSettingsState) => {
+      if (!files[0]) return
+      try {
+        const result = await processImage(files[0], 'change-color', newSettings)
+        setProcessed(result)
+        setError('')
+      } catch {
+        // ignore
+      }
+    }
+
+    const updatePickSetting = (patch: Partial<ToolSettingsState>) => {
+      clearOutputs()
+      setSettings((current) => {
+        const next = { ...current, ...patch }
+        void recomputeColorPreview(next)
+        return next
+      })
+    }
+
+    const handlePickPixelPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
+      const figure = event.currentTarget as HTMLElement
+      const img = figure.querySelector('img')
+      if (!img || !settings.width || !settings.height || !files[0]) return
+      event.preventDefault()
+      const rect = img.getBoundingClientRect()
+      const clickX = clamp(event.clientX - rect.left, 0, rect.width)
+      const clickY = clamp(event.clientY - rect.top, 0, rect.height)
+      const imgX = Math.round((clickX / rect.width) * settings.width)
+      const imgY = Math.round((clickY / rect.height) * settings.height)
+
+      const canvas = document.createElement('canvas')
+      canvas.width = settings.width
+      canvas.height = settings.height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const tmp = new Image()
+      tmp.crossOrigin = 'anonymous'
+      tmp.onload = () => {
+        ctx.drawImage(tmp, 0, 0)
+        const p = ctx.getImageData(clamp(imgX, 0, settings.width - 1), clamp(imgY, 0, settings.height - 1), 1, 1).data
+        const rgb = { r: p[0], g: p[1], b: p[2] }
+        updatePickSetting({
+          colorPickMode: 'pick',
+          pickedColorRgb: rgb,
+          pickedPoint: { x: imgX, y: imgY },
+        })
+      }
+      tmp.src = previewUrl
+    }
+
     const updateColorSetting = (patch: Partial<Pick<ToolSettingsState, 'cropX' | 'cropY' | 'cropWidth' | 'cropHeight' | 'background' | 'colorTolerance'>>) => {
       clearOutputs()
-      setSettings((current) => ({ ...current, ...patch }))
+      setSettings((current) => {
+        const next = { ...current, ...patch }
+        if (next.colorPickMode !== 'brush') {
+          void recomputeColorPreview(next)
+        }
+        return next
+      })
     }
     const updateColorBrushSize = (size: number) => {
       clearOutputs()
@@ -2744,15 +3059,22 @@ export function ImageToolWorkspace({
       setChangeColorMode('brush')
       setChangeColorAreas([])
       const size = Math.round(Math.min(settings.width || 320, settings.height || 320) * 0.35)
-      setSettings((current) => ({
-        ...current,
+      const next: ToolSettingsState = {
+        ...settings,
         background: '#7d52ff',
-        cropX: Math.round((current.width || 320) * 0.34),
-        cropY: Math.round((current.height || 320) * 0.28),
+        colorPickMode: 'pick',
+        colorScope: 'global',
+        preserveLuminance: true,
+        pickedColorRgb: null,
+        pickedPoint: null,
+        cropX: Math.round((settings.width || 320) * 0.34),
+        cropY: Math.round((settings.height || 320) * 0.28),
         cropWidth: size,
         cropHeight: size,
-        colorTolerance: 78,
-      }))
+        colorTolerance: 38,
+      }
+      setSettings(next)
+      if (files[0]) void recomputeColorPreview(next)
     }
     const clearColorSelection = () => {
       clearOutputs()
@@ -2884,9 +3206,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="smile" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="pixelate-help-card">
-            <h2 className="change-color-tips-title">💡 {cc.tipsTitle}</h2>
+            <p className="change-color-tips-title">💡 {cc.tipsTitle}</p>
             <p>✓ {cc.tip1}</p>
             <p>✓ {cc.tip2}</p>
             <p>✓ {cc.tip3}</p>
@@ -2895,25 +3217,99 @@ export function ImageToolWorkspace({
         </div>
         <form className="change-bg-layout change-color-layout" onSubmit={process}>
           <aside className="settings-panel change-bg-settings-panel">
-            <section>
-              <div className="pixelate-section-heading"><strong>{cc.selectArea}</strong></div>
-              <div className="pixelate-tool-toggle">
-                <button className={changeColorMode === 'brush' ? 'active' : ''} type="button" onClick={() => setChangeColorMode('brush')}><HomeIcon name="palette" /> {cc.brush}</button>
-                <button className={changeColorMode === 'eraser' ? 'active' : ''} type="button" onClick={clearColorSelection}>⌫ {cc.eraser}</button>
-              </div>
-              <label>{cc.brushSize} <span>{settings.cropWidth || 120}px</span><input min="60" max="520" type="range" value={settings.cropWidth || 120} onChange={(event) => updateColorBrushSize(Number(event.target.value))} /></label>
-              <label>{cc.tolerance} <span>{settings.colorTolerance}%</span><input min="10" max="100" type="range" value={settings.colorTolerance} onChange={(event) => updateColorSetting({ colorTolerance: Number(event.target.value) })} /></label>
-              <label>{cc.feather} <span>0px</span><input min="0" max="40" type="range" value={0} readOnly /></label>
-              <div className="pixelate-action-row">
-                <button className="secondary" type="button" onClick={selectFullColorArea}>{cc.selectAll}</button>
-                <button className="secondary" type="button" onClick={resetColorSettings}>{cc.resetSelection}</button>
-              </div>
-            </section>
+            <div className="color-mode-tabs">
+              <button
+                type="button"
+                className={settings.colorPickMode !== 'brush' ? 'active' : ''}
+                onClick={() => updatePickSetting({ colorPickMode: 'pick' })}
+              >
+                🎯 {lang === 'zh-CN' ? '点选换色' : lang === 'es' ? 'Selección por clic' : 'Click to Recolor'}
+              </button>
+              <button
+                type="button"
+                className={settings.colorPickMode === 'brush' ? 'active' : ''}
+                onClick={() => updatePickSetting({ colorPickMode: 'brush' })}
+              >
+                🖌️ {lang === 'zh-CN' ? '局部涂抹' : lang === 'es' ? 'Pincel local' : 'Brush Mode'}
+              </button>
+            </div>
+
+            {settings.colorPickMode !== 'brush' ? (
+              <section className="pick-color-section">
+                <div className="picked-color-card">
+                  <div className="picked-color-info">
+                    <span>{lang === 'zh-CN' ? '采样原色' : lang === 'es' ? 'Color origen' : 'Sampled Color'}:</span>
+                    {settings.pickedColorRgb ? (
+                      <span
+                        className="picked-color-swatch"
+                        style={{ background: `rgb(${settings.pickedColorRgb.r}, ${settings.pickedColorRgb.g}, ${settings.pickedColorRgb.b})` }}
+                      />
+                    ) : (
+                      <small>{lang === 'zh-CN' ? '点击图片任意处取色' : lang === 'es' ? 'Haz clic en la imagen' : 'Click photo to sample'}</small>
+                    )}
+                  </div>
+                  <small className="picked-color-hint">
+                    {lang === 'zh-CN' ? '💡 点击右侧图片中的衣服或目标区域一键取色' : lang === 'es' ? '💡 Haz clic en la foto para muestrear el color' : '💡 Click any object or clothes in the preview to sample'}
+                  </small>
+                </div>
+
+                <div className="pill-group" role="group" style={{ marginBottom: '0.85rem' }}>
+                  <button
+                    type="button"
+                    className={`pill ${settings.colorScope !== 'connected' ? 'active' : ''}`}
+                    onClick={() => updatePickSetting({ colorScope: 'global' })}
+                  >
+                    {lang === 'zh-CN' ? '全图相同颜色' : lang === 'es' ? 'Toda la imagen' : 'Entire Image'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill ${settings.colorScope === 'connected' ? 'active' : ''}`}
+                    onClick={() => updatePickSetting({ colorScope: 'connected' })}
+                  >
+                    {lang === 'zh-CN' ? '仅相连区域' : lang === 'es' ? 'Área continua' : 'Connected Area'}
+                  </button>
+                </div>
+
+                <label className="checkbox-row" style={{ marginBottom: '0.85rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={settings.preserveLuminance !== false}
+                    onChange={(e) => updatePickSetting({ preserveLuminance: e.target.checked })}
+                  />
+                  <span>{lang === 'zh-CN' ? '保留明暗光影 (褶皱高光自然)' : lang === 'es' ? 'Conservar luminosidad' : 'Preserve Lighting'}</span>
+                </label>
+
+                <label>
+                  {cc.tolerance} <span>{settings.colorTolerance || 38}%</span>
+                  <input
+                    min="5"
+                    max="100"
+                    type="range"
+                    value={settings.colorTolerance || 38}
+                    onChange={(event) => updatePickSetting({ colorTolerance: Number(event.target.value) })}
+                  />
+                </label>
+              </section>
+            ) : (
+              <section>
+                <div className="pixelate-section-heading"><strong>{cc.selectArea}</strong></div>
+                <div className="pixelate-tool-toggle">
+                  <button className={changeColorMode === 'brush' ? 'active' : ''} type="button" onClick={() => setChangeColorMode('brush')}><HomeIcon name="palette" /> {cc.brush}</button>
+                  <button className={changeColorMode === 'eraser' ? 'active' : ''} type="button" onClick={clearColorSelection}>⌫ {cc.eraser}</button>
+                </div>
+                <label>{cc.brushSize} <span>{settings.cropWidth || 120}px</span><input min="60" max="520" type="range" value={settings.cropWidth || 120} onChange={(event) => updateColorBrushSize(Number(event.target.value))} /></label>
+                <label>{cc.tolerance} <span>{settings.colorTolerance}%</span><input min="10" max="100" type="range" value={settings.colorTolerance} onChange={(event) => updateColorSetting({ colorTolerance: Number(event.target.value) })} /></label>
+                <div className="pixelate-action-row">
+                  <button className="secondary" type="button" onClick={selectFullColorArea}>{cc.selectAll}</button>
+                  <button className="secondary" type="button" onClick={resetColorSettings}>{cc.resetSelection}</button>
+                </div>
+              </section>
+            )}
+
             <section className="color-options-card">
               <p className="change-color-panel-label">{cc.colorOptions}</p>
-              <label>{cc.newColor} <input type="color" value={settings.background} onChange={(event) => updateColorSetting({ background: event.target.value })} /></label>
-              <input value={settings.background.toUpperCase()} onChange={(event) => updateColorSetting({ background: event.target.value })} />
-              <label>{cc.colorMode}<select><option>{cc.modeSolid}</option><option>{cc.modeTint}</option><option>{cc.modeHueReplace}</option></select></label>
+              <label>{cc.newColor} <input type="color" value={settings.background} onChange={(event) => updatePickSetting({ background: event.target.value })} /></label>
+              <input value={settings.background.toUpperCase()} onChange={(event) => updatePickSetting({ background: event.target.value })} />
             </section>
           </aside>
           <section className="change-bg-preview-card">
@@ -2927,12 +3323,16 @@ export function ImageToolWorkspace({
                   <span>{cc.original}</span>
                   <img src={previewUrl} alt={cc.originalAlt} style={{ transform: `scale(${colorScale})` }} />
                 </figure>
-                <figure className="change-color-preview-figure" onPointerDown={handleColorStagePointerDown}>
+                <figure
+                  className="change-color-preview-figure"
+                  style={settings.colorPickMode !== 'brush' ? { cursor: 'crosshair' } : undefined}
+                  onPointerDown={settings.colorPickMode !== 'brush' ? handlePickPixelPointerDown : handleColorStagePointerDown}
+                >
                   <span>{cc.preview}</span>
                   <img src={processed && !processed.name.endsWith('.zip') && !processed.name.endsWith('.pdf') ? processed.url : previewUrl} alt={cc.previewAlt} style={{ transform: `scale(${colorScale})` }} />
-                  {!processed && committedColorStyles.map((style, index) => <span className="color-preview-overlay committed" key={changeColorAreas[index]?.id ?? index} style={style}></span>)}
-                  {!processed && Boolean(settings.cropWidth && settings.cropHeight) && <span className="color-preview-overlay" style={colorPreviewStyle}></span>}
-                  {!processed && (
+                  {settings.colorPickMode === 'brush' && !processed && committedColorStyles.map((style, index) => <span className="color-preview-overlay committed" key={changeColorAreas[index]?.id ?? index} style={style}></span>)}
+                  {settings.colorPickMode === 'brush' && !processed && Boolean(settings.cropWidth && settings.cropHeight) && <span className="color-preview-overlay" style={colorPreviewStyle}></span>}
+                  {settings.colorPickMode === 'brush' && !processed && (
                     <button
                       className={`color-selection-overlay ${changeColorMode === 'eraser' ? 'eraser' : ''}`}
                       style={selectionStyle}
@@ -2958,7 +3358,7 @@ export function ImageToolWorkspace({
               <button className="secondary" type="button" onClick={resetColorSettings}><HomeIcon name="rotate" /> {cc.reset}</button>
               <span></span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {cc.downloadImage}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('change-color', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {cc.downloadImage}</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> {cc.downloadImage}</button>
               )}
@@ -3110,7 +3510,145 @@ export function ImageToolWorkspace({
         return future.slice(1)
       })
     }
-    const textPresets = ['Summer Vibes', 'Stay Positive', 'Good Vibes', 'Dream Big', 'Thank You!', 'Just Breathe']
+    const applyLayoutPreset = (type: 'meme' | 'quote' | 'badge') => {
+      clearOutputs()
+      const W = settings.width || 1920
+      const isZh = lang === 'zh-CN' || lang === 'zh-TW'
+      const isEs = lang === 'es'
+
+      if (type === 'meme') {
+        const topText = isZh ? '在这里输入上方文字' : isEs ? 'TEXTO SUPERIOR' : 'TOP TEXT (CLICK TO EDIT)'
+        const btmText = isZh ? '在这里输入下方文字' : isEs ? 'TEXTO INFERIOR' : 'BOTTOM TEXT (MEME STYLE)'
+        const fontSize = Math.max(36, Math.round(W * 0.055))
+        const layer1: TextLayer = {
+          id: 1,
+          text: topText,
+          textSize: fontSize,
+          textColor: '#ffffff',
+          textXPercent: 50,
+          textYPercent: 12,
+          textBoxWidthPercent: 90,
+          textBoxHeightPercent: 18,
+          textBold: true,
+          textItalic: false,
+          textUnderline: false,
+          textShadow: false,
+          textOutline: true,
+          textOutlineColor: '#000000',
+          textAlign: 'center',
+          textShadowColor: '#000000',
+          textShadowBlur: 4,
+          textShadowOffsetX: 2,
+          textShadowOffsetY: 2,
+        }
+        const layer2: TextLayer = {
+          id: 2,
+          text: btmText,
+          textSize: fontSize,
+          textColor: '#ffffff',
+          textXPercent: 50,
+          textYPercent: 88,
+          textBoxWidthPercent: 90,
+          textBoxHeightPercent: 18,
+          textBold: true,
+          textItalic: false,
+          textUnderline: false,
+          textShadow: false,
+          textOutline: true,
+          textOutlineColor: '#000000',
+          textAlign: 'center',
+          textShadowColor: '#000000',
+          textShadowBlur: 4,
+          textShadowOffsetX: 2,
+          textShadowOffsetY: 2,
+        }
+        setTextLayers([layer1, layer2])
+        setActiveTextLayerId(1)
+        setSettings((prev) => ({
+          ...settingsFromTextLayer(prev, layer1),
+          text: topText,
+          textLayers: [layer1, layer2],
+        }))
+        return
+      }
+
+      if (type === 'quote') {
+        const quoteText = isZh ? '生活不在别处，当下即是全部' : isEs ? 'El único modo de hacer un gran trabajo es amar lo que haces' : 'The best way to predict the future is to create it'
+        const fontSize = Math.max(32, Math.round(W * 0.045))
+        const layer: TextLayer = {
+          id: 1,
+          text: quoteText,
+          textSize: fontSize,
+          textColor: '#ffffff',
+          textXPercent: 50,
+          textYPercent: 50,
+          textBoxWidthPercent: 80,
+          textBoxHeightPercent: 30,
+          textBold: true,
+          textItalic: true,
+          textUnderline: false,
+          textShadow: true,
+          textOutline: false,
+          textOutlineColor: '#000000',
+          textAlign: 'center',
+          textShadowColor: '#000000',
+          textShadowBlur: 16,
+          textShadowOffsetX: 4,
+          textShadowOffsetY: 4,
+        }
+        setTextLayers([layer])
+        setActiveTextLayerId(1)
+        setSettings((prev) => ({
+          ...settingsFromTextLayer(prev, layer),
+          text: quoteText,
+          textLayers: [layer],
+        }))
+        return
+      }
+
+      if (type === 'badge') {
+        const badgeText = isZh ? '@NanoImage 原创拍摄' : isEs ? '© NanoImage Foto' : '© NanoImage Official'
+        const fontSize = Math.max(20, Math.round(W * 0.024))
+        const layer: TextLayer = {
+          id: 1,
+          text: badgeText,
+          textSize: fontSize,
+          textColor: '#ffffff',
+          textXPercent: 84,
+          textYPercent: 93,
+          textBoxWidthPercent: 30,
+          textBoxHeightPercent: 10,
+          textBold: false,
+          textItalic: false,
+          textUnderline: false,
+          textShadow: true,
+          textOutline: true,
+          textOutlineColor: 'rgba(0,0,0,0.5)',
+          textAlign: 'right',
+          textShadowColor: '#000000',
+          textShadowBlur: 6,
+          textShadowOffsetX: 2,
+          textShadowOffsetY: 2,
+        }
+        setTextLayers([layer])
+        setActiveTextLayerId(1)
+        setSettings((prev) => ({
+          ...settingsFromTextLayer(prev, layer),
+          text: badgeText,
+          textLayers: [layer],
+        }))
+        return
+      }
+    }
+
+    const LOCALIZED_TEXT_PRESETS: Record<string, string[]> = {
+      'zh-CN': ['保持热爱，奔赴山海', '今日好心情', '人间烟火气', '闪闪发光', '未来可期', '暂停一下'],
+      'zh-TW': ['保持熱愛，奔赴山海', '今日好心情', '歲月靜好', '閃閃發光', '未來可期', '暫停一下'],
+      es: ['Buenas vibras', 'Momento especial', 'Vive hoy', 'Aventura en camino', 'Gracias', 'Paz interior'],
+      fr: ['Bonne journée', 'Instant magique', 'Vivre l’instant', 'Merci beaucoup', 'En route', 'Sourire toujours'],
+      en: ['Summer Vibes', 'Stay Positive', 'Good Vibes', 'Dream Big', 'Thank You!', 'Just Breathe'],
+    }
+    const textPresets = LOCALIZED_TEXT_PRESETS[lang] ?? LOCALIZED_TEXT_PRESETS.en
     const textLines = settings.text.trim() ? textLinesForImage(settings.text) : []
     const textPreviewScale = textZoom / 100
     const updateTextBox = (patch: Partial<Pick<ToolSettingsState, 'textXPercent' | 'textYPercent' | 'textBoxWidthPercent' | 'textBoxHeightPercent' | 'textSize'>>) => {
@@ -3216,9 +3754,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
-            <h2 className="add-text-tips-title"><HomeIcon name="sparkle" /> {atp.tipsTitle}</h2>
+            <p className="add-text-tips-title"><HomeIcon name="sparkle" /> {atp.tipsTitle}</p>
             <p>✓ {atp.tip1}</p>
             <p>✓ {atp.tip2}</p>
             <p>✓ {atp.tip3}</p>
@@ -3335,9 +3873,13 @@ export function ImageToolWorkspace({
             {status && <p className="status">{status}</p>}
             <div className="add-text-bottom-bar">
               <button className="secondary" type="button" onClick={resetTextSettings}><HomeIcon name="rotate" /> {t.tool.reset}</button>
+              <div className="add-text-output-dim">
+                <span>📏 {settings.width || 1920} × {settings.height || 1280} px</span>
+                <span className="format-tag">{(files[0]?.type?.split('/')[1] || 'PNG').toUpperCase()}</span>
+              </div>
               <span></span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {atp.downloadImage}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('add-text', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {atp.downloadImage}</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> {atp.downloadImage}</button>
               )}
@@ -3347,7 +3889,15 @@ export function ImageToolWorkspace({
 
           <aside className="add-text-side-card">
             <section>
-              <div className="areas-heading"><h2 className="add-text-side-title">{atp.presetsTitle}</h2><button type="button">{atp.viewAll}</button></div>
+              <div className="areas-heading"><p className="add-text-side-title">{lang === 'zh-CN' ? '版式预设' : lang === 'es' ? 'Diseño' : 'Layout Presets'}</p></div>
+              <div className="layout-preset-row">
+                <button type="button" onClick={() => applyLayoutPreset('meme')}>😂 {lang === 'zh-CN' ? '表情包' : lang === 'es' ? 'Meme' : 'Meme'}</button>
+                <button type="button" onClick={() => applyLayoutPreset('quote')}>💬 {lang === 'zh-CN' ? '居中引言' : lang === 'es' ? 'Cita' : 'Quote'}</button>
+                <button type="button" onClick={() => applyLayoutPreset('badge')}>🏷️ {lang === 'zh-CN' ? '防盗角标' : lang === 'es' ? 'Sello' : 'Badge'}</button>
+              </div>
+            </section>
+            <section>
+              <div className="areas-heading"><p className="add-text-side-title">{atp.presetsTitle}</p><button type="button">{atp.viewAll}</button></div>
               <div className="text-preset-grid">
                 {textPresets.map((preset) => (
                   <button key={preset} type="button" onClick={() => updateTextSetting('text', preset)}>{preset}</button>
@@ -3355,7 +3905,7 @@ export function ImageToolWorkspace({
               </div>
             </section>
             <section>
-              <h2 className="add-text-side-title">{atp.layersTitle} ({textLayers.length + 1})</h2>
+              <p className="add-text-side-title">{atp.layersTitle} ({textLayers.length + 1})</p>
               {textLayers.map((layer) => (
                 <div className={`text-layer ${layer.id === activeTextLayerId ? 'active' : ''}`} key={layer.id} onClick={() => selectTextLayer(layer)}>
                   <span>T</span>
@@ -3519,7 +4069,7 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
             <h3><HomeIcon name="sparkle" /> {t.tool.tips}</h3>
             <p>✓ {t.tool.watermarkTip1}</p>
@@ -3664,7 +4214,7 @@ export function ImageToolWorkspace({
               <button className="secondary" type="button" onClick={resetWatermarkSettings}><HomeIcon name="rotate" /> Reset</button>
               <span></span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('add-watermark', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Image</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> Download Image</button>
               )}
@@ -3740,9 +4290,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
-            <h2 className="flip-tips-title"><HomeIcon name="sparkle" /> {fp.whatIsTitle}</h2>
+            <p className="flip-tips-title"><HomeIcon name="sparkle" /> {fp.whatIsTitle}</p>
             <p>{fp.whatIsLead}</p>
             <p>✓ {fp.useCase1}</p>
             <p>✓ {fp.useCase2}</p>
@@ -3826,7 +4376,7 @@ export function ImageToolWorkspace({
               <button className="secondary" type="button" onClick={resetTool}><HomeIcon name="rotate" /> {t.tool.reset}</button>
               <span></span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {fp.downloadFlipped}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('flip-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {fp.downloadFlipped}</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> {fp.downloadFlipped}</button>
               )}
@@ -3836,7 +4386,7 @@ export function ImageToolWorkspace({
 
           <aside className="flip-side-card">
             <section>
-              <h2 className="flip-formats-title">{fp.formatsTitle}</h2>
+              <p className="flip-formats-title">{fp.formatsTitle}</p>
               {[
                 [fp.formatJpg, fp.formatJpgNote, 'JPG'],
                 [fp.formatPng, fp.formatPngNote, 'PNG'],
@@ -3897,7 +4447,7 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> Works in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
             <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
             {tool.tips.map((tip) => <p key={tip}>✓ {tip}</p>)}
@@ -3969,7 +4519,7 @@ export function ImageToolWorkspace({
             <div className="rotate-bottom-bar">
               <span className="privacy-note"><HomeIcon name="lock" /> Your image is processed in your browser. It never leaves your device.</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Rotated Image</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('rotate-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Rotated Image</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> Download Rotated Image</button>
               )}
@@ -4216,7 +4766,7 @@ export function ImageToolWorkspace({
 
         <form className="gif-layout" onSubmit={process}>
           <aside className="gif-frames-card">
-            <div className="areas-heading"><h2>Images ({files.length})</h2><button type="button" onClick={() => { clearOutputs(); setFiles([]); setPreviewUrl(''); setGifPreviewIndex(0) }}>Clear All</button></div>
+            <div className="areas-heading"><p className="panel-title">Images ({files.length})</p><button type="button" onClick={() => { clearOutputs(); setFiles([]); setPreviewUrl(''); setGifPreviewIndex(0) }}>Clear All</button></div>
             <div className="gif-frame-list">
               {files.map((file, index) => <div className={index === gifPreviewIndex ? 'gif-frame-row active' : 'gif-frame-row'} key={`${file.name}-${index}`} onClick={() => setGifPreviewIndex(index)}><button type="button" onClick={(event) => { event.stopPropagation(); moveGifFile(index, -1) }}>⌃</button><img src={filePreviewUrls[index]} alt="" /><span>{index + 1}</span><div><strong>{file.name}</strong><small>Frame {index + 1}</small></div><button type="button" onClick={(event) => { event.stopPropagation(); removeGifFile(index) }}>×</button></div>)}
               {!files.length && <div className="convert-empty-list">Upload images to build your GIF.</div>}
@@ -4226,7 +4776,7 @@ export function ImageToolWorkspace({
           </aside>
 
           <section className="gif-preview-card">
-            <div className="gif-preview-toolbar"><h2>Preview</h2><div><span>Preview Speed</span><select value={gifSpeed} onChange={(event) => setGifSpeed(Number(event.target.value))}><option value={0.5}>0.5x</option><option value={1}>1x</option><option value={1.5}>1.5x</option><option value={2}>2x</option></select><button type="button" onClick={() => setGifPlaying(true)}><HomeIcon name="play" /> Play</button><button type="button" onClick={() => setGifPlaying(false)}>Pause</button></div></div>
+            <div className="gif-preview-toolbar"><p className="preview-title">Preview</p><div><span>Preview Speed</span><select value={gifSpeed} onChange={(event) => setGifSpeed(Number(event.target.value))}><option value={0.5}>0.5x</option><option value={1}>1x</option><option value={1.5}>1.5x</option><option value={2}>2x</option></select><button type="button" onClick={() => setGifPlaying(true)}><HomeIcon name="play" /> Play</button><button type="button" onClick={() => setGifPlaying(false)}>Pause</button></div></div>
             {files.length ? (
               <>
                 <div className="gif-stage" style={{ aspectRatio: `${gifOptions.width} / ${gifOptions.height}` }}><img src={filePreviewUrls[gifPreviewIndex] ?? filePreviewUrls[0]} alt="GIF preview frame" /></div>
@@ -4244,7 +4794,7 @@ export function ImageToolWorkspace({
           </section>
 
           <aside className="gif-settings-card">
-            <h2>GIF Settings</h2>
+            <p className="panel-title">GIF Settings</p>
             <label>Canvas Size<select value={`${gifOptions.width}x${gifOptions.height}`} onChange={(event) => {
               const [width, height] = event.target.value.split('x').map(Number)
               updateGifOptions({ width, height })
@@ -4253,14 +4803,14 @@ export function ImageToolWorkspace({
             <label>Fit<select value={gifOptions.fit} onChange={(event) => updateGifOptions({ fit: event.target.value as GifOptions['fit'] })}><option value="contain">Contain (Fit whole image)</option><option value="cover">Cover (Fill canvas)</option><option value="stretch">Stretch</option></select></label>
             <label>Frame Duration <span>{gifOptions.frameDuration}s</span><input min="0.1" max="2" step="0.1" type="range" value={gifOptions.frameDuration} onChange={(event) => updateGifOptions({ frameDuration: Number(event.target.value) })} /></label>
             <label>Loop<select value={gifOptions.loop} onChange={(event) => updateGifOptions({ loop: event.target.value as GifOptions['loop'] })}><option value="forever">Forever</option><option value="once">Once</option><option value="three">3 times</option></select></label>
-            <h2>Advanced Options</h2>
+            <p className="panel-title">Advanced Options</p>
             <label>Quality / Colors <span>{gifOptions.colors}</span><input min="32" max="256" step="32" type="range" value={gifOptions.colors} onChange={(event) => updateGifOptions({ colors: Number(event.target.value) })} /></label>
             <label className="checkbox-row"><input type="checkbox" checked={gifOptions.optimize} onChange={(event) => updateGifOptions({ optimize: event.target.checked })} /> Optimize for smaller file size</label>
           </aside>
 
           <div className="gif-bottom-bar">
             <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> GIFs with more frames or higher quality may result in larger file sizes.</p>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download GIF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Create GIF</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('gif-maker', 'gif', false)}><HomeIcon name="download" /> Download GIF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Create GIF</button>}
           </div>
         </form>
       </div>
@@ -4337,9 +4887,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> Works in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
-            <h2><HomeIcon name="sparkle" /> {t.tool.tips}</h2>
+            <p className="panel-title"><HomeIcon name="sparkle" /> {t.tool.tips}</p>
             <p>✓ Choose a popular template or upload your own image.</p>
             <p>✓ Add funny text on top and bottom.</p>
             <p>✓ Adjust font, size, outline, and alignment.</p>
@@ -4396,13 +4946,13 @@ export function ImageToolWorkspace({
 
           <aside className="meme-side-card">
             <section>
-              <div className="areas-heading"><h2>Templates</h2><button type="button">View all</button></div>
+              <div className="areas-heading"><p className="panel-title">Templates</p><button type="button">View all</button></div>
               <div className="meme-template-grid">
                 {memeTemplates.map(([name, color, emoji]) => <button key={name} type="button" onClick={() => void selectMemeTemplate(name, color, emoji)}><img alt="" src={memeTemplateDataUrl(name, color, emoji)} /><small>{name}</small></button>)}
               </div>
             </section>
             <section>
-              <div className="areas-heading"><h2>History</h2><button type="button" onClick={() => setMemeHistory([])}>Clear</button></div>
+              <div className="areas-heading"><p className="panel-title">History</p><button type="button" onClick={() => setMemeHistory([])}>Clear</button></div>
               {memeHistory.map((item, index) => <div className="history-item" key={`${item}-${index}`}><span><HomeIcon name="smile" /></span><div><strong>{item}</strong><small>{index === 0 ? 'Just now' : `${index * 5} minutes ago`}</small></div><button type="button">⋮</button></div>)}
             </section>
           </aside>
@@ -4411,7 +4961,7 @@ export function ImageToolWorkspace({
             <button className="secondary" type="button" onClick={resetMeme}><HomeIcon name="rotate" /> Reset</button>
             <span></span>
             {previewUrl && <a className="secondary" href={previewUrl} download={files[0]?.name ?? 'original-image'}><HomeIcon name="download" /> Download Original</a>}
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Image</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('meme-generator', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Image</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Image</button>}
           </div>
         </form>
       </div>
@@ -4488,11 +5038,11 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> Works in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
             <h3 className="pixelate-help-intro-title">{up.heroTitle}</h3>
             <p className="pixelate-help-intro">{up.heroIntro}</p>
-            <h2 className="convert-tips-title"><HomeIcon name="sparkle" /> {up.quickHelpTitle}</h2>
+            <p className="convert-tips-title"><HomeIcon name="sparkle" /> {up.quickHelpTitle}</p>
             {up.quickHelpSteps.map((line) => (
               <p key={line}>✓ {line}</p>
             ))}
@@ -4501,7 +5051,7 @@ export function ImageToolWorkspace({
 
         <form className="upscale-layout" onSubmit={process}>
           <aside className="upscale-settings-card">
-            <h2>Upscale Settings</h2>
+            <p className="panel-title">Upscale Settings</p>
             <label>Scale</label>
             <div className="scale-button-grid">{[2, 3, 4].map((scale) => <button className={settings.upscaleScale === scale && !upscaleCustomMode ? 'active' : ''} key={scale} type="button" onClick={() => updateScale(scale)}>{scale}x</button>)}<button className={upscaleCustomMode ? 'active' : ''} type="button" onClick={() => setUpscaleCustomMode(true)}>Custom</button></div>
             {upscaleCustomMode && (
@@ -4515,7 +5065,7 @@ export function ImageToolWorkspace({
             <label>Resampling Method</label>
             <div className="scale-button-grid resampling-button-grid"><button className={settings.resampling === 'smooth' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'smooth' })) }}>Smooth</button><button className={settings.resampling === 'sharp' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'sharp' })) }}>Sharp</button></div>
             <label>Sharpen <span>{settings.sharpness}%</span><input min="0" max="100" type="range" value={settings.sharpness} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, sharpness: Number(event.target.value) })) }} /></label>
-            <h2>Output Settings</h2>
+            <p className="panel-title">Output Settings</p>
             <label>Format</label>
             <div className="format-pills">
               {[
@@ -4545,7 +5095,7 @@ export function ImageToolWorkspace({
 
           <div className="upscale-bottom-bar">
             <span></span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Upscaled Image</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Upscaled Image</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('upscale-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Upscaled Image</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Upscaled Image</button>}
           </div>
         </form>
       </div>
@@ -4966,7 +5516,7 @@ export function ImageToolWorkspace({
 
           <div className="photo-bottom-bar">
             <span className="privacy-note"><HomeIcon name="shield" /> All processing happens in your browser. Your images are safe and private.</span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a> : <button className="primary" type="button" onClick={() => void makeGrid()}><HomeIcon name="download" /> Download Image</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('grid-maker', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Image</a> : <button className="primary" type="button" onClick={() => void makeGrid()}><HomeIcon name="download" /> Download Image</button>}
           </div>
         </div>
       </div>
@@ -5123,7 +5673,7 @@ export function ImageToolWorkspace({
             <button className="secondary" type="button" onClick={clearPdfFiles}><HomeIcon name="rotate" /> Reset</button>
             <span className="privacy-note"><HomeIcon name="sparkle" /> Tip: You can drag and drop to reorder images.</span>
             <button className="secondary" type="submit"><HomeIcon name="file" /> Convert to PDF</button>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download PDF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download PDF</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('image-to-pdf', 'pdf', false)}><HomeIcon name="download" /> Download PDF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download PDF</button>}
           </div>
           {error && <p className="error">{error}</p>}
           {status && <p className="status">{status} {processed ? `(${pageLabel})` : ''}</p>}
@@ -5201,9 +5751,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="shield" /> {t.tool.staysPrivate}</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="pixelate-help-card">
-            <h2 className="enhance-tips-title">✨ {ep.tipsTitle}</h2>
+            <p className="enhance-tips-title">✨ {ep.tipsTitle}</p>
             <p>✓ {ep.tip1}</p>
             <p>✓ {ep.tip2}</p>
             <p>✓ {ep.tip3}</p>
@@ -5214,25 +5764,53 @@ export function ImageToolWorkspace({
         <form className="enhance-layout" onSubmit={process}>
           <aside className="enhance-settings-card">
             <div className="enhance-tabs">
-              <button className={enhancePanel === 'adjust' ? 'active' : ''} type="button" onClick={() => setEnhancePanel('adjust')}>{ep.tabAdjust}</button>
-              <button className={enhancePanel === 'filters' ? 'active' : ''} type="button" onClick={() => setEnhancePanel('filters')}>{ep.tabFilters}</button>
+              <button className={enhancePanel === 'auto' ? 'active' : ''} type="button" onClick={() => { setEnhancePanel('auto'); applyEnhancePreset(presetValues[1]) }}>
+                ✨ {lang === 'zh-CN' ? '自动增强' : lang === 'es' ? 'Mejora auto' : 'Auto Enhance'}
+              </button>
+              <button className={enhancePanel === 'adjust' ? 'active' : ''} type="button" onClick={() => setEnhancePanel('adjust')}>
+                🎛️ {ep.tabAdjust}
+              </button>
+              <button className={enhancePanel === 'filters' ? 'active' : ''} type="button" onClick={() => setEnhancePanel('filters')}>
+                🎨 {ep.tabFilters}
+              </button>
             </div>
-            {enhancePanel === 'adjust' ? enhanceAdjustments.map(([key, label, min, max]) => (
+            {enhancePanel === 'auto' ? (
+              <div className="auto-enhance-card">
+                <div className="auto-enhance-badge">
+                  <span>✨</span>
+                  <strong>{lang === 'zh-CN' ? '智能自动光影增强已生效' : lang === 'es' ? 'Mejora automática aplicada' : 'Auto Enhancement Applied'}</strong>
+                </div>
+                <p className="auto-enhance-desc">
+                  {lang === 'zh-CN'
+                    ? '系统已自动平衡曝光 (+12)、对比层次 (+18)、自然饱和度 (+20) 与边缘清晰度 (+30)。拖动右侧对比滑块即可直观对比增强效果。'
+                    : lang === 'es'
+                    ? 'Exposición, sombras, contraste y saturación se han equilibrado automáticamente. Desliza el comparador para ver la mejora.'
+                    : 'Exposure (+12), contrast (+18), color vibrance (+20), and edge clarity (+30) are automatically balanced. Drag the slider to inspect results.'}
+                </p>
+                <div className="auto-enhance-features">
+                  <span>✓ {lang === 'zh-CN' ? '提升暗部曝光 (+12)' : lang === 'es' ? 'Levanta sombras (+12)' : 'Lifts dark shadows (+12)'}</span>
+                  <span>✓ {lang === 'zh-CN' ? '通透对比优化 (+18)' : lang === 'es' ? 'Mejora contraste (+18)' : 'Boosts clarity (+18)'}</span>
+                  <span>✓ {lang === 'zh-CN' ? '微对比边缘锐化 (+30)' : lang === 'es' ? 'Afina bordes (+30)' : 'Sharpens edges (+30)'}</span>
+                </div>
+              </div>
+            ) : enhancePanel === 'adjust' ? (
+              enhanceAdjustments.map(([key, label, min, max]) => (
                 <label className="enhance-slider" key={key}>
                   <span>{label}</span>
                   <input min={min} max={max} type="range" value={Number(settings[key])} onChange={(event) => updateEnhanceSetting(key, Number(event.target.value))} />
                   <em>{Number(settings[key])}</em>
                 </label>
-              )) : (
-                <div className="enhance-filter-list">
-                  {presetValues.map((preset, index) => (
-                    <button key={preset[0]} type="button" onClick={() => applyEnhancePreset(preset)}>
-                      <span className={`preset-thumb preset-${index}`}></span>
-                      <strong>{presetLabels[preset[0]] ?? preset[0]}</strong>
-                    </button>
-                  ))}
-                </div>
-              )}
+              ))
+            ) : (
+              <div className="enhance-filter-list">
+                {presetValues.map((preset, index) => (
+                  <button key={preset[0]} type="button" onClick={() => applyEnhancePreset(preset)}>
+                    <span className={`preset-thumb preset-${index}`}></span>
+                    <strong>{presetLabels[preset[0]] ?? preset[0]}</strong>
+                  </button>
+                ))}
+              </div>
+            )}
             <button className="secondary full" type="button" onClick={resetEnhanceSettings}><HomeIcon name="rotate" /> {ep.resetAll}</button>
           </aside>
 
@@ -5265,8 +5843,29 @@ export function ImageToolWorkspace({
 
           <div className="enhance-bottom-bar">
             <button className="secondary" type="button" onClick={resetEnhanceSettings}><HomeIcon name="rotate" /> {ep.reset}</button>
+            <button
+              type="button"
+              className="secondary chain-upscale-btn"
+              onClick={async () => {
+                if (!files[0]) return
+                trackToolChainClick('enhance-image', 'upscale-image')
+                const targetBlob = processed ? processed.blob : await (async () => {
+                  const r = await processImage(files[0], 'enhance-image', settings)
+                  return r.blob
+                })()
+                const f = blobToFile(targetBlob, `${fileNameWithoutExtension(files[0].name)}-enhanced.png`)
+                queueWorkflowFiles([f], 'upscale-image', 'enhance-image')
+                if (navigate) {
+                  navigate(langPath(currentLang, '/upscale-image'))
+                } else if (typeof window !== 'undefined') {
+                  window.location.href = langPath(currentLang, '/upscale-image')
+                }
+              }}
+            >
+              🔍 {lang === 'zh-CN' ? '提升清晰度 2×' : lang === 'es' ? 'Aumentar nitidez 2×' : 'Upscale & Sharpen 2×'}
+            </button>
             <span></span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {ep.downloadImage}</a> : <button className="primary" type="submit"><HomeIcon name="download" /> {ep.downloadImage}</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('enhance-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {ep.downloadImage}</a> : <button className="primary" type="submit"><HomeIcon name="download" /> {ep.downloadImage}</button>}
           </div>
         </form>
       </div>
@@ -5364,7 +5963,7 @@ export function ImageToolWorkspace({
           </section>
           <UploadDropzone multiple onFiles={handleFiles} />
           <aside className="convert-help-card">
-            <h2 className="convert-tips-title">{isWebpOnly ? `💡 ${cw.whyWebpTitle}` : `🔄 ${ci.supportedConversionsTitle}`}</h2>
+            <p className="convert-tips-title">{isWebpOnly ? `💡 ${cw.whyWebpTitle}` : `🔄 ${ci.supportedConversionsTitle}`}</p>
             {isWebpOnly ? (
               <>
                 <p className="convert-sidebar-prose">{cw.whyWebpIntro}</p>
@@ -5472,7 +6071,7 @@ export function ImageToolWorkspace({
             <span className="privacy-note"><HomeIcon name="sparkle" /> {isWebpOnly ? cw.tipWebp : ci.tipWebp}</span>
             {!isWebpOnly && previewUrl && <a className="secondary" href={previewUrl} download={files[0]?.name ?? 'original-image'}><HomeIcon name="download" /> {ci.downloadOriginal}</a>}
             {processed ? (
-              <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> {isWebpOnly ? cw.downloadWebp : ci.downloadImages}</a>
+              <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload(tool.slug, processed.name.split('.').pop() ?? 'webp', false)}><HomeIcon name="download" /> {isWebpOnly ? cw.downloadWebp : ci.downloadImages}</a>
             ) : (
               <button className="primary" type="submit"><HomeIcon name="download" /> {isWebpOnly ? cw.convertButton : ci.convertImages}</button>
             )}
@@ -5500,7 +6099,7 @@ export function ImageToolWorkspace({
           </section>
           <UploadDropzone multiple onFiles={handleFiles} />
           <aside className="compress-tips-card">
-            <h2><HomeIcon name="sparkle" /> Tips for better compression</h2>
+            <p className="panel-title"><HomeIcon name="sparkle" /> Tips for better compression</p>
             <p>✓ JPG is best for photos and complex images</p>
             <p>✓ PNG is best for graphics and transparency</p>
             <p>✓ Lower quality = smaller file size</p>
@@ -5581,7 +6180,7 @@ export function ImageToolWorkspace({
             <p className="privacy-note batch-privacy"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload them to our servers.</p>
           </section>
           <aside className="batch-summary-card">
-            <h2><HomeIcon name="trend" /> Compression summary</h2>
+            <p className="panel-title"><HomeIcon name="trend" /> Compression summary</p>
             <div className="summary-list">
               <span>Total images <strong>{files.length}</strong></span>
               <span>Total original size <strong>{formatSize(totalOriginalSize)}</strong></span>
@@ -5834,11 +6433,11 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> Works in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="pixelate-help-card">
-            <h2 className="pixelate-help-intro-title">{pp.heroTitle}</h2>
+            <p className="pixelate-help-intro-title">{pp.heroTitle}</p>
             <p className="pixelate-help-intro">{pp.heroIntro}</p>
-            <h2 className="convert-tips-title">💡 {pp.quickHelpTitle}</h2>
+            <p className="convert-tips-title">💡 {pp.quickHelpTitle}</p>
             {pp.quickHelpSteps.map((line) => (
               <p key={line}>✓ {line}</p>
             ))}
@@ -5861,7 +6460,7 @@ export function ImageToolWorkspace({
               </div>
             </section>
             <section>
-              <h2>Pixelate Settings</h2>
+              <p className="panel-title">Pixelate Settings</p>
               <label>Pixel Size <span>{settings.pixelSize}px</span><input min="10" max="80" type="range" value={settings.pixelSize} onChange={(event) => updatePixelSelection({ pixelSize: Number(event.target.value) })} /></label>
               <label>Pixelate Strength <span>100%</span><input min="30" max="100" type="range" value={100} readOnly /></label>
             </section>
@@ -5891,7 +6490,7 @@ export function ImageToolWorkspace({
             <div className="pixelate-bottom-bar">
               <span className="privacy-note"><HomeIcon name="lock" /> All processing is done in your browser. Your images never leave your device.</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('pixelate-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Image</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> Download Image</button>
               )}
@@ -5900,7 +6499,7 @@ export function ImageToolWorkspace({
 
           <aside className="pixelate-side-card">
             <section>
-              <h2>Presets</h2>
+              <p className="panel-title">Presets</p>
               <div className="pixelate-preset-grid">
                 {[['Light', 10], ['Medium', 20], ['Strong', 40], ['Extreme', 80]].map(([label, size]) => (
                   <button className={settings.pixelSize === size ? 'active' : ''} key={label} type="button" onClick={() => updatePixelSelection({ pixelSize: Number(size) })}>
@@ -5910,7 +6509,7 @@ export function ImageToolWorkspace({
               </div>
             </section>
             <section>
-              <div className="areas-heading"><h2>Recent Edits</h2><button type="button" onClick={() => setPixelateHistory(['Original'])}>Clear</button></div>
+              <div className="areas-heading"><p className="panel-title">Recent Edits</p><button type="button" onClick={() => setPixelateHistory(['Original'])}>Clear</button></div>
               {pixelateHistory.map((item, index) => (
                 <div className="history-item" key={`${item}-${index}`}>
                   <span>{item === 'Original' ? <HomeIcon name="image" /> : '▦'}</span>
@@ -6091,7 +6690,7 @@ export function ImageToolWorkspace({
             <span className="title-doodle"><HomeIcon name="sun" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
-            <h2 className="tool-hero-subtitle">{bp.heroTitle}</h2>
+            <p className="tool-hero-subtitle">{bp.heroTitle}</p>
             <p className="tool-hero-intro">{bp.heroIntro}</p>
             <div className="privacy-card">
               <span><HomeIcon name="smile" /> {t.tool.free100}</span>
@@ -6100,9 +6699,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="bolt" /> Works in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="pixelate-help-card">
-            <h2 className="convert-tips-title">💡 {bp.quickHelpTitle}</h2>
+            <p className="convert-tips-title">💡 {bp.quickHelpTitle}</p>
             {bp.quickHelpSteps.map((line) => (
               <p key={line}>✓ {line}</p>
             ))}
@@ -6125,7 +6724,7 @@ export function ImageToolWorkspace({
               </div>
             </section>
             <section>
-              <h2>Blur Settings</h2>
+              <p className="panel-title">Blur Settings</p>
               <label>Blur Strength <span>{Math.round((settings.blur / 30) * 100)}%</span><input min="1" max="30" type="range" value={settings.blur} onChange={(event) => updateBlurSelection({ blur: Number(event.target.value) })} /></label>
               <label>Blur Type<select><option>Gaussian Blur</option><option>Soft Blur</option><option>Background Blur</option></select></label>
             </section>
@@ -6156,7 +6755,7 @@ export function ImageToolWorkspace({
             <div className="pixelate-bottom-bar">
               <span className="privacy-note"><HomeIcon name="lock" /> Your image is processed in your browser. It never leaves your device.</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('blur-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Image</a>
               ) : (
                 <button className="primary" type="submit"><HomeIcon name="download" /> Download Image</button>
               )}
@@ -6165,7 +6764,7 @@ export function ImageToolWorkspace({
 
           <aside className="pixelate-side-card">
             <section>
-              <div className="areas-heading"><h2>History</h2><button type="button" disabled={!blurAreas.length} onClick={undoLastBlurAction}>Undo</button><button type="button" onClick={clearAllBlurActions}>Clear</button></div>
+              <div className="areas-heading"><p className="panel-title">History</p><button type="button" disabled={!blurAreas.length} onClick={undoLastBlurAction}>Undo</button><button type="button" onClick={clearAllBlurActions}>Clear</button></div>
               {blurHistory.map((item, index) => (
                 <div className="history-item" key={`${item}-${index}`}>
                   <span>{item === 'Original' ? <HomeIcon name="image" /> : 'Tt'}</span>
@@ -6212,9 +6811,9 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="device" /> Processed in your browser</span>
             </div>
           </section>
-          <UploadDropzone multiple={false} onFiles={handleFiles} />
+          <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="remove-exif-help-card">
-            <h2>✨ What is EXIF?</h2>
+            <p className="panel-title">✨ What is EXIF?</p>
             <p>EXIF metadata may contain private image details such as:</p>
             <ul>
               <li><HomeIcon name="search" /> Location (GPS)</li>
@@ -6228,7 +6827,7 @@ export function ImageToolWorkspace({
 
         <form className="remove-exif-layout" onSubmit={process}>
           <aside className="settings-panel remove-exif-options-card">
-            <h2>Options</h2>
+            <p className="panel-title">Options</p>
             <span className="field-title">Remove</span>
             <label className="toggle-row metadata-toggle">
               <input type="radio" name="remove-exif-mode" checked={removeExifMode === 'all'} onChange={() => setRemoveExifMode('all')} />
@@ -6255,7 +6854,7 @@ export function ImageToolWorkspace({
 
           <section className="remove-exif-preview-card">
             <div className="preview-heading">
-              <h2>{t.tool.preview}</h2>
+              <p className="preview-title">{t.tool.preview}</p>
               <button className="compare-button" type="button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>
             </div>
             {previewUrl ? (
@@ -6289,7 +6888,7 @@ export function ImageToolWorkspace({
           </section>
 
           <aside className="remove-exif-summary-card">
-            <h2>Summary</h2>
+            <p className="panel-title">Summary</p>
             <dl>
               <div><dt>Original file</dt><dd>{files[0]?.name ?? '-'}</dd></div>
               <div><dt>Original size</dt><dd>{originalSize ? formatSize(originalSize) : '-'}</dd></div>
@@ -6298,7 +6897,7 @@ export function ImageToolWorkspace({
             </dl>
             <div className="ready-badge"><span>✓</span><strong>{processed ? 'Ready to download' : 'Ready after processing'}</strong></div>
             {processed ? (
-              <a className="download-button full" href={processed.url} download={processed.name}><HomeIcon name="download" /> Download Image</a>
+              <a className="download-button full" href={processed.url} download={processed.name} onClick={() => trackToolDownload('remove-exif', processed.name.split('.').pop() ?? 'jpeg', false)}><HomeIcon name="download" /> Download Image</a>
             ) : (
               <button className="primary full" type="submit"><HomeIcon name="download" /> Download Image</button>
             )}
@@ -6323,23 +6922,15 @@ export function ImageToolWorkspace({
             <span><HomeIcon name="smile" /> {t.tool.alwaysFree}</span>
           </div>
         </section>
-        <UploadDropzone multiple={isBatchUpload} onFiles={handleFiles} />
+        <UploadDropzone multiple={isBatchUpload} onFiles={handleFiles} onTrySample={handleTrySample} />
           <aside className="compress-tips-card">
-            {tool.slug === 'resize-image' ? (
-              <h3><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h3>
-            ) : (
-              <h2><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</h2>
-            )}
+            <p className="panel-title"><HomeIcon name="sparkle" /> {t.tool.tipsForTool}</p>
             {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
           </aside>
         </div>
         <form className="tool-panels compress-tool-panels" onSubmit={process}>
           <aside className="settings-panel">
-            {tool.slug === 'resize-image' ? (
-              <h3>{settingsTitle(tool, t)}</h3>
-            ) : (
-              <h2>{settingsTitle(tool, t)}</h2>
-            )}
+            <p className="settings-panel-title">{settingsTitle(tool, t)}</p>
             {isCompressTool && (
               <div className="preset-row">
                 <span>{toolUi.presetLabel ?? 'Preset'}</span>
@@ -6364,7 +6955,7 @@ export function ImageToolWorkspace({
           </aside>
           <section className="preview-panel">
             <div className="preview-heading">
-              <h2>{t.tool.preview}</h2>
+              <p className="preview-title">{t.tool.preview}</p>
               <button type="button" className="compare-button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>
             </div>
           {previewUrl ? (
@@ -6460,6 +7051,101 @@ export function ToolSettings({
   const update = <K extends keyof ToolSettingsState>(key: K, value: ToolSettingsState[K]) => {
     onSettingsChange?.()
     setSettings((current) => ({ ...current, [key]: value }))
+  }
+
+  if (tool.slug === 'black-and-white-image') {
+    const isZh = lang === 'zh-CN' || lang === 'zh-TW'
+    const isEs = lang === 'es'
+    const isFr = lang === 'fr'
+    const currentMode = settings.bwMode || 'grayscale'
+
+    return (
+      <div className="bw-settings-wrap">
+        <label className="field-title" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 700 }}>
+          {isZh ? '黑白模式' : isEs ? 'Modo blanco y negro' : isFr ? 'Mode monochrome' : 'B&W Mode'}
+        </label>
+        <div className="bw-mode-grid">
+          <button
+            type="button"
+            className={currentMode === 'grayscale' ? 'active' : ''}
+            onClick={() => update('bwMode', 'grayscale')}
+          >
+            <strong>{isZh ? '标准灰度' : isEs ? 'Escala de grises' : isFr ? 'Gris standard' : 'Grayscale'}</strong>
+            <small>{isZh ? '日常照片' : isEs ? 'Fotos comunes' : 'Everyday'}</small>
+          </button>
+          <button
+            type="button"
+            className={currentMode === 'high-contrast' ? 'active' : ''}
+            onClick={() => update('bwMode', 'high-contrast')}
+          >
+            <strong>{isZh ? '高对比黑白' : isEs ? 'Alto contraste' : isFr ? 'Haut contraste' : 'High Contrast'}</strong>
+            <small>{isZh ? '人像与街拍' : isEs ? 'Calle y retratos' : 'Street & Portrait'}</small>
+          </button>
+          <button
+            type="button"
+            className={currentMode === 'binary' ? 'active' : ''}
+            onClick={() => update('bwMode', 'binary')}
+          >
+            <strong>{isZh ? '纯黑白二值' : isEs ? 'Binario (1-Bit)' : isFr ? 'Binaire 1-bit' : 'Binary (1-Bit)'}</strong>
+            <small>{isZh ? '文档扫描省墨' : isEs ? 'Documentos' : 'Scans & Text'}</small>
+          </button>
+          <button
+            type="button"
+            className={currentMode === 'sepia' ? 'active' : ''}
+            onClick={() => update('bwMode', 'sepia')}
+          >
+            <strong>{isZh ? '复古棕褐' : isEs ? 'Sepia vintage' : isFr ? 'Sépia vintage' : 'Vintage Sepia'}</strong>
+            <small>{isZh ? '老照片质感' : isEs ? 'Nostálgico' : 'Nostalgic'}</small>
+          </button>
+        </div>
+
+        {currentMode === 'binary' ? (
+          <label className="bw-slider-label" style={{ marginTop: '1rem', display: 'block' }}>
+            <span>{isZh ? '黑白分界阈值' : isEs ? 'Umbral blanco/negro' : 'Threshold'} <em>{settings.bwThreshold ?? 128}</em></span>
+            <input
+              type="range"
+              min="20"
+              max="235"
+              value={settings.bwThreshold ?? 128}
+              onChange={(e) => update('bwThreshold', Number(e.target.value))}
+            />
+          </label>
+        ) : (
+          <div className="bw-sliders" style={{ marginTop: '0.85rem' }}>
+            <label className="bw-slider-label">
+              <span>{isZh ? '黑白强度' : isEs ? 'Intensidad' : 'Intensity'} <em>{settings.bwIntensity ?? 100}%</em></span>
+              <input
+                type="range"
+                min="10"
+                max="100"
+                value={settings.bwIntensity ?? 100}
+                onChange={(e) => update('bwIntensity', Number(e.target.value))}
+              />
+            </label>
+            <label className="bw-slider-label">
+              <span>{isZh ? '亮度微调' : isEs ? 'Brillo' : 'Brightness'} <em>{settings.bwBrightness ?? 0}</em></span>
+              <input
+                type="range"
+                min="-50"
+                max="50"
+                value={settings.bwBrightness ?? 0}
+                onChange={(e) => update('bwBrightness', Number(e.target.value))}
+              />
+            </label>
+            <label className="bw-slider-label">
+              <span>{isZh ? '对比度' : isEs ? 'Contraste' : 'Contrast'} <em>{settings.bwContrast ?? 0}</em></span>
+              <input
+                type="range"
+                min="-50"
+                max="50"
+                value={settings.bwContrast ?? 0}
+                onChange={(e) => update('bwContrast', Number(e.target.value))}
+              />
+            </label>
+          </div>
+        )}
+      </div>
+    )
   }
 
   if (tool.slug === 'resize-image') {
@@ -6690,13 +7376,15 @@ export function UploadDropzone({
   multiple,
   onFiles,
   hintSmall,
+  onTrySample,
 }: {
   multiple?: boolean
   onFiles: (files: File[]) => void
   hintSmall?: string
+  onTrySample?: () => void
 }) {
   const [dragging, setDragging] = useState(false)
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
 
   const onDrop = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault()
@@ -6705,28 +7393,43 @@ export function UploadDropzone({
   }
 
   return (
-    <label
-      className={`upload-zone ${dragging ? 'dragging' : ''}`}
-      onDragOver={(event) => {
-        event.preventDefault()
-        setDragging(true)
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={onDrop}
-    >
-      <span className="upload-mark"><HomeIcon name="upload" /></span>
-      <strong>{multiple ? t.tool.uploadImages : t.tool.uploadImage}</strong>
-      <small>{hintSmall ?? (multiple ? t.tool.orDragImages : t.tool.orDragImage)}</small>
-      <input
-        type="file"
-        accept="image/*"
-        multiple={multiple}
-        onChange={(event: ChangeEvent<HTMLInputElement>) => {
-          onFiles(Array.from(event.target.files ?? []))
-          event.currentTarget.value = ''
+    <div className="upload-dropzone-wrap">
+      <label
+        className={`upload-zone ${dragging ? 'dragging' : ''}`}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragging(true)
         }}
-      />
-    </label>
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+      >
+        <span className="upload-mark"><HomeIcon name="upload" /></span>
+        <strong>{multiple ? t.tool.uploadImages : t.tool.uploadImage}</strong>
+        <small>{hintSmall ?? (multiple ? t.tool.orDragImages : t.tool.orDragImage)}</small>
+        <input
+          type="file"
+          accept="image/*"
+          multiple={multiple}
+          onChange={(event: ChangeEvent<HTMLInputElement>) => {
+            onFiles(Array.from(event.target.files ?? []))
+            event.currentTarget.value = ''
+          }}
+        />
+      </label>
+      {onTrySample && (
+        <button
+          type="button"
+          className="try-sample-btn"
+          onClick={(e) => {
+            e.preventDefault()
+            e.stopPropagation()
+            onTrySample()
+          }}
+        >
+          {SAMPLE_IMAGE_CTA[lang] ?? SAMPLE_IMAGE_CTA.en}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -6935,7 +7638,9 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
     ? 'image/webp'
     : slug === 'change-background' && (settings.backgroundMode === 'transparent' || settings.backgroundAreas?.some((area) => area.backgroundMode === 'transparent'))
       ? 'image/png'
-      : settings.format
+      : slug === 'add-text'
+        ? (file.type && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? (file.type as OutputFormat) : (settings.format || 'image/png'))
+        : settings.format
 
   if (slug === 'resize-image') {
     if (settings.resizeMode === 'percentage') {
@@ -6996,107 +7701,194 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
     ctx.filter = 'none'
     applyEnhanceColorOverlay(ctx, canvas.width, canvas.height, settings)
   } else if (slug === 'change-background') {
-    canvas.width = bitmap.width
-    canvas.height = bitmap.height
-    const sourceCanvas = document.createElement('canvas')
-    sourceCanvas.width = bitmap.width
-    sourceCanvas.height = bitmap.height
-    const sourceCtx = sourceCanvas.getContext('2d')
-    if (!sourceCtx) throw new Error('Your browser does not support Canvas processing.')
-    sourceCtx.drawImage(bitmap, 0, 0)
-    const sourceData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height)
-    const output = new ImageData(new Uint8ClampedArray(sourceData.data), sourceData.width, sourceData.height)
-    const areas = settings.backgroundAreas?.length
-      ? settings.backgroundAreas
-      : settings.cropWidth && settings.cropHeight
-        ? [{
-            id: 1,
-            x: settings.cropX,
-            y: settings.cropY,
-            width: settings.cropWidth,
-            height: settings.cropHeight,
-            background: settings.background,
-            backgroundMode: settings.backgroundMode,
-            backgroundImageDataUrl: settings.backgroundImageDataUrl,
-            tolerance: settings.colorTolerance,
-          }]
-        : []
-    if (!areas.length) throw new Error('Please click or drag on the image to add a background edit first.')
-    for (const area of areas) {
-      await paintCanvasBackground(ctx, canvas.width, canvas.height, {
-        ...settings,
-        background: area.background,
-        backgroundMode: area.backgroundMode,
-        backgroundImageDataUrl: area.backgroundImageDataUrl,
-      })
-      const backgroundData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-      const sampleX = clamp(Math.round(area.x + area.width / 2), 0, bitmap.width - 1)
-      const sampleY = clamp(Math.round(area.y + area.height / 2), 0, bitmap.height - 1)
-      const sampleIndex = (sampleY * bitmap.width + sampleX) * 4
-      const sampleR = sourceData.data[sampleIndex]
-      const sampleG = sourceData.data[sampleIndex + 1]
-      const sampleB = sourceData.data[sampleIndex + 2]
-      const maxDistance = 441.68
-      const toleranceDistance = maxDistance * clamp(area.tolerance / 100, 0.1, 1)
-      for (let index = 0; index < sourceData.data.length; index += 4) {
-        const r = sourceData.data[index]
-        const g = sourceData.data[index + 1]
-        const b = sourceData.data[index + 2]
-        const alpha = sourceData.data[index + 3]
-        const max = Math.max(r, g, b)
-        const min = Math.min(r, g, b)
-        const luminance = (r * 0.299) + (g * 0.587) + (b * 0.114)
-        const likelyPlainBackground = luminance > 224 && max - min < 34
-        const sampleDistance = Math.hypot(r - sampleR, g - sampleG, b - sampleB)
-        const sampledBackground = sampleDistance <= toleranceDistance
-        const sampleAmount = sampledBackground ? 1 - clamp(sampleDistance / toleranceDistance, 0, 0.85) : 0
-        const whiteAmount = likelyPlainBackground ? clamp((luminance - 224) / 31, 0, 1) : 0
-        const replaceAmount = alpha < 250 ? 1 : Math.max(sampleAmount, whiteAmount)
-        if (replaceAmount > 0) {
-          output.data[index] = Math.round((r * (1 - replaceAmount)) + (backgroundData.data[index] * replaceAmount))
-          output.data[index + 1] = Math.round((g * (1 - replaceAmount)) + (backgroundData.data[index + 1] * replaceAmount))
-          output.data[index + 2] = Math.round((b * (1 - replaceAmount)) + (backgroundData.data[index + 2] * replaceAmount))
-          output.data[index + 3] = area.backgroundMode === 'transparent' ? Math.round(alpha * (1 - replaceAmount)) : 255
+    if (settings.cutoutCanvas) {
+      canvas.width = settings.cutoutCanvas.width
+      canvas.height = settings.cutoutCanvas.height
+      if (settings.backgroundMode === 'transparent') {
+        ctx.drawImage(settings.cutoutCanvas, 0, 0)
+      } else {
+        await paintCanvasBackground(ctx, canvas.width, canvas.height, settings)
+        ctx.drawImage(settings.cutoutCanvas, 0, 0)
+      }
+    } else {
+      canvas.width = bitmap.width
+      canvas.height = bitmap.height
+      const sourceCanvas = document.createElement('canvas')
+      sourceCanvas.width = bitmap.width
+      sourceCanvas.height = bitmap.height
+      const sourceCtx = sourceCanvas.getContext('2d')
+      if (!sourceCtx) throw new Error('Your browser does not support Canvas processing.')
+      sourceCtx.drawImage(bitmap, 0, 0)
+      const sourceData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height)
+      const output = new ImageData(new Uint8ClampedArray(sourceData.data), sourceData.width, sourceData.height)
+      const areas = settings.backgroundAreas?.length
+        ? settings.backgroundAreas
+        : settings.cropWidth && settings.cropHeight
+          ? [{
+              id: 1,
+              x: settings.cropX,
+              y: settings.cropY,
+              width: settings.cropWidth,
+              height: settings.cropHeight,
+              background: settings.background,
+              backgroundMode: settings.backgroundMode,
+              backgroundImageDataUrl: settings.backgroundImageDataUrl,
+              tolerance: settings.colorTolerance,
+            }]
+          : []
+      if (!areas.length) throw new Error('Please click or drag on the image to add a background edit first.')
+      for (const area of areas) {
+        await paintCanvasBackground(ctx, canvas.width, canvas.height, {
+          ...settings,
+          background: area.background,
+          backgroundMode: area.backgroundMode,
+          backgroundImageDataUrl: area.backgroundImageDataUrl,
+        })
+        const backgroundData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+        const sampleX = clamp(Math.round(area.x + area.width / 2), 0, bitmap.width - 1)
+        const sampleY = clamp(Math.round(area.y + area.height / 2), 0, bitmap.height - 1)
+        const sampleIndex = (sampleY * bitmap.width + sampleX) * 4
+        const sampleR = sourceData.data[sampleIndex]
+        const sampleG = sourceData.data[sampleIndex + 1]
+        const sampleB = sourceData.data[sampleIndex + 2]
+        const maxDistance = 441.68
+        const toleranceDistance = maxDistance * clamp(area.tolerance / 100, 0.1, 1)
+        for (let index = 0; index < sourceData.data.length; index += 4) {
+          const r = sourceData.data[index]
+          const g = sourceData.data[index + 1]
+          const b = sourceData.data[index + 2]
+          const alpha = sourceData.data[index + 3]
+          const max = Math.max(r, g, b)
+          const min = Math.min(r, g, b)
+          const luminance = (r * 0.299) + (g * 0.587) + (b * 0.114)
+          const likelyPlainBackground = luminance > 224 && max - min < 34
+          const sampleDistance = Math.hypot(r - sampleR, g - sampleG, b - sampleB)
+          const sampledBackground = sampleDistance <= toleranceDistance
+          const sampleAmount = sampledBackground ? 1 - clamp(sampleDistance / toleranceDistance, 0, 0.85) : 0
+          const whiteAmount = likelyPlainBackground ? clamp((luminance - 224) / 31, 0, 1) : 0
+          const replaceAmount = alpha < 250 ? 1 : Math.max(sampleAmount, whiteAmount)
+          if (replaceAmount > 0) {
+            output.data[index] = Math.round((r * (1 - replaceAmount)) + (backgroundData.data[index] * replaceAmount))
+            output.data[index + 1] = Math.round((g * (1 - replaceAmount)) + (backgroundData.data[index + 1] * replaceAmount))
+            output.data[index + 2] = Math.round((b * (1 - replaceAmount)) + (backgroundData.data[index + 2] * replaceAmount))
+            output.data[index + 3] = area.backgroundMode === 'transparent' ? Math.round(alpha * (1 - replaceAmount)) : 255
+          }
         }
       }
+      ctx.putImageData(output, 0, 0)
     }
-    ctx.putImageData(output, 0, 0)
   } else if (slug === 'change-color') {
     canvas.width = bitmap.width
     canvas.height = bitmap.height
     ctx.drawImage(bitmap, 0, 0)
-    const areas = settings.colorAreas?.length
-      ? settings.colorAreas
-      : settings.cropWidth && settings.cropHeight
-        ? [{ id: 1, x: settings.cropX, y: settings.cropY, width: settings.cropWidth, height: settings.cropHeight, color: settings.background, tolerance: settings.colorTolerance }]
-        : []
-    if (!areas.length) throw new Error('Please click or drag on the image to add a color edit first.')
-    areas.forEach((area) => {
-      const regionWidth = clamp(area.width, 1, bitmap.width)
-      const regionHeight = clamp(area.height, 1, bitmap.height)
-      const regionX = clamp(area.x, 0, Math.max(0, bitmap.width - regionWidth))
-      const regionY = clamp(area.y, 0, Math.max(0, bitmap.height - regionHeight))
-      const targetColor = hexToRgb(area.color)
-      const imageData = ctx.getImageData(regionX, regionY, regionWidth, regionHeight)
-      const radiusX = regionWidth / 2
-      const radiusY = regionHeight / 2
-      for (let y = 0; y < regionHeight; y += 1) {
-        for (let x = 0; x < regionWidth; x += 1) {
-          const normalizedX = (x - radiusX) / radiusX
-          const normalizedY = (y - radiusY) / radiusY
-          if ((normalizedX * normalizedX) + (normalizedY * normalizedY) > 1) continue
-          const index = (y * regionWidth + x) * 4
-          const alpha = imageData.data[index + 3] / 255
-          if (!alpha) continue
-          const luminance = ((imageData.data[index] * 0.299) + (imageData.data[index + 1] * 0.587) + (imageData.data[index + 2] * 0.114)) / 255
-          const tintStrength = clamp(area.tolerance / 100, 0.1, 1)
-          imageData.data[index] = Math.round((imageData.data[index] * (1 - tintStrength)) + (targetColor.r * (0.45 + luminance * 0.65) * tintStrength))
-          imageData.data[index + 1] = Math.round((imageData.data[index + 1] * (1 - tintStrength)) + (targetColor.g * (0.45 + luminance * 0.65) * tintStrength))
-          imageData.data[index + 2] = Math.round((imageData.data[index + 2] * (1 - tintStrength)) + (targetColor.b * (0.45 + luminance * 0.65) * tintStrength))
+    if (settings.colorPickMode === 'brush') {
+      const areas = settings.colorAreas?.length
+        ? settings.colorAreas
+        : settings.cropWidth && settings.cropHeight
+          ? [{ id: 1, x: settings.cropX, y: settings.cropY, width: settings.cropWidth, height: settings.cropHeight, color: settings.background, tolerance: settings.colorTolerance }]
+          : []
+      if (!areas.length) throw new Error('Please click or drag on the image to add a color edit first.')
+      areas.forEach((area) => {
+        const regionWidth = clamp(area.width, 1, bitmap.width)
+        const regionHeight = clamp(area.height, 1, bitmap.height)
+        const regionX = clamp(area.x, 0, Math.max(0, bitmap.width - regionWidth))
+        const regionY = clamp(area.y, 0, Math.max(0, bitmap.height - regionHeight))
+        const targetColor = hexToRgb(area.color)
+        const imageData = ctx.getImageData(regionX, regionY, regionWidth, regionHeight)
+        const radiusX = regionWidth / 2
+        const radiusY = regionHeight / 2
+        for (let y = 0; y < regionHeight; y += 1) {
+          for (let x = 0; x < regionWidth; x += 1) {
+            const normalizedX = (x - radiusX) / radiusX
+            const normalizedY = (y - radiusY) / radiusY
+            if ((normalizedX * normalizedX) + (normalizedY * normalizedY) > 1) continue
+            const index = (y * regionWidth + x) * 4
+            const alpha = imageData.data[index + 3] / 255
+            if (!alpha) continue
+            const luminance = ((imageData.data[index] * 0.299) + (imageData.data[index + 1] * 0.587) + (imageData.data[index + 2] * 0.114)) / 255
+            const tintStrength = clamp(area.tolerance / 100, 0.1, 1)
+            imageData.data[index] = Math.round((imageData.data[index] * (1 - tintStrength)) + (targetColor.r * (0.45 + luminance * 0.65) * tintStrength))
+            imageData.data[index + 1] = Math.round((imageData.data[index + 1] * (1 - tintStrength)) + (targetColor.g * (0.45 + luminance * 0.65) * tintStrength))
+            imageData.data[index + 2] = Math.round((imageData.data[index + 2] * (1 - tintStrength)) + (targetColor.b * (0.45 + luminance * 0.65) * tintStrength))
+          }
+        }
+        ctx.putImageData(imageData, regionX, regionY)
+      })
+    } else {
+      const sourceRgb = settings.pickedColorRgb || { r: 128, g: 128, b: 128 }
+      const targetRgb = hexToRgb(settings.background)
+      const [targetH, targetS] = rgbToHsl(targetRgb.r, targetRgb.g, targetRgb.b)
+      const toleranceDist = 441.68 * clamp((settings.colorTolerance || 38) / 100, 0.05, 1)
+      const preserveLum = settings.preserveLuminance !== false
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      const data = imgData.data
+      const W = canvas.width
+      const H = canvas.height
+
+      if (settings.colorScope === 'connected' && settings.pickedPoint) {
+        const startX = clamp(settings.pickedPoint.x, 0, W - 1)
+        const startY = clamp(settings.pickedPoint.y, 0, H - 1)
+        const visited = new Uint8Array(W * H)
+        const queue: number[] = [startY * W + startX]
+        visited[startY * W + startX] = 1
+
+        let head = 0
+        while (head < queue.length) {
+          const pos = queue[head++]
+          const px = pos % W
+          const py = Math.floor(pos / W)
+          const idx = pos * 4
+          const r = data[idx]
+          const g = data[idx + 1]
+          const b = data[idx + 2]
+          const dist = Math.hypot(r - sourceRgb.r, g - sourceRgb.g, b - sourceRgb.b)
+
+          if (dist <= toleranceDist) {
+            const w = 1 - (dist / toleranceDist) * 0.65
+            if (preserveLum) {
+              const origL = (Math.max(r, g, b) + Math.min(r, g, b)) / 510
+              const [nr, ng, nb] = hslToRgb(targetH, targetS, origL)
+              data[idx] = Math.round(r * (1 - w) + nr * w)
+              data[idx + 1] = Math.round(g * (1 - w) + ng * w)
+              data[idx + 2] = Math.round(b * (1 - w) + nb * w)
+            } else {
+              data[idx] = Math.round(r * (1 - w) + targetRgb.r * w)
+              data[idx + 1] = Math.round(g * (1 - w) + targetRgb.g * w)
+              data[idx + 2] = Math.round(b * (1 - w) + targetRgb.b * w)
+            }
+
+            if (px > 0 && !visited[pos - 1]) { visited[pos - 1] = 1; queue.push(pos - 1) }
+            if (px < W - 1 && !visited[pos + 1]) { visited[pos + 1] = 1; queue.push(pos + 1) }
+            if (py > 0 && !visited[pos - W]) { visited[pos - W] = 1; queue.push(pos - W) }
+            if (py < H - 1 && !visited[pos + W]) { visited[pos + W] = 1; queue.push(pos + W) }
+          }
+        }
+      } else {
+        for (let idx = 0; idx < data.length; idx += 4) {
+          const a = data[idx + 3]
+          if (a < 10) continue
+          const r = data[idx]
+          const g = data[idx + 1]
+          const b = data[idx + 2]
+          const dist = Math.hypot(r - sourceRgb.r, g - sourceRgb.g, b - sourceRgb.b)
+          if (dist <= toleranceDist) {
+            const w = 1 - (dist / toleranceDist) * 0.65
+            if (preserveLum) {
+              const origL = (Math.max(r, g, b) + Math.min(r, g, b)) / 510
+              const [nr, ng, nb] = hslToRgb(targetH, targetS, origL)
+              data[idx] = Math.round(r * (1 - w) + nr * w)
+              data[idx + 1] = Math.round(g * (1 - w) + ng * w)
+              data[idx + 2] = Math.round(b * (1 - w) + nb * w)
+            } else {
+              data[idx] = Math.round(r * (1 - w) + targetRgb.r * w)
+              data[idx + 1] = Math.round(g * (1 - w) + targetRgb.g * w)
+              data[idx + 2] = Math.round(b * (1 - w) + targetRgb.b * w)
+            }
+          }
         }
       }
-      ctx.putImageData(imageData, regionX, regionY)
-    })
+      ctx.putImageData(imgData, 0, 0)
+    }
   } else if (slug === 'meme-generator') {
     canvas.width = bitmap.width
     canvas.height = bitmap.height
@@ -7169,11 +7961,61 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
     })
     ctx.restore()
     }
-  } else if (slug === 'black-and-white-image' || slug === 'invert-image-colors') {
-    // PRD Phase 2 颜色集群: 纯 canvas 滤镜, 本地处理
+  } else if (slug === 'black-and-white-image') {
     canvas.width = bitmap.width
     canvas.height = bitmap.height
-    ctx.filter = slug === 'invert-image-colors' ? 'invert(100%)' : 'grayscale(100%)'
+    ctx.drawImage(bitmap, 0, 0)
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    const data = imgData.data
+    const mode = settings.bwMode || 'grayscale'
+    const intensity = clamp((settings.bwIntensity ?? 100) / 100, 0, 1)
+    const brightAdj = clamp(settings.bwBrightness ?? 0, -100, 100)
+    const contrastAdj = clamp(settings.bwContrast ?? 0, -100, 100)
+    const contrastFactor = (259 * (contrastAdj + 255)) / (255 * (259 - contrastAdj))
+    const threshold = clamp(settings.bwThreshold ?? 128, 0, 255)
+
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3]
+      if (a === 0) continue
+      const r = data[i]
+      const g = data[i + 1]
+      const b = data[i + 2]
+
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b
+
+      if (mode === 'binary') {
+        const v = lum >= threshold ? 255 : 0
+        data[i] = v
+        data[i + 1] = v
+        data[i + 2] = v
+      } else if (mode === 'sepia') {
+        let y = contrastFactor * (lum - 128) + 128 + brightAdj
+        y = clamp(y, 0, 255)
+        const sr = clamp(Math.round(y * 1.08 + 18), 0, 255)
+        const sg = clamp(Math.round(y * 0.92 + 8), 0, 255)
+        const sb = clamp(Math.round(y * 0.74), 0, 255)
+        data[i] = Math.round(r * (1 - intensity) + sr * intensity)
+        data[i + 1] = Math.round(g * (1 - intensity) + sg * intensity)
+        data[i + 2] = Math.round(b * (1 - intensity) + sb * intensity)
+      } else if (mode === 'high-contrast') {
+        let y = (contrastFactor * 1.4) * (lum - 128) + 128 + brightAdj
+        y = clamp(y, 0, 255)
+        data[i] = Math.round(r * (1 - intensity) + y * intensity)
+        data[i + 1] = Math.round(g * (1 - intensity) + y * intensity)
+        data[i + 2] = Math.round(b * (1 - intensity) + y * intensity)
+      } else {
+        let y = contrastFactor * (lum - 128) + 128 + brightAdj
+        y = clamp(y, 0, 255)
+        data[i] = Math.round(r * (1 - intensity) + y * intensity)
+        data[i + 1] = Math.round(g * (1 - intensity) + y * intensity)
+        data[i + 2] = Math.round(b * (1 - intensity) + y * intensity)
+      }
+    }
+    ctx.putImageData(imgData, 0, 0)
+  } else if (slug === 'invert-image-colors') {
+    canvas.width = bitmap.width
+    canvas.height = bitmap.height
+    ctx.filter = 'invert(100%)'
     ctx.drawImage(bitmap, 0, 0)
     ctx.filter = 'none'
   } else if (slug === 'blur-image') {
@@ -8238,7 +9080,7 @@ function TargetSizeCompressor({
     setAdv(prev => ({ ...prev, ...patch }))
   }
 
-  const processFiles = async (incoming: File[], source: 'upload' | 'chain' = 'upload') => {
+  const processFiles = async (incoming: File[], source: 'upload' | 'sample' | 'chain' = 'upload') => {
     if (!incoming.length) return
     const t0 = performance.now()
     setError('')
@@ -8371,8 +9213,15 @@ function TargetSizeCompressor({
         </section>
 
         {/* Upload / Drop zone aligned with /compress-image behavior */}
-        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-        <UploadDropzone multiple onFiles={(incoming) => { if (!isProcessing) void processFiles(incoming) }} hintSmall={(t as any).targetCompressor?.formats ?? 'JPG, PNG, WebP supported'} />
+        <UploadDropzone
+          multiple
+          onFiles={(incoming) => { if (!isProcessing) void processFiles(incoming) }}
+          onTrySample={async () => {
+            const s = await getSampleFileForTool(tool.slug)
+            void processFiles([s], 'sample')
+          }}
+          hintSmall={(t as { targetCompressor?: { formats?: string } }).targetCompressor?.formats ?? 'JPG, PNG, WebP supported'}
+        />
         <div className="target-upload-meta">
           <small>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -8399,10 +9248,10 @@ function TargetSizeCompressor({
       {results.length > 0 && (
         <div className="target-results">
           <div className="results-header">
-            <h2>{
+            <p className="panel-title results-title">{
               /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
               ((t as any).targetCompressor?.resultsHeader ?? 'Results · Target {label}').replace('{label}', targetLabel)
-            }</h2>
+            }</p>
             <div className="results-actions">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               <button type="button" className="secondary" onClick={reprocess}>{(t as any).targetCompressor?.reprocess ?? 'Re-compress with current settings'}</button>
@@ -8716,6 +9565,47 @@ function hexToRgb(hex: string) {
     g: (parsed >> 8) & 255,
     b: parsed & 255,
   }
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255; g /= 255; b /= 255
+  const max = Math.max(r, g, b), min = Math.min(r, g, b)
+  let h = 0, s = 0
+  const l = (max + min) / 2
+  if (max !== min) {
+    const d = max - min
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break
+      case g: h = (b - r) / d + 2; break
+      case b: h = (r - g) / d + 4; break
+    }
+    h /= 6
+  }
+  return [h, s, l]
+}
+
+function hue2rgb(p: number, q: number, t: number): number {
+  if (t < 0) t += 1
+  if (t > 1) t -= 1
+  if (t < 1 / 6) return p + (q - p) * 6 * t
+  if (t < 1 / 2) return q
+  if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+  return p
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  let r: number, g: number, b: number
+  if (s === 0) {
+    r = g = b = l
+  } else {
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s
+    const p = 2 * l - q
+    r = hue2rgb(p, q, h + 1 / 3)
+    g = hue2rgb(p, q, h)
+    b = hue2rgb(p, q, h - 1 / 3)
+  }
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)]
 }
 
 type PassportRenderOptions = {

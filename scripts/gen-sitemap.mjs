@@ -20,13 +20,39 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HOST = 'https://nanoimage.net'
-const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id']
+const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru']
 const ALLOWED_PREFIXES = new Set(LANG_ORDER)
-const ALL_LANG_PREFIXES = new Set(LANG_ORDER)
+const ALL_LANG_PREFIXES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'])
 const OUT_DIR = join(ROOT, 'out')
 const PUBLIC_SM = join(ROOT, 'public', 'sitemap.xml')
 const OUT_SM = join(OUT_DIR, 'sitemap.xml')
+const PUBLIC_SM_GOOGLE = join(ROOT, 'public', 'sitemap-google.xml')
+const OUT_SM_GOOGLE = join(OUT_DIR, 'sitemap-google.xml')
 const TODAY = new Date().toISOString().slice(0, 10)
+
+const GOOGLE_BATCH_1_ROUTES = new Set([
+  '/',
+  '/tools',
+  '/tools/edit-images',
+  '/es/tools/edit-images',
+  '/zh/tools/edit-images',
+  '/change-color',
+  '/es/change-color',
+  '/zh/change-color',
+  '/add-text',
+  '/es/add-text',
+  '/zh/add-text',
+  '/enhance-image',
+  '/es/enhance-image',
+  '/fr/enhance-image',
+  '/change-background',
+  '/es/change-background',
+  '/zh/change-background',
+  '/black-and-white-image',
+  '/es/black-and-white-image',
+  '/zh/black-and-white-image',
+  '/fr/black-and-white-image',
+])
 
 const HIGH_INTENT_SLUGS = new Set([
   'heic-to-jpg',
@@ -229,8 +255,32 @@ function generateFromOut() {
   lines.push('</urlset>', '')
   const xml = lines.join('\n')
   writeFileSync(PUBLIC_SM, xml)
-  writeFileSync(OUT_SM, xml)
+  if (existsSync(OUT_DIR)) {
+    writeFileSync(OUT_SM, xml)
+  }
   console.log(`[gen-sitemap] verified & wrote ${entries.length} indexable 200 URLs (with <lastmod>) to public/sitemap.xml and out/sitemap.xml`)
+
+  const googleEntries = entries.filter((item) => GOOGLE_BATCH_1_ROUTES.has(item.route))
+  const googleLines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '',
+  ]
+  for (const item of googleEntries) {
+    googleLines.push(`  <url>
+    <loc>${item.href}</loc>
+    <lastmod>${item.lastmod}</lastmod>
+    <changefreq>${item.changefreq}</changefreq>
+    <priority>${item.priority}</priority>
+  </url>`)
+  }
+  googleLines.push('</urlset>', '')
+  const googleXml = googleLines.join('\n')
+  writeFileSync(PUBLIC_SM_GOOGLE, googleXml)
+  if (existsSync(OUT_DIR)) {
+    writeFileSync(OUT_SM_GOOGLE, googleXml)
+  }
+  console.log(`[gen-sitemap] verified & wrote ${googleEntries.length} Google Batch 1 URLs to public/sitemap-google.xml and out/sitemap-google.xml`)
 }
 
 if (existsSync(OUT_DIR)) {

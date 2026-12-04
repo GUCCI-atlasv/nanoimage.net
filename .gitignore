@@ -29,6 +29,7 @@ out
 
 # Mirrored production deploy artifact (do not rebuild-overwrite blindly)
 prod-out/
+deliverables/
 
 
 # TypeScript incremental build cache

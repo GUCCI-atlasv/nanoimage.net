@@ -1101,7 +1101,7 @@ const raw: Record<string, unknown> = {
       'add-text': {
         'add-watermark': 'Proteja imagens com marcas d\'água de texto ou logo',
         'gif-maker': 'Crie ou edite GIFs animados com texto',
-        'meme-generator': 'Layout de meme com texto superior e inferior',
+        'enhance-image': 'Melhorar a qualidade da imagem para texto mais nítido',
       },
       'rotate-image': {
         'flip-image': 'Espelho sem mudar o ângulo',
@@ -1143,7 +1143,7 @@ const raw: Record<string, unknown> = {
         'crop-image': 'Cortar a composição antes de adicionar a grade',
         'image-to-pdf': 'Exportar a grade de desenho como PDF imprimível',
         'add-text': 'Adicionar notas a uma grade com etiquetas',
-        'photo-grid': 'Juntar várias fotos em uma grade',
+        'image-collage': 'Juntar várias fotos em uma colagem',
         'convert-image': 'Converter a grade exportada para outro formato',
       },
     } as Record<string, Record<string, string>>,

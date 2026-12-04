@@ -17,12 +17,12 @@ Sebagian besar situs AI mengunggah foto Anda ke server mereka, sedangkan [alat A
 - [Penghapus Latar Belakang AI](/background-remover): Pisahkan subjek dari latar belakang dan unduh PNG transparan secara instan.
 - [Penghapus Objek](/object-remover): Sapukan kuas pada orang atau benda yang mengganggu untuk merekonstruksi latar.
 - [Pulihkan Foto Lama](/photo-restore): Tajamkan foto pudar dan beri warna pada foto hitam-putih keluarga.
-- [Potong Cerdas & Blur](/smart-crop): Potong otomatis ke area utama atau beri efek bokeh potret di latar belakang.`,
+- [Potong Gambar](/crop-image): Potong otomatis ke rasio yang diinginkan.`,
     scenarios: [
       { question: 'Butuh PNG transparan?', toolSlug: 'background-remover' },
       { question: 'Ingin menghapus objek atau watermark?', toolSlug: 'object-remover' },
       { question: 'Ingin memulihkan atau mewarnai foto lama?', toolSlug: 'photo-restore' },
-      { question: 'Butuh potong otomatis atau blur potret?', toolSlug: 'smart-crop' },
+      { question: 'Butuh potong gambar atau blur?', toolSlug: 'crop-image' },
       { question: 'Butuh gambar yang lebih besar dan tajam?', toolSlug: 'upscale-image' },
     ],
     faqs: [
@@ -146,12 +146,12 @@ Setiap kebutuhan membutuhkan format berbeda: JPG untuk foto umum, PNG untuk tran
     },
     introMarkdown: `## Buat GIF, meme, kolase, dan grid siap bagikan
 
-Kategori [buat gambar online](/tools/create-more) menyediakan [Pembuat GIF](/gif-maker), [Generator Meme](/meme-generator), [Pembuat Kolase](/image-collage), [Grid Foto](/photo-grid), serta [Pembuat Grid Melukis](/grid-maker) langsung di browser Anda.`,
+Kategori [buat gambar online](/tools/create-more) menyediakan [Pembuat GIF](/gif-maker), [Tambah Teks ke Gambar](/add-text), [Pembuat Kolase](/image-collage), serta [Pembuat Grid Melukis](/grid-maker) langsung di browser Anda.`,
     scenarios: [
       { question: 'Butuh GIF animasi?', toolSlug: 'gif-maker' },
-      { question: 'Perlu teks bergaya meme?', toolSlug: 'meme-generator' },
+      { question: 'Perlu teks bergaya meme?', toolSlug: 'add-text' },
       { question: 'Ingin menggabungkan beberapa foto?', toolSlug: 'image-collage' },
-      { question: 'Butuh tata letak grid yang rapi?', toolSlug: 'photo-grid' },
+      { question: 'Butuh tata letak grid yang rapi?', toolSlug: 'image-collage' },
       { question: 'Butuh grid referensi untuk menggambar?', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -204,12 +204,12 @@ Foto sering menyimpan lokasi GPS, detail kamera, dan informasi sensitif yang ter
     },
     introMarkdown: `## Alat video ringan langsung di browser
 
-Gunakan [Video ke GIF](/video-to-gif) untuk membuat klip reaksi atau tutorial singkat, dan [Video ke MP3](/video-to-mp3) untuk mengambil audio dari rekaman video Anda secara lokal.`,
+Gunakan [Video ke GIF](/video-to-gif) untuk membuat klip reaksi atau tutorial singkat langsung di browser Anda.`,
     scenarios: [
       { question: 'Butuh klip GIF berulang untuk chat atau sosmed?', toolSlug: 'video-to-gif' },
-      { question: 'Hanya butuh audio MP3 dari video?', toolSlug: 'video-to-mp3' },
+      { question: 'Perlu kompres GIF untuk Discord?', toolSlug: 'compress-gif-for-discord' },
       { question: 'Ukuran GIF terlalu besar setelah dikonversi?', toolSlug: 'compress-image' },
-      { question: 'Ingin menambah teks meme?', toolSlug: 'meme-generator' },
+      { question: 'Ingin menambah teks meme?', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'Berapa durasi video ideal untuk konversi GIF?', a: 'Klip singkat (beberapa detik hingga ~15 detik) paling optimal agar ukuran GIF tetap ringan.' },

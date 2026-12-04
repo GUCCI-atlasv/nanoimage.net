@@ -1122,13 +1122,13 @@ const raw: Record<string, unknown> = {
         'add-watermark': 'Lindungi gambar dengan watermark teks atau logo',
         'grid-maker': 'Tambahkan label ke gambar grid melukis',
         'gif-maker': 'Buat atau edit GIF animasi',
-        'meme-generator': 'Tata letak teks meme klasik atas & bawah',
+        'enhance-image': 'Tingkatkan kualitas gambar untuk teks yang lebih jelas',
       },
       'crop-image': {
         'grid-maker': 'Potong foto referensi sebelum menambah grid',
         'resize-image': 'Ubah ukuran setelah memotong',
         'compress-image': 'Kompres gambar yang sudah dipotong',
-        'photo-grid': 'Susun foto hasil potong ke dalam grid',
+        'image-collage': 'Susun foto hasil potong ke dalam kolase',
       },
       'resize-image': {
         'grid-maker': 'Ubah ukuran gambar sebelum menambah grid',

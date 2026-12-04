@@ -135,6 +135,19 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
       desc?: string
       blocks?: { title: string; body: string }[]
       tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]
+      comparisons?: {
+        title: string
+        lead?: string
+        items: {
+          beforeImage: string
+          afterImage: string
+          beforeLabel?: string
+          afterLabel?: string
+          alt: string
+          caption: string
+          settings: string
+        }[]
+      }
       howToTitle?: string
       howToStepNames?: string[]
       howTo?: string[]
@@ -217,6 +230,33 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
           </div>
         </article>
       ))}
+
+      {section?.comparisons ? (
+        <article className="tool-seo-block tool-comparisons-block">
+          <h2>{section.comparisons.title}</h2>
+          {section.comparisons.lead ? <p>{section.comparisons.lead}</p> : null}
+          <div className="tool-comparisons-grid">
+            {section.comparisons.items.map((item, idx) => (
+              <figure className="comparison-card" key={idx}>
+                <div className="comparison-images">
+                  <div className="comparison-side">
+                    <span className="comparison-tag">{item.beforeLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理前' : lang === 'es' ? 'Antes' : lang === 'fr' ? 'Avant' : 'Before')}</span>
+                    <img src={item.beforeImage} alt={`Before: ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
+                  </div>
+                  <div className="comparison-side">
+                    <span className="comparison-tag after">{item.afterLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理后' : lang === 'es' ? 'Después' : lang === 'fr' ? 'Après' : 'After')}</span>
+                    <img src={item.afterImage} alt={`After: ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
+                  </div>
+                </div>
+                <figcaption>
+                  <strong>{item.caption}</strong>
+                  <small>⚙️ {item.settings}</small>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </article>
+      ) : null}
 
       {slug === 'passport-photo' && (
         <article className="tool-seo-block" id="official-passport-dimensions">

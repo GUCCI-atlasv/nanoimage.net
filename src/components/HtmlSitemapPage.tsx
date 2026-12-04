@@ -285,12 +285,6 @@ export function HtmlSitemapPage({ navigate }: { navigate: (to: string) => void }
           <a href="/ru/sitemap" className="tools-directory-card">
             <strong>Карта сайта на русском (/ru/sitemap)</strong>
           </a>
-          <a href="/hi/sitemap" className="tools-directory-card">
-            <strong>हिन्दी साइटमैप (/hi/sitemap)</strong>
-          </a>
-          <a href="/id/sitemap" className="tools-directory-card">
-            <strong>Peta Situs Bahasa Indonesia (/id/sitemap)</strong>
-          </a>
         </div>
       </section>
     </section>

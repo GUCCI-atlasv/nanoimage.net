@@ -495,9 +495,9 @@ const raw: Record<string, unknown> = {
         '免费在线给图片添加文字。自定义字体、颜色与效果，支持 JPG、PNG、WebP、GIF。无需注册，浏览器内 100% 私密。',
     },
     'change-background': {
-      name: '在线更改图片背景颜色 — 免费工具',
+      name: '照片换底色 — 免费证件照换白底/蓝底/红底与图片换背景',
       description:
-        '免费在线更改图片背景颜色：换成白色、渐变或自定义图片。无需注册，浏览器内处理。支持 JPG、PNG、WebP。',
+        '免费在线照片换底色与换背景工具：内置端侧 AI 智能识别主体，一键更换纯白底、蓝底、红底或透明背景。100% 浏览器本地处理，照片不上传服务器。换底后可一键裁剪为标准证件照尺寸。',
     },
     'enhance-image': {
       name: '免费在线图片增强 — 无需注册',
@@ -1187,9 +1187,10 @@ const raw: Record<string, unknown> = {
     } as Record<string, string>,
     relatedToolsHintsByPage: {
       'add-text': {
-        'add-watermark': '用文字或 Logo 保护图片版权',
-        'gif-maker': '制作或编辑带文字的 GIF',
-        'meme-generator': '表情包式上下标题文字',
+        'change-color': '为图片局部或主体替换颜色',
+        'change-background': '更换纯白底色或一键换背景',
+        'enhance-image': '增强图片亮度与清晰度，让文字更易阅读',
+        'black-and-white-image': '将图片转为高对比黑白效果',
       },
       'rotate-image': {
         'flip-image': '镜像翻转不改变角度',
@@ -1203,22 +1204,29 @@ const raw: Record<string, unknown> = {
         'compress-image': '导出后压缩文件体积',
       },
       'change-background': {
-        'crop-image': '换背景前先裁剪主体',
-        'enhance-image': '换背景后提亮照片',
-        'change-color': '在选定区域替换颜色',
-        'add-watermark': '编辑完成后添加水印',
+        'change-color': '换底后微调衣服或主体色彩',
+        'add-text': '为纯白或单色背景图添加文字标题',
+        'enhance-image': '调整曝光与对比度，让画面更通透',
+        'black-and-white-image': '转为黑白证件照或剪影',
       },
       'enhance-image': {
-        'change-background': '先更换或清理背景',
-        'crop-image': '增强前先裁剪构图',
-        'upscale-image': '放大以获得更大印刷尺寸',
-        'change-color': '在选定区域微调颜色',
+        'upscale-image': 'AI 2×–4× 无损放大与锐化修复',
+        'change-background': '智能抠图更换纯白或证件照底色',
+        'change-color': '调整或替换图片指定区域颜色',
+        'add-text': '为增强后的高清照片添加文字',
+        'black-and-white-image': '转为高质感黑白或二值文档',
       },
       'change-color': {
-        'change-background': '在线更改图片背景颜色',
-        'enhance-image': '换色后调整亮度与对比度',
-        'crop-image': '局部换色前先裁剪主体',
-        'add-text': '换色后添加文字说明',
+        'change-background': '在线更换图片背景或纯白底色',
+        'add-text': '为换色后的图片添加文字说明或水印',
+        'enhance-image': '换色后进一步调节明暗曝光与画质',
+        'black-and-white-image': '转为黑白灰度或复古单色调',
+      },
+      'black-and-white-image': {
+        'enhance-image': '转黑白前先优化对比度与清晰度',
+        'change-color': '保留局部色彩并将其他区域脱色',
+        'add-text': '为黑白复古照片添加艺术文字排版',
+        'change-background': '更换背景颜色或换成纯白底',
       },
       'convert-image': {
         'image-to-pdf': '将转换后的图片合并为 PDF',
@@ -1255,28 +1263,21 @@ const raw: Record<string, unknown> = {
         'video-to-gif': '将视频转为 GIF（MP4、WebM、MOV）',
         'compress-image': '先压缩图片可得到更小的 GIF',
         'resize-image': '制作 GIF 前先调整图片尺寸',
-        'meme-generator': '制作带上下文字的表情包动图',
+        'add-text': '为动图帧添加文字或表情包标题',
       },
       'image-collage': {
-        'photo-grid': '照片网格 — 固定网格排版',
+        'grid-maker': '绘画参考网格排版',
         'gif-maker': '将多张图片制作成 GIF',
         'add-watermark': '为拼贴图添加水印',
         'add-text': '为图片添加文字',
         'resize-image': '调整拼贴图尺寸',
-      },
-      'photo-grid': {
-        'image-collage': '自由拼贴 — 边框、文字与贴纸',
-        'grid-maker': '为单张参考图添加绘画网格',
-        'gif-maker': '将多张图片制作成 GIF',
-        'resize-image': '调整照片网格尺寸',
-        'compress-image': '制作网格前先压缩图片',
       },
       'grid-maker': {
         'resize-image': '添加网格前后调整参考图尺寸',
         'crop-image': '添加网格前先裁剪参考图构图',
         'image-to-pdf': '将绘画网格导出为可打印 PDF',
         'add-text': '给带标签的网格添加额外说明',
-        'photo-grid': '将多张照片合成网格拼贴',
+        'image-collage': '将多张参考图拼贴成对比画布',
         'convert-image': '将导出的网格转换为其他图片格式',
       },
     } as Record<string, Record<string, string>>,
@@ -1602,22 +1603,76 @@ const raw: Record<string, unknown> = {
         ],
       },
       'add-text': {
-        introTitle: '在线给图片添加文字 — 免费照片文字编辑器',
+        introTitle: '在线给图片添加文字 — 免费照片文字编辑器与表情包制作',
         desc:
-          'NanoImage 免费在线给图片添加文字工具，可在浏览器中为照片、截图、海报添加标题、说明或引用。自定义字号、颜色、粗体、阴影与描边，拖拽文字位置，支持多图层，秒级下载。支持桌面与手机浏览器，兼容 JPG、PNG、WebP、GIF，无需注册、不上传服务器。',
+          'NanoImage 免费在线给图片添加文字工具，可在浏览器中为照片、截图、海报添加标题、说明或引用。提供经典表情包、居中引言与防盗角标排版预设，自定义字号、颜色、粗体、阴影与描边，支持多图层自由拖拽，导出保持原图尺寸与格式，无水印、无需注册、不上传服务器。',
         blocks: [
-          { title: '如何在线给图片添加文字', body: '上传照片，在文字设置面板输入内容，调整大小与颜色，在画布上拖动文字框，然后下载。适合社媒配图、邀请函、截图标注等「给照片加字」场景。' },
-          { title: '免费给照片加字 — 无需注册', body: '在线免费给图片加文字，导出次数不限。全程本地处理，照片不上传云端，隐私更安全。' },
-          { title: '支持的图片格式', body: '最大 20MB：JPG/JPEG 适合照片，PNG 适合透明底清晰文字，WebP 适合网页图，GIF 支持静态或动图。' },
-          { title: '常见使用场景', body: '社媒文案、活动海报、商品标签、梗图文字、简易水印式标注；iPhone/Android 用 Safari/Chrome 即可，无需 Photoshop 或 Canva。' },
-          { title: '让文字更醒目的效果', body: '阴影、描边、粗体与对齐可帮助复杂背景上仍清晰可读。需要最锐利文字边缘时可导出 PNG。' },
+          {
+            title: '如何在线给图片添加文字',
+            body: '上传照片，在文字设置面板输入内容或选择排版预设，调整大小与颜色，在画布上拖动文字框，然后下载。适合社媒配图、邀请函、截图标注等加字场景。',
+          },
+          {
+            title: '3 大排版预设：表情包、居中引言与防盗角标',
+            body: '一键套用专业排版：选择「表情包」自动生成上下两行黑边白字（直接承接表情包制作需求）；「居中引言」适合金句与社媒文艺排版；「防盗角标」方便摄影师在右下角添加版权水印。',
+          },
+          {
+            title: '默认保持原图尺寸与格式无损导出',
+            body: '与强制压缩尺寸的竞品不同，上传 4000×3000 的超清大图，导出仍然是 4000×3000 的高清图片，并在下载按钮旁实时标注输出像素尺寸与图片格式。',
+          },
+          {
+            title: '本工具做不到什么（限制与替代推荐）',
+            body: '本工具仅支持在图片上叠加新文字图层，无法直接修改或重打图片中原本固化的文字。若需擦除或去除图片原有文字与水印，请使用 [局部擦除](/object-remover) 或 [去水印](/watermark-remover)。加字前如需调色，推荐先使用 [图片换色](/change-color)。',
+          },
+          {
+            title: '100% 浏览器本地隐私安全',
+            body: '所有文字渲染与 Canvas 合成在您的设备内存中完成，照片不会上传到服务器，保障个人隐私与商业素材安全。',
+          },
         ],
-        howToTitle: '如何给照片添加文字 — 分步说明',
+        tables: [
+          {
+            title: '主流社交平台图片加字安全区域速查表 (2026)',
+            lead: '排版时请避开平台 UI 遮挡区域，确保文字完整可见：',
+            headers: ['平台与格式', '推荐画布尺寸', '文字建议安全区域', '需避开的 UI 区域'],
+            rows: [
+              ['微信朋友圈 / 朋友圈封面', '1080×1080 / 1080×810', '画布居中 80% 区域', '避开底部昵称头像遮挡区与九宫格边缘裁剪。'],
+              ['小红书封面 (3:4 竖版)', '1080×1440', '上下居中 80% 核心区', '避开顶部系统状态栏 8% 与右下角点赞收藏交互区 15%。'],
+              ['Instagram 帖子与 Reels', '1080×1350 / 1080×1920', '居中 1080×1420 区域', '避开 Reels 顶部 14% 账号信息及底部 20% 评论栏。'],
+              ['B站 / YouTube 视频封面', '1280×720 (16:9)', '左侧及中上方显著位置', '严禁将核心文字放在右下角（会被 120×40px 时长标签完全遮挡）。'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: '处理前后效果对比：3 大版式预设实测',
+          lead: '查看使用本工具生成的排版预设与文字叠加效果：',
+          items: [
+            {
+              beforeImage: '/assets/showcase/add-text/quote-before.webp',
+              afterImage: '/assets/showcase/add-text/quote-after.webp',
+              alt: '风景日落图添加居中半透明引言金句',
+              caption: '居中引言：风景照片搭配柔和阴影与磨砂金句排版',
+              settings: '引言预设 · 居中排版 · 柔和阴影模糊 16px',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/meme-before.webp',
+              afterImage: '/assets/showcase/add-text/meme-after.webp',
+              alt: '搞笑图片添加上下黑边白字经典表情包文字',
+              caption: '表情包格式：经典上下两行粗体黑边白字',
+              settings: '表情包预设 · 白字黑描边 · 居中对齐',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/badge-before.webp',
+              afterImage: '/assets/showcase/add-text/badge-after.webp',
+              alt: '摄影作品右下角添加版权防盗角标',
+              caption: '防盗角标：摄影师右下角低调版权水印',
+              settings: '角标预设 · 右下对齐 · 85% 半透明',
+            },
+          ],
+        },
+        howToTitle: '3 步在线给图片加字',
         howTo: [
-          '点击上传图片或拖放 JPG、PNG、WebP、GIF 文件。',
-          '在文字设置面板输入文字并调整字号与颜色。',
-          '在图片上拖动文字，可按需添加阴影、描边或更多图层。',
-          '点击下载图片保存带文字的照片。',
+          '点击上传图片，或直接点击「用示例图试试」。',
+          '在预设中选择表情包、引言或角标，并输入您的自定义文字。',
+          '拖动文字框调整位置，点击「下载图片」保存原尺寸照片。',
         ],
         refs: [
           { label: 'WebP 图片格式 — Google Developers', url: 'https://developers.google.com/speed/webp' },
@@ -1626,22 +1681,76 @@ const raw: Record<string, unknown> = {
         ],
       },
       'change-background': {
-        introTitle: '在线更改图片背景颜色 — 免费工具',
+        introTitle: '照片换底色与换背景 — 免费证件照换白底、蓝底与红底',
         desc:
-          '免费在线更改任意图片背景，无需注册、无需安装软件。上传照片即可替换或去除背景：选择纯色（白、黑或透明）、上传自定义背景图，或应用渐变。适合商品图、人像、证件照和社媒图片。支持 JPG、PNG、WebP、GIF，全程浏览器本地处理，100% 私密。',
+          'NanoImage 免费在线照片换底色工具，采用浏览器端侧 AI 智能识别人物主体与商品边缘，一键替换为标准纯白底（#FFFFFF）、政务证件照蓝底（#438EDB）或签证红底（#D9001B）。免登录、零服务器上传，换底完成后支持一键跳转裁剪为各国护照与签证标准尺寸。',
         blocks: [
-          { title: '更改图片背景颜色', body: '从预设或取色器选择白、黑或任意颜色，适合商品图、人像，以及将照片背景改成白色用于上架或文档。' },
-          { title: '白底、透明、渐变与图片背景', body: '可换成证件照式白底、导出透明 PNG、应用渐变，或上传自定义背景并选择覆盖、包含或填充。' },
-          { title: '免费在线 — 无需注册', body: '免费在线更改照片背景，无需账号。文件在浏览器本地处理，不上传云端。' },
-          { title: '选区式颜色替换', body: '调整选区大小与容差，在预览上取样并替换背景色，适合需要智能辅助又不想上传服务器的场景。' },
-          { title: '支持的格式', body: 'JPG、PNG、WebP、GIF，最大 20MB。可下载带透明通道的 PNG，或带新背景色的图片。' },
+          {
+            title: '智能主体识别与一键换白底/蓝底/红底',
+            body: '上传人像照片后，浏览器本地神经网络自动分离人物与背景，默认一键生成纯白背景。在预设中可一键切换标准证件照蓝底与红底，色值严格符合政务与考试审核标准。',
+          },
+          {
+            title: '三大工具明确分工：抠图、换底色与证件照排版',
+            body: '根据具体需求选择最适合的站内工具：需要透明 PNG 图层请使用 [AI 抠图](/background-remover)；需要更换背景颜色（白底、蓝底、红底或自定义图）请使用本工具；需要将换底后的照片裁剪并排版为 1 寸、2 寸或各国护照签证尺寸请使用 [证件照制作](/passport-photo)。',
+          },
+          {
+            title: '电商纯白背景与自定义背景图',
+            body: '淘宝、京东、亚马逊、Shopify 等电商主图要求纯白（#FFFFFF）底色。本工具一键输出合规白底；同时支持上传自定义风景或办公室背景图进行智能合成。',
+          },
+          {
+            title: '本工具做不到什么（限制与注意事项）',
+            body: '极细碎发丝、透明婚纱或与背景极度接近的杂色边缘可能需要结合手动修边模式进行微调；首次使用端侧 AI 抠图需加载 RMBG-1.4 神经网络模型权重（约 168MB），下载后浏览器会自动本地缓存，之后断网亦可秒开秒用。',
+          },
+          {
+            title: '100% 纯本地隐私安全',
+            body: '不同于需把私人证件照上传至第三方服务器的云端换底工具，NanoImage 全程在您手机或电脑本地 GPU/WASM 沙箱内推理，开发者工具 Network 面板可验证零图片上传。',
+          },
         ],
-        howToTitle: '如何在线更改图片背景颜色',
+        tables: [
+          {
+            title: '常用证件照背景颜色与标准色值对照表 (2026)',
+            lead: '制作证件照或考试报名照时，请参考下表核对官方底色标准：',
+            headers: ['证件照类型', '标准底色', '推荐 Hex 色值', '常见应用场景'],
+            rows: [
+              ['白底证件照', '纯白 (RGB: 255, 255, 255)', '#FFFFFF', '身份证、驾驶证、护照、港澳通行证、欧美及多数国家签证。'],
+              ['蓝底证件照', '标准蓝 (RGB: 67, 142, 219)', '#438EDB', '高考毕业证、普通高校学位证、医保社保卡、国家职业资格考试。'],
+              ['红底证件照', '标准红 (RGB: 217, 0, 27)', '#D9001B', '结婚登记照、入党审批表、部分团员证、老式政务档案表单。'],
+              ['电商产品主图', '纯白 (RGB: 255, 255, 255)', '#FFFFFF', '亚马逊、天猫、京东、拼多多、Shopify 商品 Listing 首图。'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: '处理前后效果对比：纯白底与证件照底色实测',
+          lead: '端侧 AI 抠图结合标准证件色值的实际渲染效果：',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-white.webp',
+              alt: '人像照片杂乱背景替换为纯白底',
+              caption: '纯白底色：人像与商品一键替换为电商合规纯白底 (#FFFFFF)',
+              settings: '端侧 AI 智能抠图 · 纯白背景 (#FFFFFF) · 边缘平滑',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-blue.webp',
+              alt: '人像照片背景替换为标准证件照蓝底',
+              caption: '政务蓝底：一键切换国家标准考试与社保卡蓝底 (#438EDB)',
+              settings: '端侧 AI 智能抠图 · 标准蓝底 (#438EDB) · 保留发丝细节',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-red.webp',
+              alt: '人像照片背景替换为标准登记红底',
+              caption: '喜庆红底：一键切换结婚登记与正式审批红底 (#D9001B)',
+              settings: '端侧 AI 智能抠图 · 标准红底 (#D9001B) · 边缘过渡自然',
+            },
+          ],
+        },
+        howToTitle: '3 步在线完成照片换底色',
         howTo: [
-          '上传 JPG、PNG、WebP 或 GIF，或拖放到上传区。',
-          '打开「背景」，选择纯色、渐变、透明或图片，并选择白色或其他颜色。',
-          '调整选区大小与容差，在预览上点击或拖动取样，然后应用。',
-          '点击「下载图片」保存带新背景的照片。',
+          '上传人像或商品照片，或点击「用示例图试试」。',
+          '系统自动识别主体并换成纯白底，也可点击蓝底或红底一键切换。',
+          '点击「下载图片」保存，或点击「裁成证件照尺寸」进入护照尺寸排版。',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/zh-CN/docs/Web/API/Canvas_API' },
@@ -1650,22 +1759,77 @@ const raw: Record<string, unknown> = {
         ],
       },
       'enhance-image': {
-        introTitle: '免费在线图片增强 — 无需注册',
+        introTitle: '图片画质增强 — 在线调光调色、锐化修复与提升清晰度',
         desc:
-          '使用 NanoImage 免费在线增强图片：调整亮度、对比度、饱和度、锐度、曝光等，或一键应用自动增强、鲜艳、暖色、冷色、黑白等预设。全程浏览器本地处理，无需注册、不上传服务器。适合日常照片、房源图与社媒配图。支持 JPG、PNG、WebP、GIF。',
+          '使用 NanoImage 免费在线增强图片画质：自动优化暗部曝光、对比度、色彩饱和度与边缘锐度。上传即可看到实时前后对比滑块，并支持一键 2× 超分辨率无损放大。全程浏览器本地处理，无需注册、不上传服务器，文件 100% 私密安全。',
         blocks: [
-          { title: '调整亮度与对比度', body: '用滑杆修正偏暗照片、提亮阴影、平衡对比度 — 无需 Photoshop 即可在线调节明暗。' },
-          { title: '应用滤镜与预设', body: '试试自动增强、鲜艳、暖色、冷色、柔和、清晰或黑白，前后对比即时预览。' },
-          { title: '免费增强 — 无需账号', body: '免费图片增强工具，无需注册。上传、本地编辑、秒级下载，私密且无次数限制。' },
-          { title: '房源与商品图', body: '提亮房源照片、锐化细节、改善色彩，适用于 MLS、短租或电商，也可配合裁剪、换背景工具。' },
-          { title: '支持的格式', body: 'JPG、PNG、WebP、GIF，最大 20MB。原图不会被覆盖，始终下载新的增强副本。' },
+          {
+            title: '上传即时自动增强与实时前后对比',
+            body: '拖入图片即可自动平衡光影、提升暗部细节与通透度，无需繁琐调参即可在 1 秒内看到效果，通过拖动中心对比滑块直观查看改善细节。',
+          },
+          {
+            title: '手动微调：曝光、高光暗部与清晰度',
+            body: '如需个性化效果，可在手动面板中针对高光、阴影、色温、自然饱和度与微对比度逐项微调，适合逆光人像、风光摄影与电商商品图。',
+          },
+          {
+            title: '想要更高分辨率？一键提升清晰度 2×',
+            body: '调光调色解决的是画面曝光与层次，但不能增加物理像素。若照片像素偏低或模糊，点击预览下方的「提升清晰度 2×」按钮，即可通过内存无缝衔接至神经网络超分辨率工具进行 2 倍或 4 倍无损放大。',
+          },
+          {
+            title: '本工具做不到什么（限制与替代推荐）',
+            body: '本工具基于画面现有像素进行智能光影重构，无法在镜头严重脱焦或像素极低的情况下凭空凭空画出不存在的细节。严重模糊请点击「提升清晰度 2×」使用 [AI 图片无损放大](/upscale-image)；斑驳老旧或有划痕的家庭老照片请使用 [老照片修复](/photo-restore)；如需更换纯白或证件照底色请使用 [照片换底色](/change-background)。',
+          },
+          {
+            title: '100% 浏览器本地隐私安全',
+            body: '所有画质计算在您的设备本地通过 HTML5 Canvas 硬件加速运行，图片绝不经过任何外部服务器。',
+          },
         ],
-        howToTitle: '如何在线增强图片',
+        tables: [
+          {
+            title: '常见照片问题与对应调节参数指南',
+            lead: '根据图片具体缺陷快速找到最佳调参组合：',
+            headers: ['照片常见问题', '主要原因', '推荐调节滑杆', '后续优化建议'],
+            rows: [
+              ['画面偏暗 / 逆光暗淡', '曝光不足或背光拍摄', '亮度 (+15~25)、阴影提亮 (+20~35)', '工具上传后默认已自动应用此项。'],
+              ['发灰 / 灰蒙蒙缺乏通透感', '平光拍摄或镜头起雾', '对比度 (+18~28)、清晰度 (+15~22)', '可尝试一键切换「鲜艳」预设。'],
+              ['色彩暗淡 / 偏色', '白平衡失衡或光线昏暗', '自然饱和度 (+15~30)、色温微调 (-10~+15)', '优先微调自然饱和度，避免人脸肤色过饱和。'],
+              ['画面不够锐利 / 略微发虚', '对焦稍软或手抖', '锐度 (+25~40)、微对比清晰度 (+15)', '建议锐度不超过 50，以防产生白边噪点。'],
+              ['分辨率过低 / 满屏马赛克', '下载低清缩略图或旧机拍摄', '点击「提升清晰度 2×」按钮', '直接无损传送至 AI 超分辨率工具进行重建。'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: '处理前后效果对比：自动调光调色实测',
+          lead: '查看自动增强算法对曝光、对比度与微细节的实际提升：',
+          items: [
+            {
+              beforeImage: '/assets/showcase/enhance-image/backlit-before.webp',
+              afterImage: '/assets/showcase/enhance-image/backlit-after.webp',
+              alt: '逆光暗淡人像照片提亮',
+              caption: '逆光人像：自动提升暗部曝光，还原自然通透肤色',
+              settings: '自动增强 · 亮度 +15 · 阴影提亮 +30 · 清晰度 +15',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/hazy-before.webp',
+              afterImage: '/assets/showcase/enhance-image/hazy-after.webp',
+              alt: '灰蒙蒙风景照片增强对比与鲜艳度',
+              caption: '灰蒙风光：驱散灰雾，呈现湛蓝天空与饱满绿植色彩',
+              settings: '自动增强 · 对比度 +24 · 自然饱和度 +22 · 锐度 +25',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/product-before.webp',
+              afterImage: '/assets/showcase/enhance-image/product-after.webp',
+              alt: '商品照片微对比度与锐度增强',
+              caption: '商品细节：边缘锐化与材质微对比度提升，质感更出众',
+              settings: '清晰风格 · 锐度 +35 · 对比度 +20 · 高光 -10',
+            },
+          ],
+        },
+        howToTitle: '3 步在线提升图片画质',
         howTo: [
-          '上传 JPG、PNG、WebP 或 GIF，或拖放到上传区。',
-          '调整亮度、对比度、饱和度、锐度等滑杆，或选择预设。',
-          '在预览中对比前后效果，继续微调至满意。',
-          '点击「下载图片」保存增强后的照片。',
+          '上传 JPG、PNG 或 WebP 图片，或点击「用示例图试试」。',
+          '在前后对比滑块中查看自动增强效果，或在手动面板中微调。',
+          '如需更高像素点击「提升清晰度 2×」，或直接点击「下载图片」保存。',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/zh-CN/docs/Web/API/Canvas_API' },
@@ -1674,22 +1838,76 @@ const raw: Record<string, unknown> = {
         ],
       },
       'change-color': {
-        introTitle: '关于本图片调色工具',
+        introTitle: '免费在线图片换色工具 — 点选一键取色换色与保留明暗',
         desc:
-          'NanoImage 图片调色工具让您在浏览器中直接更改任意图片的颜色，无需注册、无需下载。无论是更改图片背景色、替换物体颜色还是整体着色，免费工具均可即时完成。支持 JPG、PNG、WebP、GIF，全程本地私密处理。',
+          'NanoImage 免费在线图片换色工具，让您在浏览器中直接点击取色、一键替换衣服、Logo、商品或背景颜色，无需注册也无需上传文件。支持保留原图高光、阴影与布料褶皱纹理，实现自然逼真的换色效果。',
         blocks: [
-          { title: '如何在线更改图片颜色', body: '上传照片，用画笔框选要换色的区域，选择新颜色后下载。调节画笔大小与容差可获得更干净的边缘。' },
-          { title: '更改图片背景颜色', body: '用画笔或「全选」选中背景，选择白色或任意颜色后导出。也可配合「更换背景」工具使用渐变、透明或图片背景。' },
-          { title: '替换照片中的任意颜色', body: '可更换物体、服装、Logo 等颜色。常用色板与十六进制取色器便于匹配品牌色，无需 Photoshop。' },
-          { title: '头发、物体与局部编辑', body: '在头发、衣服或商品区域上绘制即可快速换色。复杂发丝边缘建议使用较小画笔与橡皮擦修整。' },
-          { title: '免费且私密', body: '无需账号，所有编辑在浏览器本地完成，图片不会上传到服务器。' },
+          {
+            title: '点选换色与保留明暗细节',
+            body: '只需点击画面中的目标颜色即可完成取色，再挑选目标新颜色。开启「保留明暗」时，系统仅替换色相与饱和度，像素原本的亮度与明暗对比完全保留，衣服褶皱与立体感自然逼真。',
+          },
+          {
+            title: '全图匹配与相连区域模式',
+            body: '「全图相同颜色」适合统一替换扁平 Logo、图标或整片纯色背景；「仅相连区域」采用边缘泛洪算法，只对点击处连通的区域换色，避免影响画面其他同色物品。',
+          },
+          {
+            title: '局部涂抹画笔模式',
+            body: '针对多色发丝、过渡复杂或渐变材质，可切换至「局部涂抹」标签页，通过自定义画笔大小与容差进行精准遮罩上色。',
+          },
+          {
+            title: '本工具做不到什么（限制与替代推荐）',
+            body: '细软发丝或半透明羽化边缘可能需要结合画笔模式手动修边；对于复杂杂乱背景或渐变背景，建议改用专用的 [照片换底色](/change-background) 工具；如需将整张照片转为黑白或复古棕褐，请使用 [图片转黑白](/black-and-white-image)；若要给黑白老照片上色，请使用 [老照片修复](/photo-restore)。',
+          },
+          {
+            title: '100% 浏览器本地隐私安全',
+            body: '照片始终保存在您的电脑或手机本地内存中，无需上传至任何云端服务器，换色推理秒级完成。',
+          },
         ],
-        howToTitle: '如何在线更改图片颜色',
+        tables: [
+          {
+            title: '点选换色与局部涂抹：两种模式怎么选',
+            lead: '根据图片主体类型和边缘特征选择最佳换色模式：',
+            headers: ['应用场景', '推荐模式', '范围与参数建议', '优势说明'],
+            rows: [
+              ['Logo、图标与扁平图形', '点选换色', '全图模式 · 保留明暗关闭', '快速精准替换品牌标准色，全图一致。'],
+              ['T恤、连衣裙与服饰商品', '点选换色', '相连或全图 · 保留明暗开启', '完整保留布料褶皱、阴影及反光质感。'],
+              ['纯色商品拍摄背景', '点选换色', '全图模式 · 容差 20–35%', '一键将摄影棚底色换成纯白或品牌色。'],
+              ['头发、羽毛等复杂边缘', '局部涂抹', '小画笔 · 容差 30–45%', '避免颜色溢出到脸部皮肤或周围背景。'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: '处理前后效果对比：点选换色与保留明暗实测',
+          lead: '查看使用点选换色与光影保留算法的真实换色效果：',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-color/tshirt-before.webp',
+              afterImage: '/assets/showcase/change-color/tshirt-after.webp',
+              alt: '红色T恤换成藏青色，布料褶皱与高光完整保留',
+              caption: '服装换色：红色 T 恤替换为藏青色，保留自然褶皱纹理',
+              settings: '点选换色模式 · 容差 42% · 保留明暗开启',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/logo-before.webp',
+              afterImage: '/assets/showcase/change-color/logo-after.webp',
+              alt: '金色矢量Logo换成青蓝色品牌色',
+              caption: '矢量 Logo：金色徽标一键换为青蓝色品牌色',
+              settings: '全图模式 · 容差 30% · 保留明暗关闭',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/product-before.webp',
+              afterImage: '/assets/showcase/change-color/product-after.webp',
+              alt: '商品拍摄背景由青绿色换为中性浅灰色',
+              caption: '摄影背景：青绿拍摄背景换为中性柔和浅灰色',
+              settings: '全图模式 · 容差 35% · 保留明暗关闭',
+            },
+          ],
+        },
+        howToTitle: '3 步在线完成图片换色',
         howTo: [
-          '上传 JPG、PNG、WebP 或 GIF，或拖放到上传区。',
-          '用画笔选择区域（或点击全选），从色板或取色器选择新颜色。',
-          '调整画笔大小与容差；用橡皮擦修整边缘。',
-          '点击「下载图片」保存换色后的照片。',
+          '上传 JPG、PNG 或 WebP 图片，或直接点击「用示例图试试」。',
+          '点击图片上想要替换的颜色，然后在右侧调色板中挑选新颜色。',
+          '确认开启「保留明暗」并微调容差滑块，点击「下载图片」即可保存。',
         ],
       },
       'convert-image': {
@@ -1881,7 +2099,7 @@ const raw: Record<string, unknown> = {
           '选择输出格式与质量，立即下载放大后的图片。',
         ],
       },
-    } as Record<string, { introTitle?: string; desc: string; blocks?: { title: string; body: string }[]; howToTitle: string; howToStepNames?: string[]; howTo: string[] }>,
+    } as Record<string, { introTitle?: string; desc: string; blocks?: { title: string; body: string }[]; tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]; comparisons?: { title: string; lead?: string; items: { beforeImage: string; afterImage: string; beforeLabel?: string; afterLabel?: string; alt: string; caption: string; settings: string }[] }; howToTitle: string; howToStepNames?: string[]; howTo: string[] }>,
     items: {
       // Static tools synced from production (2026-10)
       ...staticToolFaqItems('zh'),

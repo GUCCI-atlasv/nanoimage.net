@@ -16,7 +16,7 @@ export type UrlLangCode = (typeof URL_LANG_CODES)[number]
  * `availableLangs` so untranslated stubs stay `noindex, follow` and out of
  * `sitemap.xml` / `hreflang`.
  */
-export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'] as const
+export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'] as const
 export type IndexedUrlLangCode = (typeof INDEXED_URL_LANGS)[number]
 
 export function isIndexedUrlLang(urlLang?: string | null): boolean {

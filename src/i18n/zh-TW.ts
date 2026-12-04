@@ -1129,7 +1129,7 @@ const raw: Record<string, unknown> = {
       'add-text': {
         'add-watermark': '用文字或 Logo 保護圖片版權',
         'gif-maker': '製作或編輯帶文字的 GIF',
-        'meme-generator': '迷因式上下標題文字',
+        'enhance-image': '增強圖片亮度與清晰度，讓文字更易閱讀',
       },
       'rotate-image': {
         'flip-image': '鏡像翻轉不改變角度',
@@ -1171,7 +1171,7 @@ const raw: Record<string, unknown> = {
         'crop-image': '添加格線前先裁切參考圖構圖',
         'image-to-pdf': '將繪畫格線匯出為可列印 PDF',
         'add-text': '為帶標籤的格線添加額外說明',
-        'photo-grid': '將多張照片合成格線拼貼',
+        'image-collage': '將多張照片合成拼貼',
         'convert-image': '將匯出的格線轉換為其他圖片格式',
       },
     } as Record<string, Record<string, string>>,

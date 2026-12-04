@@ -1297,16 +1297,16 @@ export const en = {
     } as Record<string, string>,
     relatedToolsHintsByPage: {
       'add-text': {
-        'add-watermark': 'Protect images with text or logo watermarks',
-        'grid-maker': 'Add labels to a drawing grid image',
-        'gif-maker': 'Create or edit animated GIFs with text',
-        'meme-generator': 'Classic meme top & bottom text layout',
+        'change-color': 'Change image color or tint elements before adding captions',
+        'change-background': 'Replace image background with pure white or solid color',
+        'enhance-image': 'Enhance photo brightness and sharpness for clearer text readability',
+        'black-and-white-image': 'Convert image to black and white for high-contrast typography',
       },
       'crop-image': {
         'grid-maker': 'Crop a reference photo before adding a grid',
         'resize-image': 'Resize after cropping',
         'compress-image': 'Compress your cropped image',
-        'photo-grid': 'Arrange cropped photos into a collage grid',
+        'image-collage': 'Combine cropped photos into a collage or grid layout',
       },
       'resize-image': {
         'grid-maker': 'Resize your reference image before adding a grid',
@@ -1326,27 +1326,29 @@ export const en = {
         'compress-image': 'Shrink file size after export',
       },
       'change-background': {
-        'crop-image': 'Crop subject before swapping background',
-        'enhance-image': 'Brighten photo after background change',
-        'change-color': 'Replace colors in selected areas',
-        'add-watermark': 'Add text or logo after editing',
+        'change-color': 'Change image colors or tint clothing and objects',
+        'add-text': 'Add text, titles, or marketing captions to clean backgrounds',
+        'enhance-image': 'Enhance photo exposure, contrast, and color vibrancy',
+        'black-and-white-image': 'Convert image to black and white for portrait silhouettes',
       },
       'enhance-image': {
-        'change-background': 'Swap or clean up backgrounds first',
-        'crop-image': 'Crop before enhancing brightness',
-        'upscale-image': 'Upscale for larger print-ready files',
-        'change-color': 'Fine-tune colors in selected areas',
+        'upscale-image': 'Upscale and sharpen resolution 2x to 4x',
+        'change-background': 'Change image background color or replace with white backdrop',
+        'change-color': 'Change image colors or selectively recolor objects',
+        'add-text': 'Add text annotations and captions to enhanced images',
+        'black-and-white-image': 'Convert enhanced photo to high-contrast black and white',
       },
       'change-color': {
-        'change-background': 'Change image background color online',
-        'black-and-white-image': 'Convert a photo to black and white',
-        'invert-image-colors': 'Invert image colors for a negative effect',
-        'enhance-image': 'Adjust brightness and contrast after recolor',
+        'change-background': 'Replace image background color online',
+        'add-text': 'Add text captions, labels, or watermarks to recolored photos',
+        'enhance-image': 'Enhance image brightness, contrast, and clarity after recolor',
+        'black-and-white-image': 'Convert photo to black and white or sepia tone',
       },
       'black-and-white-image': {
-        'change-color': 'Replace or tint specific colors instead',
-        'invert-image-colors': 'Invert colors for a negative effect',
-        'enhance-image': 'Fine-tune contrast after converting to B&W',
+        'enhance-image': 'Enhance contrast and clarity before converting to black and white',
+        'change-color': 'Change specific image colors while keeping other tones',
+        'add-text': 'Add text captions and typography to black and white images',
+        'change-background': 'Change image background color or switch to pure white',
       },
       'invert-image-colors': {
         'change-color': 'Replace or tint specific colors instead',
@@ -1394,28 +1396,21 @@ export const en = {
         'video-to-gif': 'Convert a video to GIF (MP4, WebM, MOV)',
         'compress-image': 'Compress your images first for smaller GIFs',
         'resize-image': 'Resize images before creating a GIF',
-        'meme-generator': 'Create GIF memes with top & bottom text',
+        'add-text': 'Add captions and typography to animated GIFs',
       },
       'image-collage': {
-        'photo-grid': 'Photo grid maker for fixed layouts',
+        'grid-maker': 'Drawing grid overlay for reference layout',
         'gif-maker': 'Make a GIF from images',
         'add-watermark': 'Add a watermark to your collage',
         'add-text': 'Add text to images',
         'resize-image': 'Resize your collage',
-      },
-      'photo-grid': {
-        'image-collage': 'Freeform image collage with frames and text',
-        'grid-maker': 'Drawing grid overlay for one reference image',
-        'gif-maker': 'Make a GIF from images',
-        'resize-image': 'Resize your photo grid',
-        'compress-image': 'Compress images before building a grid',
       },
       'grid-maker': {
         'resize-image': 'Resize Image before or after creating a drawing grid',
         'crop-image': 'Crop your reference image before adding a grid',
         'image-to-pdf': 'Export images and printable grids as PDF',
         'add-text': 'Add extra notes or instructions to a labeled grid',
-        'photo-grid': 'Combine multiple photos into a grid collage',
+        'image-collage': 'Combine multiple reference photos into a collage',
         'convert-image': 'Convert your exported grid to another image format',
       },
     } as Record<string, Record<string, string>>,
@@ -1840,32 +1835,71 @@ export const en = {
           "NanoImage's free add text to image tool lets you add text to photos and pictures online — no signup, no upload to servers. Type captions, labels, or quotes, then customize font size, color, bold, shadow, and outline. Drag text anywhere on the image, use multiple layers, and download in seconds. Works on desktop and mobile browsers with JPG, PNG, WebP, and GIF.",
         blocks: [
           {
-            title: 'How to add text to image online',
+            title: 'How to Add Text to Image Online',
             body: 'Upload your photo, type in the Text Settings panel, pick size and color, drag the text box on the canvas, then download. This is the fastest way to add text to a picture or add text over image for social posts, invitations, and screenshots.',
           },
           {
-            title: 'Add text to photo — no signup, no limits',
-            body: 'Add text to photo online free with unlimited exports. Processing runs locally in your browser, so images stay private — ideal when you need to add text to your photo without cloud uploads.',
+            title: '3 Layout Presets: Memes, Quotes & Corner Badges',
+            body: 'Switch layouts in one click: choose "Meme" for bold top and bottom text with black stroke outlines (replaces the retired meme maker); "Quote" for centered inspirational quotes with soft drop shadows; or "Badge" for photographer watermarks in the corner.',
           },
           {
-            title: 'Supported image formats',
-            body: 'Add text on image files up to 20MB: JPG and JPEG for photos, PNG for crisp overlays and transparency, WebP for web graphics, and GIF for static or animated images.',
+            title: 'Keeps 100% Original Dimensions & Image Format',
+            body: 'Unlike tools that downsample high-resolution photos, uploading a 4000×3000 JPG exports a crisp 4000×3000 JPG without resizing or loss of metadata. The exact export pixel dimensions are displayed beside the download button.',
           },
           {
-            title: 'When to use text on photos',
-            body: 'Perfect for social captions, event posters, product labels, meme-style quotes, watermark-style labels, and quick edits on iPhone or Android — no Photoshop or Canva account required.',
+            title: 'What This Tool Cannot Do (Limitations & Alternatives)',
+            body: 'This tool overlays new text layers onto photos; it cannot edit or retype pre-existing text flattened into an image. To erase or remove watermarks and timestamps from an existing photo, use [Object Remover](/object-remover) or [Watermark Remover](/watermark-remover). To change the color of clothes or objects before adding text, use [Change Color](/change-color).',
           },
           {
-            title: 'Text effects that stand out',
-            body: 'Use shadow, outline, bold, and alignment controls so your caption stays readable on busy backgrounds. Export as PNG when you need the sharpest text edges.',
+            title: '100% Private Client-Side Processing',
+            body: 'Add text to photo online free with unlimited exports. All text rendering and Canvas compositing run locally in your browser memory — photos never leave your device.',
           },
         ],
-        howToTitle: 'How to Add Text to a Photo — Step by Step',
+        tables: [
+          {
+            title: 'Social Media Safe Zones for Text & Captions (2026 Guide)',
+            lead: 'Follow these recommended safe zones to ensure your text isn’t cut off by UI buttons or profile grids:',
+            headers: ['Platform & Format', 'Canvas Size', 'Safe Zone for Text', 'UI Areas to Avoid'],
+            rows: [
+              ['Instagram Feed (Square / Portrait)', '1080×1080 / 1080×1350', 'Central 80% of canvas', 'Keep important text away from top/bottom 10% for grid crop.'],
+              ['Instagram Stories & Reels', '1080×1920 (9:16)', 'Central 1080×1420 px', 'Avoid top 250px (username/header) and bottom 250px (reply bar).'],
+              ['YouTube Video Thumbnail', '1280×720 (16:9)', 'Left and upper-center', 'Avoid bottom-right corner (reserved for duration timestamp 120×40px).'],
+              ['RedNote / XiaoHongShu Cover', '1080×1440 (3:4)', 'Central 80% area', 'Avoid bottom 15% and right side where like/save buttons overlay.'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Before & After Examples: Text Overlays & Layouts',
+          lead: 'Real examples of text formatting and presets generated with this tool:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/add-text/quote-before.webp',
+              afterImage: '/assets/showcase/add-text/quote-after.webp',
+              alt: 'Sunset photo with elegant centered quote typography and drop shadow',
+              caption: 'Social Quote: Centered inspirational quote on frosted sunset card',
+              settings: 'Quote layout preset · Inter font · Drop shadow blur 16px',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/meme-before.webp',
+              afterImage: '/assets/showcase/add-text/meme-after.webp',
+              alt: 'Photo with bold top and bottom meme captions with black stroke',
+              caption: 'Meme Format: Classic bold top and bottom reaction captions',
+              settings: 'Meme layout preset · White fill with black outline · Centered',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/badge-before.webp',
+              afterImage: '/assets/showcase/add-text/badge-after.webp',
+              alt: 'Landscape photo with subtle photographer copyright badge in corner',
+              caption: 'Corner Badge: Clean photographer copyright watermark in bottom-right',
+              settings: 'Badge layout preset · Right aligned · Opacity 85%',
+            },
+          ],
+        },
+        howToTitle: 'How to Add Text to a Photo in 3 Steps',
         howTo: [
-          'Click Upload Image or drag and drop a JPG, PNG, WebP, or GIF file.',
-          'Type your text in the Text Settings panel and adjust font size and color.',
-          'Drag the text on the image; add shadow, outline, or extra layers if needed.',
-          'Click Download Image to save your photo with text.',
+          'Click Upload Image or drag and drop a JPG, PNG, or WebP photo.',
+          'Choose a layout preset (Meme, Quote, Badge) or type your custom text and style.',
+          'Drag the text box to your preferred position and click Download Image.',
         ],
         refs: [
           { label: 'WebP image format — Google Developers', url: 'https://developers.google.com/speed/webp' },
@@ -1874,37 +1908,77 @@ export const en = {
         ],
       },
       'change-background': {
-        introTitle: 'Change Image Background Color Online — Free Tool',
+        introTitle: 'Change Image Background Color Online — Free White & Solid Color Tool',
         desc:
-          'Change the background of any image online — no signup, no software needed. Upload a photo and instantly replace or remove its background. Choose a solid color (including white, black, or transparent), upload a custom image, or apply a gradient. Works great for product photos, portraits, passport photos, and social media images. Supports JPG, PNG, WebP, and GIF. 100% free, browser-based, and private.',
+          'Change photo background colors online for free with NanoImage. Powered by client-side neural segmentation, upload any portrait or product photo to instantly isolate the subject and replace the backdrop with pure white (#FFFFFF), ecommerce marketplace presets, solid colors, or custom images. Zero uploads, 100% private in your browser.',
         blocks: [
           {
-            title: 'Change background color of image',
-            body: 'Pick white, black, or any hex color from presets. Ideal for product shots, portraits, and changing background of photo to white for listings or documents.',
+            title: 'On-Device AI Subject Cutout to Pure White Background',
+            body: 'Upload a portrait or merchandise photo and our in-browser AI isolates the subject automatically, placing it on a compliant pure-white backdrop (#FFFFFF) with no manual brushing required.',
           },
           {
-            title: 'White, transparent, gradient & image backgrounds',
-            body: 'Swap to a white passport-style background, export transparent PNG, apply a gradient, or upload a custom image background with Cover, Contain, or Fill.',
+            title: 'Tool Clarification: Cutout vs. Color Swap vs. Passport Crop',
+            body: 'Choose the right tool for your specific goal: to export a transparent PNG cutout, use [AI Background Remover](/background-remover); to change the background to white, blue, red, or custom colors, use this tool; to crop and format the resulting photo to official visa or passport dimensions, use [Passport Photo Maker](/passport-photo).',
           },
           {
-            title: 'Free online — no signup',
-            body: 'Change background in photo for free with no account. Everything runs locally in your browser so files never leave your device.',
+            title: 'E-Commerce Marketplace Compliant White Backdrops',
+            body: 'Amazon, eBay, Shopify, and Google Shopping require pure white (RGB 255, 255, 255) backgrounds on product main images. This tool outputs true #FFFFFF without grays or shadows.',
           },
           {
-            title: 'Selection-based color replacement',
-            body: 'Adjust selection size and tolerance to sample areas and replace background color. Helpful when you need AI-assisted style edits without cloud uploads.',
+            title: 'What This Tool Cannot Do (Limitations & Alternatives)',
+            body: 'Very fine flyaway hair or semi-transparent fabrics against low-contrast backgrounds may require edge touch-ups in manual sampling mode. The client-side AI model (~168 MB) downloads once on first use and caches locally for offline use. To recolor specific clothing or logos, use [Change Color](/change-color).',
           },
           {
-            title: 'Supported formats',
-            body: 'JPG, PNG, WebP, and GIF up to 20MB. Download PNG for transparency or your chosen background color or image.',
+            title: '100% Private Client-Side Processing',
+            body: 'Unlike cloud tools that send sensitive ID headshots to remote servers, all background segmentation and compositing run in your device’s GPU or WebAssembly sandbox. Check DevTools Network tab for zero image uploads.',
           },
         ],
-        howToTitle: 'How to Change Image Background Color Online',
+        tables: [
+          {
+            title: 'ID & E-Commerce Background Color Specifications',
+            lead: 'Common official requirements for solid background replacements:',
+            headers: ['Application / Document', 'Required Background', 'Hex Value', 'Standard Dimensions'],
+            rows: [
+              ['Amazon & E-Commerce Main Images', 'Pure White (RGB 255,255,255)', '#FFFFFF', 'Square 2000×2000 px or 1:1'],
+              ['US Passport & Visa Photos', 'White or Off-White', '#FFFFFF', '2×2 inches (600×600 px at 300 DPI)'],
+              ['Schengen / European Visa', 'Light Gray or Plain White', '#F5F5F5 / #FFFFFF', '35×45 mm (413×531 px at 300 DPI)'],
+              ['Official Blue Background (SEA / Asia)', 'Standard ID Blue (RGB 67,142,219)', '#438EDB', '35×45 mm or 33×48 mm'],
+              ['Official Red Background (Marriage / Gov)', 'Standard ID Red (RGB 217,0,27)', '#D9001B', '40×50 mm or 35×45 mm'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Before & After Examples: White & ID Solid Color Replacements',
+          lead: 'Real neural segmentation and backdrop replacements processed locally:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-white.webp',
+              alt: 'Cluttered portrait background replaced with pure white #FFFFFF',
+              caption: 'E-Commerce White: Product/portrait cutout on compliant pure white #FFFFFF',
+              settings: 'On-device AI segmentation · Backdrop: #FFFFFF · Seamless alpha',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-blue.webp',
+              alt: 'Portrait background changed to standard passport blue #438EDB',
+              caption: 'Passport ID Blue: Official standard blue backdrop (#438EDB)',
+              settings: 'On-device AI segmentation · Backdrop: #438EDB · Clean hair outline',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-red.webp',
+              alt: 'Portrait background changed to official government red #D9001B',
+              caption: 'Official ID Red: Standard registration red backdrop (#D9001B)',
+              settings: 'On-device AI segmentation · Backdrop: #D9001B · Smooth edges',
+            },
+          ],
+        },
+        howToTitle: 'How to Change Photo Background Color in 3 Steps',
         howTo: [
-          'Upload a JPG, PNG, WebP, or GIF using the upload zone or drag and drop.',
-          'Open Background, choose Color, Gradient, Transparent, or Image, and pick white or another color.',
-          'Adjust Selection Size and Tolerance, click or drag on the preview to sample areas, then apply.',
-          'Click Download Image to save your photo with the new background.',
+          'Upload your portrait or product photo, or click "Try Sample Image".',
+          'The subject is isolated automatically; click White, Blue, Red, or choose a custom color.',
+          'Click Download Image to save, or click "Crop to Passport Size" for official ID dimensioning.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API' },
@@ -1913,37 +1987,77 @@ export const en = {
         ],
       },
       'enhance-image': {
-        introTitle: 'Free Online Image Enhancer – No Sign Up Required',
+        introTitle: 'Image Enhancer – Fix Brightness, Color & Sharpness Free Online',
         desc:
-          'Enhance your images online for free with NanoImage. Adjust brightness, contrast, saturation, sharpness, exposure, and more — or apply one-click presets like Auto Enhance, Vivid, and B&W. All processing runs in your browser with no sign up and no server upload. Perfect for everyday photos, listings, and social posts. Supports JPG, PNG, WebP, and GIF.',
+          'Enhance image quality online for free with NanoImage. Instantly improve dark, hazy, or underexposed photos with our automatic lighting balance, contrast booster, and edge sharpening. Includes real-time before/after comparison and seamless 2× upscaling — 100% private in your browser with zero uploads.',
         blocks: [
           {
-            title: 'Adjust Brightness & Contrast',
-            body: 'Use sliders to fix dark photos, lift shadows, and balance contrast — a simple image brightness contrast enhancer without Photoshop.',
+            title: 'Auto Enhance with Instant Before/After Comparison',
+            body: 'As soon as you drop an image, Auto Enhance balances exposure, lifts heavy shadows, and enhances color vibrancy. Drag the real-time comparison slider to see the crisp improvement before touching any sliders.',
           },
           {
-            title: 'Apply Filters & Presets',
-            body: 'Try Auto Enhance, Vivid, Warm, Cool, Soft, Clear, or B&W for fast image filter enhancer online results with before/after preview.',
+            title: 'Fine-Tuning Controls: Exposure, Shadows & Clarity',
+            body: 'Need custom adjustments? Switch to the Manual Adjustments panel to fine-tune highlights, deep shadows, warmth, vibrance, and micro-contrast for portraits, real estate, and product photos.',
           },
           {
-            title: 'Enhance Images for Free – No Account Needed',
-            body: 'This free image enhancer needs no sign up. Upload, edit locally, and download instantly — private, unlimited, and browser-based.',
+            title: 'Need Higher Resolution? Upscale 2× in One Click',
+            body: 'Adjusting lighting improves tonal quality, but cannot add physical pixels. If your photo is low-resolution or small, click "Upscale & Sharpen 2×" below the preview to send it directly into our neural upscaler without re-uploading.',
           },
           {
-            title: 'Real estate & product photos',
-            body: 'Brighten listing photos, sharpen details, and improve color for MLS, Airbnb, or e-commerce — then pair with crop or background tools.',
+            title: 'What This Tool Cannot Do (Limitations & Alternatives)',
+            body: 'This tool optimizes exposure, color balance, and edge definition on existing pixels; it cannot hallucinate missing details from severely out-of-focus or pixelated images. For heavy blur or low-res photos, use [Upscale Image](/upscale-image). For torn, scratched, or vintage black-and-white family photos, use [Photo Restore](/photo-restore). For background replacement, use [Change Background](/change-background).',
           },
           {
-            title: 'Supported formats',
-            body: 'JPG, PNG, WebP, and GIF up to 20MB. Your original file is never overwritten; you always download a new enhanced copy.',
+            title: '100% Private Client-Side Processing',
+            body: 'All image processing happens inside your browser using HTML5 Canvas hardware acceleration. No photos are sent to any remote server.',
           },
         ],
-        howToTitle: 'How to Enhance Your Image Online',
+        tables: [
+          {
+            title: 'Photo Problem → Recommended Settings Guide',
+            lead: 'Match your photo issue with the exact setting adjustment for fast, professional results:',
+            headers: ['Photo Problem', 'Primary Cause', 'Recommended Setting', 'Next Step if Needed'],
+            rows: [
+              ['Too Dark / Underexposed', 'Low lighting or backlit subject', 'Brightness (+15 to +25), Shadows (+20 to +35)', 'Auto Enhance applies this automatically.'],
+              ['Washed Out / Hazy / Grayish', 'Flat lighting or foggy lens', 'Contrast (+18 to +28), Clarity (+15 to +22)', 'Vivid preset gives an instant punchy look.'],
+              ['Dull Colors / Color Cast', 'Incorrect camera white balance', 'Vibrance (+15 to +30), Warmth (-10 to +15)', 'Maintains skin tones while boosting scenery.'],
+              ['Soft / Lacks Edge Definition', 'Slight hand shake or soft lens', 'Sharpness (+25 to +40), Clarity (+15)', 'Avoid over-sharpening beyond +50 to prevent noise.'],
+              ['Low Resolution / Too Small', 'Low megapixel camera or social download', 'Click "Upscale & Sharpen 2×"', 'Passes photo to neural upscaler for clean 2× resolution.'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Before & After Examples: Auto Lighting & Contrast Enhancements',
+          lead: 'Inspect real visual improvements produced by automatic exposure balance and sharpening:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/enhance-image/backlit-before.webp',
+              afterImage: '/assets/showcase/enhance-image/backlit-after.webp',
+              alt: 'Backlit dark portrait brightened with natural facial skin tones',
+              caption: 'Backlit Portrait: Lifts heavy shadows and recovers facial details',
+              settings: 'Auto Enhance · Brightness +15 · Shadows +30 · Clarity +15',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/hazy-before.webp',
+              afterImage: '/assets/showcase/enhance-image/hazy-after.webp',
+              alt: 'Hazy washed out landscape enhanced with vibrant sky and deep contrast',
+              caption: 'Hazy Landscape: Eliminates washed-out fog and boosts green foliage',
+              settings: 'Auto Enhance · Contrast +24 · Vibrance +22 · Sharpness +25',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/product-before.webp',
+              afterImage: '/assets/showcase/enhance-image/product-after.webp',
+              alt: 'Product photo with sharpened edges and rich texture',
+              caption: 'Product Photo: Edge sharpening and micro-contrast clarity boost',
+              settings: 'Clear preset · Sharpness +35 · Contrast +20 · Highlights -10',
+            },
+          ],
+        },
+        howToTitle: 'How to Enhance Photo Quality in 3 Steps',
         howTo: [
-          'Upload a JPG, PNG, WebP, or GIF file using the upload zone or drag and drop.',
-          'Adjust brightness, contrast, saturation, sharpness, and other sliders — or pick a preset.',
-          'Compare before and after in the preview, then fine-tune until it looks right.',
-          'Click Download Image to save your enhanced photo.',
+          'Upload your JPG, PNG, or WebP photo, or click "Try Sample Image".',
+          'Review the automatic lighting and contrast enhancement on the before/after preview.',
+          'Fine-tune with manual sliders if desired, or click "Upscale & Sharpen 2×" for higher resolution.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API' },
@@ -1952,41 +2066,76 @@ export const en = {
         ],
       },
       'change-color': {
-        introTitle: 'About This Color Changer Tool',
+        introTitle: 'Free Image Color Changer — Instant Point-and-Click Recolor Online',
         desc:
-          "NanoImage's image color changer lets you change color in any image directly in your browser — no signup, no download. Whether you want to change the background color of an image, replace a specific object color, or apply a tint, our free tool handles it instantly. Supports JPG, PNG, WebP, and GIF with private, local processing.",
+          "NanoImage's free image color changer lets you replace any color in a photo directly in your browser without signup or uploading files. With our point-and-click mode and smart luminance preservation, you can recolor clothes, change product colors, and swap logo hues while keeping fabric folds, natural shadows, and highlights 100% intact.",
         blocks: [
           {
-            title: 'How to Change Image Color Online',
-            body: 'Upload a photo, paint the area to recolor, pick a new color, and download. Use brush size and tolerance for clean edges — a simple color change image online free workflow.',
+            title: 'Point-and-Click Color Replacement with Lighting Preserved',
+            body: 'Simply click any pixel on the photo to sample its color, pick your target shade, and adjust the tolerance slider. By enabling "Preserve Lighting", the tool alters only the hue and saturation while keeping shadows, folds, and specular highlights completely natural.',
           },
           {
-            title: 'Change Background Color of Image',
-            body: 'Select the background with the brush or Select All, choose white or any color, and export. Pair with our Change Background tool for gradients, transparency, or image backdrops.',
+            title: 'Global vs. Connected Area Recolor',
+            body: 'Choose "Entire Image" to swap matching colors wherever they appear (ideal for logos, graphics, and solid backgrounds), or "Connected Area" to constrain replacement strictly to the continuous boundary of a garment or object without spilling into other elements.',
           },
           {
-            title: 'Replace Any Color in Your Photo',
-            body: 'Swap object colors, clothing, logos, or accents. Popular palette and hex picker make it easy to match brand colors without Photoshop.',
+            title: 'Brush Mode for Local Touch-Ups',
+            body: 'For tricky sections such as multicolored hair strands, complex gradient textures, or fine edges, switch to the "Brush Mode" tab to manually paint custom color masks with variable brush sizes and opacity.',
           },
           {
-            title: 'Hair, objects & local edits',
-            body: 'Paint over hair, shirts, or product areas for quick recoloring. Complex hair edges may need a smaller brush and eraser — results vary by photo.',
+            title: 'What This Tool Cannot Do (Limitations & Alternatives)',
+            body: 'While Click-to-Recolor works wonders on solid clothing, logos, and distinct objects, wispy hair or complex semi-transparent edges may require manual touch-ups in Brush mode. For gradient backgrounds or full backdrop replacement, use [Change Background](/change-background). For turning entire photos into classic monochrome or vintage sepia, use [Black and White Image](/black-and-white-image). To colorize old black-and-white family photos with AI, use [Photo Restore](/photo-restore).',
           },
           {
-            title: 'Make a Photo Black and White',
-            body: 'Want a black and white image? Apply a gray tint with Select All for a custom monochrome look, or use the one-click B&W preset in our Enhance Image tool for classic black and white conversion.',
-          },
-          {
-            title: 'Free & private',
-            body: 'No account required. All edits run locally in your browser so images never upload to our servers.',
+            title: '100% Private Client-Side Processing',
+            body: 'Zero images are uploaded to any cloud server. Color sampling and pixel replacement run in your browser’s local memory via HTML5 Canvas hardware acceleration.',
           },
         ],
-        howToTitle: 'How to Change Image Color Online',
+        tables: [
+          {
+            title: 'Point-and-Click vs. Brush Mode: How to Choose',
+            lead: 'Pick the optimal recoloring mode based on your photo subject and edge complexity:',
+            headers: ['Subject / Use Case', 'Recommended Mode', 'Scope & Settings', 'Why It Works'],
+            rows: [
+              ['Logos, Icons & Vector Art', 'Point-and-Click', 'Entire Image · Preserve Lighting OFF', 'Instantly swaps flat brand colors across all matching elements.'],
+              ['T-Shirts, Dresses & Clothing', 'Point-and-Click', 'Connected Area · Preserve Lighting ON', 'Preserves natural fabric wrinkles, shadows, and highlights.'],
+              ['Solid Product Backdrops', 'Point-and-Click', 'Entire Image · Tolerance 20–35%', 'Quickly converts solid studio backdrops to pure white or custom hex.'],
+              ['Hair Strands & Complex Edges', 'Brush Mode', 'Smaller brush · Tolerance 30–45%', 'Prevents color bleeding onto adjacent skin or background areas.'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Before & After Examples: Real Color Changer Results',
+          lead: 'Real sample transformations processed directly with Click-to-Recolor:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-color/tshirt-before.webp',
+              afterImage: '/assets/showcase/change-color/tshirt-after.webp',
+              alt: 'Red T-shirt recolored to deep navy blue with wrinkles preserved',
+              caption: 'Clothing Recolor: Red T-shirt replaced with Navy Blue',
+              settings: 'Click-to-Recolor mode · Tolerance 42% · Preserve Lighting ON',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/logo-before.webp',
+              afterImage: '/assets/showcase/change-color/logo-after.webp',
+              alt: 'Golden vector logo recolored to cyan brand blue',
+              caption: 'Vector Logo: Golden emblem swapped for Cyan brand blue',
+              settings: 'Entire Image mode · Tolerance 30% · Preserve Lighting OFF',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/product-before.webp',
+              afterImage: '/assets/showcase/change-color/product-after.webp',
+              alt: 'Product backdrop changed from teal to neutral gray',
+              caption: 'Product Backdrop: Teal photography background changed to soft gray',
+              settings: 'Entire Image mode · Tolerance 35% · Preserve Lighting OFF',
+            },
+          ],
+        },
+        howToTitle: 'How to Change Image Color in 3 Simple Steps',
         howTo: [
-          'Upload a JPG, PNG, WebP, or GIF using the upload zone or drag and drop.',
-          'Use the brush to select an area (or Select All), then pick a new color from the palette or picker.',
-          'Adjust brush size and tolerance; use the eraser to refine edges.',
-          'Click Download Image to save your recolored photo.',
+          'Upload your JPG, PNG, or WebP photo, or click "Try Sample Image".',
+          'Click on the image to sample the color you want to change, then pick your new replacement color.',
+          'Tune the tolerance slider with "Preserve Lighting" checked, then click Download Image.',
         ],
       },
       'convert-image': {
@@ -2548,28 +2697,76 @@ export const en = {
         ],
       },
       'black-and-white-image': {
-        introTitle: 'Convert Photos & Scanned Documents to Clean Black & White Locally',
-        desc: 'Transform color photography into timeless grayscale or clean up colorful paper scans for crisp, ink-saving monochrome printing—100% locally in your browser with zero server uploads and full original resolution.',
+        introTitle: 'Convert Photos & Scanned Documents to Clean Black & White Online',
+        desc: 'Transform color photography into timeless grayscale or clean up colorful paper scans for crisp, ink-saving monochrome printing — 100% locally in your browser with zero server uploads and full original resolution.',
         blocks: [
           {
-            title: 'High-Contrast Monochrome Photography vs. Ink-Saving Document Scans',
-            body: 'For expressive street, architectural, or portrait photography, convert to grayscale here at full resolution and then chain directly into /enhance-image to boost Contrast (+15% to +25%) and adjust Highlights/Shadows for classic silver-gelatin depth. For photographed receipts, contracts, or study notes, converting to grayscale strips distracting yellow paper tints and warm indoor lighting casts—dramatically improving OCR readability and saving color toner/ink when printing.',
+            title: '4 Specialized Black and White Modes',
+            body: 'Choose from 4 tailored processing algorithms: Standard Grayscale for balanced everyday photos; High Contrast for punchy street and portrait photography; Binary (1-Bit) Thresholding for clean scanned documents and receipts; and Vintage Sepia for warm, nostalgic family albums.',
           },
           {
-            title: 'Uploading Monochrome Documents to Strict 100KB Government Portals?',
-            body: 'After removing color from your document scan, ID card, or signed form, if the submission portal enforces a strict 100KB or 200KB cap, click the one-click Next Step button below your result to pass the memory-cached file straight into /compress-image-to-100kb or /compress-image-to-200kb without re-uploading.',
+            title: 'Binary Mode: Crisp Document Scans & Toner-Saving Printing',
+            body: 'Photographing notes, contracts, or tax receipts often leaves murky shadows, yellowed paper casts, and desk backgrounds. Binary threshold mode forces every pixel to either pure white (#FFFFFF) or pure black (#000000), eliminating paper bleed and drastically saving printer toner.',
           },
           {
-            title: 'Choosing PNG vs. JPG vs. WebP for Grayscale Exports',
-            body: 'Pick PNG when exporting scanned contracts, receipts, sheet music, or sharp text diagrams so small print remains razor-sharp with zero compression artifacts. Pick JPG or WebP when exporting grayscale portraits, street photography, or blog graphics for smaller file weights on the web or in email attachments.',
+            title: 'Fine-Tuning Sliders: Intensity, Brightness & Contrast',
+            body: 'Tune the Black & White Intensity slider (10% to 100%) for subtle desaturation, or adjust Brightness and Contrast in real time. In Binary mode, the Threshold slider lets you fine-tune exactly how dark faint ink needs to be before turning solid black.',
+          },
+          {
+            title: 'What This Tool Cannot Do (Limitations & Alternatives)',
+            body: 'This tool converts color photos to black and white or sepia; it cannot colorize black-and-white images. To restore and add color to old monochrome family photos with AI, use [Photo Restore](/photo-restore). If you want to replace only a specific color while keeping others, use [Change Color](/change-color).',
+          },
+          {
+            title: '100% Private Client-Side Processing',
+            body: 'All grayscale transformations and pixel algorithms run directly on your device via HTML5 Canvas hardware acceleration. Photos never leave your browser.',
           },
         ],
-        howToTitle: 'How to Make an Image Black and White Locally',
-        howToStepNames: ['Drop your color image', 'Convert to grayscale', 'Download or chain next edit'],
+        tables: [
+          {
+            title: 'Which Black and White Mode Should You Choose?',
+            lead: 'Pick the optimal monochrome algorithm based on your image type and goal:',
+            headers: ['Mode', 'Best For', 'Key Characteristics', 'Recommended Output'],
+            rows: [
+              ['Standard Grayscale', 'Everyday snapshots & landscapes', 'Balanced 256-level gray tone representation', 'JPG / WebP'],
+              ['High Contrast', 'Street, architecture & portraits', 'Deep inky shadows, punchy mid-tones, silver-gelatin look', 'JPG (High Quality)'],
+              ['Binary (1-Bit Threshold)', 'Contracts, receipts, homework & invoices', 'Only pure black & pure white pixels; maximum print economy', 'PNG (Lossless)'],
+              ['Vintage Sepia', 'Old family albums & retro portraits', 'Warm nostalgic golden-brown monochrome tint', 'JPG / PNG'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Before & After Examples: 4 Monochrome Modes Compared',
+          lead: 'See how each black & white algorithm treats lighting, contrast, and text documents:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/street-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/street-bw.webp',
+              alt: 'Color street scene converted to high-contrast monochrome with silver gelatin depth',
+              caption: 'Street Photography: High Contrast mode with deep shadows & punchy highlights',
+              settings: 'High Contrast mode · Intensity 100% · Contrast +25',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/doc-before.webp',
+              afterImage: '/assets/showcase/black-and-white-image/doc-binary.webp',
+              alt: 'Yellowed paper document converted to 1-bit binary scan on pure white paper',
+              caption: 'Document Scan: Binary 1-Bit mode for ink-saving printing & clear text',
+              settings: 'Binary (1-Bit) mode · Threshold 130 · Pure #FFFFFF paper & #000000 ink',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/vintage-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/vintage-sepia.webp',
+              alt: 'Portrait converted to warm vintage sepia tone with classic nostalgia',
+              caption: 'Vintage Portrait: Nostalgic Sepia monochrome with warm golden tint',
+              settings: 'Vintage Sepia mode · Intensity 95% · Brightness +5',
+            },
+          ],
+        },
+        howToTitle: 'How to Convert an Image to Black and White in 3 Steps',
+        howToStepNames: ['Upload color image', 'Select B&W mode & sliders', 'Download instantly'],
         howTo: [
-          'Upload a JPG, PNG, WebP, or GIF image — files remain strictly in browser memory.',
-          'Choose your output format (PNG for crisp document scans, JPG/WebP for compact photos) and apply grayscale conversion.',
-          'Download your monochrome image immediately or chain into /enhance-image or /compress-image-to-100kb.',
+          'Upload a JPG, PNG, WebP, or GIF image, or click "Try Sample Image".',
+          'Select your preferred mode (Grayscale, High Contrast, Binary, or Sepia) and adjust sliders in real time.',
+          'Download your black and white image immediately, or chain into /enhance-image for further polish.',
         ],
       },
       'compress-image-to-20kb': {
@@ -2667,6 +2864,19 @@ export const en = {
       desc: string
       blocks?: { title: string; body: string }[]
       tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]
+      comparisons?: {
+        title: string
+        lead?: string
+        items: {
+          beforeImage: string
+          afterImage: string
+          beforeLabel?: string
+          afterLabel?: string
+          alt: string
+          caption: string
+          settings: string
+        }[]
+      }
       paragraphs?: string[]
       howToTitle: string
       howTo: string[]

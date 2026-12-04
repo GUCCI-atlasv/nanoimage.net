@@ -156,20 +156,18 @@ JPG, PNG, WebP, GIF, BMP 등 범용 변환기가 필요하면 [온라인 이미�
 
 [GIF 만들기](/gif-maker)로 여러 이미지를 애니메이션 GIF로 — 반응, 제품 미리보기, 전후 비교, 가벼운 시각 설명에 유용합니다.
 
-[밈 생성기](/meme-generator)로 위아래 굵은 텍스트를 빠르게 추가. 글꼴과 레이어에 더 많은 제어가 필요하면 [이미지에 텍스트 추가](/add-text)를 시도하세요.
+[이미지에 텍스트 추가](/add-text)로 밈 스타일 굵은 텍스트, 캡션, 워터마크를 빠르게 추가. 글꼴과 레이어에 더 많은 제어가 가능합니다.
 
-[콜라주 만들기](/image-collage)로 여러 사진을 하나의 디자인으로 — Instagram 게시물, 무드보드, 이벤트 요약, 제품 전시.
-
-[포토 그리드](/photo-grid)로 2×2, 3×3, 4×4 구조화 레이아웃 — 포트폴리오, 비교, 정렬과 일관성이 필요한 소셜 게시물.
+[콜라주 만들기](/image-collage)로 여러 사진을 하나의 디자인이나 정렬된 그리드 레이아웃으로 — Instagram 게시물, 무드보드, 이벤트 요약, 제품 전시.
 
 [그리드 만들기](/grid-maker)로 참고 사진에 드로잉 그리드 추가, 또는 예술가, 학생, 교사용 빈 인쇄 그리드 생성.
 
 창의적 워크플로는 여러 도구를 거치는 경우가 많습니다. 콜라주 전 [온라인 자르기](/crop-image), 그리드 전 [온라인 크기 조정](/resize-image), 업로드 전 [온라인 압축](/compress-image), 완성 그래픽에 [워터마크 추가](/add-watermark). NanoImage는 가벼운 제작을 유지 — 빠르고, 무료, 프라이버시 우선, 가입 불필요.`,
     scenarios: [
       { question: '애니메이션 GIF가 필요한가요?', toolSlug: 'gif-maker' },
-      { question: '밈 스타일 텍스트가 필요한가요?', toolSlug: 'meme-generator' },
+      { question: '밈 스타일 텍스트가 필요한가요?', toolSlug: 'add-text' },
       { question: '여러 사진을 합치나요?', toolSlug: 'image-collage' },
-      { question: '정렬된 그리드 레이아웃이 필요한가요?', toolSlug: 'photo-grid' },
+      { question: '정렬된 그리드 레이아웃이 필요한가요?', toolSlug: 'image-collage' },
       { question: '드로잉 참고 그리드가 필요한가요?', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -253,16 +251,14 @@ JPG, PNG, WebP, GIF, BMP 등 범용 변환기가 필요하면 [온라인 이미�
 
 [동영상을 GIF로 변환](/video-to-gif)은 반응, 튜토리얼, 제품 미리보기, 소셜 게시물, 빠른 시각 설명에. GIF는 자동 루프되며 동영상 파일보다 임베드하기 쉬운 경우가 많습니다.
 
-[동영상을 MP3로 변환](/video-to-mp3)으로 음성 메모, 강의, 인터뷰, 화면 녹화, 참고 클립에서 오디오 추출.
+이 카테고리는 가벼운 유틸리티 — 동영상 업로드 또는 선택, 출력 선택, 처리, 다운로드. 동영상 도구는 NanoImage 나머지와 연결: GIF 변환 후 [압축](/compress-image) 또는 [자르기](/crop-image); Discord용으로 [Discord용 GIF 압축](/compress-gif-for-discord)으로 최적화.
 
-이 카테고리는 가벼운 유틸리티 — 동영상 업로드 또는 선택, 출력 선택, 처리, 다운로드. 동영상 도구는 NanoImage 나머지와 연결: GIF 변환 후 [압축](/compress-image) 또는 [자르기](/crop-image), MP3 추출로 팟캐스트나 메모용.
-
-GIF는 짧은 클립과 간단한 움직임에 가장 적합. MP3 추출은 소리만 필요할 때 최적. 지원 파일에 브라우저 처리가 적용되면 파일은 기기에 남습니다 — 자세한 내용은 각 도구의 프라이버시 안내를 참조하세요.`,
+GIF는 짧은 클립과 간단한 움직임에 가장 적합. 지원 파일에 브라우저 처리가 적용되면 파일은 기기에 남습니다 — 자세한 내용은 각 도구의 프라이버시 안내를 참조하세요.`,
     scenarios: [
       { question: '채팅이나 소셜용 루프 클립이 필요한가요?', toolSlug: 'video-to-gif' },
-      { question: '동영상에서 오디오만 필요한가요?', toolSlug: 'video-to-mp3' },
+      { question: 'GIF를 Discord 크기로 압축해야 하나요?', toolSlug: 'compress-gif-for-discord' },
       { question: '변환 후 GIF가 너무 큰가요?', toolSlug: 'compress-image' },
-      { question: '프레임에 밈 텍스트가 필요한가요?', toolSlug: 'meme-generator' },
+      { question: '프레임에 밈 텍스트가 필요한가요?', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'GIF 변환에 적합한 동영상 길이는?', a: '짧은 클립(몇 초~약 15초)이 가장 좋습니다. 더 긴 클립은 매우 큰 GIF를 만듭니다.' },

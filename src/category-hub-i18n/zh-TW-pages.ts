@@ -156,20 +156,18 @@ NanoImage 與許多線上圖片工具的不同之處在於，優化盡可能在�
 
 使用 [GIF 製作](/gif-maker) 將多張圖片合成為動畫 GIF——適用於表情反應、產品預覽、前後對比和輕量視覺說明。
 
-使用 [迷因產生器](/meme-generator) 快速新增上下粗體文字。如需更多字型和圖層控制，可嘗試[為圖片新增文字](/add-text)。
+使用 [為圖片新增文字](/add-text) 快速新增上下粗體迷因文字、標題或浮水印，享有更豐富的字型與圖層控制。
 
-使用 [拼貼製作](/image-collage) 將多張照片合成一張設計，用於 Instagram 貼文、情緒板、活動回顧和產品展示。
-
-使用 [照片網格](/photo-grid) 製作結構化的 2×2、3×3 和 4×4 版面——作品集、對比圖和需要整齊對齊的社群貼文。
+使用 [拼貼製作](/image-collage) 將多張照片合成一張設計或網格版面，用於 Instagram 貼文、情緒板、活動回顧和產品展示。
 
 使用 [網格製作](/grid-maker) 為參考照片新增繪畫網格，或為藝術家、學生和教師建立空白可列印網格。
 
 創作工作流程常涉及多個工具：拼貼前[線上裁剪圖片](/crop-image)，做網格前[線上調整尺寸](/resize-image)，上傳前[線上壓縮圖片](/compress-image)，或在成品上[為圖片新增浮水印](/add-watermark)。NanoImage 讓創作保持輕量——快速、免費、注重隱私、無需註冊。`,
     scenarios: [
       { question: '需要動畫 GIF？', toolSlug: 'gif-maker' },
-      { question: '需要迷因風格文字？', toolSlug: 'meme-generator' },
+      { question: '需要迷因風格文字？', toolSlug: 'add-text' },
       { question: '合併多張照片？', toolSlug: 'image-collage' },
-      { question: '需要對齊的網格版面？', toolSlug: 'photo-grid' },
+      { question: '需要對齊的網格版面？', toolSlug: 'image-collage' },
       { question: '需要繪畫參考網格？', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -253,16 +251,14 @@ NanoImage 與許多線上圖片工具的不同之處在於，優化盡可能在�
 
 使用 [影片轉 GIF](/video-to-gif) 製作表情反應、教學、產品預覽、社群貼文和快速視覺說明。GIF 自動循環，通常比影片檔案更易嵌入。
 
-使用 [影片轉 MP3](/video-to-mp3) 從語音備忘、講座、訪談、螢幕錄製和參考片段中提取音訊。
+本分類是輕量實用工具——上傳或選擇影片、選擇輸出、處理並下載。影片工具與 NanoImage 其他功能相連：轉為 GIF 後可[壓縮](/compress-image)或[裁剪](/crop-image)影格。
 
-本分類是輕量實用工具——上傳或選擇影片、選擇輸出、處理並下載。影片工具與 NanoImage 其他功能相連：轉為 GIF 後可[壓縮](/compress-image)或[裁剪](/crop-image)影格；提取 MP3 用於播客或筆記。
-
-GIF 最適合短片段和簡單動效。僅需聲音時 MP3 提取最佳。若對支援的檔案採用瀏覽器處理，檔案會保留在您的裝置上——詳見各工具的隱私說明。`,
+GIF 最適合短片段和簡單動效。若對支援的檔案採用瀏覽器處理，檔案會保留在您的裝置上——詳見各工具的隱私說明。`,
     scenarios: [
       { question: '需要用於聊天或社群的循環片段？', toolSlug: 'video-to-gif' },
-      { question: '只需要影片中的音訊？', toolSlug: 'video-to-mp3' },
+      { question: '需要將 GIF 壓縮至 Discord 大小？', toolSlug: 'compress-gif-for-discord' },
       { question: '轉換後 GIF 太大？', toolSlug: 'compress-image' },
-      { question: '需要在影格上加迷因文字？', toolSlug: 'meme-generator' },
+      { question: '需要在影格上加迷因文字？', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: '轉 GIF 時影片應該多長？', a: '短片段（幾秒到約 15 秒）效果最好。更長片段會產生非常大的 GIF。' },

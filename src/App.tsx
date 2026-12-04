@@ -742,10 +742,18 @@ export function HomePage({
       </section>
 
       <section className="home-tool-grid" id="tools">
-        {tools
-          // 按 homepage SEO PRD：首页主工具列表只保留 1 个一级卡片 "Compress Image"。
-          // SEO satellite pages stay routable and indexed, but are not shown as core homepage cards.
+        {[...tools]
+          // PRD Batch 1 T-5: 首页首屏下方优先推荐第一批改图类 5 个重点工具
           .filter((tool) => !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated)
+          .sort((a, b) => {
+            const pinned = ['change-color', 'add-text', 'enhance-image', 'change-background', 'black-and-white-image']
+            const indexA = pinned.indexOf(a.slug)
+            const indexB = pinned.indexOf(b.slug)
+            if (indexA !== -1 && indexB !== -1) return indexA - indexB
+            if (indexA !== -1) return -1
+            if (indexB !== -1) return 1
+            return 0
+          })
           .map((tool) => {
             const iconSrc = HOME_TOOL_ICON_MAP[tool.slug]
             return (
@@ -1693,10 +1701,13 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         <div className="site-footer-langs" aria-label="Core languages">
           <a href="/">English</a>
           <a href="/zh">简体中文</a>
-          <a href="/ko">한국어</a>
+          <a href="/es">Español</a>
+          <a href="/fr">Français</a>
+          <a href="/ja">日本語</a>
+          <a href="/pt">Português</a>
           <a href="/ru">Русский</a>
-          <a href="/hi">हिन्दी</a>
-          <a href="/id">Bahasa Indonesia</a>
+          <a href="/ko">한국어</a>
+          <a href="/zh-TW">繁體中文</a>
         </div>
         <nav aria-label="Footer legal">
           <a href={lp('/tools')}>{t.nav?.tools ?? 'All Tools'}</a>

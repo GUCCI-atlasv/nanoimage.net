@@ -1112,7 +1112,7 @@ const raw: Record<string, unknown> = {
       'add-text': {
         'add-watermark': 'テキストまたはロゴで画像を保護',
         'gif-maker': '文字付きGIFの作成・編集',
-        'meme-generator': 'ミーム風の上下テキストレイアウト',
+        'enhance-image': '文字の視認性向上のために画像を補正',
       },
       'rotate-image': {
         'flip-image': '角度を変えずに鏡像反転',
@@ -1154,7 +1154,7 @@ const raw: Record<string, unknown> = {
         'crop-image': 'グリッド追加前に構図をトリミング',
         'image-to-pdf': '描画グリッドを印刷用 PDF に書き出し',
         'add-text': 'ラベル付きグリッドに補足メモを追加',
-        'photo-grid': '複数写真をグリッドコラージュに配置',
+        'image-collage': '複数写真をコラージュに配置',
         'convert-image': '書き出したグリッドを別形式に変換',
       },
     } as Record<string, Record<string, string>>,

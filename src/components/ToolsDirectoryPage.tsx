@@ -301,8 +301,6 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
         <a href="/fr/tools">Français</a>
         <a href="/pt/tools">Português</a>
         <a href="/ru/tools">Русский</a>
-        <a href="/hi/tools">हिन्दी</a>
-        <a href="/id/tools">Bahasa Indonesia</a>
       </nav>
     </section>
   )

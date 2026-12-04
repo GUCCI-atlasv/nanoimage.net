@@ -156,20 +156,18 @@ JPG、PNG、WebP、GIF、BMP などの汎用コンバーターが必要な場合
 
 [GIF メーカー](/gif-maker)で複数の画像をアニメーション GIF に — リアクション、商品プレビュー、ビフォーアフター、軽量な視覚説明に便利です。
 
-[ミームジェネレーター](/meme-generator)で上下に太字テキストを素早く追加。フォントやレイヤーの細かい制御には [画像にテキストを追加](/add-text)をお試しください。
+[画像にテキストを追加](/add-text)でミーム風の太字テキスト、キャプション、透かしを素早く追加。フォントやレイヤーの細かい制御が可能です。
 
-[コラージュメーカー](/image-collage)で複数の写真を 1 つのデザインに — Instagram 投稿、ムードボード、イベント振り返り、商品展示に。
-
-[フォトグリッド](/photo-grid)で 2×2、3×3、4×4 の整然としたレイアウト — ポートフォリオ、比較、整列と一貫性が必要な SNS 投稿に。
+[コラージュメーカー](/image-collage)で複数の写真を 1 つのデザインや整然としたグリッドレイアウトに — Instagram 投稿、ムードボード、イベント振り返り、商品展示に。
 
 [グリッドメーカー](/grid-maker)で参考写真に描画グリッドを追加、またはアーティスト、学生、教師向けの空白印刷用グリッドを作成。
 
 クリエイティブなワークフローは複数ツールをまたぐことが多いです。コラージュ前に[オンラインで切り抜き](/crop-image)、グリッド前に[オンラインでリサイズ](/resize-image)、アップロード前に[オンラインで圧縮](/compress-image)、完成グラフィックに[透かしを追加](/add-watermark)。NanoImage は軽量な作成を維持 — 高速、無料、プライベート、登録不要。`,
     scenarios: [
       { question: 'アニメーション GIF が必要？', toolSlug: 'gif-maker' },
-      { question: 'ミーム風テキストが必要？', toolSlug: 'meme-generator' },
+      { question: 'ミーム風テキストが必要？', toolSlug: 'add-text' },
       { question: '複数の写真を合成？', toolSlug: 'image-collage' },
-      { question: '整列したグリッドレイアウトが必要？', toolSlug: 'photo-grid' },
+      { question: '整列したグリッドレイアウトが必要？', toolSlug: 'image-collage' },
       { question: '描画参考グリッドが必要？', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -253,16 +251,14 @@ JPG、PNG、WebP、GIF、BMP などの汎用コンバーターが必要な場合
 
 [動画を GIF に変換](/video-to-gif)はリアクション、チュートリアル、商品プレビュー、SNS 投稿、クイックな視覚説明に。GIF は自動ループし、動画ファイルより埋め込みやすいことが多いです。
 
-[動画を MP3 に変換](/video-to-mp3)でボイスメモ、講義、インタビュー、画面録画、参考クリップから音声を抽出。
+このカテゴリは軽量ユーティリティ — 動画をアップロードまたは選択、出力を選び、処理してダウンロード。動画ツールは NanoImage の他機能と連携：GIF に変換後、[圧縮](/compress-image)や[切り抜き](/crop-image)；Discord 用に [Discord 用 GIF 圧縮](/compress-gif-for-discord) で最適化。
 
-このカテゴリは軽量ユーティリティ — 動画をアップロードまたは選択、出力を選び、処理してダウンロード。動画ツールは NanoImage の他機能と連携：GIF に変換後、[圧縮](/compress-image)や[切り抜き](/crop-image)、MP3 抽出でポッドキャストやメモ用に。
-
-GIF は短いクリップとシンプルな動きに最適。MP3 抽出は音声だけ必要な場合に最適。対応ファイルでブラウザ処理の場合、ファイルはお使いのデバイスに留まります — 詳細は各ツールのプライバシー通知をご確認ください。`,
+GIF は短いクリップとシンプルな動きに最適。対応ファイルでブラウザ処理の場合、ファイルはお使いのデバイスに留まります — 詳細は各ツールのプライバシー通知をご確認ください。`,
     scenarios: [
       { question: 'チャットや SNS 用のループクリップが必要？', toolSlug: 'video-to-gif' },
-      { question: '動画から音声だけ必要？', toolSlug: 'video-to-mp3' },
+      { question: 'GIF を Discord サイズに圧縮したい？', toolSlug: 'compress-gif-for-discord' },
       { question: '変換後の GIF が大きすぎる？', toolSlug: 'compress-image' },
-      { question: 'フレームにミームテキストが必要？', toolSlug: 'meme-generator' },
+      { question: 'フレームにミームテキストが必要？', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'GIF 変換に適した動画の長さは？', a: '短いクリップ（数秒〜約 15 秒）が最適。長いクリップは非常に大きな GIF になります。' },

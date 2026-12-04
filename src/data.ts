@@ -601,14 +601,14 @@ export const tools: Tool[] = [
   },
   {
     slug: 'enhance-image',
-    name: 'Free Online Image Enhancer – No Sign Up Required',
+    name: 'Image Enhancer – Fix Brightness, Color & Sharpness Free',
     category: 'edit-images',
-    description: 'Adjust brightness, contrast, and color.',
-    keywords: ['enhance', 'brightness', 'contrast', 'saturation', 'free', 'online', 'ai enhancer'],
+    description: 'Adjust brightness, contrast, and color balance with instant before/after preview.',
+    keywords: ['enhance', 'brightness', 'contrast', 'saturation', 'free', 'online', 'image enhancer'],
     mvp: true,
-    title: 'Free AI Image Enhancer Online – Brightness, Contrast & Filters',
+    title: 'Image Enhancer – Fix Brightness, Color & Sharpness Free | NanoImage',
     subtitle:
-      'Adjust brightness, contrast, saturation, sharpness, and more — all in your browser. Free image enhancer with no sign up, no uploads to server, and instant results.',
+      'Adjust brightness, contrast, saturation, sharpness, and more — all in your browser. Free image enhancer with no signup, no uploads to server, and instant results.',
     tips: [
       'Adjust sliders for natural-looking improvements.',
       'Use Before/After compare to preview changes.',
@@ -1158,7 +1158,7 @@ The biggest mistake people make when making a GIF meme is converting too much fo
 
 - **WeChat (微信表情包):** WeChat has a 1MB limit for custom animated stickers (up to 5MB on recent builds). Because our 320px output is usually around 500KB, simply send the GIF to any chat (or File Transfer), long-press the image, and tap **"Add to Stickers" (添加为表情)**.
 - **Discord & Slack:** Drag the exported .gif straight into chat or upload it in your Server Settings under **Emoji / Stickers**. If it needs further size reduction, use [Compress GIF for Discord](/compress-gif-for-discord).
-- **Adding Captions:** Want bold top/bottom text? Head over to [Meme Generator](/meme-generator) to add custom punchline text.
+- **Adding Captions:** Want bold top/bottom text? Head over to [Add Text to Image](/add-text) to add custom punchline text.
 
 ## Recommended Settings Comparison Table
 

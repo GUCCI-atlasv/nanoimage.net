@@ -143,6 +143,37 @@ const AI_QUICK_SCENARIOS: Partial<Record<LangCode, {
   },
 }
 
+const EDIT_IMAGES_HIGHLIGHTS: Partial<Record<LangCode, Record<string, string>>> = {
+  en: {
+    'change-color': 'Click any color to replace it across the entire photo or connected area while preserving lighting.',
+    'add-text': 'Add multi-layer text with meme, quote, and badge presets. Keeps original dimensions and format.',
+    'enhance-image': 'Auto-enhance lighting, contrast, and color balance with instant before/after slider.',
+    'change-background': 'AI subject detection with 1-click pure white e-commerce or ID photo solid color backdrops.',
+    'black-and-white-image': 'Grayscale, high-contrast monochrome, vintage sepia, and binary document scan modes.',
+  },
+  'zh-CN': {
+    'change-color': '点选图片目标像素一键换色，支持全图或相连区域，默认保留光影褶皱细节。',
+    'add-text': '自由添加多图层文字，预设表情包、居中引言与电商角标排版，保持原尺寸导出。',
+    'enhance-image': '一键自动优化曝光、对比度与色彩饱和度，实时对比滑块，并支持无损放大。',
+    'change-background': '本地端侧智能识别主体，一键更换纯白电商底色或标准蓝红证件照底色。',
+    'black-and-white-image': '标准灰度、高对比街拍黑白、老照片棕褐及扫描件二值黑白，纯本地处理。',
+  },
+  es: {
+    'change-color': 'Haz clic para cambiar cualquier color en toda la foto o área contigua manteniendo luces y sombras.',
+    'add-text': 'Añade texto multicapa con preajustes para memes, citas y sellos manteniendo el tamaño original.',
+    'enhance-image': 'Mejora automáticamente brillo, contraste y color con control deslizante antes/después.',
+    'change-background': 'Detección de sujeto local para sustituir por fondo blanco puro o colores de pasaporte.',
+    'black-and-white-image': 'Escala de grises, alto contraste, sepia vintage y modo binario para escanear documentos.',
+  },
+  fr: {
+    'change-color': 'Cliquez pour remplacer une couleur sur toute l’image tout en préservant la luminosité.',
+    'add-text': 'Ajoutez du texte multicouche avec préréglages mème, citation et badge en conservant la taille.',
+    'enhance-image': 'Amélioration auto de l’exposition, du contraste et des couleurs avec curseur avant/après.',
+    'change-background': 'Détourage IA local pour fond blanc e-commerce ou couleurs officielles de passeport.',
+    'black-and-white-image': 'Niveaux de gris, noir et blanc contrasté, sépia vintage et mode binaire pour documents.',
+  },
+}
+
 const AI_CARD_PREVIEWS: Record<string, { beforeSvg: string; afterSvg: string }> = {
   'background-remover': {
     beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg)"/><circle cx="65" cy="45" r="22" fill="#fde047" opacity=".85"/><path d="M0 140 Q90 105 180 135 T320 120 L320 180 L0 180 Z" fill="#059669" opacity=".5"/><circle cx="160" cy="70" r="28" fill="#fed7aa"/><path d="M110 165 C110 120 210 120 210 165 Z" fill="#1e293b"/><rect x="135" y="102" width="50" height="22" rx="10" fill="#fed7aa"/></svg>`)}`,
@@ -159,6 +190,26 @@ const AI_CARD_PREVIEWS: Record<string, { beforeSvg: string; afterSvg: string }> 
   'photo-restore': {
     beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#d6cfc2"/><circle cx="160" cy="72" r="28" fill="#a8a29e"/><path d="M108 165 C108 122 212 122 212 165 Z" fill="#78716c"/><path d="M40 20 L85 140 M250 15 L220 90" stroke="#f5f5f4" stroke-width="2" opacity=".6"/><rect width="320" height="180" fill="#78716c" opacity=".18"/></svg>`)}`,
     afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#dbeafe"/><circle cx="160" cy="72" r="28" fill="#fdba74"/><path d="M108 165 C108 122 212 122 212 165 Z" fill="#1d4ed8"/></svg>`)}`,
+  },
+  'change-color': {
+    beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#f8fafc"/><path d="M100 45 L130 25 L190 25 L220 45 L250 80 L210 100 L195 85 L195 160 L125 160 L125 85 L110 100 L70 80 Z" fill="#2563eb"/><path d="M140 25 Q160 55 180 25 Z" fill="#f8fafc"/><circle cx="160" cy="110" r="16" fill="#1d4ed8" opacity=".4"/></svg>`)}`,
+    afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#f8fafc"/><path d="M100 45 L130 25 L190 25 L220 45 L250 80 L210 100 L195 85 L195 160 L125 160 L125 85 L110 100 L70 80 Z" fill="#f59e0b"/><path d="M140 25 Q160 55 180 25 Z" fill="#f8fafc"/><circle cx="160" cy="110" r="16" fill="#d97706" opacity=".4"/></svg>`)}`,
+  },
+  'change-background': {
+    beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="cgbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><rect width="320" height="180" fill="url(#cgbg)"/><circle cx="160" cy="68" r="30" fill="#fed7aa"/><path d="M105 170 C105 118 215 118 215 170 Z" fill="#1e293b"/></svg>`)}`,
+    afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#ffffff"/><circle cx="160" cy="68" r="30" fill="#fed7aa"/><path d="M105 170 C105 118 215 118 215 170 Z" fill="#1e293b"/></svg>`)}`,
+  },
+  'enhance-image': {
+    beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="#475569"/><circle cx="80" cy="50" r="22" fill="#94a3b8" opacity=".6"/><path d="M0 135 L100 80 L180 125 L250 90 L320 135 L320 180 L0 180 Z" fill="#334155"/></svg>`)}`,
+    afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient></defs><rect width="320" height="180" fill="url(#sky2)"/><circle cx="80" cy="50" r="22" fill="#facc15"/><path d="M0 135 L100 80 L180 125 L250 90 L320 135 L320 180 L0 180 Z" fill="#047857"/></svg>`)}`,
+  },
+  'add-text': {
+    beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="tbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs><rect width="320" height="180" fill="url(#tbg)"/><circle cx="160" cy="90" r="45" fill="#fef08a" opacity=".7"/></svg>`)}`,
+    afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="tbg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs><rect width="320" height="180" fill="url(#tbg2)"/><circle cx="160" cy="90" r="45" fill="#fef08a" opacity=".7"/><rect x="40" y="30" width="240" height="38" rx="8" fill="rgba(0,0,0,0.6)"/><text x="160" y="55" fill="#ffffff" font-family="system-ui, sans-serif" font-weight="900" font-size="16" text-anchor="middle">ADD TEXT TO IMAGE</text><rect x="60" y="115" width="200" height="32" rx="6" fill="#ffffff"/><text x="160" y="137" fill="#0f172a" font-family="system-ui, sans-serif" font-weight="bold" font-size="13" text-anchor="middle">Fast, Free &amp; Private</text></svg>`)}`,
+  },
+  'black-and-white-image': {
+    beforeSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="bwbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ef4444"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#3b82f6"/></linearGradient></defs><rect width="320" height="180" fill="url(#bwbg)"/><circle cx="160" cy="90" r="45" fill="#10b981"/></svg>`)}`,
+    afterSvg: `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="bwbg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#334155"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="320" height="180" fill="url(#bwbg2)"/><circle cx="160" cy="90" r="45" fill="#64748b"/></svg>`)}`,
   },
 }
 
@@ -315,14 +366,17 @@ export function CategoryHubPage({ categoryId }: { categoryId: string }) {
         <h2>{hubUi.toolsTitle ?? 'Free tools in this category'}</h2>
         <ul className="category-landing-list">
           {catTools.map((tool) => {
-            const hasPreview = categoryId === 'ai-tools' && Boolean(AI_CARD_PREVIEWS[tool.slug])
+            const hasPreview = Boolean(AI_CARD_PREVIEWS[tool.slug])
+            const diffCopy = categoryId === 'edit-images' ? (EDIT_IMAGES_HIGHLIGHTS[lang] ?? EDIT_IMAGES_HIGHLIGHTS.en)?.[tool.slug] : null
+            const bLabel = aiQuick?.beforeLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理前' : lang === 'es' ? 'Antes' : lang === 'fr' ? 'Avant' : 'Before')
+            const aLabel = aiQuick?.afterLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理后' : lang === 'es' ? 'Después' : lang === 'fr' ? 'Après' : 'After')
             return (
               <li key={tool.slug} className={hasPreview ? 'ai-hub-card-item' : undefined}>
-                {hasPreview && aiQuick ? (
+                {hasPreview ? (
                   <AiCardBeforeAfter
                     slug={tool.slug}
-                    beforeLabel={aiQuick.beforeLabel}
-                    afterLabel={aiQuick.afterLabel}
+                    beforeLabel={bLabel}
+                    afterLabel={aLabel}
                   />
                 ) : null}
                 <a href={lp(`/${tool.slug}`)} className="category-landing-card">
@@ -332,6 +386,7 @@ export function CategoryHubPage({ categoryId }: { categoryId: string }) {
                   <div>
                     <strong>{t.toolsData[tool.slug]?.name ?? tool.name}</strong>
                     <p>{t.toolsData[tool.slug]?.description ?? tool.description}</p>
+                    {diffCopy && <span className="category-card-highlight">✨ {diffCopy}</span>}
                   </div>
                 </a>
               </li>

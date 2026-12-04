@@ -455,9 +455,9 @@ const raw: Record<string, unknown> = {
         'Cambia el color de fondo de la imagen, pon blanco, añade degradados o sube una imagen personalizada — gratis online. Sin registro. En tu navegador. JPG, PNG y WebP.',
     },
     'enhance-image': {
-      name: 'Mejorador de imágenes online gratis — sin registro',
+      name: 'Mejorar calidad de imagen online gratis',
       description:
-        'Ajusta brillo, contraste, saturación, nitidez y más — todo en tu navegador. Mejorador de imágenes gratis sin registro y resultados al instante.',
+        'Ajusta automáticamente brillo, contraste, saturación y nitidez en tu navegador. Incluye comparador antes/después en tiempo real y opción de ampliación 2×.',
     },
     'change-color': {
       name: 'Cambiar color en imagen — herramienta online',
@@ -1102,9 +1102,10 @@ const raw: Record<string, unknown> = {
     } as Record<string, string>,
     relatedToolsHintsByPage: {
       'add-text': {
-        'add-watermark': 'Protege imágenes con marcas de agua de texto o logo',
-        'gif-maker': 'Crea o edita GIF animados con texto',
-        'meme-generator': 'Diseño de meme con texto arriba y abajo',
+        'change-color': 'Cambiar color de imagen antes de añadir texto',
+        'change-background': 'Cambiar fondo de foto o poner fondo blanco',
+        'enhance-image': 'Mejorar calidad de imagen para mayor nitidez y legibilidad',
+        'black-and-white-image': 'Convertir imagen a blanco y negro con alto contraste',
       },
       'rotate-image': {
         'flip-image': 'Espejo sin cambiar el ángulo',
@@ -1118,22 +1119,29 @@ const raw: Record<string, unknown> = {
         'compress-image': 'Reducir peso tras exportar',
       },
       'change-background': {
-        'crop-image': 'Recorta el sujeto antes de cambiar el fondo',
-        'enhance-image': 'Aclara la foto después del cambio de fondo',
-        'change-color': 'Reemplaza colores en zonas seleccionadas',
-        'add-watermark': 'Añade texto o logo después de editar',
+        'change-color': 'Cambiar color de imagen o teñir ropa y objetos',
+        'add-text': 'Añadir texto a imagen sobre fondo limpio o blanco',
+        'enhance-image': 'Mejorar calidad de imagen tras cambiar el fondo',
+        'black-and-white-image': 'Convertir imagen a blanco y negro para siluetas',
       },
       'enhance-image': {
-        'change-background': 'Cambia o limpia el fondo primero',
-        'crop-image': 'Recorta antes de mejorar el brillo',
         'upscale-image': 'Amplía para impresión en mayor tamaño',
-        'change-color': 'Ajusta colores en zonas seleccionadas',
+        'change-background': 'Cambiar fondo de foto o poner fondo blanco',
+        'change-color': 'Cambiar color de imagen en zonas seleccionadas',
+        'add-text': 'Añadir texto a imagen mejorada',
+        'black-and-white-image': 'Convertir imagen a blanco y negro de alta calidad',
       },
       'change-color': {
         'change-background': 'Cambiar color de fondo de imagen online',
-        'enhance-image': 'Ajusta brillo y contraste tras recolorear',
-        'crop-image': 'Recorta el sujeto antes de editar colores localmente',
-        'add-text': 'Añade leyendas tras los cambios de color',
+        'add-text': 'Añadir texto a imagen tras el cambio de color',
+        'enhance-image': 'Mejorar calidad de imagen, brillo y contraste',
+        'black-and-white-image': 'Convertir imagen a blanco y negro o sepia',
+      },
+      'black-and-white-image': {
+        'enhance-image': 'Mejorar calidad de imagen y contraste antes de convertir',
+        'change-color': 'Cambiar color de imagen selectivamente',
+        'add-text': 'Añadir texto a imagen en blanco y negro',
+        'change-background': 'Cambiar fondo de foto o colocar fondo blanco',
       },
       'convert-image': {
         'image-to-pdf': 'Fusionar imágenes convertidas en un PDF',
@@ -1146,7 +1154,7 @@ const raw: Record<string, unknown> = {
         'crop-image': 'Recortar la composición antes de añadir la cuadrícula',
         'image-to-pdf': 'Exportar la cuadrícula de dibujo como PDF imprimible',
         'add-text': 'Añadir notas a una cuadrícula con etiquetas',
-        'photo-grid': 'Unir varias fotos en una cuadrícula',
+        'image-collage': 'Unir fotos en un collage de referencia',
         'convert-image': 'Convertir la cuadrícula exportada a otro formato',
       },
     } as Record<string, Record<string, string>>,
@@ -1259,22 +1267,49 @@ const raw: Record<string, unknown> = {
         ],
       },
       'add-text': {
-        introTitle: 'Añadir texto a imagen online — editor de texto en fotos gratis',
+        introTitle: 'Añadir texto a imagen online — Editor de texto y generador de memes gratis',
         desc:
-          'La herramienta gratuita de NanoImage para añadir texto a fotos e imágenes online — sin registro ni subida a servidores. Escribe títulos, etiquetas o citas y personaliza tamaño, color, negrita, sombra y contorno. Arrastra el texto, usa varias capas y descarga en segundos. Funciona en escritorio y móvil con JPG, PNG, WebP y GIF.',
+          'La herramienta gratuita de NanoImage para añadir texto a fotos online sin registro ni subidas a servidores. Incluye preajustes para memes, citas y sellos en esquinas. Personaliza tipografía, tamaño, color, sombras y contornos con múltiples capas; exporta manteniendo el tamaño y formato original de tu foto.',
         blocks: [
-          { title: 'Cómo añadir texto a una imagen online', body: 'Sube tu foto, escribe en el panel de ajustes de texto, elige tamaño y color, arrastra el cuadro en el lienzo y descarga. La forma más rápida de poner texto en fotos para redes, invitaciones y capturas.' },
-          { title: 'Añadir texto a foto — sin registro ni límites', body: 'Añade texto a fotos online gratis con exportaciones ilimitadas. Todo se procesa en tu navegador; las imágenes siguen siendo privadas, sin subir a la nube.' },
-          { title: 'Formatos de imagen admitidos', body: 'Hasta 20 MB: JPG/JPEG para fotos, PNG para superposiciones nítidas y transparencia, WebP para gráficos web, GIF estáticos o animados.' },
-          { title: 'Cuándo usar texto en fotos', body: 'Ideal para captions en redes, carteles de eventos, etiquetas de producto, citas estilo meme, marcas tipo watermark y ediciones rápidas en iPhone o Android — sin Photoshop ni Canva.' },
-          { title: 'Efectos de texto que destacan', body: 'Usa sombra, contorno, negrita y alineación para que el texto se lea en fondos complejos. Exporta en PNG para bordes de texto más nítidos.' },
+          {
+            title: 'Cómo añadir texto a una imagen online',
+            body: 'Sube tu foto, escribe en el panel o elige un preajuste, ajusta color y tamaño, arrastra el cuadro de texto sobre el lienzo y descarga en segundos.',
+          },
+          {
+            title: '3 preajustes de diseño: Memes, Citas y Sellos',
+            body: 'Aplica formatos populares con un solo clic: "Meme" para texto superior e inferior blanco con contorno negro; "Cita" para frases inspiradoras centradas con sombra suave; o "Sello" en la esquina inferior derecha para firmas de autor.',
+          },
+          {
+            title: 'Conserva el tamaño y formato original sin comprimir',
+            body: 'Al subir una foto de 4000×3000 JPG, se exporta en los mismos 4000×3000 JPG sin pérdida de nitidez. Las dimensiones exactas de exportación se muestran junto al botón de descarga.',
+          },
+          {
+            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
+            body: 'Esta herramienta superpone nuevas capas de texto; no puede editar texto ya incrustado en los píxeles de una foto. Para borrar textos antiguos o marcas de agua, usa [Eliminador de objetos](/es/object-remover) o [Borrar marca de agua](/es/watermark-remover). Si necesitas recolorear prendas antes de rotular, usa [Cambiar color](/es/change-color).',
+          },
+          {
+            title: '100 % privado y seguro en tu navegador',
+            body: 'Todas las ediciones se procesan localmente mediante aceleración Canvas; las fotos nunca abandonan tu dispositivo.',
+          },
         ],
-        howToTitle: 'Cómo añadir texto a una foto — paso a paso',
+        tables: [
+          {
+            title: 'Zonas seguras de texto en redes sociales (Guía 2026)',
+            lead: 'Coloca tus textos en estas áreas para evitar que queden tapados por elementos de la interfaz:',
+            headers: ['Plataforma y formato', 'Tamaño recomendado', 'Zona segura para texto', 'Áreas a evitar'],
+            rows: [
+              ['Instagram Feed (1:1 / 4:5)', '1080×1080 / 1080×1350', '80 % central del lienzo', 'Evita los bordes superior e inferior para el recorte en cuadrícula.'],
+              ['Instagram Stories y Reels', '1080×1920 (9:16)', '1080×1420 px central', 'Evita los 250 px superiores (nombre de usuario) y 250 px inferiores (barra de respuesta).'],
+              ['Miniatura de YouTube (16:9)', '1280×720', 'Parte izquierda y centro superior', 'No pongas texto en la esquina inferior derecha (tapado por el reloj de duración 120×40px).'],
+              ['TikTok y Reels verticales', '1080×1920 (9:16)', 'Zona central', 'Evita el lado derecho donde se sitúan los iconos de interacción (me gusta/compartir).'],
+            ],
+          },
+        ],
+        howToTitle: 'Cómo añadir texto a una foto en 3 pasos',
         howTo: [
-          'Haz clic en Subir imagen o arrastra un archivo JPG, PNG, WebP o GIF.',
-          'Escribe tu texto en el panel de ajustes y configura tamaño y color.',
-          'Arrastra el texto en la imagen; añade sombra, contorno o capas extra si lo necesitas.',
-          'Haz clic en Descargar imagen para guardar la foto con texto.',
+          'Haz clic en Subir imagen o prueba con la imagen de ejemplo.',
+          'Selecciona un preajuste (Meme, Cita o Sello) o escribe tu texto personalizado.',
+          'Arrastra el cuadro a la posición deseada y haz clic en Descargar imagen.',
         ],
         refs: [
           { label: 'Formato WebP — Google Developers', url: 'https://developers.google.com/speed/webp' },
@@ -1283,37 +1318,50 @@ const raw: Record<string, unknown> = {
         ],
       },
       'change-background': {
-        introTitle: 'Cambiar color de fondo de imagen online — herramienta gratis',
+        introTitle: 'Cambiar fondo de foto online — Blanco puro ecommerce y fondos de pasaporte',
         desc:
-          'Cambia el fondo de cualquier imagen online — sin registro ni software. Sube una foto y sustituye o elimina el fondo al instante. Color sólido (blanco, negro o transparente), imagen personalizada o degradado. Ideal para fotos de producto, retratos, pasaportes y redes sociales. JPG, PNG, WebP y GIF. 100 % gratis, en el navegador y privado.',
+          'Cambia el fondo de cualquier foto online gratis con NanoImage. Mediante segmentación neuronal en tu navegador, sube un retrato o producto y reemplaza el fondo al instante por blanco puro (#FFFFFF), colores de pasaporte (azul o rojo), fondos transparentes o imágenes personalizadas. Sin registro y 100% privado.',
         blocks: [
           {
-            title: 'Cambiar el color de fondo de la imagen',
-            body: 'Elige blanco, negro o cualquier color hex en los preajustes. Ideal para productos, retratos y fondos blancos para anuncios o documentos.',
+            title: 'Recorte automático por IA a fondo blanco puro',
+            body: 'Al subir una foto de producto o persona, la IA local aísla el sujeto sin pinceles manuales y aplica un fondo blanco puro (#FFFFFF) listo para publicar en Amazon, MercadoLibre o Shopify.',
           },
           {
-            title: 'Blanco, transparente, degradado e imagen de fondo',
-            body: 'Fondo blanco estilo pasaporte, PNG transparente, degradado o imagen personalizada con Cubrir, Contener o Rellenar.',
+            title: 'Diferencias clave: Quitar fondo vs. Cambiar fondo vs. Pasaporte',
+            body: 'Elige la herramienta adecuada: para obtener un PNG con fondo transparente, usa [Quitar fondo IA](/es/background-remover); para poner fondo blanco o de color, usa esta herramienta; para recortar a medidas oficiales de visado o pasaporte, usa [Foto de pasaporte](/es/passport-photo).',
           },
           {
-            title: 'Gratis online — sin registro',
-            body: 'Cambia el fondo de fotos gratis sin cuenta. Todo se procesa en tu navegador; los archivos no salen de tu dispositivo.',
+            title: 'Fondo blanco estándar para plataformas de venta',
+            body: 'Amazon, eBay, Google Shopping y la mayoría de marketplaces exigen fondos blancos puros (RGB 255, 255, 255) en la foto principal de producto. Esta herramienta exporta el color hex exacto.',
           },
           {
-            title: 'Reemplazo de color por selección',
-            body: 'Ajusta tamaño de selección y tolerancia para muestrear zonas y reemplazar el color de fondo. Ediciones asistidas sin subir a la nube.',
+            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
+            body: 'Bordes complejos con cabello fino o velos transparentes sobre fondos oscuros pueden requerir retoques en el modo manual. El modelo neuronal local (~168 MB) se descarga una sola vez y se almacena en caché. Para cambiar el color de una prenda, usa [Cambiar color](/es/change-color).',
           },
           {
-            title: 'Formatos admitidos',
-            body: 'JPG, PNG, WebP y GIF hasta 20 MB. Descarga PNG con transparencia o con el color o imagen de fondo elegido.',
+            title: '100 % privado y seguro en tu navegador',
+            body: 'Todo el recorte y montaje se realiza en la memoria local de tu dispositivo; ninguna foto se envía a la nube.',
           },
         ],
-        howToTitle: 'Cómo cambiar el color de fondo de una imagen online',
+        tables: [
+          {
+            title: 'Especificaciones de fondo para documentos y comercio electrónico',
+            lead: 'Requisitos oficiales para cambios de fondo sólido:',
+            headers: ['Uso o documento', 'Fondo requerido', 'Valor Hex', 'Medidas habituales'],
+            rows: [
+              ['Foto principal de producto ecommerce', 'Blanco puro (RGB 255,255,255)', '#FFFFFF', 'Cuadrado 2000×2000 px o 1:1'],
+              ['Visado y pasaporte español / UE', 'Blanco liso o gris claro', '#FFFFFF / #F5F5F5', '35×45 mm (413×531 px a 300 DPI)'],
+              ['Pasaporte y visa de EE. UU.', 'Blanco o blanco roto', '#FFFFFF', '2×2 pulgadas (600×600 px a 300 DPI)'],
+              ['Fondo azul oficial (LATAM / Asia)', 'Azul estándar (RGB 67,142,219)', '#438EDB', '35×45 mm o tamaño carnet'],
+              ['Fondo rojo oficial (Trámites / Bodas)', 'Rojo estándar (RGB 217,0,27)', '#D9001B', '40×50 mm o carnet'],
+            ],
+          },
+        ],
+        howToTitle: 'Cómo cambiar el fondo de una foto en 3 pasos',
         howTo: [
-          'Sube JPG, PNG, WebP o GIF en la zona de carga o arrastra y suelta.',
-          'Abre Fondo, elige Color, Degradado, Transparente o Imagen, y selecciona blanco u otro color.',
-          'Ajusta Tamaño de selección y Tolerancia, haz clic o arrastra en la vista previa para muestrear, y aplica.',
-          'Haz clic en Descargar imagen para guardar la foto con el nuevo fondo.',
+          'Sube tu foto de retrato o producto, o prueba la imagen de ejemplo.',
+          'El sujeto se aísla automáticamente; pulsa Blanco, Azul, Rojo o elige otro color.',
+          'Haz clic en Descargar imagen, o pulsa "Recortar foto de pasaporte" para ajustar el tamaño.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/es/docs/Web/API/Canvas_API' },
@@ -1322,37 +1370,50 @@ const raw: Record<string, unknown> = {
         ],
       },
       'enhance-image': {
-        introTitle: 'Mejorador de imágenes online gratis — sin registro',
+        introTitle: 'Mejorar calidad de imagen online gratis — Exposición, color y nitidez',
         desc:
-          'Mejora tus imágenes online gratis con NanoImage. Ajusta brillo, contraste, saturación, nitidez, exposición y más — o aplica preajustes de un clic como Mejora automática, Vívido y B/N. Todo se procesa en tu navegador, sin registro ni subida al servidor. Ideal para fotos cotidianas, anuncios y redes sociales. Admite JPG, PNG, WebP y GIF.',
+          'Mejora la calidad de tus fotos online gratis al instante. NanoImage equilibra automáticamente la exposición, levanta sombras oscuras, realza los colores y afina la nitidez. Esta herramienta mejora lo que se ve en la foto (brillo, balance cromático y microcontraste), mientras que para aumentar los píxeles de resolución puedes usar el botón de "Aumentar nitidez 2×". Todo en tu navegador y 100% privado.',
         blocks: [
           {
-            title: 'Ajustar brillo y contraste',
-            body: 'Usa los controles deslizantes para corregir fotos oscuras, levantar sombras y equilibrar el contraste — un mejorador de brillo y contraste sencillo sin Photoshop.',
+            title: 'Mejora automática con comparador antes/después',
+            body: 'Nada más subir tu foto, la mejora automática equilibra luces y sombras y da viveza al color. Desliza el comparador central para ver la diferencia de nitidez antes de tocar ningún ajuste manual.',
           },
           {
-            title: 'Aplicar filtros y preajustes',
-            body: 'Prueba Mejora automática, Vívido, Cálido, Frío, Suave, Nítido o B/N para resultados rápidos con vista previa antes/después.',
+            title: 'Controles de ajuste fino: Sombras, exposición y claridad',
+            body: '¿Necesitas un retoque personalizado? Pasa al panel de Ajustes manuales para graduar brillo, luces altas, calidez, saturación y contraste en retratos, fotos inmobiliarias y productos.',
           },
           {
-            title: 'Mejora imágenes gratis — sin cuenta',
-            body: 'Este mejorador de imágenes gratis no requiere registro. Sube, edita en local y descarga al instante — privado, ilimitado y en el navegador.',
+            title: '¿Necesitas mayor resolución? Aumenta la nitidez 2× con un clic',
+            body: 'Los ajustes de iluminación mejoran la calidad visual de los píxeles existentes, pero no inventan resolución. Si tu foto es pequeña o está pixelada, pulsa el botón "Aumentar nitidez 2×" para pasarla directamente al ampliador sin volver a subirla.',
           },
           {
-            title: 'Fotos inmobiliarias y de producto',
-            body: 'Aclara fotos de anuncios, afina detalles y mejora el color para MLS, Airbnb o e-commerce — luego combínalo con recorte o cambio de fondo.',
+            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
+            body: 'Esta herramienta no puede reconstruir detalles si una foto está completamente desenfocada o tiene una resolución diminuta. Para fotos muy borrosas o de pocos píxeles, usa [Ampliar imagen](/es/upscale-image). Para fotos antiguas dañadas o en blanco y negro, usa [Restaurar fotos](/es/photo-restore). Para sustituir el fondo por blanco puro, usa [Cambiar fondo](/es/change-background).',
           },
           {
-            title: 'Formatos admitidos',
-            body: 'JPG, PNG, WebP y GIF hasta 20 MB. Tu archivo original nunca se sobrescribe; siempre descargas una copia mejorada nueva.',
+            title: '100 % privado y seguro en tu navegador',
+            body: 'Todo el procesamiento se realiza en la memoria local de tu dispositivo con aceleración Canvas; tus fotos nunca se envían a servidores externos.',
           },
         ],
-        howToTitle: 'Cómo mejorar tu imagen online',
+        tables: [
+          {
+            title: 'Problema en la foto → Ajuste recomendado',
+            lead: 'Identifica el defecto de tu foto para aplicar la corrección más eficaz:',
+            headers: ['Problema de la foto', 'Causa principal', 'Ajuste recomendado', 'Paso siguiente si hace falta'],
+            rows: [
+              ['Demasiado oscura / a contraluz', 'Falta de luz o sol a la espalda', 'Brillo (+15 a +25), Sombras (+20 a +35)', 'La mejora automática lo aplica de entrada.'],
+              ['Apagada / Neblinosa / Sin contraste', 'Luz plana o lente empañada', 'Contraste (+18 a +28), Claridad (+15 a +22)', 'El preajuste "Vívido" da un efecto instantáneo.'],
+              ['Colores desvaídos / dominante de color', 'Balance de blancos incorrecto', 'Vibratilidad (+15 a +30), Calidez (-10 a +15)', 'Mantiene tonos de piel naturales.'],
+              ['Blanda / Falta de definición en bordes', 'Ligero temblor o lente suave', 'Nitidez (+25 a +40), Claridad (+15)', 'Evita pasar de +50 para no generar ruido.'],
+              ['Baja resolución / Pixelada', 'Descarga de redes o cámara antigua', 'Pulsa "Aumentar nitidez 2×"', 'Pasa la foto a la red neuronal para 2× píxeles.'],
+            ],
+          },
+        ],
+        howToTitle: 'Cómo mejorar la calidad de una foto en 3 pasos',
         howTo: [
-          'Sube un JPG, PNG, WebP o GIF en la zona de carga o arrastra y suelta.',
-          'Ajusta brillo, contraste, saturación, nitidez y otros controles — o elige un preajuste.',
-          'Compara antes y después en la vista previa y afina hasta que quede bien.',
-          'Haz clic en Descargar imagen para guardar tu foto mejorada.',
+          'Sube tu foto JPG, PNG o WebP, o prueba la imagen de ejemplo.',
+          'Comprueba la mejora automática con el comparador antes/después.',
+          'Ajusta con los controles manuales o pulsa "Aumentar nitidez 2×" si necesitas más resolución.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/es/docs/Web/API/Canvas_API' },
@@ -1361,37 +1422,95 @@ const raw: Record<string, unknown> = {
         ],
       },
       'change-color': {
-        introTitle: 'Sobre esta herramienta de cambio de color',
+        introTitle: 'Cambiador de color de imagen gratis — Recolorear online al instante',
         desc:
-          'El cambiador de color de NanoImage te permite cambiar el color de cualquier imagen directamente en tu navegador — sin registro ni descargas. Ya sea que quieras cambiar el color de fondo, reemplazar el color de un objeto o aplicar un tinte, nuestra herramienta gratuita lo hace al instante. Admite JPG, PNG, WebP y GIF con procesamiento local y privado.',
+          'El cambiador de color online de NanoImage te permite reemplazar cualquier color de una foto directamente en tu navegador, sin registros ni subidas a servidores. Gracias al modo de selección por clic y la preservación de luminosidad, cambia el color de ropa, productos o logotipos manteniendo las arrugas, sombras y reflejos naturales.',
         blocks: [
           {
-            title: 'Cómo cambiar el color de una imagen online',
-            body: 'Sube una foto, pinta el área a recolorear, elige un nuevo color y descarga. Usa el tamaño del pincel y la tolerancia para bordes limpios — un flujo sencillo para cambiar color en imagen online gratis.',
+            title: 'Recolorear con un clic manteniendo luces y sombras',
+            body: 'Haz clic en cualquier punto de la foto para muestrear el color, elige el nuevo tono y ajusta la tolerancia. Con "Conservar luminosidad" activado, solo se alteran el tono y la saturación, dejando intactas las sombras y texturas.',
           },
           {
-            title: 'Cambiar el color de fondo de una imagen',
-            body: 'Selecciona el fondo con el pincel o Seleccionar todo, elige blanco o cualquier color y exporta. Combínalo con nuestra herramienta Cambiar fondo para degradados, transparencia o fondos con imagen.',
+            title: 'Modo imagen completa vs. área continua',
+            body: 'Elige "Toda la imagen" para cambiar el color en cualquier lugar donde aparezca (ideal para logotipos y fondos lisos), o "Área continua" para limitar el cambio al contorno de una prenda sin afectar otras zonas.',
           },
           {
-            title: 'Reemplazar cualquier color de tu foto',
-            body: 'Intercambia colores de objetos, ropa, logotipos o acentos. La paleta popular y el selector hex facilitan coincidir con los colores de marca sin Photoshop.',
+            title: 'Modo pincel para retoques locales',
+            body: 'Para zonas difíciles como cabello multicolor o degradados complejos, cambia a la pestaña "Pincel" para pintar manualmente una máscara con tamaño y tolerancia regulables.',
           },
           {
-            title: 'Cabello, objetos y ediciones locales',
-            body: 'Pinta sobre cabello, camisetas o zonas de producto para recolorear rápidamente. Los bordes complejos del cabello pueden necesitar un pincel más pequeño y la goma — los resultados varían según la foto.',
+            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
+            body: 'Bordes complejos como cabello fino pueden requerir retoques con el pincel. Para fondos con degradado o sustitución completa de fondo, usa [Cambiar fondo](/es/change-background). Para convertir fotos a monocromo clásico o sepia, usa [Convertir imagen a blanco y negro](/es/black-and-white-image). Para colorear fotos antiguas en blanco y negro con IA, usa [Restaurar fotos](/es/photo-restore).',
           },
           {
-            title: 'Gratis y privado',
-            body: 'No se requiere cuenta. Todas las ediciones se ejecutan localmente en tu navegador, por lo que las imágenes nunca se suben a nuestros servidores.',
+            title: '100 % privado y seguro en tu navegador',
+            body: 'Tus fotos se procesan en la memoria local mediante aceleración Canvas; ningún archivo se envía a servidores externos.',
           },
         ],
-        howToTitle: 'Cómo cambiar el color de una imagen online',
+        tables: [
+          {
+            title: 'Clic vs. Pincel: ¿Qué modo elegir?',
+            lead: 'Selecciona el mejor modo según el tipo de imagen y la complejidad de los bordes:',
+            headers: ['Tipo de imagen', 'Modo recomendado', 'Parámetros clave', 'Ventaja'],
+            rows: [
+              ['Logotipos e iconos planos', 'Selección por clic', 'Toda la imagen · Sin luminosidad', 'Cambio uniforme y limpio de colores corporativos.'],
+              ['Ropa, camisetas y moda', 'Selección por clic', 'Continua o Toda · Con luminosidad', 'Mantiene arrugas, volumen y sombras de la tela.'],
+              ['Fondos de estudio lisos', 'Selección por clic', 'Toda la imagen · Tolerancia 20–35%', 'Convierte el fondo a blanco puro o color hex al instante.'],
+              ['Cabello y bordes complejos', 'Modo pincel', 'Pincel fino · Tolerancia 30–45%', 'Evita que el color se filtre a la piel o al fondo.'],
+            ],
+          },
+        ],
+        howToTitle: 'Cómo cambiar el color de una foto en 3 pasos',
         howTo: [
-          'Sube un JPG, PNG, WebP o GIF en la zona de carga o arrastra y suelta.',
-          'Usa el pincel para seleccionar un área (o Seleccionar todo) y elige un nuevo color de la paleta o del selector.',
-          'Ajusta el tamaño del pincel y la tolerancia; usa la goma para refinar los bordes.',
-          'Haz clic en Descargar imagen para guardar tu foto recoloreada.',
+          'Sube tu foto o haz clic en "Probar con imagen de ejemplo".',
+          'Haz clic en la imagen sobre el color a reemplazar y elige el nuevo color en la paleta.',
+          'Ajusta la tolerancia con "Conservar luminosidad" activado y haz clic en Descargar imagen.',
+        ],
+      },
+      'black-and-white-image': {
+        introTitle: 'Convertir imagen a blanco y negro online — 4 modos monocromos gratis',
+        desc: 'Convierte fotos en color y documentos escaneados a blanco y negro online gratis: escala de grises estándar, alto contraste para fotografía de calle y retratos, blanco y negro binario puro (ahorro de tinta en documentos) y sepia vintage. Todo 100% procesado en tu navegador sin subidas.',
+        blocks: [
+          {
+            title: '4 modos especializados en blanco y negro',
+            body: 'Elige entre 4 algoritmos adaptados: Escala de grises estándar para fotos equilibradas; Alto contraste para sombras profundas y fotos con dramatismo; Modo binario (1-bit) para documentos escaneados limpios; y Sepia vintage para retratos nostálgicos y álbumes clásicos.',
+          },
+          {
+            title: 'Modo binario puro: Escaneos de documentos y ahorro de tóner',
+            body: 'Fotografiar notas, contratos o recibos suele dejar sombras y fondos amarillentos. El modo binario fuerza cada píxel a blanco puro (#FFFFFF) o negro puro (#000000), ahorrando tinta de impresión y mejorando la legibilidad del texto.',
+          },
+          {
+            title: 'Controles deslizantes: Intensidad, brillo y contraste',
+            body: 'Gradúa la intensidad de blanco y negro (10% a 100%) para efectos desaturados, o ajusta brillo y contraste en tiempo real. En modo binario, el control de umbral permite calibrar con exactitud el grosor de las letras.',
+          },
+          {
+            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
+            body: 'Esta herramienta convierte imágenes a blanco y negro o sepia; no puede colorear fotos en blanco y negro. Para restaurar y colorear fotos antiguas con IA, usa [Restaurar fotos](/es/photo-restore). Para cambiar un solo color manteniendo los demás, usa [Cambiar color](/es/change-color).',
+          },
+          {
+            title: '100 % privado y seguro en tu navegador',
+            body: 'Todas las transformaciones se ejecutan en la memoria de tu dispositivo mediante aceleración Canvas; las fotos nunca se suben a ningún servidor.',
+          },
+        ],
+        tables: [
+          {
+            title: '¿Qué modo de blanco y negro deberías elegir?',
+            lead: 'Selecciona el mejor algoritmo según el tipo de imagen y su objetivo:',
+            headers: ['Modo', 'Ideal para', 'Características clave', 'Formato recomendado'],
+            rows: [
+              ['Escala de grises estándar', 'Fotos cotidianas y paisajes', 'Degradado natural y continuo de 256 niveles de gris', 'JPG / WebP'],
+              ['Alto contraste', 'Calle, arquitectura y retratos', 'Negros intensos, luces vivas y aspecto de película clásica', 'JPG (Alta calidad)'],
+              ['Binario puro (1-bit)', 'Contratos, recibos, apuntes y facturas', 'Solo píxeles negros y blancos puros; máximo ahorro de tinta', 'PNG (Sin pérdida)'],
+              ['Sepia vintage', 'Álbumes familiares y estética retro', 'Tono cálido monocromático marrón dorado nostálgico', 'JPG / PNG'],
+            ],
+          },
+        ],
+        howToTitle: 'Cómo convertir una imagen a blanco y negro en 3 pasos',
+        howToStepNames: ['Subir foto', 'Elegir modo y controles', 'Descargar imagen'],
+        howTo: [
+          'Sube tu foto JPG, PNG o WebP, o pulsa "Probar con imagen de ejemplo".',
+          'Selecciona tu modo favorito (Escala de grises, Alto contraste, Binario o Sepia) y ajusta los controles en tiempo real.',
+          'Descarga tu imagen monocromática al instante, o continúa editando en /enhance-image.',
         ],
       },
       'convert-image': {
@@ -1484,7 +1603,7 @@ const raw: Record<string, unknown> = {
           'Formato, calidad y descarga.',
         ],
       },
-    } as Record<string, { desc: string; howToTitle: string; howTo: string[] }>,
+    } as Record<string, { introTitle?: string; desc: string; blocks?: { title: string; body: string }[]; tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]; comparisons?: { title: string; lead?: string; items: { beforeImage: string; afterImage: string; beforeLabel?: string; afterLabel?: string; alt: string; caption: string; settings: string }[] }; howToTitle: string; howToStepNames?: string[]; howTo: string[] }>,
     items: {
       // Static tools synced from production (2026-10)
       ...staticToolFaqItems('en'),
@@ -1708,6 +1827,14 @@ const raw: Record<string, unknown> = {
         { q: '¿La conversión a GIF funciona en el navegador?', a: 'Sí, pero el procesamiento de vídeo es pesado. El tamaño de archivo, duración, ancho y FPS deben limitarse.' },
         { q: '¿Por qué la duración del GIF está limitada?', a: 'Los GIF largos se vuelven muy grandes y pueden ralentizar el navegador. Se recomienda un límite de 15 segundos.' },
         { q: '¿Qué configuración se recomienda?', a: 'Ancho 480 px, 10 FPS y un clip corto de menos de 15 segundos.' },
+      ],
+      'black-and-white-image': [
+        { q: '¿Cómo convertir una foto a blanco y negro online?', a: 'Sube tu foto y se convertirá a blanco y negro al instante en tu navegador. Puedes elegir entre 4 modos: escala de grises estándar, alto contraste, blanco y negro puro para documentos y sepia vintage. Todo gratis y sin registros.' },
+        { q: '¿Este convertidor a blanco y negro es gratis y privado?', a: 'Sí, 100 % gratuito, sin marcas de agua, sin límites y sin necesidad de crear cuenta. Todas las transformaciones se procesan en la memoria local de tu dispositivo; tus fotos nunca se suben a ningún servidor.' },
+        { q: '¿Se reduce la resolución o calidad al pasar a blanco y negro?', a: 'En absoluto. La herramienta conserva la resolución y dimensiones exactas del archivo original. Puedes exportar en PNG para máxima nitidez o en JPG/WebP para menor tamaño de archivo.' },
+        { q: '¿Qué modo blanco y negro debo elegir según mi imagen?', a: 'Para fotos cotidianas y paisajes, usa "Escala de grises"; para retratos artísticos y fotografía callejera, usa "Alto contraste"; para documentos escaneados, facturas y notas de texto, usa "Binario puro" para ahorrar tinta y mejorar el contraste; y para un toque nostálgico, usa "Sepia vintage".' },
+        { q: '¿Puedo ajustar el brillo, contraste y la intensidad?', a: 'Sí. Dispones de controles deslizantes de intensidad, brillo y contraste en tiempo real. En el modo binario también puedes calibrar el umbral exacto de blanco y negro.' },
+        { q: '¿Puedo colorear una foto en blanco y negro con esta herramienta?', a: 'Esta herramienta está diseñada para convertir imágenes a blanco y negro. Si lo que necesitas es colorear o restaurar una foto antigua en blanco y negro con IA, utiliza nuestra herramienta especializada Restaurar fotos.' },
       ],
       'video-to-mp3': [
         { q: '¿La extracción de MP3 funciona en el navegador?', a: 'Usa las herramientas de audio del navegador. El rendimiento real depende del dispositivo.' },

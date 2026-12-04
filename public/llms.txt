@@ -46,9 +46,7 @@ NanoImage (https://nanoimage.net) helps anyone who needs everyday image tasks do
 ## Create more
 
 - [GIF Maker](https://nanoimage.net/gif-maker): Create animated GIFs from multiple images
-- [Meme Generator](https://nanoimage.net/meme-generator): Add top/bottom caption text to images
 - [Image Collage](https://nanoimage.net/image-collage): Collage maker with frames and stickers
-- [Photo Grid](https://nanoimage.net/photo-grid): Multi-photo grid layouts (2×2, 3×3, etc.)
 - [Grid Maker](https://nanoimage.net/grid-maker): Drawing grids on photos or blank printable grids
 
 ## Privacy & protection
@@ -61,7 +59,6 @@ NanoImage (https://nanoimage.net) helps anyone who needs everyday image tasks do
 ## Video tools
 
 - [Video to GIF](https://nanoimage.net/video-to-gif): Convert video clips to animated GIF in the browser
-- [Video to MP3](https://nanoimage.net/video-to-mp3): Extract MP3 audio from video locally
 
 ## Guides & comparisons (blog)
 

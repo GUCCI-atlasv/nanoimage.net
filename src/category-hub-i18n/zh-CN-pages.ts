@@ -156,20 +156,18 @@ NanoImage 与许多在线图片工具的不同之处在于，优化尽可能在�
 
 使用 [GIF 制作](/gif-maker) 将多张图片合成为动画 GIF——适用于表情反应、产品预览、前后对比和轻量视觉说明。
 
-使用 [表情包生成器](/meme-generator) 快速添加上下粗体文字。如需更多字体和图层控制，可尝试[给图片添加文字](/add-text)。
+使用 [给图片添加文字](/add-text) 快速添加上下粗体表情包文字、标题或水印，享有更丰富的字体和图层控制。
 
-使用 [拼贴制作](/image-collage) 将多张照片合成一张设计，用于 Instagram 帖子、情绪板、活动回顾和产品展示。
-
-使用 [照片网格](/photo-grid) 制作结构化的 2×2、3×3 和 4×4 布局——作品集、对比图和需要整齐对齐的社交帖子。
+使用 [拼贴制作](/image-collage) 将多张照片合成一张设计或网格布局，用于 Instagram 帖子、情绪板、活动回顾和产品展示。
 
 使用 [网格制作](/grid-maker) 为参考照片添加绘画网格，或为艺术家、学生和教师创建空白可打印网格。
 
 创作工作流常涉及多个工具：拼贴前[在线裁剪图片](/crop-image)，做网格前[在线调整尺寸](/resize-image)，上传前[在线压缩图片](/compress-image)，或在成品上[给图片添加水印](/add-watermark)。NanoImage 让创作保持轻量——快速、免费、注重隐私、无需注册。`,
     scenarios: [
       { question: '需要动画 GIF？', toolSlug: 'gif-maker' },
-      { question: '需要表情包风格文字？', toolSlug: 'meme-generator' },
+      { question: '需要表情包风格文字？', toolSlug: 'add-text' },
       { question: '合并多张照片？', toolSlug: 'image-collage' },
-      { question: '需要对齐的网格布局？', toolSlug: 'photo-grid' },
+      { question: '需要对齐的网格布局？', toolSlug: 'image-collage' },
       { question: '需要绘画参考网格？', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -253,16 +251,14 @@ NanoImage 与许多在线图片工具的不同之处在于，优化尽可能在�
 
 使用 [视频转 GIF](/video-to-gif) 制作表情反应、教程、产品预览、社交帖子和快速视觉说明。GIF 自动循环，通常比视频文件更易嵌入。
 
-使用 [视频转 MP3](/video-to-mp3) 从语音备忘、讲座、采访、录屏和参考片段中提取音频。
+本分类是轻量实用工具——上传或选择视频、选择输出、处理并下载。视频工具与 NanoImage 其他功能相连：转为 GIF 后可[压缩](/compress-image)或[裁剪](/crop-image)帧。
 
-本分类是轻量实用工具——上传或选择视频、选择输出、处理并下载。视频工具与 NanoImage 其他功能相连：转为 GIF 后可[压缩](/compress-image)或[裁剪](/crop-image)帧；提取 MP3 用于播客或笔记。
-
-GIF 最适合短片段和简单动效。仅需声音时 MP3 提取最佳。若对支持的文件采用浏览器处理，文件会保留在您的设备上——详见各工具的隐私说明。`,
+GIF 最适合短片段和简单动效。若对支持的文件采用浏览器处理，文件会保留在您的设备上——详见各工具的隐私说明。`,
     scenarios: [
       { question: '需要用于聊天或社交的循环片段？', toolSlug: 'video-to-gif' },
-      { question: '只需要视频中的音频？', toolSlug: 'video-to-mp3' },
+      { question: '需要将 GIF 压缩至 Discord 或表情包大小？', toolSlug: 'compress-gif-for-discord' },
       { question: '转换后 GIF 太大？', toolSlug: 'compress-image' },
-      { question: '需要在帧上加表情包文字？', toolSlug: 'meme-generator' },
+      { question: '需要在帧上加表情包文字？', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: '转 GIF 时视频应该多长？', a: '短片段（几秒到约 15 秒）效果最好。更长片段会产生非常大的 GIF。' },

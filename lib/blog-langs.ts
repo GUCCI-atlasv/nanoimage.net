@@ -76,6 +76,8 @@ export const BLOG_TRANSLATED_LANGS: Record<string, readonly UrlLangCode[]> = {
   'instagram-grid-maker-3x3-layout-hacks': [],
   'image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh': [],
 
+  'how-to-make-a-gif-from-video': [],
+
   // English only (locale copies were duplicates — pruned)
   'nanoimage-redesign-free-image-tools': [],
 }

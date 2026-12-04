@@ -20,14 +20,14 @@ Use the [Object Remover](/object-remover) to paint over people, objects, or wate
 
 Use [Photo Restore](/photo-restore) to enhance old or faded photos and add color to black-and-white pictures — a natural fit for family archives you’d rather not upload anywhere.
 
-Use [Smart Crop & Blur](/smart-crop) to auto-crop to the most interesting region for a chosen aspect ratio, or to add a depth-of-field blur behind a person, powered by on-device segmentation.
+Use [Crop Image Online](/crop-image) to crop to a chosen aspect ratio, or [Blur Image](/blur-image) to blur backgrounds and sensitive areas.
 
 These AI tools follow the same rules as every other NanoImage tool: free, no account, no watermark, and no upload. The only thing fetched from our CDN is the model weights themselves. If your device can’t run a model, the tool tells you up front instead of quietly falling back to a server.`,
     scenarios: [
       { question: 'Need a transparent PNG?', toolSlug: 'background-remover' },
       { question: 'Need to erase an object or watermark?', toolSlug: 'object-remover' },
       { question: 'Need to restore or colorize an old photo?', toolSlug: 'photo-restore' },
-      { question: 'Need an auto-crop or portrait blur?', toolSlug: 'smart-crop' },
+      { question: 'Need an auto-crop or portrait blur?', toolSlug: 'crop-image' },
       { question: 'Need a larger, sharper image?', toolSlug: 'upscale-image' },
     ],
     faqs: [
@@ -198,20 +198,18 @@ Images are not only something you edit — they are also something you create. N
 
 Use [GIF Maker](/gif-maker) to turn multiple images into an animated GIF — useful for reactions, product previews, before-and-after sequences, and lightweight visual explanations.
 
-Use [Meme Generator](/meme-generator) to add bold top and bottom text quickly. For more control over fonts and layers, try [Add Text to Image](/add-text).
+Use [Add Text to Image](/add-text) to add bold captions, meme text, labels, and watermarks with full control over fonts and layers.
 
-Use [Collage Maker](/image-collage) to combine several photos into one design for Instagram posts, mood boards, event recaps, and product displays.
-
-Use [Photo Grid](/photo-grid) for structured 2×2, 3×3, and 4×4 layouts — portfolios, comparisons, and social posts that need alignment and consistency.
+Use [Collage Maker](/image-collage) to combine several photos into one design or structured grid layout — portfolios, comparisons, and social posts that need alignment and consistency.
 
 Use [Grid Maker](/grid-maker) to add a drawing grid to a reference photo or create blank printable grids for artists, students, and teachers.
 
 Creative workflows often involve multiple tools: [crop an image online](/crop-image) before adding photos to a collage, [resize images online](/resize-image) before making a grid, [compress images online](/compress-image) before upload, or [add a watermark to an image](/add-watermark) on finished graphics. NanoImage keeps creation lightweight — fast, free, private, and no signup.`,
     scenarios: [
       { question: 'Need an animated GIF?', toolSlug: 'gif-maker' },
-      { question: 'Need meme-style text?', toolSlug: 'meme-generator' },
+      { question: 'Need meme-style text?', toolSlug: 'add-text' },
       { question: 'Combine multiple photos?', toolSlug: 'image-collage' },
-      { question: 'Need aligned grid layout?', toolSlug: 'photo-grid' },
+      { question: 'Need aligned grid layout?', toolSlug: 'image-collage' },
       { question: 'Need drawing reference grid?', toolSlug: 'grid-maker' },
     ],
     faqs: [
@@ -285,16 +283,14 @@ Video files are useful, but they are not always the easiest format to share. A s
 
 Use [Video to GIF Converter](/video-to-gif) for reactions, tutorials, product previews, social posts, and quick visual explanations. GIFs loop automatically and are often easier to embed than video files.
 
-Use [Video to MP3 Converter](/video-to-mp3) to extract audio from voice notes, lectures, interviews, screen recordings, and reference clips.
+This category is a lightweight utility — upload or select a video, choose the output, process, and download. Video tools connect to the rest of NanoImage: convert to GIF, then [compress](/compress-image) or [crop](/crop-image) frames.
 
-This category is a lightweight utility — upload or select a video, choose the output, process, and download. Video tools connect to the rest of NanoImage: convert to GIF, then [compress](/compress-image) or [crop](/crop-image) frames; extract MP3 for podcasts or notes.
-
-GIFs work best for short clips and simple motion. MP3 extraction is best when you only need the sound. If processing is browser-based for supported files, files stay on your device — see each tool’s privacy notice for details.`,
+GIFs work best for short clips and simple motion. If processing is browser-based for supported files, files stay on your device — see each tool’s privacy notice for details.`,
     scenarios: [
       { question: 'Need a looping clip for chat or social?', toolSlug: 'video-to-gif' },
-      { question: 'Need audio only from a video?', toolSlug: 'video-to-mp3' },
+      { question: 'Need to compress a GIF for chat?', toolSlug: 'compress-gif-for-discord' },
       { question: 'GIF too large after convert?', toolSlug: 'compress-image' },
-      { question: 'Need meme text on a frame?', toolSlug: 'meme-generator' },
+      { question: 'Need meme text on a frame?', toolSlug: 'add-text' },
     ],
     faqs: [
       { q: 'How long should a video be for GIF conversion?', a: 'Short clips (a few seconds to ~15 seconds) work best. Longer clips produce very large GIFs.' },
