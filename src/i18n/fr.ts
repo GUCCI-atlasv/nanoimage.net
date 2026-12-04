@@ -1271,12 +1271,39 @@ const raw: Record<string, unknown> = {
         desc:
           'L\'outil gratuit NanoImage pour ajouter du texte sur photos et images en ligne — sans inscription ni envoi vers des serveurs. Saisissez légendes, étiquettes ou citations, puis personnalisez taille, couleur, gras, ombre et contour. Faites glisser le texte, utilisez plusieurs calques et téléchargez en quelques secondes. Fonctionne sur ordinateur et mobile avec JPG, PNG, WebP et GIF.',
         blocks: [
-          { title: 'Comment ajouter du texte sur une image en ligne', body: 'Téléversez votre photo, saisissez le texte dans le panneau Paramètres du texte, choisissez taille et couleur, faites glisser le cadre sur le canevas puis téléchargez. Le moyen le plus rapide pour mettre du texte sur une photo pour les réseaux, invitations et captures.' },
+          { title: 'Pourquoi ajouter du texte sur photo directement dans le navigateur ?', body: 'Téléversez votre photo, saisissez le texte dans le panneau Paramètres du texte, choisissez taille et couleur, faites glisser le cadre sur le canevas puis téléchargez. Le moyen le plus rapide pour mettre du texte sur une photo pour les réseaux, invitations et captures.' },
           { title: 'Ajouter du texte sur photo — sans inscription', body: 'Ajoutez du texte sur photo en ligne gratuitement, exports illimités. Le traitement reste dans votre navigateur : vos images restent privées, sans cloud.' },
           { title: 'Formats d\'image pris en charge', body: 'Jusqu\'à 20 Mo : JPG/JPEG pour les photos, PNG pour superpositions nettes et transparence, WebP pour le web, GIF statiques ou animés.' },
           { title: 'Quand utiliser du texte sur des photos', body: 'Parfait pour légendes sociales, affiches d\'événements, étiquettes produit, citations style meme, labels type filigrane et retouches rapides sur iPhone ou Android — sans Photoshop ni Canva.' },
           { title: 'Effets de texte qui ressortent', body: 'Ombre, contour, gras et alignement gardent le texte lisible sur fonds chargés. Exportez en PNG pour des bords de texte plus nets.' },
         ],
+        comparisons: {
+          title: 'Exemples réels avant/après : Préréglages de texte et typographie',
+          lead: 'Découvrez le rendu réel de nos préréglages de mise en page sur photo :',
+          items: [
+            {
+              beforeImage: '/assets/showcase/add-text/quote-before.webp',
+              afterImage: '/assets/showcase/add-text/quote-after.webp',
+              alt: 'Photo de paysage avec citation centrée et ombre douce sur carte dépolie',
+              caption: 'Préréglage Citation : Phrase inspirante centrée sur carte translucide',
+              settings: 'Préréglage Citation · Police Inter · Ombre portée floutée 16px',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/meme-before.webp',
+              afterImage: '/assets/showcase/add-text/meme-after.webp',
+              alt: 'Photo urbaine avec texte de mème supérieur et inférieur blanc à contour noir',
+              caption: 'Préréglage Mème : Format classique haut et bas en texte Impact blanc',
+              settings: 'Préréglage Mème · Remplissage blanc contour noir · Centré',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/badge-before.webp',
+              afterImage: '/assets/showcase/add-text/badge-after.webp',
+              alt: 'Portrait avec signature d’auteur discrète dans le coin inférieur droit',
+              caption: 'Signature d’angle : Filigrane de photographe élégant et discret',
+              settings: 'Préréglage Signature · Aligné à droite · Opacité 80%',
+            },
+          ],
+        },
         howToTitle: 'Comment ajouter du texte sur une photo — étape par étape',
         howTo: [
           'Cliquez sur Téléverser une image ou glissez-déposez un fichier JPG, PNG, WebP ou GIF.',
@@ -1316,6 +1343,33 @@ const raw: Record<string, unknown> = {
             body: 'JPG, PNG, WebP et GIF jusqu\'à 20 Mo. Téléchargez en PNG pour la transparence ou avec la couleur ou l\'image de fond choisie.',
           },
         ],
+        comparisons: {
+          title: 'Exemples réels avant/après : Détourage IA et fonds unis officiels',
+          lead: 'Détourage précis du sujet et remplacement d’arrière-plan en local :',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-white.webp',
+              alt: 'Portrait avec fond complexe détouré et remplacé par un blanc pur #FFFFFF',
+              caption: 'Fond blanc pur : Détourage net du portrait sur fond blanc conforme e-commerce',
+              settings: 'Segmentation IA locale · Fond : #FFFFFF · Contour de cheveux net',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-blue.webp',
+              alt: 'Portrait avec fond remplacé par le bleu officiel de passeport',
+              caption: 'Bleu officiel ID : Fond réglementaire standard pour titres d’identité (#438EDB)',
+              settings: 'Segmentation IA locale · Fond : #438EDB · Lissage des contours',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-red.webp',
+              alt: 'Portrait avec fond remplacé par le rouge officiel',
+              caption: 'Rouge officiel : Fond administratif pour documents spécifiques (#D9001B)',
+              settings: 'Segmentation IA locale · Fond : #D9001B · Transition naturelle',
+            },
+          ],
+        },
         howToTitle: 'Comment changer la couleur de fond d\'une image en ligne',
         howTo: [
           'Téléversez un JPG, PNG, WebP ou GIF via la zone de dépôt ou glisser-déposer.',
@@ -1330,37 +1384,77 @@ const raw: Record<string, unknown> = {
         ],
       },
       'enhance-image': {
-        introTitle: 'Amélioration d\'image en ligne gratuite — sans inscription',
+        introTitle: 'Améliorer la qualité d’image en ligne gratuit — Exposition, couleurs et netteté',
         desc:
-          'Améliorez vos images en ligne gratuitement avec NanoImage. Ajustez luminosité, contraste, saturation, netteté, exposition et plus — ou appliquez des préréglages en un clic comme Amélioration auto, Vif et N&B. Tout s\'exécute dans votre navigateur, sans inscription ni envoi vers un serveur. Idéal pour photos du quotidien, annonces et réseaux sociaux. Prend en charge JPG, PNG, WebP et GIF.',
+          'Améliorez la qualité de vos photos en ligne gratuitement au pixel près. NanoImage équilibre automatiquement l’exposition, relève les ombres sombres, sublime les couleurs et affine les contours. Cet outil optimise le rendu visuel (luminosité, balance chromatique et micro-contraste), tandis qu’un bouton dédié permet de passer à l’agrandissement 2×. 100% exécuté dans votre navigateur, privé et sans inscription.',
         blocks: [
           {
-            title: 'Ajuster luminosité et contraste',
-            body: 'Utilisez les curseurs pour corriger les photos sombres, relever les ombres et équilibrer le contraste — un améliorateur luminosité/contraste simple sans Photoshop.',
+            title: 'Amélioration automatique avec comparateur instantané avant/après',
+            body: 'Dès le téléversement de votre photo, l’algorithme automatique équilibre les zones sombres et ravive les couleurs. Déplacez le curseur central pour évaluer immédiatement la netteté et la clarté avant toute retouche manuelle.',
           },
           {
-            title: 'Appliquer filtres et préréglages',
-            body: 'Essayez Amélioration auto, Vif, Chaud, Froid, Doux, Net ou N&B pour des résultats rapides avec aperçu avant/après.',
+            title: 'Réglages fins manuels : Ombres, exposition et clarté',
+            body: 'Besoin d’un rendu sur mesure ? Accédez à l’onglet Réglages manuels pour doser l’exposition, les hautes lumières, la chaleur, la vibrance et le contraste pour vos portraits, paysages et photos de produits.',
           },
           {
-            title: 'Améliorer des images gratuitement — sans compte',
-            body: 'Cet améliorateur d\'image gratuit ne nécessite aucune inscription. Téléversez, modifiez localement et téléchargez instantanément — privé, illimité et dans le navigateur.',
+            title: 'Besoin d’une plus haute résolution ? Agrandissez 2× en un clic',
+            body: 'Les ajustements d’éclairage subliment la texture des pixels existants, mais ne créent pas de pixels magiques. Si votre photo est petite ou pixélisée, cliquez sur « Agrandir & Netteté 2× » pour la transmettre directement à l’agrandisseur sans re-téléversement.',
           },
           {
-            title: 'Photos immobilières et produits',
-            body: 'Éclaircissez les photos d\'annonces, accentuez les détails et améliorez les couleurs pour MLS, Airbnb ou e-commerce — puis combinez avec rognage ou changement de fond.',
+            title: 'Ce que cet outil ne peut pas faire (Limites et alternatives)',
+            body: 'Cet outil ne peut pas reconstituer de détails nets si l’image est totalement floue ou de très basse définition. Pour les photos floues ou trop petites, utilisez [Agrandir image](/fr/upscale-image). Pour restaurer de vieilles photos de famille abîmées ou coloriser du noir et blanc, utilisez [Restaurer des photos](/fr/photo-restore). Pour remplacer le fond par un blanc pur, utilisez [Changer de fond](/fr/change-background).',
           },
           {
-            title: 'Formats pris en charge',
-            body: 'JPG, PNG, WebP et GIF jusqu\'à 20 Mo. Votre fichier d\'origine n\'est jamais écrasé ; vous téléchargez toujours une nouvelle copie améliorée.',
+            title: 'Confidentialité 100% locale dans votre navigateur',
+            body: 'Toutes les opérations d’amélioration s’exécutent dans la mémoire vive locale de votre appareil via l’accélération matérielle Canvas ; vos photos ne sont jamais envoyées sur un serveur.',
           },
         ],
-        howToTitle: 'Comment améliorer votre image en ligne',
+        tables: [
+          {
+            title: 'Guide : Problème photo → Réglages recommandés',
+            lead: 'Identifiez le défaut de votre cliché pour appliquer la correction la plus efficace :',
+            headers: ['Défaut constaté', 'Cause principale', 'Réglage recommandé', 'Étape suivante si nécessaire'],
+            rows: [
+              ['Trop sombre / à contre-jour', 'Manque de lumière ou sujet dos au soleil', 'Luminosité (+15 à +25), Ombres (+20 à +35)', 'L’amélioration automatique l’applique d’office.'],
+              ['Voilée / Grise / Sans contraste', 'Lumière plate ou objectif embrumé', 'Contraste (+18 à +28), Clarté (+15 à +22)', 'Le préréglage « Vif » offre un effet percutant immédiat.'],
+              ['Couleurs ternes / Teinte dominante', 'Mauvaise balance des blancs', 'Vibrance (+15 à +30), Chaleur (-10 à +15)', 'Préserve des teintes de peau naturelles.'],
+              ['Manque de piqué / Bords mous', 'Léger flou de bougé ou objectif doux', 'Netteté (+25 à +40), Clarté (+15)', 'Évitez de dépasser +50 pour limiter le bruit.'],
+              ['Basse résolution / Pixélisée', 'Téléchargement basse définition', 'Cliquez sur « Agrandir & Netteté 2× »', 'Passe la photo au réseau neuronal pour doubler les pixels.'],
+            ],
+          },
+        ],
+        comparisons: {
+          title: 'Exemples réels avant/après : Amélioration automatique de lumière et contraste',
+          lead: 'Observez les améliorations apportées par l’équilibrage automatique et la netteté :',
+          items: [
+            {
+              beforeImage: '/assets/showcase/enhance-image/backlit-before.webp',
+              afterImage: '/assets/showcase/enhance-image/backlit-after.webp',
+              alt: 'Portrait sombre à contre-jour éclairci avec teint naturel',
+              caption: 'Portrait sombre : Révèle les ombres bouchées et équilibre le teint',
+              settings: 'Amélioration auto · Luminosité +15 · Ombres +25 · Netteté +30',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/hazy-before.webp',
+              afterImage: '/assets/showcase/enhance-image/hazy-after.webp',
+              alt: 'Paysage voilé amélioré avec ciel bleu intense et contraste marqué',
+              caption: 'Paysage voilé : Élimine la grisaille et ravive les couleurs naturelles',
+              settings: 'Mode Vif · Contraste +28 · Saturation +35 · Clarté +20',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/product-before.webp',
+              afterImage: '/assets/showcase/enhance-image/product-after.webp',
+              alt: 'Photo de produit avec contours affinés et micro-contraste',
+              caption: 'Détail produit : Affine les arêtes et met en valeur la texture',
+              settings: 'Mode Net · Netteté +40 · Contraste +18 · Hautes lumières -10',
+            },
+          ],
+        },
+        howToTitle: 'Comment améliorer la qualité d’une photo en 3 étapes',
         howTo: [
-          'Téléversez un JPG, PNG, WebP ou GIF via la zone de dépôt ou glisser-déposer.',
-          'Ajustez luminosité, contraste, saturation, netteté et autres curseurs — ou choisissez un préréglage.',
-          'Comparez avant et après dans l\'aperçu, puis affinez jusqu\'au résultat souhaité.',
-          'Cliquez sur Télécharger l\'image pour enregistrer votre photo améliorée.',
+          'Téléversez votre photo JPG, PNG ou WebP, ou cliquez sur « Essayer avec un exemple ».',
+          'Vérifiez le résultat de l’amélioration automatique grâce au comparateur avant/après.',
+          'Affinez les réglages manuels ou cliquez sur « Agrandir & Netteté 2× » si vous manquez de résolution.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/fr/docs/Web/API/Canvas_API' },
@@ -1394,6 +1488,33 @@ const raw: Record<string, unknown> = {
             body: 'Aucun compte requis. Toutes les modifications s\'exécutent localement dans votre navigateur — vos images ne sont jamais téléversées sur nos serveurs.',
           },
         ],
+        comparisons: {
+          title: 'Exemples réels avant/après : Recolorisation par clic et préservation de lumière',
+          lead: 'Transformations réelles réalisées avec notre algorithme de remplacement de couleur :',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-color/tshirt-before.webp',
+              afterImage: '/assets/showcase/change-color/tshirt-after.webp',
+              alt: 'Chaussure rouge recolorée en bleu royal en préservant ombres et textures',
+              caption: 'Chaussures et vêtements : Baskets rouges remplacées par du bleu royal',
+              settings: 'Mode par clic · Tolérance 48% · Préserver l’éclairage ACTIVÉ',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/logo-before.webp',
+              afterImage: '/assets/showcase/change-color/logo-after.webp',
+              alt: 'Logo vectoriel doré changé en couleur de marque cyan',
+              caption: 'Logos vectoriels : Emblème doré remplacé par un bleu cyan uniforme',
+              settings: 'Toute l’image · Tolérance 30% · Préserver l’éclairage DÉSACTIVÉ',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/product-before.webp',
+              afterImage: '/assets/showcase/change-color/product-after.webp',
+              alt: 'T-shirt de personne recoloré en conservant les plis du tissu',
+              caption: 'Vêtement sur portrait : Changement de teinte respectant les plis du tissu',
+              settings: 'Mode par clic · Tolérance 36% · Préserver l’éclairage ACTIVÉ',
+            },
+          ],
+        },
         howToTitle: 'Comment changer la couleur d\'une image en ligne',
         howTo: [
           'Téléversez un JPG, PNG, WebP ou GIF via la zone de dépôt ou glisser-déposer.',
@@ -1530,6 +1651,40 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Exemples réels avant/après : Comparatif des 4 modes monochromes',
+          lead: 'Comparez le rendu du contraste, des textures et des scans de texte :',
+          items: [
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/street-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/street-bw.webp',
+              alt: 'Photo de rue couleur convertie en monochrome haut contraste argentique',
+              caption: 'Photo de rue : Haut contraste avec noirs denses et hautes lumières nettes',
+              settings: 'Mode Haut contraste · Intensité 100% · Contraste +25',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/doc-before.webp',
+              afterImage: '/assets/showcase/black-and-white-image/doc-binary.webp',
+              alt: 'Document papier scanné converti en binaire 1-bit net',
+              caption: 'Scan de document : Binaire pur 1-bit pour un texte net et économiser l’encre',
+              settings: 'Mode Binaire pur · Seuil 132 · Uniquement blanc #FFFFFF et noir #000000',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/vintage-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/vintage-sepia.webp',
+              alt: 'Portrait couleur converti en sépia vintage chaleureux',
+              caption: 'Portrait vintage : Teinte sépia chaude évoquant les photographies anciennes',
+              settings: 'Mode Sépia vintage · Intensité 95% · Teinte brun-doré',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/landscape-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/landscape-grayscale.webp',
+              alt: 'Paysage couleur converti en niveaux de gris standard sur 256 nuances',
+              caption: 'Paysage naturel : Niveaux de gris équilibrés avec dégradé continu naturel',
+              settings: 'Mode Niveaux de gris · Intensité 100% · Transition tonale naturelle',
+            },
+          ],
+        },
         howToTitle: 'Comment convertir une image en noir et blanc en 3 étapes',
         howTo: [
           'Téléversez votre image JPG, PNG ou WebP, ou cliquez sur « Essayer avec un exemple ».',

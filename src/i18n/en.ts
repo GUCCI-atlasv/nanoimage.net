@@ -1835,7 +1835,7 @@ export const en = {
           "NanoImage's free add text to image tool lets you add text to photos and pictures online — no signup, no upload to servers. Type captions, labels, or quotes, then customize font size, color, bold, shadow, and outline. Drag text anywhere on the image, use multiple layers, and download in seconds. Works on desktop and mobile browsers with JPG, PNG, WebP, and GIF.",
         blocks: [
           {
-            title: 'How to Add Text to Image Online',
+            title: 'Fast, Unlimited Typography for Social Media & Work',
             body: 'Upload your photo, type in the Text Settings panel, pick size and color, drag the text box on the canvas, then download. This is the fastest way to add text to a picture or add text over image for social posts, invitations, and screenshots.',
           },
           {
@@ -2758,6 +2758,13 @@ export const en = {
               alt: 'Portrait converted to warm vintage sepia tone with classic nostalgia',
               caption: 'Vintage Portrait: Nostalgic Sepia monochrome with warm golden tint',
               settings: 'Vintage Sepia mode · Intensity 95% · Brightness +5',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/landscape-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/landscape-grayscale.webp',
+              alt: 'Color landscape converted to smooth 256-level neutral grayscale',
+              caption: 'Landscape Scenery: Balanced Grayscale mode with natural tonal transitions',
+              settings: 'Standard Grayscale mode · Intensity 100% · Natural tonal range',
             },
           ],
         },

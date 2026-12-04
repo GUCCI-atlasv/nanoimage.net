@@ -1272,7 +1272,7 @@ const raw: Record<string, unknown> = {
           'La herramienta gratuita de NanoImage para añadir texto a fotos online sin registro ni subidas a servidores. Incluye preajustes para memes, citas y sellos en esquinas. Personaliza tipografía, tamaño, color, sombras y contornos con múltiples capas; exporta manteniendo el tamaño y formato original de tu foto.',
         blocks: [
           {
-            title: 'Cómo añadir texto a una imagen online',
+            title: '¿Por qué añadir texto a fotos directamente en el navegador?',
             body: 'Sube tu foto, escribe en el panel o elige un preajuste, ajusta color y tamaño, arrastra el cuadro de texto sobre el lienzo y descarga en segundos.',
           },
           {
@@ -1305,6 +1305,33 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Ejemplos reales antes y después: Preajustes de texto y diseño',
+          lead: 'Comprueba el resultado de nuestros preajustes de diseño sobre fotos reales:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/add-text/quote-before.webp',
+              afterImage: '/assets/showcase/add-text/quote-after.webp',
+              alt: 'Foto de paisaje con cita inspiradora centrada y sombra suave',
+              caption: 'Preajuste de Cita: Frase centrada sobre tarjeta translúcida en paisaje',
+              settings: 'Preajuste Cita · Tipografía Inter · Sombra difuminada 16px',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/meme-before.webp',
+              afterImage: '/assets/showcase/add-text/meme-after.webp',
+              alt: 'Foto urbana con texto de meme superior e inferior en blanco con contorno negro',
+              caption: 'Preajuste de Meme: Clásico texto superior e inferior de reacción',
+              settings: 'Preajuste Meme · Relleno blanco con contorno negro · Centrado',
+            },
+            {
+              beforeImage: '/assets/showcase/add-text/badge-before.webp',
+              afterImage: '/assets/showcase/add-text/badge-after.webp',
+              alt: 'Retrato con sello de autor discreto en la esquina inferior derecha',
+              caption: 'Sello en esquina: Firma de autor semitransparente para proteger fotos',
+              settings: 'Preajuste Sello · Alineado derecha · Opacidad 80%',
+            },
+          ],
+        },
         howToTitle: 'Cómo añadir texto a una foto en 3 pasos',
         howTo: [
           'Haz clic en Subir imagen o prueba con la imagen de ejemplo.',
@@ -1357,6 +1384,33 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Ejemplos reales antes y después: Fondos blancos y de documento oficial',
+          lead: 'Aislamiento del sujeto y montaje sobre colores sólidos oficiales:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-white.webp',
+              alt: 'Retrato con fondo complejo recortado y colocado en fondo blanco puro',
+              caption: 'Blanco puro: Retrato y producto aislados sobre blanco puro #FFFFFF',
+              settings: 'Segmentación IA local · Fondo: #FFFFFF · Recorte de cabello limpio',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-blue.webp',
+              alt: 'Retrato con fondo sustituido por azul oficial de pasaporte',
+              caption: 'Azul DNI / Pasaporte: Fondo estándar oficial para trámites (#438EDB)',
+              settings: 'Segmentación IA local · Fondo: #438EDB · Bordes suavizados',
+            },
+            {
+              beforeImage: '/assets/showcase/change-background/portrait-before.webp',
+              afterImage: '/assets/showcase/change-background/portrait-red.webp',
+              alt: 'Retrato con fondo sustituido por rojo oficial',
+              caption: 'Rojo oficial: Fondo reglamentario para documentos específicos (#D9001B)',
+              settings: 'Segmentación IA local · Fondo: #D9001B · Transición natural',
+            },
+          ],
+        },
         howToTitle: 'Cómo cambiar el fondo de una foto en 3 pasos',
         howTo: [
           'Sube tu foto de retrato o producto, o prueba la imagen de ejemplo.',
@@ -1409,6 +1463,33 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Ejemplos reales antes y después: Mejora automática de luz y contraste',
+          lead: 'Comprueba el resultado de la corrección automática de exposición y nitidez:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/enhance-image/backlit-before.webp',
+              afterImage: '/assets/showcase/enhance-image/backlit-after.webp',
+              alt: 'Retrato a contraluz oscuro aclarado recuperando tonos de piel',
+              caption: 'Retrato oscuro: Recupera sombras densas y equilibra tonos de piel',
+              settings: 'Mejora automática · Brillo +15 · Sombras +25 · Nitidez +30',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/hazy-before.webp',
+              afterImage: '/assets/showcase/enhance-image/hazy-after.webp',
+              alt: 'Paisaje con neblina mejorado con cielo azul vibrante y contraste',
+              caption: 'Paisaje apagado: Elimina neblina gris y realza verdes y azules',
+              settings: 'Modo Vívido · Contraste +28 · Saturación +35 · Claridad +20',
+            },
+            {
+              beforeImage: '/assets/showcase/enhance-image/product-before.webp',
+              afterImage: '/assets/showcase/enhance-image/product-after.webp',
+              alt: 'Foto de producto con bordes afinados y microcontraste',
+              caption: 'Detalle de producto: Afina contornos y realza textura de materiales',
+              settings: 'Modo Nítido · Nitidez +40 · Contraste +18 · Altas luces -10',
+            },
+          ],
+        },
         howToTitle: 'Cómo mejorar la calidad de una foto en 3 pasos',
         howTo: [
           'Sube tu foto JPG, PNG o WebP, o prueba la imagen de ejemplo.',
@@ -1460,6 +1541,33 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Ejemplos reales antes y después: Cambio de color por clic',
+          lead: 'Transformaciones reales procesadas con nuestro algoritmo de reemplazo de color:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/change-color/tshirt-before.webp',
+              afterImage: '/assets/showcase/change-color/tshirt-after.webp',
+              alt: 'Zapatilla roja recoloreada a azul real conservando sombras y texturas',
+              caption: 'Calzado y ropa: Zapatilla roja reemplazada por azul real con sombras naturales',
+              settings: 'Modo por clic · Tolerancia 48% · Conservar luminosidad ACTIVADO',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/logo-before.webp',
+              afterImage: '/assets/showcase/change-color/logo-after.webp',
+              alt: 'Logotipo vectorial dorado cambiado a color corporativo cian',
+              caption: 'Logotipos vectoriales: Emblema dorado cambiado a azul cian uniforme',
+              settings: 'Toda la imagen · Tolerancia 30% · Conservar luminosidad DESACTIVADO',
+            },
+            {
+              beforeImage: '/assets/showcase/change-color/product-before.webp',
+              afterImage: '/assets/showcase/change-color/product-after.webp',
+              alt: 'Camiseta de persona cambiada de color conservando pliegues',
+              caption: 'Prendas en retratos: Cambio de color respetando pliegues de la tela',
+              settings: 'Modo por clic · Tolerancia 36% · Conservar luminosidad ACTIVADO',
+            },
+          ],
+        },
         howToTitle: 'Cómo cambiar el color de una foto en 3 pasos',
         howTo: [
           'Sube tu foto o haz clic en "Probar con imagen de ejemplo".',
@@ -1505,6 +1613,40 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
+        comparisons: {
+          title: 'Ejemplos reales antes y después: Los 4 modos monocromos frente a frente',
+          lead: 'Compara el tratamiento de sombras, contrastes y documentos de texto:',
+          items: [
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/street-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/street-bw.webp',
+              alt: 'Foto callejera en color convertida a alto contraste monocromo',
+              caption: 'Fotografía callejera: Alto contraste con negros densos y luz argentífera',
+              settings: 'Modo Alto Contraste · Intensidad 100% · Contraste +25',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/doc-before.webp',
+              afterImage: '/assets/showcase/black-and-white-image/doc-binary.webp',
+              alt: 'Documento en papel fotografiado convertido a escaneo binario de 1 bit',
+              caption: 'Escaneo de documentos: Modo binario de 1 bit para texto nítido y ahorro de tinta',
+              settings: 'Modo Binario puro · Umbral 132 · Solo blanco #FFFFFF y negro #000000',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/vintage-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/vintage-sepia.webp',
+              alt: 'Retrato en color convertido a tono sepia vintage cálido',
+              caption: 'Retrato vintage: Monocromo sepia cálido con aire de foto antigua',
+              settings: 'Modo Sepia vintage · Intensidad 95% · Tono marrón dorado',
+            },
+            {
+              beforeImage: '/assets/showcase/black-and-white-image/landscape-color.webp',
+              afterImage: '/assets/showcase/black-and-white-image/landscape-grayscale.webp',
+              alt: 'Paisaje en color convertido a escala de grises estándar de 256 niveles',
+              caption: 'Paisaje natural: Escala de grises equilibrada con gradación continua',
+              settings: 'Modo Escala de grises · Intensidad 100% · Transición tonal natural',
+            },
+          ],
+        },
         howToTitle: 'Cómo convertir una imagen a blanco y negro en 3 pasos',
         howToStepNames: ['Subir foto', 'Elegir modo y controles', 'Descargar imagen'],
         howTo: [
@@ -1716,6 +1858,9 @@ const raw: Record<string, unknown> = {
         { q: '¿La sustitución de color es siempre perfecta?', a: 'No. Bordes complejos, cabello, sombras o reflejos pueden necesitar pinceles más pequeños, menor tolerancia o la goma para refinar.' },
         { q: '¿Qué formatos de imagen se admiten?', a: 'JPG, PNG, WebP y GIF hasta 20 MB. Descarga tu imagen recoloreada en el formato que elijas.' },
         { q: '¿Qué ajustes son útiles?', a: 'Selector de nuevo color, tolerancia, tamaño del pincel, Seleccionar todo, goma, deshacer y vista previa antes/después.' },
+        { q: '¿Cómo convierto una imagen a blanco y negro?', a: 'Para una conversión clásica completa, usa nuestra herramienta especializada Convertir imagen a blanco y negro; para mantener un color de acento y desaturar el resto, puedes reemplazar los colores con precisión en esta herramienta.' },
+        { q: '¿Puedo cambiar el color de la ropa o de un objeto en una foto?', a: 'Sí. En el modo de selección por clic, pulsa directamente sobre la prenda u objeto, elige el nuevo color y mantén activado "Conservar luminosidad" para respetar arrugas, sombras y volumen de la tela.' },
+        { q: '¿Puedo reemplazar un color específico por otro código Hex exacto?', a: 'Sí. Tras muestrear el color de origen, introduce o selecciona el código Hex de destino en la paleta y calibra la tolerancia para afinar los tonos similares.' },
       ],
       'enhance-image': [
         { q: '¿Es un mejorador de imágenes con IA gratis?', a: 'NanoImage ofrece mejora gratuita en el navegador con brillo, contraste, saturación, nitidez y preajustes. El escalado avanzado con IA es una herramienta aparte.' },

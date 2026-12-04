@@ -9,6 +9,7 @@ import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon, toolIconMap } from '@/src/shared/tool-icons'
 import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
+import { BATCH1_UI_TEXTS, type Batch1UiTexts } from './batch1-ui-i18n'
 import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { runConcurrentBatchCompress } from '@/src/lib/batch-worker-pool'
 import {
@@ -962,6 +963,7 @@ export function ImageToolWorkspace({
 }) {
   const { t, lang } = useI18n()
   const currentLang = lang as LangCode
+  const b1 = BATCH1_UI_TEXTS[currentLang] ?? BATCH1_UI_TEXTS.en
   const localName = t.toolsData[tool.slug]?.name ?? tool.name
   const localSubtitle = t.toolsData[tool.slug]?.description ?? tool.subtitle
   const localTips = (t.toolsData[tool.slug] as { tips?: string[] } | undefined)?.tips ?? tool.tips
@@ -2736,67 +2738,35 @@ export function ImageToolWorkspace({
 
         <form className="change-bg-layout" onSubmit={process}>
           <aside className="settings-panel change-bg-settings-panel">
-            {lang === 'zh-CN' || lang === 'zh-TW' ? (
-              <section className="id-photo-preset-section">
-                <p className="change-bg-panel-label">🪪 标准证件照底色</p>
-                <div className="id-photo-preset-buttons">
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background === '#ffffff' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#ffffff')}
-                  >
-                    <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
-                    <div><strong>白底</strong><small>#FFFFFF</small></div>
-                  </button>
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background.toLowerCase() === '#438edb' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#438EDB')}
-                  >
-                    <span style={{ background: '#438EDB' }} />
-                    <div><strong>蓝底</strong><small>#438EDB</small></div>
-                  </button>
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background.toLowerCase() === '#d9001b' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#D9001B')}
-                  >
-                    <span style={{ background: '#D9001B' }} />
-                    <div><strong>红底</strong><small>#D9001B</small></div>
-                  </button>
-                </div>
-              </section>
-            ) : (
-              <section className="id-photo-preset-section">
-                <p className="change-bg-panel-label">🛒 E-Commerce & ID Presets</p>
-                <div className="id-photo-preset-buttons">
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background === '#ffffff' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#ffffff')}
-                  >
-                    <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
-                    <div><strong>White</strong><small>#FFFFFF</small></div>
-                  </button>
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background.toLowerCase() === '#438edb' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#438EDB')}
-                  >
-                    <span style={{ background: '#438EDB' }} />
-                    <div><strong>ID Blue</strong><small>#438EDB</small></div>
-                  </button>
-                  <button
-                    type="button"
-                    className={`id-preset-btn ${settings.background.toLowerCase() === '#d9001b' && settings.backgroundMode === 'color' ? 'active' : ''}`}
-                    onClick={() => void updateBackground('#D9001B')}
-                  >
-                    <span style={{ background: '#D9001B' }} />
-                    <div><strong>ID Red</strong><small>#D9001B</small></div>
-                  </button>
-                </div>
-              </section>
-            )}
+            <section className="id-photo-preset-section">
+              <p className="change-bg-panel-label">🪪 {b1.bgPresetTitle}</p>
+              <div className="id-photo-preset-buttons">
+                <button
+                  type="button"
+                  className={`id-preset-btn ${settings.background === '#ffffff' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                  onClick={() => void updateBackground('#ffffff')}
+                >
+                  <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
+                  <div><strong>{b1.bgPresetWhite.split(' ')[0]}</strong><small>#FFFFFF</small></div>
+                </button>
+                <button
+                  type="button"
+                  className={`id-preset-btn ${settings.background.toLowerCase() === '#438edb' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                  onClick={() => void updateBackground('#438EDB')}
+                >
+                  <span style={{ background: '#438EDB' }} />
+                  <div><strong>{b1.bgPresetBlue.split(' ')[0]}</strong><small>#438EDB</small></div>
+                </button>
+                <button
+                  type="button"
+                  className={`id-preset-btn ${settings.background.toLowerCase() === '#d9001b' && settings.backgroundMode === 'color' ? 'active' : ''}`}
+                  onClick={() => void updateBackground('#D9001B')}
+                >
+                  <span style={{ background: '#D9001B' }} />
+                  <div><strong>{b1.bgPresetRed.split(' ')[0]}</strong><small>#D9001B</small></div>
+                </button>
+              </div>
+            </section>
 
             <p className="change-bg-panel-label">{cb.settingsTitle}</p>
             <div className="background-tabs">
@@ -2897,7 +2867,7 @@ export function ImageToolWorkspace({
                     }
                   }}
                 >
-                  🪪 {lang === 'zh-CN' ? '裁成证件照尺寸' : lang === 'es' ? 'Recortar a pasaporte' : 'Crop to Passport Size'}
+                  🪪 {b1.bgChainPassport}
                 </button>
               )}
               <span></span>
@@ -3223,14 +3193,14 @@ export function ImageToolWorkspace({
                 className={settings.colorPickMode !== 'brush' ? 'active' : ''}
                 onClick={() => updatePickSetting({ colorPickMode: 'pick' })}
               >
-                🎯 {lang === 'zh-CN' ? '点选换色' : lang === 'es' ? 'Selección por clic' : 'Click to Recolor'}
+                🎯 {b1.colorTabPick}
               </button>
               <button
                 type="button"
                 className={settings.colorPickMode === 'brush' ? 'active' : ''}
                 onClick={() => updatePickSetting({ colorPickMode: 'brush' })}
               >
-                🖌️ {lang === 'zh-CN' ? '局部涂抹' : lang === 'es' ? 'Pincel local' : 'Brush Mode'}
+                🖌️ {b1.colorTabBrush}
               </button>
             </div>
 
@@ -3238,18 +3208,18 @@ export function ImageToolWorkspace({
               <section className="pick-color-section">
                 <div className="picked-color-card">
                   <div className="picked-color-info">
-                    <span>{lang === 'zh-CN' ? '采样原色' : lang === 'es' ? 'Color origen' : 'Sampled Color'}:</span>
+                    <span>{b1.colorSampled}</span>
                     {settings.pickedColorRgb ? (
                       <span
                         className="picked-color-swatch"
                         style={{ background: `rgb(${settings.pickedColorRgb.r}, ${settings.pickedColorRgb.g}, ${settings.pickedColorRgb.b})` }}
                       />
                     ) : (
-                      <small>{lang === 'zh-CN' ? '点击图片任意处取色' : lang === 'es' ? 'Haz clic en la imagen' : 'Click photo to sample'}</small>
+                      <small>{b1.colorClickToSample}</small>
                     )}
                   </div>
                   <small className="picked-color-hint">
-                    {lang === 'zh-CN' ? '💡 点击右侧图片中的衣服或目标区域一键取色' : lang === 'es' ? '💡 Haz clic en la foto para muestrear el color' : '💡 Click any object or clothes in the preview to sample'}
+                    {b1.colorSampleHint}
                   </small>
                 </div>
 
@@ -3259,14 +3229,14 @@ export function ImageToolWorkspace({
                     className={`pill ${settings.colorScope !== 'connected' ? 'active' : ''}`}
                     onClick={() => updatePickSetting({ colorScope: 'global' })}
                   >
-                    {lang === 'zh-CN' ? '全图相同颜色' : lang === 'es' ? 'Toda la imagen' : 'Entire Image'}
+                    {b1.colorScopeGlobal}
                   </button>
                   <button
                     type="button"
                     className={`pill ${settings.colorScope === 'connected' ? 'active' : ''}`}
                     onClick={() => updatePickSetting({ colorScope: 'connected' })}
                   >
-                    {lang === 'zh-CN' ? '仅相连区域' : lang === 'es' ? 'Área continua' : 'Connected Area'}
+                    {b1.colorScopeConnected}
                   </button>
                 </div>
 
@@ -3276,7 +3246,7 @@ export function ImageToolWorkspace({
                     checked={settings.preserveLuminance !== false}
                     onChange={(e) => updatePickSetting({ preserveLuminance: e.target.checked })}
                   />
-                  <span>{lang === 'zh-CN' ? '保留明暗光影 (褶皱高光自然)' : lang === 'es' ? 'Conservar luminosidad' : 'Preserve Lighting'}</span>
+                  <span>{b1.colorPreserveLighting}</span>
                 </label>
 
                 <label>
@@ -3513,12 +3483,10 @@ export function ImageToolWorkspace({
     const applyLayoutPreset = (type: 'meme' | 'quote' | 'badge') => {
       clearOutputs()
       const W = settings.width || 1920
-      const isZh = lang === 'zh-CN' || lang === 'zh-TW'
-      const isEs = lang === 'es'
 
       if (type === 'meme') {
-        const topText = isZh ? '在这里输入上方文字' : isEs ? 'TEXTO SUPERIOR' : 'TOP TEXT (CLICK TO EDIT)'
-        const btmText = isZh ? '在这里输入下方文字' : isEs ? 'TEXTO INFERIOR' : 'BOTTOM TEXT (MEME STYLE)'
+        const topText = b1.textDefaultMemeTop
+        const btmText = b1.textDefaultMemeBtm
         const fontSize = Math.max(36, Math.round(W * 0.055))
         const layer1: TextLayer = {
           id: 1,
@@ -3573,7 +3541,7 @@ export function ImageToolWorkspace({
       }
 
       if (type === 'quote') {
-        const quoteText = isZh ? '生活不在别处，当下即是全部' : isEs ? 'El único modo de hacer un gran trabajo es amar lo que haces' : 'The best way to predict the future is to create it'
+        const quoteText = b1.textDefaultQuote
         const fontSize = Math.max(32, Math.round(W * 0.045))
         const layer: TextLayer = {
           id: 1,
@@ -3607,7 +3575,7 @@ export function ImageToolWorkspace({
       }
 
       if (type === 'badge') {
-        const badgeText = isZh ? '@NanoImage 原创拍摄' : isEs ? '© NanoImage Foto' : '© NanoImage Official'
+        const badgeText = b1.textDefaultBadge
         const fontSize = Math.max(20, Math.round(W * 0.024))
         const layer: TextLayer = {
           id: 1,
@@ -3641,14 +3609,7 @@ export function ImageToolWorkspace({
       }
     }
 
-    const LOCALIZED_TEXT_PRESETS: Record<string, string[]> = {
-      'zh-CN': ['保持热爱，奔赴山海', '今日好心情', '人间烟火气', '闪闪发光', '未来可期', '暂停一下'],
-      'zh-TW': ['保持熱愛，奔赴山海', '今日好心情', '歲月靜好', '閃閃發光', '未來可期', '暫停一下'],
-      es: ['Buenas vibras', 'Momento especial', 'Vive hoy', 'Aventura en camino', 'Gracias', 'Paz interior'],
-      fr: ['Bonne journée', 'Instant magique', 'Vivre l’instant', 'Merci beaucoup', 'En route', 'Sourire toujours'],
-      en: ['Summer Vibes', 'Stay Positive', 'Good Vibes', 'Dream Big', 'Thank You!', 'Just Breathe'],
-    }
-    const textPresets = LOCALIZED_TEXT_PRESETS[lang] ?? LOCALIZED_TEXT_PRESETS.en
+    const textPresets = b1.textPresets
     const textLines = settings.text.trim() ? textLinesForImage(settings.text) : []
     const textPreviewScale = textZoom / 100
     const updateTextBox = (patch: Partial<Pick<ToolSettingsState, 'textXPercent' | 'textYPercent' | 'textBoxWidthPercent' | 'textBoxHeightPercent' | 'textSize'>>) => {
@@ -3889,11 +3850,11 @@ export function ImageToolWorkspace({
 
           <aside className="add-text-side-card">
             <section>
-              <div className="areas-heading"><p className="add-text-side-title">{lang === 'zh-CN' ? '版式预设' : lang === 'es' ? 'Diseño' : 'Layout Presets'}</p></div>
+              <div className="areas-heading"><p className="add-text-side-title">{b1.textLayoutPresets}</p></div>
               <div className="layout-preset-row">
-                <button type="button" onClick={() => applyLayoutPreset('meme')}>😂 {lang === 'zh-CN' ? '表情包' : lang === 'es' ? 'Meme' : 'Meme'}</button>
-                <button type="button" onClick={() => applyLayoutPreset('quote')}>💬 {lang === 'zh-CN' ? '居中引言' : lang === 'es' ? 'Cita' : 'Quote'}</button>
-                <button type="button" onClick={() => applyLayoutPreset('badge')}>🏷️ {lang === 'zh-CN' ? '防盗角标' : lang === 'es' ? 'Sello' : 'Badge'}</button>
+                <button type="button" onClick={() => applyLayoutPreset('meme')}>😂 {b1.textLayoutMeme}</button>
+                <button type="button" onClick={() => applyLayoutPreset('quote')}>💬 {b1.textLayoutQuote}</button>
+                <button type="button" onClick={() => applyLayoutPreset('badge')}>🏷️ {b1.textLayoutBadge}</button>
               </div>
             </section>
             <section>
@@ -5765,7 +5726,7 @@ export function ImageToolWorkspace({
           <aside className="enhance-settings-card">
             <div className="enhance-tabs">
               <button className={enhancePanel === 'auto' ? 'active' : ''} type="button" onClick={() => { setEnhancePanel('auto'); applyEnhancePreset(presetValues[1]) }}>
-                ✨ {lang === 'zh-CN' ? '自动增强' : lang === 'es' ? 'Mejora auto' : 'Auto Enhance'}
+                ✨ {b1.enhanceTabAuto}
               </button>
               <button className={enhancePanel === 'adjust' ? 'active' : ''} type="button" onClick={() => setEnhancePanel('adjust')}>
                 🎛️ {ep.tabAdjust}
@@ -5778,19 +5739,15 @@ export function ImageToolWorkspace({
               <div className="auto-enhance-card">
                 <div className="auto-enhance-badge">
                   <span>✨</span>
-                  <strong>{lang === 'zh-CN' ? '智能自动光影增强已生效' : lang === 'es' ? 'Mejora automática aplicada' : 'Auto Enhancement Applied'}</strong>
+                  <strong>{b1.enhanceAutoTitle}</strong>
                 </div>
                 <p className="auto-enhance-desc">
-                  {lang === 'zh-CN'
-                    ? '系统已自动平衡曝光 (+12)、对比层次 (+18)、自然饱和度 (+20) 与边缘清晰度 (+30)。拖动右侧对比滑块即可直观对比增强效果。'
-                    : lang === 'es'
-                    ? 'Exposición, sombras, contraste y saturación se han equilibrado automáticamente. Desliza el comparador para ver la mejora.'
-                    : 'Exposure (+12), contrast (+18), color vibrance (+20), and edge clarity (+30) are automatically balanced. Drag the slider to inspect results.'}
+                  {b1.enhanceAutoDesc}
                 </p>
                 <div className="auto-enhance-features">
-                  <span>✓ {lang === 'zh-CN' ? '提升暗部曝光 (+12)' : lang === 'es' ? 'Levanta sombras (+12)' : 'Lifts dark shadows (+12)'}</span>
-                  <span>✓ {lang === 'zh-CN' ? '通透对比优化 (+18)' : lang === 'es' ? 'Mejora contraste (+18)' : 'Boosts clarity (+18)'}</span>
-                  <span>✓ {lang === 'zh-CN' ? '微对比边缘锐化 (+30)' : lang === 'es' ? 'Afina bordes (+30)' : 'Sharpens edges (+30)'}</span>
+                  <span>✓ {b1.enhanceAutoFeature1}</span>
+                  <span>✓ {b1.enhanceAutoFeature2}</span>
+                  <span>✓ {b1.enhanceAutoFeature3}</span>
                 </div>
               </div>
             ) : enhancePanel === 'adjust' ? (
@@ -5862,7 +5819,7 @@ export function ImageToolWorkspace({
                 }
               }}
             >
-              🔍 {lang === 'zh-CN' ? '提升清晰度 2×' : lang === 'es' ? 'Aumentar nitidez 2×' : 'Upscale & Sharpen 2×'}
+              🔍 {b1.enhanceChainUpscale}
             </button>
             <span></span>
             {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('enhance-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {ep.downloadImage}</a> : <button className="primary" type="submit"><HomeIcon name="download" /> {ep.downloadImage}</button>}
@@ -6930,7 +6887,7 @@ export function ImageToolWorkspace({
         </div>
         <form className="tool-panels compress-tool-panels" onSubmit={process}>
           <aside className="settings-panel">
-            <p className="settings-panel-title">{settingsTitle(tool, t)}</p>
+            <p className="settings-panel-title">{settingsTitle(tool, t, b1, localName)}</p>
             {isCompressTool && (
               <div className="preset-row">
                 <span>{toolUi.presetLabel ?? 'Preset'}</span>
@@ -6942,9 +6899,11 @@ export function ImageToolWorkspace({
               </div>
             )}
             <ToolSettings tool={tool} settings={settings} setSettings={setSettings} onSettingsChange={() => { clearOutputs(); if (isCompressTool) setCompressPreset('custom') }} />
-            <button className="primary full apply-button" type="submit">
-              {buttonLabel(tool.slug, t)}
-            </button>
+            {tool.slug !== 'black-and-white-image' && (
+              <button className="primary full apply-button" type="submit">
+                {buttonLabel(tool.slug, t)}
+              </button>
+            )}
             <button
               className="secondary full"
               type="button"
@@ -7047,6 +7006,7 @@ export function ToolSettings({
   onSettingsChange?: () => void
 }) {
   const { t, lang } = useI18n()
+  const b1 = BATCH1_UI_TEXTS[lang as LangCode] ?? BATCH1_UI_TEXTS.en
   const rcUi = RESIZE_CROP_UI[lang as LangCode] ?? RESIZE_CROP_UI.en
   const update = <K extends keyof ToolSettingsState>(key: K, value: ToolSettingsState[K]) => {
     onSettingsChange?.()
@@ -7054,15 +7014,12 @@ export function ToolSettings({
   }
 
   if (tool.slug === 'black-and-white-image') {
-    const isZh = lang === 'zh-CN' || lang === 'zh-TW'
-    const isEs = lang === 'es'
-    const isFr = lang === 'fr'
     const currentMode = settings.bwMode || 'grayscale'
 
     return (
       <div className="bw-settings-wrap">
         <label className="field-title" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 700 }}>
-          {isZh ? '黑白模式' : isEs ? 'Modo blanco y negro' : isFr ? 'Mode monochrome' : 'B&W Mode'}
+          {b1.bwModeTitle}
         </label>
         <div className="bw-mode-grid">
           <button
@@ -7070,38 +7027,38 @@ export function ToolSettings({
             className={currentMode === 'grayscale' ? 'active' : ''}
             onClick={() => update('bwMode', 'grayscale')}
           >
-            <strong>{isZh ? '标准灰度' : isEs ? 'Escala de grises' : isFr ? 'Gris standard' : 'Grayscale'}</strong>
-            <small>{isZh ? '日常照片' : isEs ? 'Fotos comunes' : 'Everyday'}</small>
+            <strong>{b1.bwModes.grayscale.name}</strong>
+            <small>{b1.bwModes.grayscale.sub}</small>
           </button>
           <button
             type="button"
             className={currentMode === 'high-contrast' ? 'active' : ''}
             onClick={() => update('bwMode', 'high-contrast')}
           >
-            <strong>{isZh ? '高对比黑白' : isEs ? 'Alto contraste' : isFr ? 'Haut contraste' : 'High Contrast'}</strong>
-            <small>{isZh ? '人像与街拍' : isEs ? 'Calle y retratos' : 'Street & Portrait'}</small>
+            <strong>{b1.bwModes.highContrast.name}</strong>
+            <small>{b1.bwModes.highContrast.sub}</small>
           </button>
           <button
             type="button"
             className={currentMode === 'binary' ? 'active' : ''}
             onClick={() => update('bwMode', 'binary')}
           >
-            <strong>{isZh ? '纯黑白二值' : isEs ? 'Binario (1-Bit)' : isFr ? 'Binaire 1-bit' : 'Binary (1-Bit)'}</strong>
-            <small>{isZh ? '文档扫描省墨' : isEs ? 'Documentos' : 'Scans & Text'}</small>
+            <strong>{b1.bwModes.binary.name}</strong>
+            <small>{b1.bwModes.binary.sub}</small>
           </button>
           <button
             type="button"
             className={currentMode === 'sepia' ? 'active' : ''}
             onClick={() => update('bwMode', 'sepia')}
           >
-            <strong>{isZh ? '复古棕褐' : isEs ? 'Sepia vintage' : isFr ? 'Sépia vintage' : 'Vintage Sepia'}</strong>
-            <small>{isZh ? '老照片质感' : isEs ? 'Nostálgico' : 'Nostalgic'}</small>
+            <strong>{b1.bwModes.sepia.name}</strong>
+            <small>{b1.bwModes.sepia.sub}</small>
           </button>
         </div>
 
         {currentMode === 'binary' ? (
           <label className="bw-slider-label" style={{ marginTop: '1rem', display: 'block' }}>
-            <span>{isZh ? '黑白分界阈值' : isEs ? 'Umbral blanco/negro' : 'Threshold'} <em>{settings.bwThreshold ?? 128}</em></span>
+            <span>{b1.bwThreshold} <em>{settings.bwThreshold ?? 128}</em></span>
             <input
               type="range"
               min="20"
@@ -7113,7 +7070,7 @@ export function ToolSettings({
         ) : (
           <div className="bw-sliders" style={{ marginTop: '0.85rem' }}>
             <label className="bw-slider-label">
-              <span>{isZh ? '黑白强度' : isEs ? 'Intensidad' : 'Intensity'} <em>{settings.bwIntensity ?? 100}%</em></span>
+              <span>{b1.bwIntensity} <em>{settings.bwIntensity ?? 100}%</em></span>
               <input
                 type="range"
                 min="10"
@@ -7123,7 +7080,7 @@ export function ToolSettings({
               />
             </label>
             <label className="bw-slider-label">
-              <span>{isZh ? '亮度微调' : isEs ? 'Brillo' : 'Brightness'} <em>{settings.bwBrightness ?? 0}</em></span>
+              <span>{b1.bwBrightness} <em>{settings.bwBrightness ?? 0}</em></span>
               <input
                 type="range"
                 min="-50"
@@ -7133,7 +7090,7 @@ export function ToolSettings({
               />
             </label>
             <label className="bw-slider-label">
-              <span>{isZh ? '对比度' : isEs ? 'Contraste' : 'Contrast'} <em>{settings.bwContrast ?? 0}</em></span>
+              <span>{b1.bwContrast} <em>{settings.bwContrast ?? 0}</em></span>
               <input
                 type="range"
                 min="-50"
@@ -9434,10 +9391,12 @@ function buttonLabel(slug: string, t: { tool: { convertToPdf: string; convert: s
   return t.tool.apply
 }
 
-function settingsTitle(tool: Tool, t: { tool: { compressionSettings: string; pdfSettings: string; settings: string } }) {
+function settingsTitle(tool: Tool, t: { tool: { compressionSettings: string; pdfSettings: string; settings: string } }, b1?: Batch1UiTexts, localName?: string) {
   if (tool.slug === 'compress-image') return t.tool.compressionSettings
   if (tool.slug === 'image-to-pdf') return t.tool.pdfSettings
-  return `${tool.name} ${t.tool.settings}`
+  if (tool.slug === 'black-and-white-image' && b1?.bwSettingsTitle) return b1.bwSettingsTitle
+  const baseName = localName || tool.name
+  return `${baseName} ${t.tool.settings}`
 }
 
 function downloadLabel(file: ProcessedFile | undefined, t: { tool: { download: string; downloadZip: string; downloadPdf: string } }) {

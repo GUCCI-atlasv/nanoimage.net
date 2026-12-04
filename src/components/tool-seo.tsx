@@ -123,6 +123,20 @@ const PASSPORT_SPECS_ROWS = [
   { country: 'Japan / South Korea Passport', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Plain White', cap: '≤ 100–500 KB' },
 ]
 
+const REFERENCES_HEADING: Record<string, string> = {
+  'zh-CN': '权威参考与技术标准',
+  'zh-TW': '權威參考與技術標準',
+  es: 'Referencias y estándares técnicos',
+  fr: 'Références et spécifications techniques',
+  ja: '参考資料と技術仕様',
+  ko: '참고 자료 및 기술 표준',
+  pt: 'Referências e padrões técnicos',
+  ru: 'Справочные материалы и стандарты',
+  hi: 'संदर्भ और तकनीकी विनिर्देश',
+  id: 'Referensi & Spesifikasi Teknis',
+  en: 'References & Technical Standards',
+}
+
 export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hideRelated?: boolean }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
@@ -320,7 +334,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
       ) : null}
       {section?.refs?.length ? (
         <article className="tool-seo-block">
-          <h2>References</h2>
+          <h2>{REFERENCES_HEADING[lang] ?? 'References & Technical Standards'}</h2>
           <ul className="tool-seo-reference-list">
             {section.refs.map((ref) => <li key={ref.url}><a href={ref.url} rel="noopener noreferrer" target="_blank">{ref.label}</a></li>)}
           </ul>

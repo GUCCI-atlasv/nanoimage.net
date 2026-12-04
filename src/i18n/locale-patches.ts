@@ -184,6 +184,13 @@ export const LOCALE_PATCHES: Record<string, DeepPatch> = {
                 caption: '怀旧人像：复古棕褐呈现经典暖褐色老照片质感',
                 settings: '复古棕褐模式 · 强度 95% · 亮度 +5',
               },
+              {
+                beforeImage: '/assets/showcase/black-and-white-image/landscape-color.webp',
+                afterImage: '/assets/showcase/black-and-white-image/landscape-grayscale.webp',
+                alt: '自然风光照片转为平滑细腻的标准256阶灰度图',
+                caption: '自然风光：标准灰度模式保留自然细腻的256级明暗过渡',
+                settings: '标准灰度模式 · 强度 100% · 自然明暗过渡',
+              },
             ],
           },
           howToTitle: '3 步在线将图片转为黑白',
