@@ -466,6 +466,12 @@ const raw: Record<string, unknown> = {
       breadcrumbName: 'P&B',
       description:
         'Deixe qualquer imagem em preto e branco online — grátis, instantâneo, sem cadastro. Escala de cinza no navegador; seus arquivos não saem do dispositivo.',
+      tips: [
+        'Fotos de alto contraste oferecem o melhor resultado em preto e branco.',
+        'Exporte em PNG para máxima nitidez ou em JPG/WebP para arquivos menores.',
+        'Use o modo binário para digitalizar documentos e economizar tinta de impressão.',
+        'Suas fotos são processadas de forma 100% privada diretamente no navegador.',
+      ],
     },
     'invert-image-colors': {
       name: 'Inverter cores da imagem online — grátis',

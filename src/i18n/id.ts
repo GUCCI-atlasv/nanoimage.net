@@ -1057,7 +1057,17 @@ const raw: Record<string, unknown> = {
     'change-background': { name: 'Ubah Warna Latar Belakang Gambar Online', description: 'Ubah latar belakang foto menjadi putih, warna solid, transparan, gradien, atau gambar kustom langsung di browser.' },
     'enhance-image': { name: 'Peningkat Kualitas Gambar Online Gratis', description: 'Atur kecerahan, kontras, saturasi, ketajaman, dan filter otomatis langsung di browser tanpa daftar.' },
     'change-color': { name: 'Pengubah Warna Gambar Online Gratis', description: 'Ganti atau warnai area tertentu maupun latar belakang foto langsung di browser. Mendukung JPG, PNG, WebP.' },
-    'black-and-white-image': { name: 'Konverter Gambar Hitam Putih – Gratis', breadcrumbName: 'Hitam & Putih', description: 'Ubah foto berwarna menjadi hitam putih (grayscale) secara instan di browser tanpa unggah.' },
+    'black-and-white-image': {
+      name: 'Konverter Gambar Hitam Putih – Gratis',
+      breadcrumbName: 'Hitam & Putih',
+      description: 'Ubah foto berwarna menjadi hitam putih (grayscale) secara instan di browser tanpa unggah.',
+      tips: [
+        'Foto kontras tinggi menghasilkan konversi hitam putih terbaik.',
+        'Ekspor sebagai PNG untuk teks tajam atau JPG/WebP untuk file lebih kecil.',
+        'Gunakan mode biner untuk pindaian dokumen guna menghemat tinta printer.',
+        'Foto Anda diproses 100% secara pribadi di browser Anda.',
+      ],
+    },
     'invert-image-colors': { name: 'Balikkan Warna Gambar Online – Efek Negatif', breadcrumbName: 'Balikkan Warna', description: 'Balikkan warna gambar apa pun dalam satu klik untuk efek negatif foto di browser.' },
     'convert-image': { name: 'Konverter Gambar Gratis – JPG, PNG, WebP & Lainnya', description: 'Ubah JPG ke PNG, PNG ke WebP, BMP ke JPG, dan 20+ format secara instan dan pribadi di browser.' },
     'convert-to-webp': { name: 'Konversi JPG & PNG ke WebP – Gratis Online', breadcrumbName: 'Konversi ke WebP', description: 'Ubah JPG, PNG, GIF, SVG, atau AVIF ke WebP untuk mempercepat situs web. Dukung batch hingga 20 file.' },
