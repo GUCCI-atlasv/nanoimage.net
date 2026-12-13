@@ -272,7 +272,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
         </article>
       ) : null}
 
-      {slug === 'passport-photo' && (
+      {slug === 'passport-photo' && !section?.tables?.length && (
         <article className="tool-seo-block" id="official-passport-dimensions">
           <h2>
             {lang === 'zh-CN'

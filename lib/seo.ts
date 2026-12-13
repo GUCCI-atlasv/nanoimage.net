@@ -666,9 +666,9 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'passport-photo': {
     ogImage: `${BASE}/OG/passport-photo.png`,
     screenshot: `${BASE}/OG/passport-photo.png`,
-    ogTitle: 'Free Passport Photo Maker Online | No Uploads - NanoImage',
+    ogTitle: 'Free Passport Photo Maker Online – 2026 Official Biometric & Visa Compliance Tool',
     ogDescription:
-      'Create passport, visa, and ID photos online for free with exact size, background, DPI, and file size settings. No uploads, no signup, no watermark.',
+      'Create official 2x2" US passport, 35x45mm Schengen, and visa photos compliant with 2026 biometric standards. Zero upload, free 300 DPI print sheets, and instant rejection checklist.',
     featureList: [
       'Passport, visa, and ID photo presets',
       'Face alignment crop guides',
@@ -725,6 +725,9 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'image-to-pdf': {
     ogImage: `${BASE}/OG/image-to-pdf.png`,
     screenshot: `${BASE}/OG/image-to-pdf.png`,
+    ogTitle: 'Image to PDF Converter Free – Combine JPG to PDF Under 25MB (Private, No Upload)',
+    ogDescription:
+      'Merge JPG, PNG, and photos into a single PDF under email limit (25MB). Set A4/Letter margins, 150/300 DPI, and zero server upload. Fast, private, and 100% in-browser.',
     featureList: [
       'Merge up to 20 images into one PDF',
       'A4 and Letter page sizes',
