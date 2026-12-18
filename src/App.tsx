@@ -660,6 +660,20 @@ export function HomePage({
           </span>
         </button>
         <TrustPoints compact />
+        <div className="home-featured-pills" aria-label="Essential Client-Side Tools">
+          <span className="featured-pills-label">
+            {lang === 'zh-CN' ? '🔥 热门刚需工具：' : '🔥 Essential Core Tools:'}
+          </span>
+          <a href={lp('/image-to-pdf')} className="featured-pill-link">
+            <strong>{lang === 'zh-CN' ? '图片转 PDF (多图不超25MB)' : 'Image to PDF Converter (Under 25MB)'}</strong>
+          </a>
+          <a href={lp('/passport-photo')} className="featured-pill-link">
+            <strong>{lang === 'zh-CN' ? '标准证件照制作 (2026各国合规)' : 'Free Passport Photo Maker (2026 Standards)'}</strong>
+          </a>
+          <a href={lp('/compress-image-to-100kb')} className="featured-pill-link">
+            <strong>{lang === 'zh-CN' ? '图片压缩至 100KB (政企表单专用)' : 'Compress Image to 100KB (Portal Safe)'}</strong>
+          </a>
+        </div>
       </section>
 
       <section className="home-answer-first" aria-labelledby="what-is-nanoimage">
@@ -746,7 +760,10 @@ export function HomePage({
           // PRD Batch 1 T-5: 首页首屏下方优先推荐第一批改图类 5 个重点工具
           .filter((tool) => !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated)
           .sort((a, b) => {
-            const pinned = ['change-color', 'add-text', 'enhance-image', 'change-background', 'black-and-white-image']
+            const pinned = [
+              'change-color', 'add-text', 'enhance-image', 'change-background', 'black-and-white-image',
+              'image-to-pdf', 'passport-photo', 'compress-image-to-100kb',
+            ]
             const indexA = pinned.indexOf(a.slug)
             const indexB = pinned.indexOf(b.slug)
             if (indexA !== -1 && indexB !== -1) return indexA - indexB
@@ -1643,7 +1660,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
           <h3>{lang === 'zh-CN' ? '核心压缩与尺寸' : lang === 'hi' ? 'कम्प्रेशन और आकार' : lang === 'id' ? 'Kompresi & Ukuran' : 'Compress & Resize'}</h3>
           <ul>
             <li><a href={lp('/compress-image')}>{labelFor('compress-image', 'Compress Image')}</a></li>
-            <li><a href={lp('/compress-image-to-100kb')}>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</a></li>
+            <li><a href={lp('/compress-image-to-100kb')} title="Compress Image to 100KB for Exam & Government Portals"><strong>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</strong></a></li>
             <li><a href={lp('/batch-compress')}>{labelFor('batch-compress', 'Batch Compress')}</a></li>
             <li><a href={lp('/resize-image')}>{labelFor('resize-image', 'Resize Image')}</a></li>
             <li><a href={lp('/crop-image')}>{labelFor('crop-image', 'Crop Image')}</a></li>
@@ -1658,7 +1675,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
             <li><a href={lp('/watermark-remover')}>{labelFor('watermark-remover', 'Watermark Remover')}</a></li>
             <li><a href={lp('/object-remover')}>{labelFor('object-remover', 'Object Remover')}</a></li>
             <li><a href={lp('/photo-restore')}>{labelFor('photo-restore', 'Photo Restore')}</a></li>
-            <li><a href={lp('/passport-photo')}>{labelFor('passport-photo', 'Passport Photo Maker')}</a></li>
+            <li><a href={lp('/passport-photo')} title="Free Passport & Visa Photo Maker (2026 Biometric Standards)"><strong>{labelFor('passport-photo', 'Passport Photo Maker')}</strong></a></li>
             <li><a href={lp('/remove-exif')}>{labelFor('remove-exif', 'Remove EXIF & GPS')}</a></li>
             <li><a href={lp('/blur-image')}>{labelFor('blur-image', 'Blur Face & Image')}</a></li>
             <li><a href={lp('/pixelate-image')}>{labelFor('pixelate-image', 'Pixelate Sensitive Info')}</a></li>
@@ -1674,7 +1691,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
             <li><a href={lp('/jpg-to-webp')}>{labelFor('jpg-to-webp', 'JPG to WebP')}</a></li>
             <li><a href={lp('/convert-to-webp')}>{labelFor('convert-to-webp', 'Convert to WebP')}</a></li>
             <li><a href={lp('/convert-image')}>{labelFor('convert-image', 'Convert Image')}</a></li>
-            <li><a href={lp('/image-to-pdf')}>{labelFor('image-to-pdf', 'Image to PDF')}</a></li>
+            <li><a href={lp('/image-to-pdf')} title="Image to PDF Converter (Merge Photos Under 25MB)"><strong>{labelFor('image-to-pdf', 'Image to PDF')}</strong></a></li>
             <li><a href={lp('/compress-gif-for-discord')}>{labelFor('compress-gif-for-discord', 'Discord GIF Compressor')}</a></li>
             <li><a href={lp('/gif-compressor')}>{labelFor('gif-compressor', 'GIF Compressor')}</a></li>
             <li><a href={lp('/grid-maker')}>{labelFor('grid-maker', 'Drawing & IG Grid Maker')}</a></li>

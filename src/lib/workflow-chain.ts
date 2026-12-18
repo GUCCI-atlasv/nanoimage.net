@@ -317,8 +317,11 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
 }
 
 const CHAIN_MAP: Record<string, string[]> = {
-  'compress-image': ['convert-to-webp', 'background-remover', 'remove-exif'],
-  'batch-compress': ['convert-to-webp', 'image-to-pdf', 'remove-exif'],
+  'compress-image': ['compress-image-to-100kb', 'convert-to-webp', 'image-to-pdf'],
+  'batch-compress': ['compress-image-to-100kb', 'image-to-pdf', 'convert-to-webp'],
+  'change-background': ['passport-photo', 'compress-image', 'image-to-pdf'],
+  'crop-image': ['passport-photo', 'compress-image', 'convert-to-webp'],
+  'convert-image': ['image-to-pdf', 'compress-image', 'resize-image'],
   'compress-image-to-20kb': ['passport-photo', 'compress-image-to-50kb', 'remove-exif'],
   'compress-image-to-50kb': ['passport-photo', 'compress-image-to-100kb', 'remove-exif'],
   'compress-image-to-100kb': ['passport-photo', 'background-remover', 'image-to-pdf'],
@@ -334,7 +337,6 @@ const CHAIN_MAP: Record<string, string[]> = {
   'upscale-image': ['compress-image', 'convert-to-webp', 'crop-image'],
   'passport-photo': ['compress-image-to-100kb', 'remove-exif', 'image-to-pdf'],
   'resize-image': ['compress-image', 'convert-to-webp', 'background-remover'],
-  'crop-image': ['compress-image', 'background-remover', 'convert-to-webp'],
   'remove-exif': ['blur-image', 'compress-image', 'convert-to-webp'],
   'blur-image': ['remove-exif', 'compress-image', 'image-to-pdf'],
   'pixelate-image': ['remove-exif', 'compress-image', 'image-to-pdf'],

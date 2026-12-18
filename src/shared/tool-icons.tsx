@@ -3,7 +3,6 @@
 export const HOMEPAGE_EXCLUDED_TOOL_SLUGS = new Set([
   'compress-image-to-20kb',
   'compress-image-to-50kb',
-  'compress-image-to-100kb',
   'compress-image-to-200kb',
   'compress-image-to-500kb',
   'compress-image-to-1mb',
@@ -68,6 +67,7 @@ export const toolIconMap: Record<string, string> = {
 
 export const HOME_TOOL_ICON_MAP: Record<string, string> = {
   'compress-image': '/assets/tools/home-icons/compress-image.webp',
+  'compress-image-to-100kb': '/assets/tools/home-icons/compress-image.webp',
   'resize-image': '/assets/tools/home-icons/resize-image.webp',
   'batch-compress': '/assets/tools/home-icons/batch-compress.webp',
   'upscale-image': '/assets/tools/home-icons/upscale-image.webp',

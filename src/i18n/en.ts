@@ -1307,6 +1307,17 @@ export const en = {
       'passport-photo': 'Create passport, visa, and ID photos with exact size, background, DPI, and file size.',
     } as Record<string, string>,
     relatedToolsHintsByPage: {
+      'compress-image': {
+        'compress-image-to-100kb': 'Need to meet a strict 100KB portal limit for exam or job forms?',
+        'image-to-pdf': 'Combine and compress multiple photos into a single PDF under 25MB',
+        'passport-photo': 'Prepare and compress passport or visa photo to exact official dimensions',
+        'batch-compress': 'Compress multiple images at once locally',
+      },
+      'batch-compress': {
+        'compress-image-to-100kb': 'Need each image strictly under 100KB for application forms?',
+        'image-to-pdf': 'Package compressed images into a single compact PDF document',
+        'convert-to-webp': 'Convert files to WebP format for optimal web loading speed',
+      },
       'add-text': {
         'change-color': 'Change image color or tint elements before adding captions',
         'change-background': 'Replace image background with pure white or solid color',
@@ -1314,6 +1325,7 @@ export const en = {
         'black-and-white-image': 'Convert image to black and white for high-contrast typography',
       },
       'crop-image': {
+        'passport-photo': 'Crop photo to official passport, visa, or ID specifications',
         'grid-maker': 'Crop a reference photo before adding a grid',
         'resize-image': 'Resize after cropping',
         'compress-image': 'Compress your cropped image',
@@ -1337,6 +1349,7 @@ export const en = {
         'compress-image': 'Shrink file size after export',
       },
       'change-background': {
+        'passport-photo': 'Format headshot into official 2x2" US passport or 35x45mm visa photo',
         'change-color': 'Change image colors or tint clothing and objects',
         'add-text': 'Add text, titles, or marketing captions to clean backgrounds',
         'enhance-image': 'Enhance photo exposure, contrast, and color vibrancy',
