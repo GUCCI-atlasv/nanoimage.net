@@ -2015,33 +2015,6 @@ export const en = {
             ],
           },
         ],
-        comparisons: {
-          title: 'Before & After Examples: White & ID Solid Color Replacements',
-          lead: 'Real neural segmentation and backdrop replacements processed locally:',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-white.webp',
-              alt: 'Studio portrait background replaced with pure white #FFFFFF',
-              caption: 'Pure White Background: Clean portrait cutout on compliant white #FFFFFF',
-              settings: 'On-device AI segmentation · Backdrop: #FFFFFF · Smooth feathered edges',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-blue.webp',
-              alt: 'Portrait background changed to standard passport blue #438EDB',
-              caption: 'Passport ID Blue: Official standard blue backdrop (#438EDB)',
-              settings: 'On-device AI segmentation · Backdrop: #438EDB · Clean hair outline',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-red.webp',
-              alt: 'Portrait background changed to official government red #D9001B',
-              caption: 'Official ID Red: Standard registration red backdrop (#D9001B)',
-              settings: 'On-device AI segmentation · Backdrop: #D9001B · Smooth transitions',
-            },
-          ],
-        },
         howToTitle: 'How to Change Photo Background Color in 3 Steps',
         howTo: [
           'Upload your portrait or product photo, or click "Try Sample Image".',
@@ -2098,13 +2071,6 @@ export const en = {
           title: 'Before & After Examples: Auto Lighting & Contrast Enhancements',
           lead: 'Inspect real visual improvements produced by automatic exposure balance and sharpening:',
           items: [
-            {
-              beforeImage: '/assets/showcase/v2/enhance-image/portrait-dark-before.webp',
-              afterImage: '/assets/showcase/v2/enhance-image/portrait-dark-after.webp',
-              alt: 'Backlit dark portrait brightened with natural facial skin tones',
-              caption: 'Backlit Portrait: Lifts heavy shadows and recovers facial details',
-              settings: 'Auto Enhance · Brightness +15 · Shadows +25 · Sharpness +30',
-            },
             {
               beforeImage: '/assets/showcase/v2/enhance-image/landscape-haze-before.webp',
               afterImage: '/assets/showcase/v2/enhance-image/landscape-haze-after.webp',
@@ -2182,20 +2148,6 @@ export const en = {
               alt: 'Red sneaker upper recolored to royal blue preserving rubber textures and sole',
               caption: 'Footwear & Products: Red sneaker recolored to Royal Blue with shadows intact',
               settings: 'Point-and-Click mode · Tolerance 46% · Preserve Lighting ON',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/tshirt-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/tshirt-after.webp',
-              alt: 'T-shirt recolored to emerald green with natural fabric folds and shadows',
-              caption: 'Clothing Recolor: T-shirt fabric changed to Emerald Green without affecting skin',
-              settings: 'Point-and-Click mode · Tolerance 38% · Preserve Lighting ON',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/mug-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/mug-after.webp',
-              alt: 'Ceramic coffee mug recolored to coral red on desk',
-              caption: 'Homeware & Ceramics: Studio mug recolored to Coral Red with natural reflections',
-              settings: 'Point-and-Click mode · Tolerance 42% · Preserve Lighting ON',
             },
           ],
         },

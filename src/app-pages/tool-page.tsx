@@ -8875,7 +8875,7 @@ async function compressImageToTarget(
       blob: file,
       outputSize: originalSize,
       status: 'already-under',
-      statusMessage: `Already under ${Math.round(targetBytes / 1024)}KB`,
+      statusMessage: `Already within the limit. Original file retained.`,
       resized: false,
       outputFormat: (file.type === 'image/jpeg' ? 'image/jpeg' : file.type === 'image/png' ? 'image/png' : file.type === 'image/webp' ? 'image/webp' : 'image/jpeg') as OutputFormat,
       width: bitmap.width,
@@ -8955,21 +8955,19 @@ async function compressImageToTarget(
 
   const outBlob = result.blob
   const outSize = outBlob.size
-  const targetKB = Math.round(targetBytes / 1024)
-  const pctOfTarget = (outSize / targetBytes) * 100
+  const _targetKB = Math.round(targetBytes / 1024)
+  const _pctOfTarget = (outSize / targetBytes) * 100
 
   let status: 'success' | 'already-under' | 'failed' = 'success'
   let statusMessage: string
-  const finalSizeLabel = outSize < 1024 ? `${outSize} B` : `${(outSize / 1024).toFixed(1)} KB`
+  const finalSizeLabel = `${outSize.toLocaleString()} B (${(outSize / 1024).toFixed(1)} KB)`
   if (outSize > targetBytes) {
     status = 'failed'
-    statusMessage = `Could not reach ${targetKB}KB with current settings`
+    statusMessage = `Target not met. Try another format or size.`
   } else if (didResize) {
-    statusMessage = `Auto-downscaled to ${finalW}×${finalH} px · ${finalSizeLabel} (≤ ${targetKB}KB)`
-  } else if (pctOfTarget < 85) {
-    statusMessage = `Compressed to ${finalSizeLabel} (≤ ${targetKB}KB)`
+    statusMessage = `Within limit · Auto-downscaled to ${finalW}×${finalH} px · ${finalSizeLabel}`
   } else {
-    statusMessage = `Compressed under ${targetKB}KB (${finalSizeLabel})`
+    statusMessage = `Within limit · ${finalSizeLabel}`
   }
 
   return {
@@ -9000,7 +8998,7 @@ function TargetSizeCompressor({
   pendingUpload?: PendingUpload | null
   onPendingUploadConsumed?: () => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const lp = useLangPath()
   const targetInfo = getTargetInfo(tool.slug)!
   const targetKB = targetInfo.kb
@@ -9242,14 +9240,19 @@ function TargetSizeCompressor({
                   <div className="meta">
                     <div className="filename" title={r.original.name}>{r.original.name}</div>
                     <div className="sizes">
-                      <span>{t.tool.original}: {formatSize(r.result.originalSize)}</span>
-                      <span>{t.tool.result}: {formatSize(r.result.outputSize)}</span>
+                      <span>{t.tool.original}: {formatSize(r.result.originalSize)} ({r.result.originalSize.toLocaleString()} B)</span>
+                      <span>{t.tool.result}: {formatSize(r.result.outputSize)} ({r.result.outputSize.toLocaleString()} B)</span>
                       <span className="saved">{t.tool.saving} {formatSize(saved)} ({savedPct}%)</span>
                     </div>
                     <div className="status-line">
                       <span className={`status-badge ${r.result.status}`}>{r.result.statusMessage}</span>
                       <span className="target-badge">{targetLabel}</span>
                     </div>
+                    {targetKB === 100 && r.result.outputSize > 100000 && r.result.outputSize <= targetBytes && (
+                      <div className="strict-limit-hint" style={{ fontSize: '0.78rem', color: '#b45309', background: '#fffbeb', border: '1px solid #fde68a', padding: '3px 7px', borderRadius: '4px', margin: '4px 0' }}>
+                        ⚠️ {lang === 'zh-CN' ? '文件超过 100,000 字节。若表单按严格十进制限制，请继续减小体积。' : 'Over 100,000 bytes. Check your form’s limit.'}
+                      </div>
+                    )}
                     <div className="details">
                       <span>{r.result.outputFormat.replace('image/', '').toUpperCase()}</span>
                       <span>{r.result.width}×{r.result.height}</span>

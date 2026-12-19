@@ -137,6 +137,31 @@ const REFERENCES_HEADING: Record<string, string> = {
   en: 'References & Technical Standards',
 }
 
+function renderBodyWithLinks(text: string, lp: (path: string) => string): React.ReactNode {
+  if (!text || (!text.includes('[') || !text.includes(']('))) return text
+  const parts: (string | React.ReactNode)[] = []
+  const regex = /\[([^\]]+)\]\((\/[^)]+)\)/g
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index))
+    }
+    const label = match[1]
+    const path = match[2]
+    parts.push(
+      <a href={lp(path)} key={`${match.index}-${path}`}>
+        {label}
+      </a>
+    )
+    lastIndex = match.index + match[0].length
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex))
+  }
+  return parts
+}
+
 export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hideRelated?: boolean }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
@@ -189,7 +214,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
   return (
     <section className="tool-seo-content" aria-label={`${toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug} guide`}>
       {section?.introTitle ? <h2>{section.introTitle}</h2> : null}
-      {section?.desc ? <p className="tool-seo-lead">{section.desc}</p> : null}
+      {section?.desc ? <p className="tool-seo-lead">{renderBodyWithLinks(section.desc, lp)}</p> : null}
 
       {/* 3-Step Visual Guide Card Strip (eliminates thin content & boosts scannability) */}
       <article className="tool-seo-block tool-visual-howto">
@@ -202,7 +227,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
                 {section?.howToStepNames?.[index] ? (
                   <strong>{section.howToStepNames[index]}</strong>
                 ) : null}
-                <p>{step}</p>
+                <p>{renderBodyWithLinks(step, lp)}</p>
               </div>
             </div>
           ))}
@@ -212,7 +237,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
       {section?.blocks?.map((block) => (
         <article className="tool-seo-block" key={block.title}>
           <h2>{block.title}</h2>
-          <p>{block.body}</p>
+          <p>{renderBodyWithLinks(block.body, lp)}</p>
         </article>
       ))}
 

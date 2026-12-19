@@ -455,14 +455,16 @@ const raw: Record<string, unknown> = {
         'Cambia el color de fondo de la imagen, pon blanco, añade degradados o sube una imagen personalizada — gratis online. Sin registro. En tu navegador. JPG, PNG y WebP.',
     },
     'enhance-image': {
-      name: 'Mejorar calidad de imagen online gratis',
+      name: 'Mejora la luz y el color de tus fotos',
+      breadcrumbName: 'Mejorar imagen',
       description:
-        'Ajusta automáticamente brillo, contraste, saturación y nitidez en tu navegador. Incluye comparador antes/después en tiempo real y opción de ampliación 2×.',
+        'Mejora una foto oscura con ajustes de brillo, contraste y saturación. Compara el antes y el después y descarga el resultado desde tu navegador.',
     },
     'change-color': {
-      name: 'Cambiar color en imagen — herramienta online',
+      name: 'Cambia el color de una prenda o un producto',
+      breadcrumbName: 'Cambiar color',
       description:
-        'Herramienta online gratis para cambiar el color de cualquier imagen. Reemplaza, tiñe o intercambia colores — sin registro. En tu navegador. JPG, PNG y WebP.',
+        'Cambia el color de una prenda o un producto en tu navegador. Ajusta la tolerancia y compara el resultado con la foto original antes de descargarla.',
     },
     'black-and-white-image': {
       name: 'Convertir imagen a blanco y negro — gratis online',
@@ -1390,33 +1392,6 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
-        comparisons: {
-          title: 'Ejemplos reales antes y después: Fondos blancos y de documento oficial',
-          lead: 'Aislamiento del sujeto y montaje sobre colores sólidos oficiales:',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-white.webp',
-              alt: 'Retrato de estudio recortado y colocado en fondo blanco puro #FFFFFF',
-              caption: 'Fondo blanco puro: Retrato aislado sobre blanco puro #FFFFFF con bordes naturales',
-              settings: 'Segmentación IA local · Fondo: #FFFFFF · Transición de cabello suave',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-blue.webp',
-              alt: 'Retrato con fondo sustituido por azul oficial de pasaporte',
-              caption: 'Azul DNI / Pasaporte: Fondo estándar oficial para trámites (#438EDB)',
-              settings: 'Segmentación IA local · Fondo: #438EDB · Bordes suavizados',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-red.webp',
-              alt: 'Retrato con fondo sustituido por rojo oficial',
-              caption: 'Rojo oficial: Fondo reglamentario para documentos específicos (#D9001B)',
-              settings: 'Segmentación IA local · Fondo: #D9001B · Transición natural',
-            },
-          ],
-        },
         howToTitle: 'Cómo cambiar el fondo de una foto en 3 pasos',
         howTo: [
           'Sube tu foto de retrato o producto, o prueba la imagen de ejemplo.',
@@ -1474,13 +1449,6 @@ const raw: Record<string, unknown> = {
           lead: 'Comprueba el resultado de la corrección automática de exposición y nitidez:',
           items: [
             {
-              beforeImage: '/assets/showcase/v2/enhance-image/portrait-dark-before.webp',
-              afterImage: '/assets/showcase/v2/enhance-image/portrait-dark-after.webp',
-              alt: 'Retrato a contraluz oscuro aclarado recuperando tonos de piel',
-              caption: 'Retrato oscuro: Recupera sombras densas y equilibra tonos de piel',
-              settings: 'Mejora automática · Brillo +15 · Sombras +25 · Nitidez +30',
-            },
-            {
               beforeImage: '/assets/showcase/v2/enhance-image/landscape-haze-before.webp',
               afterImage: '/assets/showcase/v2/enhance-image/landscape-haze-after.webp',
               alt: 'Paisaje con neblina mejorado con cielo azul vibrante y contraste',
@@ -1498,9 +1466,9 @@ const raw: Record<string, unknown> = {
         },
         howToTitle: 'Cómo mejorar la calidad de una foto en 3 pasos',
         howTo: [
-          'Sube tu foto JPG, PNG o WebP, o prueba la imagen de ejemplo.',
-          'Comprueba la mejora automática con el comparador antes/después.',
-          'Ajusta con los controles manuales o pulsa "Aumentar nitidez 2×" si necesitas más resolución.',
+          'Abre una foto oscura o haz clic en «Probar con un ejemplo».',
+          'Ajusta el brillo y el contraste poco a poco revisando la vista previa.',
+          'Compara la piel y las zonas claras antes de descargar la foto.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/es/docs/Web/API/Canvas_API' },
@@ -1558,27 +1526,13 @@ const raw: Record<string, unknown> = {
               caption: 'Calzado deportivo: Zapatilla roja reemplazada por azul real con sombras naturales',
               settings: 'Modo por clic · Tolerancia 46% · Conservar luminosidad ACTIVADO',
             },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/tshirt-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/tshirt-after.webp',
-              alt: 'Camiseta de persona cambiada a verde esmeralda respetando pliegues y piel',
-              caption: 'Prendas de vestir: Camiseta reemplazada por verde esmeralda sin alterar la piel',
-              settings: 'Modo por clic · Tolerancia 38% · Conservar luminosidad ACTIVADO',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/mug-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/mug-after.webp',
-              alt: 'Taza de café cerámica recoloreada a rojo coral sobre escritorio',
-              caption: 'Artículos de hogar: Taza de cerámica cambiada a rojo coral brillante',
-              settings: 'Modo por clic · Tolerancia 42% · Conservar luminosidad ACTIVADO',
-            },
           ],
         },
         howToTitle: 'Cómo cambiar el color de una foto en 3 pasos',
         howTo: [
-          'Sube tu foto o haz clic en "Probar con imagen de ejemplo".',
-          'Haz clic en la imagen sobre el color a reemplazar y elige el nuevo color en la paleta.',
-          'Ajusta la tolerancia con "Conservar luminosidad" activado y haz clic en Descargar imagen.',
+          'Selecciona «Área continua» y haz clic en la tela o producto.',
+          'Elige otro color en la paleta y ajusta la tolerancia poco a poco.',
+          'Revisa el contorno, cuello y mangas antes de descargar la imagen.',
         ],
       },
       'black-and-white-image': {

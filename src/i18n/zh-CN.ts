@@ -495,9 +495,10 @@ const raw: Record<string, unknown> = {
         '免费在线给图片添加文字。自定义字体、颜色与效果，支持 JPG、PNG、WebP、GIF。无需注册，浏览器内 100% 私密。',
     },
     'change-background': {
-      name: '照片换底色 — 免费证件照换白底/蓝底/红底与图片换背景',
+      name: '在线换照片背景',
+      breadcrumbName: '换背景',
       description:
-        '免费在线照片换底色与换背景工具：内置端侧 AI 智能识别主体，一键更换纯白底、蓝底、红底或透明背景。100% 浏览器本地处理，照片不上传服务器。换底后可一键裁剪为标准证件照尺寸。',
+        '给证件照换白底、蓝底或红底，也能把商品照片的背景换成纯白。用浏览器在本机处理，放大检查边缘后下载，或继续裁成证件照尺寸。',
     },
     'enhance-image': {
       name: '免费在线图片增强 — 无需注册',
@@ -1719,33 +1720,6 @@ const raw: Record<string, unknown> = {
             ],
           },
         ],
-        comparisons: {
-          title: '处理前后效果对比：纯白底与证件照底色实测',
-          lead: '端侧 AI 抠图结合标准证件色值的实际渲染效果：',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-white.webp',
-              alt: '棚拍人像照片背景替换为纯白底',
-              caption: '纯白底色：人像与商品一键替换为合规白底 (#FFFFFF)，羽化过渡自然',
-              settings: '端侧 AI 智能抠图 · 纯白背景 (#FFFFFF) · 发丝边缘平滑',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-blue.webp',
-              alt: '人像照片背景替换为标准证件照蓝底',
-              caption: '政务蓝底：一键切换国家标准考试与社保卡蓝底 (#438EDB)',
-              settings: '端侧 AI 智能抠图 · 标准蓝底 (#438EDB) · 保留发丝细节',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-red.webp',
-              alt: '人像照片背景替换为标准登记红底',
-              caption: '喜庆红底：一键切换结婚登记与正式审批红底 (#D9001B)',
-              settings: '端侧 AI 智能抠图 · 标准红底 (#D9001B) · 边缘过渡自然',
-            },
-          ],
-        },
         howToTitle: '3 步在线完成照片换底色',
         howTo: [
           '上传人像或商品照片，或点击「用示例图试试」。',
@@ -1802,13 +1776,6 @@ const raw: Record<string, unknown> = {
           title: '处理前后效果对比：自动调光调色实测',
           lead: '查看自动增强算法对曝光、对比度与微细节的实际提升：',
           items: [
-            {
-              beforeImage: '/assets/showcase/v2/enhance-image/portrait-dark-before.webp',
-              afterImage: '/assets/showcase/v2/enhance-image/portrait-dark-after.webp',
-              alt: '逆光暗淡人像照片提亮',
-              caption: '逆光人像：自动提升暗部曝光，还原自然通透肤色',
-              settings: '自动增强 · 亮度 +15 · 阴影提亮 +25 · 锐度 +30',
-            },
             {
               beforeImage: '/assets/showcase/v2/enhance-image/landscape-haze-before.webp',
               afterImage: '/assets/showcase/v2/enhance-image/landscape-haze-after.webp',
@@ -1886,20 +1853,6 @@ const raw: Record<string, unknown> = {
               alt: '红色运动鞋帮面替换为皇家蓝，鞋底与材质反光完整保留',
               caption: '商品换色：红色运动鞋帮面替换为皇家蓝，立体反光完好',
               settings: '点选换色模式 · 容差 46% · 保留明暗开启',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/tshirt-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/tshirt-after.webp',
-              alt: '纯色T恤替换为翡翠绿，人物肤色与布料褶皱自然保留',
-              caption: '服装换色：T恤布料精准替换为翡翠绿，肤色完全不受影响',
-              settings: '点选换色模式 · 容差 38% · 保留明暗开启',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-color/mug-before.webp',
-              afterImage: '/assets/showcase/v2/change-color/mug-after.webp',
-              alt: '桌面陶瓷咖啡杯替换为珊瑚红，陶瓷光泽与阴影自然',
-              caption: '家居商品：陶瓷马克杯一键替换为珊瑚红，高光反射真实',
-              settings: '点选换色模式 · 容差 42% · 保留明暗开启',
             },
           ],
         },

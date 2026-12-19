@@ -1349,33 +1349,6 @@ const raw: Record<string, unknown> = {
             body: 'JPG, PNG, WebP et GIF jusqu\'à 20 Mo. Téléchargez en PNG pour la transparence ou avec la couleur ou l\'image de fond choisie.',
           },
         ],
-        comparisons: {
-          title: 'Exemples réels avant/après : Détourage IA et fonds unis officiels',
-          lead: 'Détourage précis du sujet et remplacement d’arrière-plan en local :',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-white.webp',
-              alt: 'Portrait de studio détouré et placé sur un fond blanc pur #FFFFFF',
-              caption: 'Fond blanc pur : Détourage net du portrait sur fond blanc conforme e-commerce',
-              settings: 'Segmentation IA locale · Fond : #FFFFFF · Contour de cheveux doux',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-blue.webp',
-              alt: 'Portrait avec fond remplacé par le bleu officiel de passeport',
-              caption: 'Bleu officiel ID : Fond réglementaire standard pour titres d’identité (#438EDB)',
-              settings: 'Segmentation IA locale · Fond : #438EDB · Lissage des contours',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/change-background/headshot-before.webp',
-              afterImage: '/assets/showcase/v2/change-background/headshot-red.webp',
-              alt: 'Portrait avec fond remplacé par le rouge officiel',
-              caption: 'Rouge officiel : Fond administratif pour documents spécifiques (#D9001B)',
-              settings: 'Segmentation IA locale · Fond : #D9001B · Transition naturelle',
-            },
-          ],
-        },
         howToTitle: 'Comment changer la couleur de fond d\'une image en ligne',
         howTo: [
           'Téléversez un JPG, PNG, WebP ou GIF via la zone de dépôt ou glisser-déposer.',
@@ -1433,13 +1406,6 @@ const raw: Record<string, unknown> = {
           title: 'Exemples réels avant/après : Amélioration automatique de lumière et contraste',
           lead: 'Observez les améliorations apportées par l’équilibrage automatique et la netteté :',
           items: [
-            {
-              beforeImage: '/assets/showcase/v2/enhance-image/portrait-dark-before.webp',
-              afterImage: '/assets/showcase/v2/enhance-image/portrait-dark-after.webp',
-              alt: 'Portrait sombre à contre-jour éclairci avec teint naturel',
-              caption: 'Portrait sombre : Révèle les ombres bouchées et équilibre le teint',
-              settings: 'Amélioration auto · Luminosité +15 · Ombres +25 · Netteté +30',
-            },
             {
               beforeImage: '/assets/showcase/v2/enhance-image/landscape-haze-before.webp',
               afterImage: '/assets/showcase/v2/enhance-image/landscape-haze-after.webp',
