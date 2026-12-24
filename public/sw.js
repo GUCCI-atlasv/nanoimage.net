@@ -55,10 +55,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Page navigations: network-first, fall back to cache when offline
+  // Next exports route data as .txt. A cached response from an older build
+  // forces a full reload and loses the image passed between tools in memory.
+  if (url.pathname.endsWith('.txt') && req.headers.get('RSC') === '1') {
+    event.respondWith(fetch(req, { cache: 'no-cache' }));
+    return;
+  }
+
+  // Revalidate HTML alongside route data, keeping the offline fallback.
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
