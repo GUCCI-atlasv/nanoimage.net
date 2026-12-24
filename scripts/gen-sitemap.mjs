@@ -5,17 +5,15 @@
  * When `out/` exists (postbuild), scans the actual prerendered static HTML files
  * and strictly includes ONLY URLs that:
  *   1. Exist as 200 HTML pages in `out/` (zero 404s, zero 301s)
- *   2. Belong to English (root) or `INDEXED_URL_LANGS` (`zh`, `ko`, `ru`)
+ *   2. Belong to English (root) or one of the indexed locale prefixes
  *   3. Have `<meta name="robots">` WITHOUT `noindex` (zero GSC noindex warnings)
  *   4. Have a self-referencing `<link rel="canonical">`
  *
- * Emits authentic `<lastmod>` dates derived from git commit history (falling back
- * to the build date for newly created/modified files) and writes to both
- * `public/sitemap.xml` and `out/sitemap.xml`.
+ * Preserve the published date per URL. A shared renderer or translation bundle
+ * can change without changing the content of every page that imports it.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
-import { execSync } from 'node:child_process'
-import { join, dirname, relative } from 'node:path'
+import { join, dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -30,7 +28,7 @@ const PUBLIC_SM_GOOGLE = join(ROOT, 'public', 'sitemap-google.xml')
 const OUT_SM_GOOGLE = join(OUT_DIR, 'sitemap-google.xml')
 const TODAY = new Date().toISOString().slice(0, 10)
 
-const GOOGLE_BATCH_1_ROUTES = new Set([
+export const GOOGLE_ROUTES = new Set([
   '/',
   '/tools',
   '/tools/edit-images',
@@ -52,6 +50,10 @@ const GOOGLE_BATCH_1_ROUTES = new Set([
   '/es/black-and-white-image',
   '/zh/black-and-white-image',
   '/fr/black-and-white-image',
+  '/zh/object-remover',
+  '/object-remover',
+  '/zh/grid-maker',
+  '/zh/upscale-image',
 ])
 
 const HIGH_INTENT_SLUGS = new Set([
@@ -77,72 +79,51 @@ const HIGH_INTENT_SLUGS = new Set([
   'remove-exif',
 ])
 
-function buildGitLastmodCache() {
-  const map = new Map()
-  const lookupPaths = [
-    'src/data.ts',
-    'src/blog-posts/deliverables.ts',
-    'src/components/ToolsDirectoryPage.tsx',
-    'src/components/HtmlSitemapPage.tsx',
-    'src/components/CategoryHubPage.tsx',
-    'src/app-pages/tool-page.tsx',
-    'src/app-pages/ai-tools.tsx',
-    'src/app-pages/format-converters/FormatConverterTools.tsx',
-    'src/app-pages/static-tools/content.ts',
-    'app/(en)/cli/page.tsx',
-    'app/(en)/docs/cli/page.tsx',
-    'src/legal.ts',
-  ]
+// Record material releases by URL, using the release date rather than the build
+// date. Extend this map when content changes. Shared page source mtimes are
+// intentionally ignored. Changes to headers alone do not date the page anew.
+const allLocales = (path) => [path, ...LANG_ORDER.map((lang) => `/${lang}${path}`)]
+const contentUpdates = new Map([
+  ...[
+    ...allLocales('/change-background'),
+    ...allLocales('/black-and-white-image'),
+    ...allLocales('/object-remover'),
+    ...allLocales('/passport-photo'),
+    ...allLocales('/compress-image-to-100kb'),
+    ...allLocales('/image-to-pdf'),
+    '/es/add-text',
+    '/es/change-color',
+    '/es/enhance-image',
+    '/fr/enhance-image',
+    ...allLocales('/blog/quick-image-edits-online'),
+    ...allLocales('/blog/how-to-make-passport-photo-online-for-free'),
+    '/blog/what-is-grid-maker',
+    '/zh/blog/what-is-grid-maker',
+    '/zh-TW/blog/what-is-grid-maker',
+    '/blog/how-to-convert-image-to-pdf-online',
+    '/zh/blog/how-to-convert-image-to-pdf-online',
+    '/blog/how-to-crop-image-online',
+    '/blog/image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh',
+  ].map((route) => [route, '2026-12-24']),
+])
 
-  let dirtySet = new Set()
-  try {
-    const statusOut = execSync('git status --porcelain', { cwd: ROOT, encoding: 'utf8' })
-    for (const line of statusOut.split('\n')) {
-      if (line.trim()) dirtySet.add(line.slice(3).trim())
-    }
-  } catch {
-    // ignore if git unavailable
+function publishedLastmods() {
+  const dates = new Map()
+  if (!existsSync(PUBLIC_SM)) return dates
+  const xml = readFileSync(PUBLIC_SM, 'utf8')
+  for (const [block] of xml.matchAll(/<url>[\s\S]*?<\/url>/g)) {
+    const href = block.match(/<loc>([^<]+)<\/loc>/)?.[1]
+    const date = block.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/)?.[1]
+    if (href?.startsWith(HOST + '/') && date) dates.set(href.slice(HOST.length), date)
   }
-
-  for (const relPath of lookupPaths) {
-    if (dirtySet.has(relPath)) {
-      map.set(relPath, TODAY)
-      continue
-    }
-    try {
-      const iso = execSync(`git log -1 --format=%cs -- "${relPath}"`, {
-        cwd: ROOT,
-        encoding: 'utf8',
-      }).trim()
-      map.set(relPath, iso || TODAY)
-    } catch {
-      map.set(relPath, TODAY)
-    }
-  }
-  return map
+  return dates
 }
 
-function resolveLastmod(cleanPath, gitDates) {
-  if (cleanPath === '/tools') return gitDates.get('src/components/ToolsDirectoryPage.tsx') || TODAY
-  if (cleanPath === '/sitemap') return gitDates.get('src/components/HtmlSitemapPage.tsx') || TODAY
-  if (cleanPath === '/cli') return gitDates.get('app/(en)/cli/page.tsx') || TODAY
-  if (cleanPath === '/docs/cli') return gitDates.get('app/(en)/docs/cli/page.tsx') || TODAY
-  if (cleanPath === '/privacy-policy' || cleanPath === '/terms-of-use') {
-    return gitDates.get('src/legal.ts') || '2026-10-08'
-  }
-  if (cleanPath.startsWith('/tools/')) return gitDates.get('src/components/CategoryHubPage.tsx') || TODAY
-  if (cleanPath.startsWith('/blog/')) return gitDates.get('src/blog-posts/deliverables.ts') || TODAY
-  const slug = cleanPath.slice(1)
-  if (slug === 'heic-to-jpg' || slug === 'avif-to-png') {
-    return gitDates.get('src/app-pages/format-converters/FormatConverterTools.tsx') || TODAY
-  }
-  if (slug === 'watermark-remover' || slug === 'background-remover' || slug === 'object-remover' || slug === 'photo-restore') {
-    return gitDates.get('src/app-pages/ai-tools.tsx') || TODAY
-  }
-  if (slug === 'gif-compressor' || slug === 'compress-gif-for-discord' || slug === 'png-to-webp' || slug === 'jpg-to-webp' || slug === 'jpg-to-bmp') {
-    return gitDates.get('src/app-pages/static-tools/content.ts') || TODAY
-  }
-  return gitDates.get('src/app-pages/tool-page.tsx') || gitDates.get('src/data.ts') || TODAY
+function resolveLastmod(route, published) {
+  const previous = published.get(route)
+  const updated = contentUpdates.get(route)
+  if (updated && (!previous || updated > previous)) return updated
+  return previous || TODAY
 }
 
 function walkHtml(dir, acc = []) {
@@ -192,9 +173,9 @@ function classifyRoute(cleanPath) {
   return { group: 2, changefreq: 'weekly', priority }
 }
 
-function generateFromOut() {
+export function collectEntries() {
   const htmlFiles = walkHtml(OUT_DIR)
-  const gitDates = buildGitLastmodCache()
+  const published = publishedLastmods()
   const entries = []
 
   for (const file of htmlFiles) {
@@ -222,7 +203,7 @@ function generateFromOut() {
     if (!canonical || (canonical !== expectedHref && canonical !== expectedNoSlash)) continue
 
     const meta = classifyRoute(parsed.cleanPath)
-    const lastmod = resolveLastmod(parsed.cleanPath, gitDates)
+    const lastmod = resolveLastmod(route, published)
     entries.push({
       href: expectedHref,
       route,
@@ -239,6 +220,11 @@ function generateFromOut() {
     return a.langOrder - b.langOrder
   })
 
+  return entries
+}
+
+function generateFromOut() {
+  const entries = collectEntries()
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -260,7 +246,7 @@ function generateFromOut() {
   }
   console.log(`[gen-sitemap] verified & wrote ${entries.length} indexable 200 URLs (with <lastmod>) to public/sitemap.xml and out/sitemap.xml`)
 
-  const googleEntries = entries.filter((item) => GOOGLE_BATCH_1_ROUTES.has(item.route))
+  const googleEntries = entries.filter((item) => GOOGLE_ROUTES.has(item.route))
   const googleLines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -280,11 +266,10 @@ function generateFromOut() {
   if (existsSync(OUT_DIR)) {
     writeFileSync(OUT_SM_GOOGLE, googleXml)
   }
-  console.log(`[gen-sitemap] verified & wrote ${googleEntries.length} Google Batch 1 URLs to public/sitemap-google.xml and out/sitemap-google.xml`)
+  console.log(`[gen-sitemap] verified & wrote ${googleEntries.length} Google priority URLs to public/sitemap-google.xml and out/sitemap-google.xml`)
 }
 
-if (existsSync(OUT_DIR)) {
-  generateFromOut()
-} else {
-  console.log('[gen-sitemap] out/ not built yet; skipping prebuild pass (will run in postbuild)')
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (existsSync(OUT_DIR)) generateFromOut()
+  else console.log('[gen-sitemap] out/ not built yet; skipping prebuild pass (will run in postbuild)')
 }

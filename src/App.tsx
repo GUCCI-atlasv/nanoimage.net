@@ -665,13 +665,13 @@ export function HomePage({
             {lang === 'zh-CN' ? '🔥 热门刚需工具：' : '🔥 Essential Core Tools:'}
           </span>
           <a href={lp('/image-to-pdf')} className="featured-pill-link">
-            <strong>{lang === 'zh-CN' ? '图片转 PDF (多图不超25MB)' : 'Image to PDF Converter (Under 25MB)'}</strong>
+            <strong>{lang === 'zh-CN' ? '多图合并为 PDF' : 'Combine Images into a PDF'}</strong>
           </a>
           <a href={lp('/passport-photo')} className="featured-pill-link">
-            <strong>{lang === 'zh-CN' ? '标准证件照制作 (2026各国合规)' : 'Free Passport Photo Maker (2026 Standards)'}</strong>
+            <strong>{lang === 'zh-CN' ? '证件照裁剪与打印' : 'Passport Photo Maker'}</strong>
           </a>
           <a href={lp('/compress-image-to-100kb')} className="featured-pill-link">
-            <strong>{lang === 'zh-CN' ? '图片压缩至 100KB (政企表单专用)' : 'Compress Image to 100KB (Portal Safe)'}</strong>
+            <strong>{lang === 'zh-CN' ? '图片压缩至 100 KB 以下' : 'Compress Images Below 100 KB'}</strong>
           </a>
         </div>
       </section>
@@ -1051,7 +1051,7 @@ nanoimage --help`}</code></pre>
             </thead>
             <tbody>
               <tr><td><code>-q, --quality &lt;1-100&gt;</code></td><td><code>80</code></td><td>Maximum encoder quality ceiling.</td></tr>
-              <tr><td><code>--target-kb &lt;number&gt;</code></td><td>—</td><td>Binary-searches quality between 1 and <code>--quality</code> so output stays ≤ target KB (matches <a href={lp('/compress-image-to-100kb')}>Compress Image to 100KB</a>).</td></tr>
+              <tr><td><code>--target-kb &lt;number&gt;</code></td><td>—</td><td>Binary-searches quality between 1 and <code>--quality</code> so output stays ≤ target KB (the <a href={lp('/compress-image-to-100kb')}>100 KB web tool</a> uses a strict decimal limit).</td></tr>
               <tr><td><code>-o, --output &lt;path&gt;</code></td><td>In-place</td><td>Destination file path (single file) or output directory (batch).</td></tr>
             </tbody>
           </table>
@@ -1505,10 +1505,59 @@ function renderBlogMarkdown(markdown: string, resolveHref?: (href: string) => st
   return nodes
 }
 
+// Place a reproducible task after the article introduction. The normal Markdown
+// renderer resolves unprefixed tool paths to the reader's current language.
+const ARTICLE_EXAMPLES: Record<string, Partial<Record<LangCode, string>>> = {
+  'what-is-grid-maker': {
+    en: 'Try this with a 1600 × 1200 reference photo. In the [drawing grid maker](/grid-maker), set 16 columns and 12 rows. Each square covers 100 × 100 pixels. Draw the same grid with 1 cm squares on paper for a 16 × 12 cm sketch.',
+    'zh-CN': '拿一张 1600 × 1200 像素的参考图，在[绘画网格工具](/grid-maker)里设为 16 列、12 行，每格就是 100 × 100 像素。纸上每格画 1 厘米，成稿就是 16 × 12 厘米。',
+    'zh-TW': '用一張 1600 × 1200 像素的參考圖，在[繪畫網格工具](/grid-maker)裡設定橫向 16 格、縱向 12 格，每格就是 100 × 100 像素。紙上每格畫 1 公分，成稿就是 16 × 12 公分。',
+  },
+  'quick-image-edits-online': {
+    en: 'A cable against a plain wall is a good first test for the [object eraser](/object-remover). Paint over just the cable and check that the edge of the wall stays straight. For a photographed note, compare [grayscale and pure black and white](/black-and-white-image) before printing. Look for faint pencil marks that disappear.',
+    'zh-CN': '白墙上多了一根电线，可以用[在线消除笔](/object-remover)沿着线涂，放大检查墙角有没有断。打印手写笔记前，先对比[灰度和纯黑白](/black-and-white-image)，看看浅色铅笔字有没有消失。',
+    'zh-TW': '白牆上多了一條電線，可以用[物件消除筆](/object-remover)沿線塗抹，放大檢查牆角有沒有中斷。列印手寫筆記前，先比較[灰階和純黑白](/black-and-white-image)，確認淺色鉛筆字仍然清楚。',
+    ja: '白い壁のコードは[消しゴムツール](/object-remover)でなぞり、壁の角が途切れていないか拡大して確認します。手書きのメモは印刷前に[グレースケールと白黒二値](/black-and-white-image)を比べ、薄い鉛筆の線が残る設定を選びましょう。',
+    ko: '흰 벽의 전선을 [개체 지우개](/object-remover)로 따라 칠하고 모서리가 끊기지 않았는지 확대해서 확인하세요. 필기를 인쇄하기 전에는 [회색조와 순수 흑백](/black-and-white-image)을 비교해 연한 연필 자국이 남는 설정을 고르세요.',
+    fr: 'Sur un mur uni, suivez le câble avec la [gomme](/object-remover) puis vérifiez le bord du mur en zoomant. Avant d’imprimer des notes, comparez [niveaux de gris et noir et blanc pur](/black-and-white-image) pour préserver les traits de crayon pâles.',
+    es: 'Repasa el cable de una pared lisa con el [borrador de objetos](/object-remover) y amplía la imagen para revisar la esquina. Antes de imprimir apuntes, compara [escala de grises y blanco y negro puro](/black-and-white-image) para conservar los trazos suaves de lápiz.',
+    pt: 'Passe a [borracha de objetos](/object-remover) sobre o fio na parede lisa e confira a quina com zoom. Antes de imprimir anotações, compare [tons de cinza e preto e branco puro](/black-and-white-image) para preservar os traços leves de lápis.',
+    ru: 'Проведите [ластиком](/object-remover) вдоль провода на однотонной стене и проверьте угол стены при увеличении. Перед печатью записей сравните [оттенки серого и чёрно-белый режим](/black-and-white-image), чтобы не потерять тонкие карандашные линии.',
+  },
+  'how-to-make-passport-photo-online-for-free': {
+    en: 'Check the issuing authority’s editing rules first. If it permits a digital background change, [try a solid background](/change-background) and inspect the edges of the hair and shoulders at full size. Otherwise, retake the photo against the required backdrop.',
+    'zh-CN': '先查看受理机构对照片编辑的规定。如果允许后期换底，可以试试[证件照换底色](/change-background)，再放大检查发丝和双肩的边缘。若不允许，请在规定的背景前重新拍摄。',
+    'zh-TW': '先查看受理機關的修圖規定。若允許[變更照片背景](/change-background)，請放大檢查髮絲與肩膀邊緣，再[裁切證件照](/passport-photo)。若不允許，請在指定背景前重拍。',
+    ja: '提出先の加工規定を確認し、許可されている場合だけ[背景色を変更](/change-background)してください。髪と肩の輪郭を確認してから[証明写真を切り抜きます](/passport-photo)。加工できない場合は指定の背景で撮り直しましょう。',
+    ko: '제출 기관이 허용하는 경우에만 [배경색을 변경](/change-background)하세요. 머리카락과 어깨 윤곽을 확인한 뒤 [증명사진 크기로 자르세요](/passport-photo). 편집이 금지된 경우 지정된 배경에서 다시 촬영하세요.',
+    fr: 'Si l’autorité accepte les retouches, [changez le fond](/change-background) et vérifiez les contours des cheveux et des épaules avant de [recadrer la photo](/passport-photo). Sinon, reprenez la photo devant le fond exigé.',
+    es: 'Solo si la autoridad permite la edición, [cambia el fondo](/change-background) y revisa el pelo y los hombros antes de [recortar la foto](/passport-photo). Si no, repite la toma con el fondo exigido.',
+    pt: 'Se o órgão emissor permitir a edição, [altere o fundo](/change-background) e confira o contorno do cabelo e dos ombros antes de [recortar a foto](/passport-photo). Caso contrário, fotografe novamente com o fundo exigido.',
+    ru: 'Если ведомство разрешает обработку, [замените фон](/change-background) и проверьте контуры волос и плеч, затем [обрежьте фото](/passport-photo). Если обработка запрещена, переснимите на требуемом фоне.',
+  },
+  'how-to-convert-image-to-pdf-online': {
+    en: 'Before merging a stack of handwritten pages, try [grayscale and black and white](/black-and-white-image) on the faintest page. Check pencil strokes at full size. Keep the original in color if a stamp or annotation needs its color.',
+    'zh-CN': '合并一叠手写材料前，挑字迹最浅的那页，试一下[灰度和纯黑白](/black-and-white-image)，放大核对铅笔字。印章、批注需要保留颜色时，请用彩色原图。',
+  },
+  'how-to-crop-image-online': {
+    en: 'If cropping out a cable would also cut off the subject’s shoulder, keep the frame and [erase the cable](/object-remover) in short strokes. Check the shoulder at full size before saving.',
+  },
+}
+
+function articleBody(post: BlogPost, lang: LangCode) {
+  const body = post.body ?? post.excerpt
+  const tip = ARTICLE_EXAMPLES[post.slug]?.[lang]
+  if (!tip) return body
+  const firstHeading = body.search(/^## /m)
+  const split = firstHeading < 0 ? body.length : firstHeading
+  return body.slice(0, split) + '\n\n' + tip + '\n\n' + body.slice(split)
+}
+
 export function BlogPostPage({ navigate: _navigate, slug }: { navigate: (to: string) => void; slug: string }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const resolveBlogHref = useCallback((href: string) => {
+    if (href === 'https://nanoimage.net/passport-photo') return lp('/passport-photo')
     if (!href.startsWith('/') || href.startsWith('/assets/')) return href
     if (href.startsWith('/blog/')) {
       return blogPathForLang(lang, href.slice('/blog/'.length))
@@ -1556,7 +1605,7 @@ export function BlogPostPage({ navigate: _navigate, slug }: { navigate: (to: str
           {post.coverImage && <BlogThumb index={postIndex >= 0 ? postIndex : 0} imageSrc={post.coverImage} large alt={post.title} />}
           <p className="article-excerpt">{post.excerpt}</p>
           <div className="article-body">
-            {renderBlogMarkdown(post.body ?? post.excerpt, resolveBlogHref)}
+            {renderBlogMarkdown(articleBody(post, lang), resolveBlogHref)}
           </div>
 
           <nav className="article-nav" aria-label="Article navigation">
@@ -1675,7 +1724,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
             <li><a href={lp('/watermark-remover')}>{labelFor('watermark-remover', 'Watermark Remover')}</a></li>
             <li><a href={lp('/object-remover')}>{labelFor('object-remover', 'Object Remover')}</a></li>
             <li><a href={lp('/photo-restore')}>{labelFor('photo-restore', 'Photo Restore')}</a></li>
-            <li><a href={lp('/passport-photo')} title="Free Passport & Visa Photo Maker (2026 Biometric Standards)"><strong>{labelFor('passport-photo', 'Passport Photo Maker')}</strong></a></li>
+            <li><a href={lp('/passport-photo')} title="Crop and Print Passport Photos"><strong>{labelFor('passport-photo', 'Passport Photo Maker')}</strong></a></li>
             <li><a href={lp('/remove-exif')}>{labelFor('remove-exif', 'Remove EXIF & GPS')}</a></li>
             <li><a href={lp('/blur-image')}>{labelFor('blur-image', 'Blur Face & Image')}</a></li>
             <li><a href={lp('/pixelate-image')}>{labelFor('pixelate-image', 'Pixelate Sensitive Info')}</a></li>
@@ -1691,7 +1740,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
             <li><a href={lp('/jpg-to-webp')}>{labelFor('jpg-to-webp', 'JPG to WebP')}</a></li>
             <li><a href={lp('/convert-to-webp')}>{labelFor('convert-to-webp', 'Convert to WebP')}</a></li>
             <li><a href={lp('/convert-image')}>{labelFor('convert-image', 'Convert Image')}</a></li>
-            <li><a href={lp('/image-to-pdf')} title="Image to PDF Converter (Merge Photos Under 25MB)"><strong>{labelFor('image-to-pdf', 'Image to PDF')}</strong></a></li>
+            <li><a href={lp('/image-to-pdf')} title="Combine Images into a PDF"><strong>{labelFor('image-to-pdf', 'Image to PDF')}</strong></a></li>
             <li><a href={lp('/compress-gif-for-discord')}>{labelFor('compress-gif-for-discord', 'Discord GIF Compressor')}</a></li>
             <li><a href={lp('/gif-compressor')}>{labelFor('gif-compressor', 'GIF Compressor')}</a></li>
             <li><a href={lp('/grid-maker')}>{labelFor('grid-maker', 'Drawing & IG Grid Maker')}</a></li>

@@ -93,7 +93,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Grayscale', sub: 'Everyday & Scenery' },
       highContrast: { name: 'High Contrast', sub: 'Street & Portrait' },
-      binary: { name: 'Binary (1-Bit)', sub: 'Scans & Ink-Saving' },
+      binary: { name: 'Binary', sub: 'Threshold · PNG' },
       sepia: { name: 'Vintage Sepia', sub: 'Warm Nostalgia' },
     },
     bwThreshold: 'Threshold',
@@ -130,7 +130,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature3: '微对比边缘锐化 (+30)',
     enhanceChainUpscale: '提升清晰度 2×',
 
-    bgPresetTitle: '标准证件照底色',
+    bgPresetTitle: '常用背景色',
     bgPresetWhite: '白底 #FFFFFF',
     bgPresetBlue: '蓝底 #438EDB',
     bgPresetRed: '红底 #D9001B',
@@ -141,7 +141,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: '标准灰度', sub: '日常与风景' },
       highContrast: { name: '高对比黑白', sub: '人像与街拍' },
-      binary: { name: '纯黑白二值', sub: '文档扫描省墨' },
+      binary: { name: '纯黑白二值', sub: '阈值调节 · PNG' },
       sepia: { name: '复古棕褐', sub: '老照片质感' },
     },
     bwThreshold: '二值化黑白阈值',
@@ -178,7 +178,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature3: '微對比邊緣銳化 (+30)',
     enhanceChainUpscale: '提升清晰度 2×',
 
-    bgPresetTitle: '標準證件照底色',
+    bgPresetTitle: '常用背景色',
     bgPresetWhite: '白底 #FFFFFF',
     bgPresetBlue: '藍底 #438EDB',
     bgPresetRed: '紅底 #D9001B',
@@ -189,7 +189,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: '標準灰階', sub: '日常與風景' },
       highContrast: { name: '高對比黑白', sub: '人像與街拍' },
-      binary: { name: '純黑白二值', sub: '文件掃描省墨' },
+      binary: { name: '純黑白二值', sub: '調整閾值 · PNG' },
       sepia: { name: '復古棕褐', sub: '老照片質感' },
     },
     bwThreshold: '二值化黑白閾值',
@@ -237,7 +237,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Escala de grises', sub: 'Fotos comunes' },
       highContrast: { name: 'Alto contraste', sub: 'Retratos y calle' },
-      binary: { name: 'Binario puro', sub: 'Documentos y ahorro' },
+      binary: { name: 'Binario', sub: 'Umbral · PNG' },
       sepia: { name: 'Sepia vintage', sub: 'Estilo nostálgico' },
     },
     bwThreshold: 'Umbral blanco/negro',
@@ -285,7 +285,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Niveaux de gris', sub: 'Photos du quotidien' },
       highContrast: { name: 'Haut contraste', sub: 'Portrait et rue' },
-      binary: { name: 'Binaire pur', sub: 'Documents et encre' },
+      binary: { name: 'Binaire', sub: 'Seuil · PNG' },
       sepia: { name: 'Sépia vintage', sub: 'Ambiance rétro' },
     },
     bwThreshold: 'Seuil noir/blanc',
@@ -333,7 +333,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: '標準グレースケール', sub: '日常と風景' },
       highContrast: { name: 'ハイコントラスト', sub: '人物とストリート' },
-      binary: { name: '2値化（白黒）', sub: '書類スキャン・インク節約' },
+      binary: { name: '2値化（白黒）', sub: 'しきい値 · PNG' },
       sepia: { name: 'ヴィンテージセピア', sub: '温かみのあるレトロ感' },
     },
     bwThreshold: '白黒のしきい値',
@@ -381,7 +381,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: '표준 그레이스케일', sub: '일상 및 풍경' },
       highContrast: { name: '고대비 흑백', sub: '인물 및 거리 사진' },
-      binary: { name: '이진화 (흑백 2색)', sub: '문서 스캔 및 잉크 절약' },
+      binary: { name: '이진화', sub: '임계값 · PNG' },
       sepia: { name: '빈티지 세피아', sub: '따뜻한 레트로 느낌' },
     },
     bwThreshold: '흑백 임계값',
@@ -429,7 +429,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Escala de cinza', sub: 'Fotos comuns' },
       highContrast: { name: 'Alto contraste', sub: 'Retratos e rua' },
-      binary: { name: 'Binário puro', sub: 'Documentos e economia' },
+      binary: { name: 'Binário', sub: 'Limiar · PNG' },
       sepia: { name: 'Sépia vintage', sub: 'Estilo retrô nostálgico' },
     },
     bwThreshold: 'Limiar preto/branco',
@@ -477,7 +477,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Градации серого', sub: 'Обычные фото' },
       highContrast: { name: 'Высокий контраст', sub: 'Портреты и улица' },
-      binary: { name: 'Бинарный (1 бит)', sub: 'Документы и экономия тонера' },
+      binary: { name: 'Два цвета', sub: 'Порог · PNG' },
       sepia: { name: 'Винтажная сепия', sub: 'Теплый ретро-стиль' },
     },
     bwThreshold: 'Порог разделения',
@@ -525,7 +525,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'मानक ग्रेस्केल', sub: 'दैनिक और प्राकृतिक दृश्य' },
       highContrast: { name: 'हाई कंट्रास्ट', sub: 'पोर्ट्रेट और स्ट्रीट' },
-      binary: { name: 'बाइनरी (1-बिट)', sub: 'दस्तावेज़ और स्याही बचत' },
+      binary: { name: 'बाइनरी', sub: 'थ्रेशोल्ड · PNG' },
       sepia: { name: 'विंटेज सेपिया', sub: 'पुरानी यादें' },
     },
     bwThreshold: 'थ्रेशोल्ड',
@@ -573,7 +573,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     bwModes: {
       grayscale: { name: 'Grayscale Standar', sub: 'Foto Sehari-hari' },
       highContrast: { name: 'Kontras Tinggi', sub: 'Potret & Jalanan' },
-      binary: { name: 'Biner Murni', sub: 'Dokumen & Hemat Tinta' },
+      binary: { name: 'Biner', sub: 'Ambang · PNG' },
       sepia: { name: 'Sepia Vintage', sub: 'Gaya Nostalgia' },
     },
     bwThreshold: 'Ambang Batas',

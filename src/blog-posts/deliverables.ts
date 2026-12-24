@@ -1444,7 +1444,7 @@ With NanoImage's \`OffscreenCanvas\` Web Worker pool ([Batch Compress](/batch-co
 No. [Batch Compress](/batch-compress) creates local browser Web Workers using \`OffscreenCanvas\` and \`createImageBitmap\`, then builds the ZIP archive locally with JSZip. Open **DevTools → Network** to confirm zero outbound file transfers.
 
 ### How does NanoImage hit an exact 100 KB target automatically?
-[Compress Image to 100KB](/compress-image-to-100kb) runs a fast client-side binary search across quality levels (and smart dimension scaling when needed) until the output lands safely under 102,400 bytes without manual guessing.
+[Compress Image to 100KB](/compress-image-to-100kb) runs a fast client-side binary search across quality levels (and smart dimension scaling when needed) to target a file strictly below 100,000 bytes. Check the result and dimensions before uploading.
 
 ### Why is TinyPNG smaller on some PNG screenshots?
 TinyPNG applies aggressive server-side lossy color-palette quantization (PNG-8). If you keep the file as PNG, TinyPNG saves more; if your site supports WebP, converting that screenshot locally via [PNG to WebP](/png-to-webp) typically yields an even smaller file with zero upload.

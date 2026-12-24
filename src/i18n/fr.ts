@@ -105,7 +105,7 @@ const raw: Record<string, unknown> = {
     qualityPref: 'Quality preference',
     bestQuality: 'Best quality',
     smallerFile: 'Smaller file (may look softer)',
-    advNote: 'Changes apply on next compress. The tool always tries to stay ≤ {label} while keeping the highest viable quality.',
+    advNote: 'Les réglages sont immédiats. Vérifiez la limite de {label}.',
     needDifferent: 'Need a different size?',
     allTools: 'All image compression tools',
     allToolsDesc: 'Manual quality, batch, more options',
@@ -467,13 +467,12 @@ const raw: Record<string, unknown> = {
     'black-and-white-image': {
       name: 'Convertir une image en noir et blanc — gratuit en ligne',
       breadcrumbName: 'Noir et blanc',
-      description:
-        'Passez n\'importe quelle image en noir et blanc en ligne — gratuit, instantané, sans inscription. Niveaux de gris dans le navigateur ; vos fichiers restent sur votre appareil.',
+      description: 'Convertissez une photo en niveaux de gris, en noir et blanc contrasté ou en sépia dans votre navigateur. Sur un document, réglez le seuil et vérifiez les petits caractères avant de télécharger le PNG.',
       tips: [
-        'Les photos à fort contraste donnent le meilleur rendu en noir et blanc.',
-        'Exportez en PNG pour une netteté maximale ou en JPG/WebP pour un fichier léger.',
-        'Utilisez le mode binaire pour scanner des documents et économiser l’encre.',
-        'Vos photos sont traitées de manière 100 % privée dans votre navigateur.',
+        'Les gris préservent les nuances.',
+        'Montez le seuil si le texte disparaît.',
+        'Baissez-le si le papier noircit.',
+        'Comptez les sept puces du CV proposé.',
       ],
     },
     'invert-image-colors': {
@@ -542,7 +541,7 @@ const raw: Record<string, unknown> = {
     'passport-photo': {
       name: 'Créateur de photo d’identité en ligne gratuit',
       breadcrumbName: 'Photo d’identité',
-      description: 'Créez gratuitement des photos de passeport, visa et ID avec NanoImage. Recadrez, redimensionnez, choisissez le fond, le DPI et la taille du fichier, puis téléchargez instantanément.',
+      description: 'Créez gratuitement des photos de passeport, visa et ID avec NanoImage. Recadrez, redimensionnez, choisissez le fond et exportez à 300 DPI, puis téléchargez instantanément.',
     },
     'video-to-gif': { name: 'Vidéo en GIF', description: 'Convertissez un clip vidéo en GIF animé.' },
     'background-remover': { name: 'Suppresseur d\'arrière-plan IA', description: 'Supprimez l\'arrière-plan avec l\'IA embarquée et téléchargez un PNG transparent. Votre photo ne quitte jamais le navigateur : sans upload, sans compte, sans filigrane.' },
@@ -575,7 +574,7 @@ const raw: Record<string, unknown> = {
     horizontal: 'Position horizontale',
     vertical: 'Position verticale',
     fit: 'Ajuster',
-    bgNote: 'Le fond est prévisualisé et exporté dans votre navigateur. Les photos complexes peuvent nécessiter un ajustement manuel.',
+    bgNote: 'La couleur remplit les zones transparentes ou vides. Elle ne remplace pas un fond opaque.',
     natural: 'Naturel',
     idClean: 'ID propre',
     bright: 'Clair',
@@ -1207,7 +1206,7 @@ const raw: Record<string, unknown> = {
         howTo: [
           'Choisissez le modèle de passeport, visa ou ID nécessaire.',
           'Importez un portrait et alignez tête, yeux et menton avec les repères.',
-          'Choisissez le fond, le format, le DPI et une limite éventuelle comme 50KB ou 100KB.',
+          'Choisissez le fond et le format. La résolution est fixée à 300 DPI. Pour une photo JPG seule, vous pouvez fixer une limite de 50 ou 100 Ko.',
           'Téléchargez la photo ou créez une planche 4×6 pouces.'
         ],
         paragraphs: [
@@ -1342,7 +1341,7 @@ const raw: Record<string, unknown> = {
           },
           {
             title: 'Remplacement de couleur par sélection',
-            body: 'Ajustez la taille de sélection et la tolérance pour échantillonner des zones et remplacer la couleur de fond. Utile pour des retouches assistées sans envoi cloud.',
+            body: 'Sur un fond uni, commencez avec les couleurs des bords et une tolérance de 7 %. Réduisez la tolérance si les cheveux disparaissent.',
           },
           {
             title: 'Formats pris en charge',
@@ -1353,7 +1352,7 @@ const raw: Record<string, unknown> = {
         howTo: [
           'Téléversez un JPG, PNG, WebP ou GIF via la zone de dépôt ou glisser-déposer.',
           'Ouvrez Arrière-plan, choisissez Couleur, Dégradé, Transparent ou Image, puis blanc ou une autre couleur.',
-          'Ajustez Taille de sélection et Tolérance, cliquez ou faites glisser sur l\'aperçu pour échantillonner, puis appliquez.',
+          'Avec les couleurs des bords, cliquez sur le reste du fond dans l’aperçu.',
           'Cliquez sur Télécharger l\'image pour enregistrer la photo avec le nouveau fond.',
         ],
         refs: [
@@ -1586,82 +1585,40 @@ const raw: Record<string, unknown> = {
         ],
       },
       'black-and-white-image': {
-        introTitle: 'Convertir une image en noir et blanc en ligne — 4 modes monochromes',
-        desc: 'Convertissez gratuitement vos photos et scans de documents en noir et blanc : niveaux de gris standard, haut contraste pour le portrait et la photo de rue, binaire 1-bit pour l’économie d’encre et sépia vintage. 100% exécuté localement dans votre navigateur sans téléversement.',
+        introTitle: 'Pourquoi le seuil de ce CV peut aller de 137 à 228',
+        desc: 'Au seuil de 136, la septième puce échoue à notre test de visibilité. À 137, elle le réussit. À 229, la zone de papier vierge gagne 34 pixels noirs. Ces limites concernent les zones mesurées sur cet exemple de 400 × 260 pixels.',
         blocks: [
           {
-            title: '4 modes noir et blanc adaptés à vos besoins',
-            body: 'Profitez de 4 algorithmes dédiés : Niveaux de gris standard pour les paysages ; Haut contraste pour des noirs intenses et un rendu argentique ; Binaire pur (1-bit) pour des documents nets et lisibles ; et Sépia vintage pour sublimer vos photos rétro.',
+            title: 'Repérer le trait le plus pâle',
+            body: 'Nous comptons une puce si au moins trois pixels de sa zone de 5 × 5 deviennent noirs. Une fois les pixels de chaque zone classés du plus sombre au plus clair, le troisième vaut respectivement 115, 117, 112, 124, 125, 121 et 136. Seules les valeurs sous le seuil passent au noir. Il faut donc atteindre 137 pour conserver les sept puces.',
           },
           {
-            title: 'Mode binaire pur : Scans de documents et économie de toner',
-            body: 'La numérisation de contrats, reçus ou factures au smartphone laisse souvent des fonds jaunis ou des ombres. Le mode binaire force chaque pixel à être noir pur (#000000) ou blanc pur (#FFFFFF), ce qui économise l’encre et améliore la reconnaissance OCR.',
+            title: 'Mesurer la partie la plus sombre du papier',
+            body: 'Le carré de papier de 40 × 40 commence en (125, 131) depuis le coin supérieur gauche. Son pixel le plus sombre vaut 228. Une valeur égale au seuil reste blanche. À 228, ce carré reste donc blanc. Pensez à vérifier aussi le reste du document.',
           },
           {
-            title: 'Curseurs d’ajustement : Intensité, luminosité et contraste',
-            body: 'Réglez l’intensité du noir et blanc (10% à 100%), ainsi que la luminosité et le contraste en direct. En mode binaire, réglez avec précision le seuil de bascule noir/blanc.',
-          },
-          {
-            title: 'Ce que cet outil ne peut pas faire (Limites et alternatives)',
-            body: 'Cet outil convertit les images en noir et blanc ou sépia ; il ne peut pas coloriser une photo noir et blanc. Pour restaurer et coloriser une vieille photo de famille avec l’IA, utilisez [Restaurer des photos](/fr/photo-restore). Pour ne remplacer qu’une couleur précise en gardant le reste, utilisez [Changer de couleur](/fr/change-color).',
-          },
-          {
-            title: 'Confidentialité 100% locale dans le navigateur',
-            body: 'Tout le traitement s’effectue dans la mémoire de votre appareil via l’accélération matérielle Canvas ; vos photos ne sont jamais envoyées sur un serveur.',
+            title: 'Régler le seuil de votre propre document',
+            body: 'Prélevez le trait le plus clair et la zone de papier la plus sombre qui doit rester blanche. Le seuil doit dépasser la valeur du trait sans dépasser celle du papier. Si l’ombre est aussi sombre que le trait ou davantage, gardez les niveaux de gris ou reprenez la photo sous un éclairage uniforme.',
           },
         ],
         tables: [
           {
-            title: 'Quel mode noir et blanc choisir ?',
-            lead: 'Sélectionnez l’algorithme optimal en fonction de votre image et de votre objectif :',
-            headers: ['Mode', 'Idéal pour', 'Caractéristiques', 'Format recommandé'],
+            title: 'Que change un seul cran de réglage ?',
+            headers: ['Seuil', 'Pixels noirs dans la puce 7', 'Pixels noirs sur le papier', 'Résultat'],
             rows: [
-              ['Niveaux de gris standard', 'Photos courantes et paysages', 'Dégradé naturel sur 256 nuances de gris', 'JPG / WebP'],
-              ['Haut contraste', 'Portraits, rue et architecture', 'Noirs profonds et hautes lumières éclatantes', 'JPG (Haute qualité)'],
-              ['Binaire pur (1-bit)', 'Contrats, reçus, cours et factures', 'Uniquement des pixels noirs et blancs purs ; économie d’encre', 'PNG (Sans perte)'],
-              ['Sépia vintage', 'Portraits rétro et albums de famille', 'Teinte chaude monochrome brun-doré rétro', 'JPG / PNG'],
+              ['136', '2 / 25', '0 / 1600', 'La septième puce échoue au test'],
+              ['137', '4 / 25', '0 / 1600', 'Les sept puces passent le test'],
+              ['228', '17 / 25', '0 / 1600', 'Le carré reste blanc'],
+              ['229', '17 / 25', '34 / 1600', 'Des points noirs apparaissent'],
             ],
           },
         ],
-        comparisons: {
-          title: 'Exemples réels avant/après : Comparatif des 4 modes monochromes',
-          lead: 'Comparez le rendu du contraste, des textures et des scans de texte :',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/street-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/street-bw.webp',
-              alt: 'Photo de rue couleur convertie en monochrome haut contraste argentique',
-              caption: 'Photo de rue : Haut contraste avec noirs denses et hautes lumières nettes',
-              settings: 'Mode Haut contraste · Intensité 100% · Contraste +25',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/receipt-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/receipt-binary.webp',
-              alt: 'Reçu papier scanné converti en binaire 1-bit net',
-              caption: 'Scan de document : Binaire pur 1-bit pour un texte net et économiser l’encre',
-              settings: 'Mode Binaire pur · Seuil 132 · Uniquement blanc #FFFFFF et noir #000000',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/vintage-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/vintage-sepia.webp',
-              alt: 'Portrait couleur converti en sépia vintage chaleureux',
-              caption: 'Portrait vintage : Teinte sépia chaude évoquant les photographies anciennes',
-              settings: 'Mode Sépia vintage · Intensité 95% · Teinte brun-doré',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/lake-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/lake-gray.webp',
-              alt: 'Paysage couleur converti en niveaux de gris standard sur 256 nuances',
-              caption: 'Paysage naturel : Niveaux de gris équilibrés avec dégradé continu naturel',
-              settings: 'Mode Niveaux de gris · Intensité 100% · Transition tonale naturelle',
-            },
-          ],
-        },
-        howToTitle: 'Comment convertir une image en noir et blanc en 3 étapes',
+        howToTitle: 'Comment convertir une photo ou un document en noir et blanc',
+        howToStepNames: ['Ouvrir l’image', 'Choisir le mode', 'Enregistrer et vérifier'],
         howTo: [
-          'Téléversez votre image JPG, PNG ou WebP, ou cliquez sur « Essayer avec un exemple ».',
-          'Sélectionnez votre mode (Gris, Haut contraste, Binaire ou Sépia) et ajustez les curseurs en temps réel.',
-          'Téléchargez votre image monochrome haute résolution ou enchaînez vers /enhance-image.',
+          'Ouvrez un fichier JPG, PNG ou WebP, ou essayez le modèle de CV.',
+          'Pour un portrait, essayez les niveaux de gris. Pour du texte ou du dessin au trait, essayez le mode binaire et vérifiez la ponctuation, les traits fins et les virgules décimales.',
+          'PNG est le format par défaut et le seul proposé en mode binaire. Rouvrez le fichier en taille réelle pour vérifier les petits caractères.',
         ],
       },
     } as Record<string, { introTitle?: string; desc: string; blocks?: { title: string; body: string }[]; tables?: { title: string; lead?: string; headers: string[]; rows: string[][] }[]; comparisons?: { title: string; lead?: string; items: { beforeImage: string; afterImage: string; beforeLabel?: string; afterLabel?: string; alt: string; caption: string; settings: string }[] }; howToTitle: string; howToStepNames?: string[]; howTo: string[] }>,
@@ -1669,12 +1626,11 @@ const raw: Record<string, unknown> = {
       // Static tools synced from production (2026-10)
       ...staticToolFaqItems('en'),
       'black-and-white-image': [
-        { q: 'Comment convertir une image en noir et blanc en ligne ?', a: 'Téléversez simplement votre photo et la conversion s\'effectue instantanément dans votre navigateur. Vous disposez de 4 modes : niveaux de gris standard, haut contraste, noir et blanc binaire pour documents et sépia vintage. Gratuit et sans inscription.' },
-        { q: 'Ce convertisseur noir et blanc est-il gratuit et confidentiel ?', a: 'Oui, 100 % gratuit, sans filigrane et sans limite. Tous les calculs s\'exécutent en local dans la mémoire de votre navigateur ; vos images ne sont jamais téléversées sur un serveur distant.' },
-        { q: 'La conversion réduit-elle la résolution ou la netteté ?', a: 'Absolument pas. La conversion préserve la résolution originale à 100 %. Exportez en PNG pour une netteté maximale ou en JPG/WebP pour un fichier plus léger.' },
-        { q: 'Quel mode noir et blanc choisir pour mon image ?', a: 'Pour les photos générales, choisissez « Niveaux de gris » ; pour les portraits ou la photo de rue, préférez « Haut contraste » ; pour les documents scannés et reçus, utilisez « Binaire pur » pour économiser l\'encre ; et pour un aspect rétro, utilisez « Sépia vintage ».' },
-        { q: 'Puis-je ajuster la luminosité et le contraste après conversion ?', a: 'Oui. Des curseurs d\'intensité, de luminosité et de contraste vous permettent d\'affiner le rendu en temps réel. En mode binaire, réglez le seuil exact de noir et de blanc.' },
-        { q: 'Peut-on coloriser une photo noir et blanc ?', a: 'Cet outil est dédié à la conversion en noir et blanc. Pour restaurer et coloriser une vieille photo de famille en noir et blanc avec l\'IA, utilisez notre outil dédié Restaurer des photos.' },
+        { q: 'Quelle différence entre niveaux de gris et noir et blanc binaire ?', a: 'Les niveaux de gris conservent les nuances. En mode binaire, les valeurs sous le seuil deviennent noires et les autres blanches. Des traits clairs peuvent disparaître.' },
+        { q: 'Pourquoi reste-t-il de la couleur ?', a: 'Choisissez les niveaux de gris avec une intensité de 100 %. Une intensité moindre réintroduit les couleurs d’origine. Le mode sépia ajoute une teinte chaude.' },
+        { q: 'Pourquoi le mode binaire impose-t-il le PNG ?', a: 'Le PNG préserve les contours noirs et blancs. La compression JPG peut produire des pixels gris autour des lettres.' },
+        { q: 'Les dimensions de mon image vont-elles changer ?', a: 'La largeur et la hauteur en pixels restent identiques. Le mode binaire supprime les tons intermédiaires et peut effacer des détails. Gardez l’original.' },
+        { q: 'Puis-je convertir une photo sans l’envoyer sur un serveur ?', a: 'Oui. Votre navigateur traite la photo sur votre appareil. Essayez les réglages sur le CV avant d’ouvrir un document privé.' },
       ],
       'passport-photo': [
         { q: 'L’outil est-il gratuit ?', a: 'Oui. Il est gratuit, sans compte et sans filigrane.' },
@@ -1767,11 +1723,11 @@ const raw: Record<string, unknown> = {
         { q: 'Puis-je faire glisser et styliser le texte sur l\'image ?', a: 'Oui. Glissez sur le canevas, double-cliquez pour modifier, gras, ombre, contour et alignement disponibles.' },
       ],
       'change-background': [
-        { q: 'Comment mettre le fond de mon image en blanc ?', a: 'Téléversez l\'image, ouvrez le panneau Arrière-plan, choisissez l\'onglet Couleur et sélectionnez le blanc (#ffffff). Ajustez taille de sélection et tolérance, puis téléchargez.' },
+        { q: 'Comment mettre le fond de mon image en blanc ?', a: 'Choisissez le blanc (#FFFFFF). Si vous utilisez les couleurs des bords, essayez une tolérance de 7 % et vérifiez les contours avant de télécharger.' },
         { q: 'Puis-je changer la couleur de fond d\'une photo en ligne ?', a: 'Oui. Couleurs prédéfinies, sélecteur, dégradés, fond transparent ou image personnalisée — tout est gratuit dans votre navigateur.' },
         { q: 'Comment rendre un fond transparent ?', a: 'Sélectionnez Transparent dans le panneau Arrière-plan. Fonctionne mieux avec PNG ou photos aux contours nets du sujet.' },
         { q: 'Puis-je remplacer le fond par une image personnalisée ?', a: 'Oui. Cliquez sur Image d\'arrière-plan, téléversez une photo et choisissez Couvrir, Contenir ou Remplir.' },
-        { q: 'Cet outil utilise-t-il l\'IA pour changer les fonds ?', a: 'NanoImage utilise une sélection dans le navigateur avec tolérance réglable pour isoler les zones et remplacer les fonds. Téléversez et marquez des régions d\'échantillon pour des retouches assistées.' },
+        { q: 'Cet outil utilise-t-il l\'IA pour changer les fonds ?', a: 'Pour votre photo, le navigateur tente de charger un modèle de segmentation. Les exemples utilisent les couleurs des bords. Cette méthode fonctionne même si le modèle ne se charge pas.' },
         { q: 'Ce changeur de fond est-il gratuit ?', a: 'Oui — 100 % gratuit, sans inscription, et vos images ne quittent pas le navigateur.' },
         { q: 'Quels formats d\'image sont pris en charge ?', a: 'JPG, PNG, WebP et GIF. Exportez en PNG pour la transparence ou avec la couleur ou l\'image de fond choisie.' },
         { q: 'Puis-je changer le fond d\'une photo passeport ?', a: 'Oui. Téléversez le portrait, échantillonnez l\'ancien fond, définissez blanc ou une autre couleur unie et téléchargez — utile pour les photos type passeport.' },

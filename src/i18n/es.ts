@@ -105,7 +105,7 @@ const raw: Record<string, unknown> = {
     qualityPref: 'Quality preference',
     bestQuality: 'Best quality',
     smallerFile: 'Smaller file (may look softer)',
-    advNote: 'Changes apply on next compress. The tool always tries to stay ≤ {label} while keeping the highest viable quality.',
+    advNote: 'Los cambios se aplican al instante. Comprueba el límite de {label}.',
     needDifferent: 'Need a different size?',
     allTools: 'All image compression tools',
     allToolsDesc: 'Manual quality, batch, more options',
@@ -469,13 +469,12 @@ const raw: Record<string, unknown> = {
     'black-and-white-image': {
       name: 'Convertir imagen a blanco y negro — gratis online',
       breadcrumbName: 'Blanco y negro',
-      description:
-        'Convierte cualquier foto a blanco y negro online — gratis, al instante, sin registro. Escala de grises en el navegador; tus archivos no salen del dispositivo.',
+      description: 'Convierte fotos a escala de grises, alto contraste o sepia en el navegador. Para documentos, ajusta el umbral y revisa la letra pequeña antes de guardar el PNG.',
       tips: [
-        'Las fotos de alto contraste ofrecen el mejor resultado en blanco y negro.',
-        'Exporta en PNG para máxima nitidez o en JPG/WebP para menor tamaño.',
-        'Usa el modo binario para escanear documentos y ahorrar tinta de impresión.',
-        'Tus imágenes se procesan de forma 100 % privada en tu navegador.',
+        'Usa grises para conservar las sombras.',
+        'Sube el umbral si se pierde texto.',
+        'Bájalo si el papel se oscurece.',
+        'Cuenta las siete viñetas del CV de ejemplo.',
       ],
     },
     'invert-image-colors': {
@@ -544,7 +543,7 @@ const raw: Record<string, unknown> = {
     'passport-photo': {
       name: 'Creador de fotos de pasaporte online gratis',
       breadcrumbName: 'Foto de pasaporte',
-      description: 'Crea fotos de pasaporte, visa e ID gratis con NanoImage. Recorta, ajusta tamaño, fondo, DPI y peso del archivo, y descarga al instante.',
+      description: 'Crea fotos de pasaporte, visa e ID gratis con NanoImage. Recorta, ajusta el tamaño y el fondo, exporta a 300 DPI, y descarga al instante.',
     },
     'video-to-gif': { name: 'Vídeo a GIF', description: 'Convierte un clip de vídeo en un GIF animado.' },
     'background-remover': { name: 'Eliminador de fondo con IA', description: 'Elimina el fondo con IA en el dispositivo y descarga un PNG transparente. Tu foto nunca sale del navegador: sin subida, sin registro, sin marca de agua.' },
@@ -577,7 +576,7 @@ const raw: Record<string, unknown> = {
     horizontal: 'Horizontal',
     vertical: 'Vertical',
     fit: 'Ajustar',
-    bgNote: 'La vista previa y exportación del fondo se procesan en el navegador. Fotos complejas pueden requerir ajuste manual.',
+    bgNote: 'El color solo rellena las zonas transparentes o vacías. No sustituye un fondo opaco.',
     natural: 'Natural',
     idClean: 'ID limpio',
     bright: 'Brillante',
@@ -1209,7 +1208,7 @@ const raw: Record<string, unknown> = {
         howTo: [
           'Elige el preset de pasaporte, visa o ID que necesitas.',
           'Sube un retrato y alinea cabeza, ojos y barbilla con las guías.',
-          'Elige fondo, formato, DPI y un límite opcional como 50KB o 100KB.',
+          'Elige el fondo y el formato. Se exporta a 300 DPI. El límite de 50 o 100 KB es opcional para una foto JPG individual.',
           'Descarga la foto o crea una hoja 4×6 pulgadas.'
         ],
         paragraphs: [
@@ -1353,50 +1352,39 @@ const raw: Record<string, unknown> = {
         ],
       },
       'change-background': {
-        introTitle: 'Cambiar fondo de foto online — Blanco puro ecommerce y fondos de pasaporte',
-        desc:
-          'Cambia el fondo de cualquier foto online gratis con NanoImage. Mediante segmentación neuronal en tu navegador, sube un retrato o producto y reemplaza el fondo al instante por blanco puro (#FFFFFF), colores de pasaporte (azul o rojo), fondos transparentes o imágenes personalizadas. Sin registro y 100% privado.',
+        introTitle: 'Cómo revisar los bordes de un retrato o un producto con fondo blanco',
+        desc: 'Un fondo blanco puede ocultar un recorte incompleto en la suela o el cuello de una camisa. Cambia a azul, compara el contorno con el original y vuelve al blanco antes de guardar.',
         blocks: [
           {
-            title: 'Recorte automático por IA a fondo blanco puro',
-            body: 'Al subir una foto de producto o persona, la IA local aísla el sujeto sin pinceles manuales y aplica un fondo blanco puro (#FFFFFF) listo para publicar en Amazon, MercadoLibre o Shopify.',
+            title: 'Revisa la oreja y el pelo',
+            body: 'Amplía la vista al 150% o al 200%. Si quedan restos del fondo, toma una muestra justo fuera de la oreja. Si desaparece la mejilla, reduce la tolerancia. Los reflejos de color en la piel no se eliminan al cambiar el fondo.',
           },
           {
-            title: 'Diferencias clave: Quitar fondo vs. Cambiar fondo vs. Pasaporte',
-            body: 'Elige la herramienta adecuada: para obtener un PNG con fondo transparente, usa [Quitar fondo IA](/es/background-remover); para poner fondo blanco o de color, usa esta herramienta; para recortar a medidas oficiales de visado o pasaporte, usa [Foto de pasaporte](/es/passport-photo).',
+            title: 'Deja espacio alrededor del producto',
+            body: 'El muestreo toma tres colores a cada lado de la foto. Si el producto toca esos puntos, puede perder detalles. En una taza, revisa también el hueco del asa.',
           },
           {
-            title: 'Fondo blanco estándar para plataformas de venta',
-            body: 'Amazon, eBay, Google Shopping y la mayoría de marketplaces exigen fondos blancos puros (RGB 255, 255, 255) en la foto principal de producto. Esta herramienta exporta el color hex exacto.',
-          },
-          {
-            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
-            body: 'Bordes complejos con cabello fino o velos transparentes sobre fondos oscuros pueden requerir retoques en el modo manual. El modelo neuronal local (~168 MB) se descarga una sola vez y se almacena en caché. Para cambiar el color de una prenda, usa [Cambiar color](/es/change-color).',
-          },
-          {
-            title: '100 % privado y seguro en tu navegador',
-            body: 'Todo el recorte y montaje se realiza en la memoria local de tu dispositivo; ninguna foto se envía a la nube.',
+            title: 'Elige el método de recorte',
+            body: 'Al abrir tu propia foto, el navegador intenta cargar un modelo de segmentación. Si no está disponible, puedes usar los colores del borde. Para un fondo transparente prueba [Quitar fondo](/background-remover). Para adaptar el encuadre usa [Foto de pasaporte](/passport-photo). Para modificar el tono de una prenda usa [Cambiar color](/change-color).',
           },
         ],
         tables: [
           {
-            title: 'Especificaciones de fondo para documentos y comercio electrónico',
-            lead: 'Requisitos oficiales para cambios de fondo sólido:',
-            headers: ['Uso o documento', 'Fondo requerido', 'Valor Hex', 'Medidas habituales'],
+            title: 'Tres pruebas de color',
+            lead: 'Son colores de referencia. Comprueba si el destinatario admite retoques digitales antes de enviar la foto.',
+            headers: ['Fondo', 'Hex', 'Detalle', 'Acción'],
             rows: [
-              ['Foto principal de producto ecommerce', 'Blanco puro (RGB 255,255,255)', '#FFFFFF', 'Cuadrado 2000×2000 px o 1:1'],
-              ['Visado y pasaporte español / UE', 'Blanco liso o gris claro', '#FFFFFF / #F5F5F5', '35×45 mm (413×531 px a 300 DPI)'],
-              ['Pasaporte y visa de EE. UU.', 'Blanco o blanco roto', '#FFFFFF', '2×2 pulgadas (600×600 px a 300 DPI)'],
-              ['Fondo azul oficial (LATAM / Asia)', 'Azul estándar (RGB 67,142,219)', '#438EDB', '35×45 mm o tamaño carnet'],
-              ['Fondo rojo oficial (Trámites / Bodas)', 'Rojo estándar (RGB 217,0,27)', '#D9001B', '40×50 mm o carnet'],
+              ['Blanco', '#FFFFFF', 'Pelo y sombra bajo la suela', 'Sube un poco la tolerancia si queda fondo.'],
+              ['Azul', '#438EDB', 'Prendas claras y bordes finos', 'Reduce la tolerancia si aparecen huecos.'],
+              ['Rojo', '#D9001B', 'Restos de azul en los hombros', 'Toma una muestra sin tocar la piel.'],
             ],
           },
         ],
-        howToTitle: 'Cómo cambiar el fondo de una foto en 3 pasos',
+        howToTitle: 'Cómo guardar una foto con fondo blanco',
         howTo: [
-          'Sube tu foto de retrato o producto, o prueba la imagen de ejemplo.',
-          'El sujeto se aísla automáticamente; pulsa Blanco, Azul, Rojo o elige otro color.',
-          'Haz clic en Descargar imagen, o pulsa "Recortar foto de pasaporte" para ajustar el tamaño.',
+          'Abre una foto o prueba una de las imágenes de ejemplo.',
+          'Elige blanco, comprueba el contorno con azul y vuelve al blanco.',
+          'Descarga el PNG y revisa los bordes en el archivo guardado.',
         ],
         refs: [
           { label: 'Canvas API — MDN', url: 'https://developer.mozilla.org/es/docs/Web/API/Canvas_API' },
@@ -1536,83 +1524,40 @@ const raw: Record<string, unknown> = {
         ],
       },
       'black-and-white-image': {
-        introTitle: 'Convertir imagen a blanco y negro online — 4 modos monocromos gratis',
-        desc: 'Convierte fotos en color y documentos escaneados a blanco y negro online gratis: escala de grises estándar, alto contraste para fotografía de calle y retratos, blanco y negro binario puro (ahorro de tinta en documentos) y sepia vintage. Todo 100% procesado en tu navegador sin subidas.',
+        introTitle: 'Por qué el umbral de este CV puede estar entre 137 y 228',
+        desc: 'Con un umbral de 136, la séptima viñeta no supera la prueba de visibilidad. Al pasar a 137, sí. Con 229 aparecen 34 píxeles negros en la muestra de papel. Estos límites corresponden a las áreas examinadas de esta imagen de 400 × 260.',
         blocks: [
           {
-            title: '4 modos especializados en blanco y negro',
-            body: 'Elige entre 4 algoritmos adaptados: Escala de grises estándar para fotos equilibradas; Alto contraste para sombras profundas y fotos con dramatismo; Modo binario (1-bit) para documentos escaneados limpios; y Sepia vintage para retratos nostálgicos y álbumes clásicos.',
+            title: 'Localiza el trazo más tenue',
+            body: 'Contamos una viñeta si al menos tres píxeles de su zona de 5 × 5 se vuelven negros. Al ordenar cada zona de oscuro a claro, el tercer píxel tiene los valores 115, 117, 112, 124, 125, 121 y 136, respectivamente. Solo se vuelven negros los valores inferiores al umbral. Para conservar las siete viñetas hay que llegar a 137.',
           },
           {
-            title: 'Modo binario puro: Escaneos de documentos y ahorro de tóner',
-            body: 'Fotografiar notas, contratos o recibos suele dejar sombras y fondos amarillentos. El modo binario fuerza cada píxel a blanco puro (#FFFFFF) o negro puro (#000000), ahorrando tinta de impresión y mejorando la legibilidad del texto.',
+            title: 'Mide la sombra del papel',
+            body: 'La zona de papel de 40 × 40 empieza en (125, 131) desde la esquina superior izquierda. El píxel más oscuro vale 228. Un píxel igual al umbral queda blanco, así que 228 mantiene esa zona limpia. Comprueba también el resto del documento.',
           },
           {
-            title: 'Controles deslizantes: Intensidad, brillo y contraste',
-            body: 'Gradúa la intensidad de blanco y negro (10% a 100%) para efectos desaturados, o ajusta brillo y contraste en tiempo real. En modo binario, el control de umbral permite calibrar con exactitud el grosor de las letras.',
-          },
-          {
-            title: 'Qué no puede hacer esta herramienta (Límites y alternativas)',
-            body: 'Esta herramienta convierte imágenes a blanco y negro o sepia; no puede colorear fotos en blanco y negro. Para restaurar y colorear fotos antiguas con IA, usa [Restaurar fotos](/es/photo-restore). Para cambiar un solo color manteniendo los demás, usa [Cambiar color](/es/change-color).',
-          },
-          {
-            title: '100 % privado y seguro en tu navegador',
-            body: 'Todas las transformaciones se ejecutan en la memoria de tu dispositivo mediante aceleración Canvas; las fotos nunca se suben a ningún servidor.',
+            title: 'Ajusta el umbral de tu propia foto',
+            body: 'Toma una muestra del trazo más claro y otra del papel más oscuro que deba quedar blanco. Elige un valor superior al del trazo y que no supere el del papel. Si la sombra es tan oscura como el trazo o más, prueba la escala de grises o repite la foto con luz uniforme.',
           },
         ],
         tables: [
           {
-            title: '¿Qué modo de blanco y negro deberías elegir?',
-            lead: 'Selecciona el mejor algoritmo según el tipo de imagen y su objetivo:',
-            headers: ['Modo', 'Ideal para', 'Características clave', 'Formato recomendado'],
+            title: '¿Qué cambia al mover el umbral una unidad?',
+            headers: ['Umbral', 'Píxeles negros en la viñeta 7', 'Píxeles negros en el papel', 'Resultado'],
             rows: [
-              ['Escala de grises estándar', 'Fotos cotidianas y paisajes', 'Degradado natural y continuo de 256 niveles de gris', 'JPG / WebP'],
-              ['Alto contraste', 'Calle, arquitectura y retratos', 'Negros intensos, luces vivas y aspecto de película clásica', 'JPG (Alta calidad)'],
-              ['Binario puro (1-bit)', 'Contratos, recibos, apuntes y facturas', 'Solo píxeles negros y blancos puros; máximo ahorro de tinta', 'PNG (Sin pérdida)'],
-              ['Sepia vintage', 'Álbumes familiares y estética retro', 'Tono cálido monocromático marrón dorado nostálgico', 'JPG / PNG'],
+              ['136', '2 / 25', '0 / 1600', 'Falta la séptima viñeta'],
+              ['137', '4 / 25', '0 / 1600', 'Pasan las siete viñetas'],
+              ['228', '17 / 25', '0 / 1600', 'El papel sigue blanco'],
+              ['229', '17 / 25', '34 / 1600', 'Aparecen puntos oscuros'],
             ],
           },
         ],
-        comparisons: {
-          title: 'Ejemplos reales antes y después: Los 4 modos monocromos frente a frente',
-          lead: 'Compara el tratamiento de sombras, contrastes y documentos de texto:',
-          items: [
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/street-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/street-bw.webp',
-              alt: 'Foto callejera en color convertida a alto contraste monocromo',
-              caption: 'Fotografía callejera: Alto contraste con negros densos y luz argentífera',
-              settings: 'Modo Alto Contraste · Intensidad 100% · Contraste +25',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/receipt-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/receipt-binary.webp',
-              alt: 'Recibo en papel fotografiado convertido a escaneo binario de 1 bit',
-              caption: 'Escaneo de documentos: Modo binario de 1 bit para texto nítido y ahorro de tinta',
-              settings: 'Modo Binario puro · Umbral 132 · Solo blanco #FFFFFF y negro #000000',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/vintage-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/vintage-sepia.webp',
-              alt: 'Retrato en color convertido a tono sepia vintage cálido',
-              caption: 'Retrato vintage: Monocromo sepia cálido con aire de foto antigua',
-              settings: 'Modo Sepia vintage · Intensidad 95% · Tono marrón dorado',
-            },
-            {
-              beforeImage: '/assets/showcase/v2/black-and-white-image/lake-color.webp',
-              afterImage: '/assets/showcase/v2/black-and-white-image/lake-gray.webp',
-              alt: 'Paisaje en color convertido a escala de grises estándar de 256 niveles',
-              caption: 'Paisaje natural: Escala de grises equilibrada con gradación continua',
-              settings: 'Modo Escala de grises · Intensidad 100% · Transición tonal natural',
-            },
-          ],
-        },
-        howToTitle: 'Cómo convertir una imagen a blanco y negro en 3 pasos',
-        howToStepNames: ['Subir foto', 'Elegir modo y controles', 'Descargar imagen'],
+        howToTitle: 'Cómo convertir una foto o un documento a blanco y negro',
+        howToStepNames: ['Abre la imagen', 'Elige el modo', 'Guarda y revisa'],
         howTo: [
-          'Sube tu foto JPG, PNG o WebP, o pulsa "Probar con imagen de ejemplo".',
-          'Selecciona tu modo favorito (Escala de grises, Alto contraste, Binario o Sepia) y ajusta los controles en tiempo real.',
-          'Descarga tu imagen monocromática al instante, o continúa editando en /enhance-image.',
+          'Abre una imagen JPG, PNG o WebP, o prueba el CV de ejemplo.',
+          'Para retratos, empieza con escala de grises. Para texto o dibujos, prueba el modo binario y comprueba signos, líneas finas y comas decimales.',
+          'PNG es el formato predeterminado y el único del modo binario. Abre el archivo a tamaño completo y revisa la letra pequeña.',
         ],
       },
       'convert-image': {
@@ -1800,11 +1745,11 @@ const raw: Record<string, unknown> = {
         { q: '¿Puedo arrastrar y dar estilo al texto en la imagen?', a: 'Sí. Arrastra en el lienzo, doble clic para editar, y usa negrita, sombra, contorno y alineación.' },
       ],
       'change-background': [
-        { q: '¿Cómo cambio el fondo de mi imagen a blanco?', a: 'Sube la imagen, abre el panel Fondo, elige la pestaña Color y selecciona blanco (#ffffff). Ajusta tamaño de selección y tolerancia, luego descarga.' },
+        { q: '¿Cómo cambio el fondo de mi imagen a blanco?', a: 'Elige blanco (#FFFFFF). Si usas muestras de los bordes, empieza con una tolerancia del 7% y comprueba el contorno antes de descargar.' },
         { q: '¿Puedo cambiar el color de fondo de una foto online?', a: 'Sí. Colores predefinidos, selector, degradados, fondo transparente o imagen personalizada — todo gratis en tu navegador.' },
         { q: '¿Cómo hago el fondo transparente?', a: 'Selecciona Transparente en el panel Fondo. Funciona mejor con PNG o fotos con bordes claros del sujeto.' },
         { q: '¿Puedo reemplazar el fondo con una imagen personalizada?', a: 'Sí. Haz clic en Fondo de imagen, sube cualquier foto y elige Cubrir, Contener o Rellenar.' },
-        { q: '¿Esta herramienta usa IA para cambiar fondos?', a: 'NanoImage usa selección en el navegador con tolerancia ajustable para aislar zonas y reemplazar fondos. Sube y marca regiones de muestra para ediciones asistidas.' },
+        { q: '¿Esta herramienta usa IA para cambiar fondos?', a: 'El navegador intenta cargar un modelo de segmentación para tu foto. Los ejemplos usan colores del borde. Ese método también funciona si el modelo no se carga.' },
         { q: '¿Este cambiador de fondo es gratis?', a: 'Sí — 100 % gratis, sin registro, y tus imágenes no salen del navegador.' },
         { q: '¿Qué formatos de imagen se admiten?', a: 'JPG, PNG, WebP y GIF. Exporta PNG para transparencia o con el color o imagen de fondo elegido.' },
         { q: '¿Puedo cambiar el fondo de una foto de pasaporte?', a: 'Sí. Sube el retrato, muestra el fondo antiguo, pon blanco u otro color sólido y descarga — útil para fotos tipo pasaporte.' },
@@ -1934,12 +1879,11 @@ const raw: Record<string, unknown> = {
         { q: '¿Qué configuración se recomienda?', a: 'Ancho 480 px, 10 FPS y un clip corto de menos de 15 segundos.' },
       ],
       'black-and-white-image': [
-        { q: '¿Cómo convertir una foto a blanco y negro online?', a: 'Sube tu foto y se convertirá a blanco y negro al instante en tu navegador. Puedes elegir entre 4 modos: escala de grises estándar, alto contraste, blanco y negro puro para documentos y sepia vintage. Todo gratis y sin registros.' },
-        { q: '¿Este convertidor a blanco y negro es gratis y privado?', a: 'Sí, 100 % gratuito, sin marcas de agua, sin límites y sin necesidad de crear cuenta. Todas las transformaciones se procesan en la memoria local de tu dispositivo; tus fotos nunca se suben a ningún servidor.' },
-        { q: '¿Se reduce la resolución o calidad al pasar a blanco y negro?', a: 'En absoluto. La herramienta conserva la resolución y dimensiones exactas del archivo original. Puedes exportar en PNG para máxima nitidez o en JPG/WebP para menor tamaño de archivo.' },
-        { q: '¿Qué modo blanco y negro debo elegir según mi imagen?', a: 'Para fotos cotidianas y paisajes, usa "Escala de grises"; para retratos artísticos y fotografía callejera, usa "Alto contraste"; para documentos escaneados, facturas y notas de texto, usa "Binario puro" para ahorrar tinta y mejorar el contraste; y para un toque nostálgico, usa "Sepia vintage".' },
-        { q: '¿Puedo ajustar el brillo, contraste y la intensidad?', a: 'Sí. Dispones de controles deslizantes de intensidad, brillo y contraste en tiempo real. En el modo binario también puedes calibrar el umbral exacto de blanco y negro.' },
-        { q: '¿Puedo colorear una foto en blanco y negro con esta herramienta?', a: 'Esta herramienta está diseñada para convertir imágenes a blanco y negro. Si lo que necesitas es colorear o restaurar una foto antigua en blanco y negro con IA, utiliza nuestra herramienta especializada Restaurar fotos.' },
+        { q: '¿Qué diferencia hay entre la escala de grises y el modo binario?', a: 'La escala de grises conserva los tonos intermedios. En modo binario, los tonos inferiores al umbral pasan a negro y el resto a blanco. Pueden perderse trazos claros.' },
+        { q: '¿Por qué quedan colores en mi foto?', a: 'Elige escala de grises con una intensidad del 100 %. Al bajar la intensidad se mezcla el color original. El modo sepia añade un tono cálido.' },
+        { q: '¿Por qué el modo binario solo permite PNG?', a: 'PNG conserva los bordes en blanco y negro. La compresión JPG puede introducir píxeles grises alrededor de las letras.' },
+        { q: '¿Se conserva la resolución?', a: 'El ancho y el alto en píxeles se mantienen. La conversión binaria descarta tonos intermedios y puede borrar líneas finas. Guarda una copia del original.' },
+        { q: '¿Puedo convertir una foto sin subirla a un servidor?', a: 'Sí. La conversión se realiza en tu navegador. Puedes probar el CV de ejemplo antes de abrir tu documento.' },
       ],
       'video-to-mp3': [
         { q: '¿La extracción de MP3 funciona en el navegador?', a: 'Usa las herramientas de audio del navegador. El rendimiento real depende del dispositivo.' },

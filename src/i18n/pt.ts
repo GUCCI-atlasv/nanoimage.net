@@ -105,7 +105,7 @@ const raw: Record<string, unknown> = {
     qualityPref: 'Quality preference',
     bestQuality: 'Best quality',
     smallerFile: 'Smaller file (may look softer)',
-    advNote: 'Changes apply on next compress. The tool always tries to stay ≤ {label} while keeping the highest viable quality.',
+    advNote: 'Os ajustes são imediatos. Confira o limite de {label}.',
     needDifferent: 'Need a different size?',
     allTools: 'All image compression tools',
     allToolsDesc: 'Manual quality, batch, more options',
@@ -467,10 +467,10 @@ const raw: Record<string, unknown> = {
       description:
         'Deixe qualquer imagem em preto e branco online — grátis, instantâneo, sem cadastro. Escala de cinza no navegador; seus arquivos não saem do dispositivo.',
       tips: [
-        'Fotos de alto contraste oferecem o melhor resultado em preto e branco.',
-        'Exporte em PNG para máxima nitidez ou em JPG/WebP para arquivos menores.',
-        'Use o modo binário para digitalizar documentos e economizar tinta de impressão.',
-        'Suas fotos são processadas de forma 100% privada diretamente no navegador.',
+        'Use tons de cinza para preservar sombras.',
+        'Aumente o limiar se o texto sumir.',
+        'Reduza o limiar se o papel escurecer.',
+        'Conte os sete marcadores do currículo de exemplo.',
       ],
     },
     'invert-image-colors': {
@@ -539,7 +539,7 @@ const raw: Record<string, unknown> = {
     'passport-photo': {
       name: 'Criador de foto para passaporte online grátis',
       breadcrumbName: 'Foto para passaporte',
-      description: 'Crie fotos de passaporte, visto e documento grátis com NanoImage. Corte, ajuste tamanho, fundo, DPI e tamanho do arquivo, e baixe instantaneamente.',
+      description: 'Crie fotos de passaporte, visto e documento grátis com NanoImage. Recorte, ajuste tamanho e fundo e baixe a foto a 300 DPI.',
     },
     'video-to-gif': { name: 'Vídeo para GIF', description: 'Converta um clipe de vídeo em GIF animado.' },
     'background-remover': { name: 'Removedor de fundo com IA', description: 'Remova o fundo com IA no dispositivo e baixe um PNG transparente. Sua foto nunca sai do navegador: sem upload, sem cadastro, sem marca d\'água.' },
@@ -572,7 +572,7 @@ const raw: Record<string, unknown> = {
     horizontal: 'Horizontal',
     vertical: 'Vertical',
     fit: 'Ajustar',
-    bgNote: 'A prévia e exportação do fundo são processadas no navegador. Fotos complexas podem exigir ajuste manual.',
+    bgNote: 'A cor preenche as áreas transparentes ou vazias. Não substitui um fundo opaco.',
     natural: 'Natural',
     idClean: 'ID limpo',
     bright: 'Claro',
@@ -1196,7 +1196,7 @@ const raw: Record<string, unknown> = {
         howTo: [
           'Escolha o modelo de passaporte, visto ou documento necessário.',
           'Envie um retrato e alinhe cabeça, olhos e queixo com as guias.',
-          'Escolha fundo, formato, DPI e limite opcional como 50KB ou 100KB.',
+          'Escolha o fundo e o formato. A saída é de 300 DPI. Para uma única foto JPG, o limite de 50 ou 100 KB é opcional.',
           'Baixe a foto ou crie uma folha 4×6 polegadas.'
         ],
         paragraphs: [
@@ -1304,7 +1304,7 @@ const raw: Record<string, unknown> = {
           },
           {
             title: 'Substituição de cor por seleção',
-            body: 'Ajuste tamanho da seleção e tolerância para amostrar áreas e trocar a cor de fundo. Edições assistidas sem upload na nuvem.',
+            body: 'Em fundos lisos, use as cores da borda e comece com tolerância de 7%. Reduza a tolerância se os fios de cabelo desaparecerem.',
           },
           {
             title: 'Formatos suportados',
@@ -1315,7 +1315,7 @@ const raw: Record<string, unknown> = {
         howTo: [
           'Envie JPG, PNG, WebP ou GIF na zona de upload ou arraste e solte.',
           'Abra Fundo, escolha Cor, Gradiente, Transparente ou Imagem e selecione branco ou outra cor.',
-          'Ajuste Tamanho da seleção e Tolerância, clique ou arraste na pré-visualização para amostrar e aplique.',
+          'Ao usar as cores da borda, toque no fundo que sobrou na prévia.',
           'Clique em Baixar imagem para salvar a foto com o novo fundo.',
         ],
         refs: [
@@ -1582,11 +1582,11 @@ const raw: Record<string, unknown> = {
         { q: 'Posso arrastar e estilizar texto na imagem?', a: 'Sim. Arraste no canvas, clique duas vezes para editar, negrito, sombra, contorno e alinhamento.' },
       ],
       'change-background': [
-        { q: 'Como mudar o fundo da minha imagem para branco?', a: 'Envie a imagem, abra o painel Fundo, escolha a aba Cor e selecione branco (#ffffff). Ajuste tamanho da seleção e tolerância e baixe.' },
+        { q: 'Como mudar o fundo da minha imagem para branco?', a: 'Escolha branco (#FFFFFF). Ao usar as cores da borda, comece com tolerância de 7% e confira o contorno antes de baixar.' },
         { q: 'Posso alterar a cor de fundo de uma foto online?', a: 'Sim. Cores predefinidas, seletor, gradientes, fundo transparente ou imagem personalizada — tudo grátis no navegador.' },
         { q: 'Como deixar o fundo transparente?', a: 'Selecione Transparente no painel Fundo. Funciona melhor com PNG ou fotos com bordas nítidas do assunto.' },
         { q: 'Posso substituir o fundo por uma imagem personalizada?', a: 'Sim. Clique em Imagem de fundo, envie qualquer foto e escolha Cobrir, Conter ou Preencher.' },
-        { q: 'Esta ferramenta usa IA para mudar fundos?', a: 'O NanoImage usa seleção no navegador com tolerância ajustável para isolar áreas e substituir fundos. Marque regiões de amostra para edições assistidas.' },
+        { q: 'Esta ferramenta usa IA para mudar fundos?', a: 'Para a sua foto, o navegador tenta carregar um modelo de segmentação. Os exemplos usam as cores das bordas. Esse método também funciona quando o modelo não carrega.' },
         { q: 'Este trocador de fundo é grátis?', a: 'Sim — 100% grátis, sem cadastro, e suas imagens não saem do navegador.' },
         { q: 'Quais formatos de imagem são suportados?', a: 'JPG, PNG, WebP e GIF. Exporte PNG para transparência ou com a cor ou imagem de fundo escolhida.' },
         { q: 'Posso mudar o fundo de foto de documento?', a: 'Sim. Envie o retrato, amostre o fundo antigo, defina branco ou outra cor sólida e baixe — útil para fotos estilo documento.' },

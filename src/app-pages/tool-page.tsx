@@ -4,7 +4,12 @@ import type { CSSProperties, ChangeEvent, DragEvent, FormEvent, PointerEvent as 
 import { tools, type Tool } from '@/src/data'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import { langPath } from '@/lib/i18n-utils'
+import { setPrintDensity } from '@/src/lib/print-density'
 import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
+import { BackgroundLab, backgroundWords } from '@/src/components/BackgroundLab'
+import { ThresholdLab, ToneProbe } from '@/src/components/ThresholdLab'
+import { tone } from '@/src/lib/threshold'
+import { maskBackdrop } from '@/src/lib/backdrop-edge'
 import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { HomeIcon, toolIconMap } from '@/src/shared/tool-icons'
@@ -87,6 +92,9 @@ type ToolSettingsState = {
   pickedPoint?: { x: number; y: number } | null
   backgroundAreas?: BackgroundArea[]
   cutoutCanvas?: HTMLCanvasElement | null
+  backgroundFit?: 'cover' | 'contain' | 'fill'
+  backdropFile?: File
+  backdropReady?: boolean
   bwMode?: 'grayscale' | 'high-contrast' | 'binary' | 'sepia'
   bwIntensity?: number
   bwBrightness?: number
@@ -137,7 +145,6 @@ type PdfOptions = {
   imageFit: 'fit' | 'fill' | 'actual'
   spacing: number
   caption: boolean
-  sameSize: boolean
   compress: boolean
 }
 
@@ -210,12 +217,7 @@ type ColorArea = CropArea & {
   tolerance: number
 }
 
-type BackgroundArea = CropArea & {
-  background: string
-  backgroundMode: BackgroundMode
-  backgroundImageDataUrl: string
-  tolerance: number
-}
+type BackgroundArea = { x: number; y: number }
 
 type TextLayer = {
   id: number
@@ -360,17 +362,25 @@ async function getSampleFileForTool(slug: string): Promise<File> {
   if (slug === 'change-color') {
     return createSampleCanvasFile('sample-color.jpg', 800, 600, ['#2563eb', '#1d4ed8', '#f59e0b'], 'T-Shirt / Color Sample')
   }
-  if (slug === 'change-background') {
-    return createSampleCanvasFile('sample-portrait.jpg', 800, 800, ['#cbd5e1', '#94a3b8', '#0f172a'], 'Studio Portrait')
+  if (slug === 'change-background' || slug === 'black-and-white-image') {
+    const path = slug === 'change-background'
+      ? '/assets/showcase/v2/change-background/headshot-before.webp'
+      : '/assets/threshold/desk.png'
+    const response = await fetch(path)
+    if (!response.ok) throw new Error('Sample unavailable')
+    const blob = await response.blob()
+    if (!blob.size || !blob.type.startsWith('image/')) throw new Error('Invalid sample')
+    const file = new File([blob], path.slice(path.lastIndexOf('/') + 1), { type: blob.type })
+    // Validate before replacing an existing editor session with the sample.
+    const image = await loadBitmap(file)
+    image.close()
+    return file
   }
   if (slug === 'enhance-image') {
     return createSampleCanvasFile('sample-scenery.jpg', 960, 640, ['#64748b', '#475569', '#e2e8f0'], 'Low Light Landscape')
   }
   if (slug === 'add-text') {
     return createSampleCanvasFile('sample-card.jpg', 960, 640, ['#f97316', '#ec4899', '#fde047'], 'Postcard / Banner')
-  }
-  if (slug === 'black-and-white-image') {
-    return createSampleCanvasFile('sample-photo.jpg', 900, 600, ['#6b7280', '#374151', '#f3f4f6'], 'High Tonal Photo')
   }
   return createSampleCanvasFile('sample-image.jpg', 800, 600, ['#3b82f6', '#8b5cf6', '#f43f5e'], 'Sample Image')
 }
@@ -1002,9 +1012,12 @@ export function ImageToolWorkspace({
   const [changeColorMode, setChangeColorMode] = useState<'brush' | 'eraser'>('brush')
   const [changeColorAreas, setChangeColorAreas] = useState<ColorArea[]>([])
   const [changeColorHistory, setChangeColorHistory] = useState<string[]>(['Original'])
-  const [backgroundAreas, setBackgroundAreas] = useState<BackgroundArea[]>([])
+  const [undonePicks, setUndonePicks] = useState<BackgroundArea[]>([])
   const [backgroundCompare, setBackgroundCompare] = useState(true)
-  const [cutoutSubjectCanvas, setCutoutSubjectCanvas] = useState<HTMLCanvasElement | null>(null)
+  const backdropJob = useRef(0)
+  const sampleRequest = useRef(0)
+  useEffect(() => () => { ++sampleRequest.current }, [])
+  const backdropStarted = useRef<number | null>(null)
   const [upscaleCompare, setUpscaleCompare] = useState(true)
   const [upscaleCustomMode, setUpscaleCustomMode] = useState(false)
   const [memePanel, setMemePanel] = useState<'text' | 'image'>('text')
@@ -1019,7 +1032,6 @@ export function ImageToolWorkspace({
     imageFit: 'fit',
     spacing: 10,
     caption: false,
-    sameSize: true,
     compress: true,
   })
   const [photoGridOptions, setPhotoGridOptions] = useState<PhotoGridOptions>({
@@ -1175,13 +1187,33 @@ export function ImageToolWorkspace({
     if (processed) URL.revokeObjectURL(processed.url)
   }, [processed])
 
+  const monochrome = tool.slug === 'black-and-white-image'
+  const lastBWFile = useRef<File | null>(null)
+  const bwPanel = useRef<HTMLFormElement>(null)
   useEffect(() => {
-    if (tool.slug === 'black-and-white-image' && files[0]) {
-      void processImage(files[0], 'black-and-white-image', settings).then((res) => {
-        setProcessed(res)
-      }).catch(() => {})
-    }
-  }, [tool.slug, files, settings.bwMode, settings.bwIntensity, settings.bwBrightness, settings.bwContrast, settings.bwThreshold])
+    if (!monochrome || !files[0]) return
+    const file = files[0]
+    let stale = false
+    setProcessed(null)
+    setError('')
+    const timer = window.setTimeout(async () => {
+      const start = performance.now()
+      try {
+        const output = await processImage(file, 'black-and-white-image', settings)
+        if (stale) { URL.revokeObjectURL(output.url); return }
+        setProcessed(output)
+        // Measure each input once. Slider drags are previews, not more conversions.
+        if (file !== lastBWFile.current) {
+          lastBWFile.current = file
+          const preset = settings.bwMode === 'binary' ? 'binary-' + settings.bwThreshold : settings.bwMode
+          trackToolProcessComplete('black-and-white-image', performance.now() - start, file.size / 1024, output.size / 1024, preset ?? 'grayscale')
+        }
+      } catch {
+        if (!stale) setError(t.tool.errorNotImage)
+      }
+    }, 80)
+    return () => { stale = true; window.clearTimeout(timer) }
+  }, [monochrome, files, settings, t.tool.errorNotImage])
 
   useEffect(() => () => {
     batch.forEach((item) => URL.revokeObjectURL(item.url))
@@ -1230,6 +1262,7 @@ export function ImageToolWorkspace({
     }
     let cancelled = false
     const preset = PASSPORT_PHOTO_PRESETS.find((item) => item.slug === passportPresetSlug) ?? PASSPORT_PHOTO_PRESETS[0]
+    let preview = ''
     void createPassportPreviewDataUrl(files[0], {
       preset,
       background: passportBackground,
@@ -1243,12 +1276,14 @@ export function ImageToolWorkspace({
       contrast: passportContrast,
       saturation: passportSaturation,
     }).then((url) => {
-      if (!cancelled) setPassportRenderedPreview(url)
+      if (cancelled) URL.revokeObjectURL(url)
+      else { preview = url; setPassportRenderedPreview(url) }
     }).catch(() => {
       if (!cancelled) setPassportRenderedPreview('')
     })
     return () => {
       cancelled = true
+      if (preview) URL.revokeObjectURL(preview)
     }
   }, [files, passportBackground, passportBrightness, passportContrast, passportFlipX, passportFlipY, passportOffsetX, passportOffsetY, passportPresetSlug, passportRotation, passportSaturation, passportZoom, tool.slug])
 
@@ -1260,7 +1295,35 @@ export function ImageToolWorkspace({
     setBatch([])
   }, [])
 
-  const handleFiles = useCallback(async (nextFiles: File[], source: 'upload' | 'sample' | 'chain' = 'upload') => {
+  // Keep the preview, download and chained file on the same render. Ignore stale
+  // encodes when a faster slider change or a replacement file wins the race.
+  useEffect(() => {
+    const file = files[0]
+    if (tool.slug !== 'change-background' || !file || settings.backdropFile !== file || !settings.backdropReady) return
+    if (settings.backgroundMode === 'image' && !settings.backgroundImageDataUrl) return
+    let cancelled = false
+    const job = backdropJob.current
+    const timer = window.setTimeout(() => {
+      void processImage(file, 'change-background', settings).then((result) => {
+        if (cancelled || job !== backdropJob.current) {
+          URL.revokeObjectURL(result.url)
+          return
+        }
+        setProcessed(result)
+        if (backdropStarted.current !== null) {
+          trackToolProcessComplete('change-background', performance.now() - backdropStarted.current, file.size / 1024,
+            result.size / 1024, settings.cutoutCanvas ? 'ai-cutout' : 'edge-' + settings.colorTolerance)
+          backdropStarted.current = null
+        }
+      }).catch((err) => {
+        if (!cancelled && job === backdropJob.current) setError(err instanceof Error ? err.message : t.tool.errorNotImage)
+      })
+    }, 80)
+    return () => { cancelled = true; window.clearTimeout(timer) }
+  }, [files, tool.slug, settings, t.tool.errorNotImage])
+
+  const handleFiles = useCallback(async (nextFiles: File[], source: 'upload' | 'sample' | 'chain' = 'upload', edgeTolerance = 7, bwSample?: number) => {
+    if (source !== 'sample') ++sampleRequest.current
     clearOutputs()
     const accepted = nextFiles.filter((file) => file.type.startsWith('image/'))
     if (!accepted.length) {
@@ -1268,15 +1331,25 @@ export function ImageToolWorkspace({
       return
     }
     const maxFiles = ['gif-maker', 'batch-compress'].includes(tool.slug) ? 50 : 20
-    if (['batch-compress', 'gif-maker', 'image-collage'].includes(tool.slug) && accepted.length > maxFiles) {
+    if (['batch-compress', 'gif-maker', 'image-collage', 'image-to-pdf'].includes(tool.slug) && accepted.length > maxFiles) {
       setError(t.tool.errorTooMany.replace('{max}', String(maxFiles)))
       return
     }
     setFiles(['batch-compress', 'image-to-pdf', 'convert-image', 'convert-to-webp', 'photo-grid', 'gif-maker', 'image-collage'].includes(tool.slug) ? accepted : accepted.slice(0, 1))
     const first = accepted[0]
+    const uploadJob = tool.slug === 'change-background' ? ++backdropJob.current : 0
     trackToolFileLoaded(tool.slug, source, first.type || 'image/*', first.size / 1024)
     setPreviewUrl(URL.createObjectURL(first))
+    if (tool.slug === 'black-and-white-image') {
+      lastBWFile.current = null
+      setSettings(prev => ({
+        ...prev, format: 'image/png', bwMode: bwSample === undefined ? 'grayscale' : 'binary',
+        bwIntensity: 100, bwBrightness: 0, bwContrast: 0, bwThreshold: bwSample ?? 128,
+      }))
+      return
+    }
     const bitmap = await loadBitmap(first)
+    if (uploadJob && uploadJob !== backdropJob.current) { bitmap.close(); return }
     if (tool.slug === 'compress-image') {
       const nextSettings: ToolSettingsState = {
         ...settings,
@@ -1424,50 +1497,46 @@ export function ImageToolWorkspace({
       }).catch(() => {})
     }
     if (tool.slug === 'change-background') {
-      const size = Math.round(Math.min(bitmap.width, bitmap.height) * 0.24)
-      setBackgroundAreas([])
+      setUndonePicks([])
       setBackgroundCompare(true)
       setRotateZoom(100)
-      setCutoutSubjectCanvas(null)
-      const initialSettings: ToolSettingsState = {
+      backdropStarted.current = performance.now()
+      setSettings({
         ...settings,
+        width: bitmap.width,
+        height: bitmap.height,
+        format: 'image/png',
         background: '#ffffff',
-        colorTolerance: 72,
-        cropX: Math.max(0, Math.round(bitmap.width * 0.08)),
-        cropY: Math.max(0, Math.round(bitmap.height * 0.08)),
-        cropWidth: size,
-        cropHeight: size,
+        colorTolerance: edgeTolerance,
         backgroundAreas: [],
         backgroundMode: 'color',
         backgroundImageDataUrl: '',
         backgroundImageName: '',
-      }
-      setSettings(initialSettings)
-      const t0 = performance.now()
+        backgroundFit: 'cover',
+        cutoutCanvas: null,
+        backdropFile: first,
+        backdropReady: source === 'sample',
+      })
+      bitmap.close()
+      // Samples deliberately use the documented edge method, without model downloads.
+      if (source === 'sample') return
       void (async () => {
+        let cutoutCanvas: HTMLCanvasElement | null = null
         try {
           const { detectCapability } = await import('@/src/ai/lib/capability')
-          const { removeBackground, compositeOnColor } = await import('@/src/ai/lib/runModel')
           const cap = await detectCapability()
-          if (cap.tier === 'unsupported') return
-          const bgRes = await removeBackground(first, cap.tier)
-          setCutoutSubjectCanvas(bgRes.canvas)
-          setSettings((prev) => ({ ...prev, cutoutCanvas: bgRes.canvas }))
-          const comp = compositeOnColor(bgRes.canvas, '#ffffff')
-          const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
-          const autoRes: ProcessedFile = {
-            name: `${fileNameWithoutExtension(first.name)}-white.png`,
-            url: URL.createObjectURL(blob),
-            blob,
-            size: blob.size,
+          if (cap.tier !== 'unsupported' && uploadJob === backdropJob.current) {
+            const { removeBackground } = await import('@/src/ai/lib/runModel')
+            cutoutCanvas = (await removeBackground(first, cap.tier)).canvas
           }
-          setProcessed(autoRes)
-          setStatus(t.changeBackgroundPage.successTitle)
-          trackToolProcessComplete('change-background', performance.now() - t0, first.size / 1024, autoRes.size / 1024, 'ai-cutout-white')
         } catch {
-          // fallback
+          // A failed or unsupported model falls back to the same visible edge controls.
+        }
+        if (uploadJob === backdropJob.current) {
+          setSettings(prev => ({ ...prev, cutoutCanvas, backdropReady: true }))
         }
       })()
+      return
     }
     if (tool.slug === 'enhance-image') {
       setRotateZoom(100)
@@ -1492,23 +1561,6 @@ export function ImageToolWorkspace({
         setProcessed(autoResult)
         setStatus(t.enhanceImagePage.presetAutoEnhance)
         trackToolProcessComplete('enhance-image', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'auto-enhance')
-      }).catch(() => {})
-    }
-    if (tool.slug === 'black-and-white-image') {
-      const bwSettings: ToolSettingsState = {
-        ...settings,
-        bwMode: 'grayscale',
-        bwIntensity: 100,
-        bwBrightness: 0,
-        bwContrast: 0,
-        bwThreshold: 128,
-      }
-      setSettings(bwSettings)
-      const t0 = performance.now()
-      void processImage(first, 'black-and-white-image', bwSettings).then((autoResult) => {
-        setProcessed(autoResult)
-        setStatus(t.toolsData['black-and-white-image']?.name ?? 'Black and white converted')
-        trackToolProcessComplete('black-and-white-image', performance.now() - t0, first.size / 1024, autoResult.size / 1024, 'grayscale')
       }).catch(() => {})
     }
     if (tool.slug === 'photo-grid') {
@@ -1590,12 +1642,19 @@ export function ImageToolWorkspace({
         setMetadata({})
       }
     }
-  }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.tool])
+  }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.enhanceImagePage.presetAutoEnhance, t.tool])
 
-  const handleTrySample = useCallback(async () => {
-    const sample = await getSampleFileForTool(tool.slug)
-    await handleFiles([sample], 'sample')
-  }, [tool.slug, handleFiles])
+  const handleTrySample = useCallback(async (bwSample?: number) => {
+    const request = ++sampleRequest.current
+    try {
+      const sample = await getSampleFileForTool(tool.slug)
+      if (sampleRequest.current !== request) return
+      await handleFiles([sample], 'sample', 7, typeof bwSample === 'number' ? bwSample : undefined)
+      if (tool.slug === 'black-and-white-image') bwPanel.current?.scrollIntoView({ block: 'start' })
+    } catch {
+      if (request === sampleRequest.current) setError(backgroundWords[currentLang].failed)
+    }
+  }, [tool.slug, handleFiles, currentLang])
 
   useEffect(() => {
     if (isTargetSizeSlug(tool.slug) || !pendingUpload?.files.length) return
@@ -1712,6 +1771,9 @@ export function ImageToolWorkspace({
   }
 
   const resetTool = () => {
+    ++sampleRequest.current
+    ++backdropJob.current
+    lastBWFile.current = null
     setFiles([])
     setPreviewUrl('')
     clearOutputs()
@@ -1770,7 +1832,9 @@ export function ImageToolWorkspace({
     doneReady?: string
     zoom?: string
   }
-  const actionSummary = resultSaved > 0
+  const actionSummary = monochrome
+    ? (processed ? formatLabels[processed.blob.type as OutputFormat] : !files.length ? t.tool.noImageYet : error ? '' : t.tool.processingBrowser)
+    : resultSaved > 0
     ? `${t.tool.saving} ${formatSize(resultSaved)} (${resultSavedPercent}%)`
     : processed
       ? (toolUi.resultReady ?? 'Result ready')
@@ -1797,8 +1861,8 @@ export function ImageToolWorkspace({
     const visiblePresets = passportPresetGroup === 'Popular'
       ? PASSPORT_PHOTO_PRESETS.filter((preset) => popularPresetSlugs.has(preset.slug))
       : PASSPORT_PHOTO_PRESETS.filter((preset) => preset.group === passportPresetGroup)
-    const passportTargetKb = passportFileLimit === 'none'
-      ? undefined
+    const passportTargetKb = passportOutputFormat === 'image/png' || passportFileLimit === 'none'
+      ? null
       : passportFileLimit === 'custom'
         ? passportCustomLimit
         : Number(passportFileLimit)
@@ -1894,6 +1958,10 @@ export function ImageToolWorkspace({
       setStatus(pp.processing)
       try {
         if (!files.length) throw new Error(t.tool.errorPleaseUpload)
+        const start = performance.now()
+        if (mode === 'single' && passportTargetKb !== null && (!Number.isFinite(passportTargetKb) || passportTargetKb < 20)) {
+          throw new Error(pp.fileSize + ' ≥ 20 KB')
+        }
         const single = await createPassportPhoto(files[0], {
           preset: selectedPreset,
           background: passportBackground,
@@ -1907,11 +1975,20 @@ export function ImageToolWorkspace({
           brightness: passportBrightness,
           contrast: passportContrast,
           saturation: passportSaturation,
-          targetKb: passportTargetKb,
+          targetKb: mode === 'single' ? passportTargetKb : null,
         })
-        const result = mode === 'sheet'
-          ? await createPassportPrintSheet(single.blob, selectedPreset, passportOutputFormat)
-          : single
+        let result = single
+        if (mode === 'sheet') {
+          try {
+            result = await createPassportPrintSheet(single.blob, selectedPreset, passportOutputFormat)
+          } finally {
+            URL.revokeObjectURL(single.url)
+          }
+        } else if (passportTargetKb && result.size >= passportTargetKb * 1000) {
+          URL.revokeObjectURL(result.url)
+          throw new Error(pp.fileSize + ' ' + result.size.toLocaleString() + ' B ≥ ' + (passportTargetKb * 1000).toLocaleString() + ' B · ' + pp.smallerNote)
+        }
+        trackToolProcessComplete('passport-photo', performance.now() - start, files[0].size / 1024, result.size / 1024, selectedPreset.slug + '-' + mode)
         setProcessed(result)
         setStatus(pp.done)
         downloadProcessedFile(result)
@@ -2019,7 +2096,6 @@ export function ImageToolWorkspace({
                 <div><dt>{pp.dpi}</dt><dd>{selectedPreset.dpi} DPI</dd></div>
                 <div><dt>{pp.background}</dt><dd>{selectedPreset.background}</dd></div>
                 <div><dt>{pp.headSize}</dt><dd>{selectedPreset.headSize}</dd></div>
-                <div><dt>{pp.lastVerified}</dt><dd>{selectedPreset.verified}</dd></div>
               </dl>
             </section>
 
@@ -2042,13 +2118,13 @@ export function ImageToolWorkspace({
               <p className="passport-note">{pp.bgNote}</p>
             </section>
 
-            <section className="passport-card">
-              <strong>{pp.fileSize}</strong>
+            {passportOutputFormat === 'image/jpeg' && <section className="passport-card">
+              <strong>{pp.fileSize} · JPG · {pp.downloadPhoto}</strong>
               <div className="passport-radio-list">
                 {(['none', '50', '100', 'custom'] as PassportPhotoFileLimit[]).map((limit) => (
                   <label key={limit}>
                     <input checked={passportFileLimit === limit} name="passport-limit" type="radio" onChange={() => { clearOutputs(); setPassportFileLimit(limit) }} />
-                    {limit === 'none' ? pp.noLimit : limit === 'custom' ? pp.custom : `≤ ${limit} KB`}
+                    {limit === 'none' ? pp.noLimit : limit === 'custom' ? pp.custom : `< ${limit} KB`}
                   </label>
                 ))}
               </div>
@@ -2059,7 +2135,7 @@ export function ImageToolWorkspace({
                 </label>
               )}
               <p className="passport-note">{pp.smallerNote}</p>
-            </section>
+            </section>}
 
             <section className="passport-card">
               <strong>{pp.outputFormat}</strong>
@@ -2072,8 +2148,8 @@ export function ImageToolWorkspace({
             {processed && (
               <section className="passport-card">
                 <strong>{pp.outputSummary}</strong>
-                <p>{selectedPreset.width} × {selectedPreset.height} px · {selectedPreset.dpi} DPI · {passportOutputFormat === 'image/png' ? 'PNG' : 'JPG'}</p>
-                <p>{formatSize(processed.size)}{passportTargetKb ? ` · target ≤ ${passportTargetKb}KB` : ''}</p>
+                <p>{processed.name.startsWith('nanoimage-passport-sheet.') ? '1200 × 1800' : `${selectedPreset.width} × ${selectedPreset.height}`} px · {selectedPreset.dpi} DPI · {passportOutputFormat === 'image/png' ? 'PNG' : 'JPG'}</p>
+                <p>{(processed.size / 1000).toLocaleString(lang, { maximumFractionDigits: 3 })} KB · {processed.size.toLocaleString(lang)} B</p>
               </section>
             )}
           </aside>
@@ -2512,38 +2588,18 @@ export function ImageToolWorkspace({
       Wood: cb.presetWood,
       Marble: cb.presetMarble,
     }
-    const updateBackground = async (background: string) => {
+    const edgeActive = !!files[0] && files[0] === settings.backdropFile && settings.backdropReady && !settings.cutoutCanvas
+    const edgeCopy = backgroundWords[currentLang]
+    const updateBackground = (background: string) => {
       clearOutputs()
       setSettings((current) => ({ ...current, background, backgroundMode: 'color' }))
-      if (cutoutSubjectCanvas) {
-        try {
-          const { compositeOnColor } = await import('@/src/ai/lib/runModel')
-          const comp = compositeOnColor(cutoutSubjectCanvas, background)
-          const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
-          setProcessed({
-            name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-bg.png`,
-            url: URL.createObjectURL(blob),
-            blob,
-            size: blob.size,
-          })
-        } catch {
-          // ignore
-        }
-      }
     }
-    const updateBackgroundBrushSize = (size: number) => {
+    const needsBackground = settings.backgroundMode === 'image' && !settings.backgroundImageDataUrl
+    const picks = settings.backgroundAreas ?? []
+    const changePicks = (next: BackgroundArea[], undone: BackgroundArea[]) => {
       clearOutputs()
-      setSettings((current) => {
-        const centerX = current.cropX + (current.cropWidth || size) / 2
-        const centerY = current.cropY + (current.cropHeight || size) / 2
-        return {
-          ...current,
-          cropX: Math.round(clamp(centerX - size / 2, 0, Math.max(0, current.width - size))),
-          cropY: Math.round(clamp(centerY - size / 2, 0, Math.max(0, current.height - size))),
-          cropWidth: size,
-          cropHeight: size,
-        }
-      })
+      setUndonePicks(undone)
+      setSettings(current => ({ ...current, backgroundAreas: next }))
     }
     const setBackgroundMode = async (backgroundMode: BackgroundMode) => {
       clearOutputs()
@@ -2560,49 +2616,23 @@ export function ImageToolWorkspace({
         format: backgroundMode === 'transparent' ? 'image/png' : current.format,
         background: nextBg,
       }))
-      if (cutoutSubjectCanvas) {
-        try {
-          if (backgroundMode === 'transparent') {
-            const blob = await new Promise<Blob>((res) => cutoutSubjectCanvas.toBlob((b) => res(b ?? new Blob()), 'image/png'))
-            setProcessed({
-              name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-transparent.png`,
-              url: URL.createObjectURL(blob),
-              blob,
-              size: blob.size,
-            })
-          } else if (backgroundMode === 'color') {
-            const { compositeOnColor } = await import('@/src/ai/lib/runModel')
-            const comp = compositeOnColor(cutoutSubjectCanvas, nextBg)
-            const blob = await new Promise<Blob>((res) => comp.toBlob((b) => res(b ?? new Blob()), 'image/png'))
-            setProcessed({
-              name: `${fileNameWithoutExtension(files[0]?.name || 'photo')}-bg.png`,
-              url: URL.createObjectURL(blob),
-              blob,
-              size: blob.size,
-            })
-          }
-        } catch {
-          // ignore
-        }
-      }
     }
     const resetBackgroundSettings = () => {
+      ++sampleRequest.current
       clearOutputs()
       setRotateZoom(100)
       setBackgroundCompare(true)
-      setBackgroundAreas([])
+      setUndonePicks([])
       setSettings((current) => ({
         ...current,
-        colorTolerance: 72,
+        colorTolerance: 7,
         background: '#ffffff',
         backgroundMode: 'color',
         backgroundImageDataUrl: '',
         backgroundImageName: '',
+        backgroundFit: 'cover',
         backgroundAreas: [],
       }))
-      if (cutoutSubjectCanvas) {
-        void updateBackground('#ffffff')
-      }
     }
     const handleBackgroundImage = async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0]
@@ -2619,26 +2649,14 @@ export function ImageToolWorkspace({
         backgroundImageDataUrl: '',
         backgroundImageName: file.name,
       }))
-      const dataUrl = await fileToDataUrl(file)
-      setSettings((current) => ({ ...current, backgroundImageDataUrl: dataUrl }))
+      try {
+        const dataUrl = await fileToDataUrl(file)
+        setSettings((current) => current.backgroundImageName === file.name ? { ...current, backgroundImageDataUrl: dataUrl } : current)
+      } catch {
+        setError(cb.invalidBackgroundFile)
+      }
     }
     const previewScale = rotateZoom / 100
-    const backgroundSelectionStyle = {
-      left: `${settings.width && settings.cropWidth ? ((settings.cropX + settings.cropWidth / 2) / settings.width) * 100 : 10}%`,
-      top: `${settings.height && settings.cropHeight ? ((settings.cropY + settings.cropHeight / 2) / settings.height) * 100 : 10}%`,
-      width: `${settings.width && settings.cropWidth ? (settings.cropWidth / settings.width) * 100 : 24}%`,
-      height: `${settings.height && settings.cropHeight ? (settings.cropHeight / settings.height) * 100 : 24}%`,
-      transform: `translate(-50%, -50%) scale(${previewScale})`,
-      ...backgroundMarkerPaint(settings.backgroundMode, settings.background, settings.backgroundImageDataUrl),
-    } as CSSProperties
-    const committedBackgroundStyles = backgroundAreas.map((area) => ({
-      left: `${settings.width ? ((area.x + area.width / 2) / settings.width) * 100 : 10}%`,
-      top: `${settings.height ? ((area.y + area.height / 2) / settings.height) * 100 : 10}%`,
-      width: `${settings.width ? (area.width / settings.width) * 100 : 24}%`,
-      height: `${settings.height ? (area.height / settings.height) * 100 : 24}%`,
-      transform: `translate(-50%, -50%) scale(${previewScale})`,
-      ...backgroundMarkerPaint(area.backgroundMode, area.background, area.backgroundImageDataUrl),
-    }) as CSSProperties)
     const previewBackgroundStyle = {
       backgroundColor: settings.backgroundMode === 'transparent' ? undefined : settings.background,
       backgroundImage: settings.backgroundMode === 'image' && settings.backgroundImageDataUrl
@@ -2649,67 +2667,12 @@ export function ImageToolWorkspace({
       backgroundSize: 'cover',
       backgroundPosition: 'center',
     } as CSSProperties
-    const placeBackgroundSelection = (event: ReactPointerEvent<HTMLElement> | PointerEvent, rect: DOMRect) => {
-      if (!settings.width || !settings.height) return null
-      const size = settings.cropWidth || Math.round(Math.min(settings.width, settings.height) * 0.24)
-      const nextX = ((event.clientX - rect.left) / rect.width) * settings.width - size / 2
-      const nextY = ((event.clientY - rect.top) / rect.height) * settings.height - size / 2
-      const area: BackgroundArea = {
-        id: Date.now(),
-        x: Math.round(clamp(nextX, 0, Math.max(0, settings.width - size))),
-        y: Math.round(clamp(nextY, 0, Math.max(0, settings.height - size))),
-        width: size,
-        height: size,
-        background: settings.background,
-        backgroundMode: settings.backgroundMode,
-        backgroundImageDataUrl: settings.backgroundImageDataUrl,
-        tolerance: settings.colorTolerance,
-      }
-      clearOutputs()
-      setSettings((current) => ({
-        ...current,
-        cropX: area.x,
-        cropY: area.y,
-        cropWidth: size,
-        cropHeight: size,
-      }))
-      return area
-    }
-    const commitBackgroundArea = (area?: BackgroundArea | null) => {
-      const edit = area ?? (settings.cropWidth && settings.cropHeight ? {
-        id: Date.now(),
-        x: settings.cropX,
-        y: settings.cropY,
-        width: settings.cropWidth,
-        height: settings.cropHeight,
-        background: settings.background,
-        backgroundMode: settings.backgroundMode,
-        backgroundImageDataUrl: settings.backgroundImageDataUrl,
-        tolerance: settings.colorTolerance,
-      } : null)
-      if (!edit) return
-      const nextAreas = [...backgroundAreas, edit].slice(-30)
-      setBackgroundAreas(nextAreas)
-      setSettings((current) => ({ ...current, backgroundAreas: nextAreas }))
-      setStatus(cb.addedBackgroundEdit.replace('{count}', String(nextAreas.length)))
-    }
-    const handleBackgroundPointerDown = (event: ReactPointerEvent<HTMLElement>) => {
-      const figure = event.currentTarget as HTMLElement
-      if (!settings.width || !settings.height) return
-      event.preventDefault()
-      const imageRect = figure.querySelector('img')?.getBoundingClientRect()
-      const rect = imageRect ?? figure.getBoundingClientRect()
-      let pendingArea = placeBackgroundSelection(event, rect)
-      const moveSelection = (moveEvent: PointerEvent) => {
-        pendingArea = placeBackgroundSelection(moveEvent, rect)
-      }
-      const stopMove = () => {
-        commitBackgroundArea(pendingArea)
-        window.removeEventListener('pointermove', moveSelection)
-        window.removeEventListener('pointerup', stopMove)
-      }
-      window.addEventListener('pointermove', moveSelection)
-      window.addEventListener('pointerup', stopMove)
+    const pickBackground = (event: React.MouseEvent<HTMLImageElement>) => {
+      if (!edgeActive || !processed || !settings.width || !settings.height) return
+      const rect = event.currentTarget.getBoundingClientRect()
+      const x = Math.floor((event.clientX - rect.left) / rect.width * settings.width)
+      const y = Math.floor((event.clientY - rect.top) / rect.height * settings.height)
+      changePicks([...picks, { x, y }].slice(-30), [])
     }
 
     return (
@@ -2736,7 +2699,7 @@ export function ImageToolWorkspace({
           </aside>
         </div>
 
-        <form className="change-bg-layout" onSubmit={process}>
+        <form id="background-editor" className="change-bg-layout" onSubmit={event => event.preventDefault()} style={{ scrollMarginTop: '6rem' }}>
           <aside className="settings-panel change-bg-settings-panel">
             <section className="id-photo-preset-section">
               <p className="change-bg-panel-label">🪪 {b1.bgPresetTitle}</p>
@@ -2747,7 +2710,7 @@ export function ImageToolWorkspace({
                   onClick={() => void updateBackground('#ffffff')}
                 >
                   <span style={{ background: '#ffffff', border: '1px solid #cbd5e1' }} />
-                  <div><strong>{b1.bgPresetWhite.split(' ')[0]}</strong><small>#FFFFFF</small></div>
+                  <div><strong>{b1.bgPresetWhite.replace(/\s*#[\da-f]+$/i, '')}</strong><small>#FFFFFF</small></div>
                 </button>
                 <button
                   type="button"
@@ -2755,7 +2718,7 @@ export function ImageToolWorkspace({
                   onClick={() => void updateBackground('#438EDB')}
                 >
                   <span style={{ background: '#438EDB' }} />
-                  <div><strong>{b1.bgPresetBlue.split(' ')[0]}</strong><small>#438EDB</small></div>
+                  <div><strong>{b1.bgPresetBlue.replace(/\s*#[\da-f]+$/i, '')}</strong><small>#438EDB</small></div>
                 </button>
                 <button
                   type="button"
@@ -2763,7 +2726,7 @@ export function ImageToolWorkspace({
                   onClick={() => void updateBackground('#D9001B')}
                 >
                   <span style={{ background: '#D9001B' }} />
-                  <div><strong>{b1.bgPresetRed.split(' ')[0]}</strong><small>#D9001B</small></div>
+                  <div><strong>{b1.bgPresetRed.replace(/\s*#[\da-f]+$/i, '')}</strong><small>#D9001B</small></div>
                 </button>
               </div>
             </section>
@@ -2785,6 +2748,7 @@ export function ImageToolWorkspace({
                   key={color}
                   style={{ background: color }}
                   type="button"
+                  aria-label={color}
                   onClick={() => updateBackground(color)}
                 ></button>
               ))}
@@ -2798,20 +2762,31 @@ export function ImageToolWorkspace({
             </div>
             <label>
               {cb.fit}
-              <select>
-                <option>{cb.fitCover}</option>
-                <option>{cb.fitContain}</option>
-                <option>{cb.fitFill}</option>
+              <select value={settings.backgroundFit ?? 'cover'} onChange={event => {
+                const backgroundFit = event.target.value as ToolSettingsState['backgroundFit']
+                clearOutputs()
+                setSettings(current => ({ ...current, backgroundFit }))
+              }}>
+                <option value="cover">{cb.fitCover}</option>
+                <option value="contain">{cb.fitContain}</option>
+                <option value="fill">{cb.fitFill}</option>
               </select>
             </label>
-            <label>
-              {cb.selectionSize} <span>{settings.cropWidth || 120}px</span>
-              <input min="40" max="520" type="range" value={settings.cropWidth || 120} onChange={(event) => updateBackgroundBrushSize(Number(event.target.value))} />
-            </label>
-            <label>
+            {files[0] && !edgeActive && <button type="button" className="secondary full" onClick={() => {
+              if (files[0] !== settings.backdropFile) return
+              ++backdropJob.current
+              clearOutputs()
+              setSettings(current => ({ ...current, cutoutCanvas: null, backdropReady: true, colorTolerance: 7 }))
+            }}>{edgeCopy.useEdge}</button>}
+            {edgeActive && <p className="privacy-note">{edgeCopy.edge}</p>}
+            {edgeActive && <label>
               {cb.tolerance} <span>{settings.colorTolerance}%</span>
-              <input min="10" max="100" type="range" value={settings.colorTolerance} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, colorTolerance: Number(event.target.value) })) }} />
-            </label>
+              <input min="1" max="100" type="range" value={settings.colorTolerance} onChange={(event) => {
+                const colorTolerance = Number(event.target.value)
+                clearOutputs()
+                setSettings(current => ({ ...current, colorTolerance }))
+              }} />
+            </label>}
           </aside>
 
           <section className="change-bg-preview-card">
@@ -2822,7 +2797,10 @@ export function ImageToolWorkspace({
                 <strong>{rotateZoom}%</strong>
                 <button type="button" onClick={() => setRotateZoom((value) => clamp(value + 10, 50, 200))}>+</button>
               </div>
-              <div><span>{cb.compare}</span><label className="switch"><input checked={backgroundCompare} type="checkbox" onChange={(event) => setBackgroundCompare(event.target.checked)} /><i></i></label><button type="button" onClick={resetBackgroundSettings}><HomeIcon name="rotate" /> {cb.undo}</button><button type="button" disabled>{cb.redo}</button></div>
+              <div><span>{cb.compare}</span><label className="switch"><input checked={backgroundCompare} type="checkbox" onChange={(event) => setBackgroundCompare(event.target.checked)} /><i></i></label>
+                {edgeActive && <><button type="button" disabled={!picks.length} onClick={() => changePicks(picks.slice(0, -1), [...undonePicks, picks[picks.length - 1]])}>{cb.undo}</button>
+                  <button type="button" disabled={!undonePicks.length} onClick={() => changePicks([...picks, undonePicks[undonePicks.length - 1]], undonePicks.slice(0, -1))}>{cb.redo}</button></>}
+              </div>
             </div>
             {previewUrl ? (
               <div className={`change-bg-compare ${backgroundCompare ? '' : 'single-preview'}`}>
@@ -2830,18 +2808,18 @@ export function ImageToolWorkspace({
                   <span>{cb.original}</span>
                   <img src={previewUrl} alt={cb.originalAlt} style={{ transform: `scale(${previewScale})` }} />
                 </figure>}
-                <figure className="change-bg-preview-figure" style={previewBackgroundStyle} onPointerDown={handleBackgroundPointerDown}>
+                <figure className="change-bg-preview-figure" style={{ ...backgroundMarkerPaint('transparent', '', ''), touchAction: 'auto', cursor: 'default' }}>
                   <span>{cb.preview}</span>
-                  <img src={processed && !processed.name.endsWith('.zip') && !processed.name.endsWith('.pdf') ? processed.url : previewUrl} alt={cb.previewAlt} style={{ transform: `scale(${previewScale})` }} />
-                  {!processed && committedBackgroundStyles.map((style, index) => <span className="background-selection-overlay committed" key={backgroundAreas[index]?.id ?? index} style={style}></span>)}
-                  {!processed && <button className="background-selection-overlay" style={backgroundSelectionStyle} type="button" aria-label={cb.selectionAriaLabel}></button>}
+                  <img src={processed?.url ?? previewUrl} alt={cb.previewAlt} onClick={pickBackground}
+                    style={{ transform: `scale(${previewScale})`, cursor: edgeActive && processed ? 'crosshair' : 'default' }} />
                 </figure>
                 {backgroundCompare && <div className="compare-handle">↔</div>}
               </div>
             ) : (
               <div className="empty-preview">{cb.emptyPreview}</div>
             )}
-            {(processed || status) && (
+            {files[0] && !processed && !error && <p role="status">{needsBackground ? cb.uploadBackgroundImage : t.tool.processingBrowser}</p>}
+            {processed && (
               <div className="change-bg-success">
                 <span><HomeIcon name="shield" /></span>
                 <div><strong>{cb.successTitle}</strong><p>{cb.successDesc}</p></div>
@@ -2874,7 +2852,7 @@ export function ImageToolWorkspace({
               {processed ? (
                 <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('change-background', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {cb.downloadImage}</a>
               ) : (
-                <button className="primary" type="submit"><HomeIcon name="download" /> {cb.downloadImage}</button>
+                <button className="primary" type="button" disabled><HomeIcon name="download" /> {cb.downloadImage}</button>
               )}
             </div>
             <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {cb.tipComplex}</p>
@@ -2882,7 +2860,7 @@ export function ImageToolWorkspace({
 
           <aside className="change-bg-side-card">
             <section>
-              <div className="areas-heading"><p className="change-bg-panel-label">{cb.presetsTitle}</p><button type="button">{cb.viewAll}</button></div>
+              <p className="change-bg-panel-label">{cb.presetsTitle}</p>
               <div className="background-preset-grid">
                 {[
                   ['transparent', 'Transparent'],
@@ -2909,6 +2887,19 @@ export function ImageToolWorkspace({
             </section>
           </aside>
         </form>
+        <BackgroundLab lang={currentLang} original={cb.original} preview={cb.preview} tolerance={cb.tolerance}
+          onTry={async (src, tolerance) => {
+            const request = ++sampleRequest.current
+            const response = await fetch(src)
+            if (!response.ok) throw new Error('Sample unavailable')
+            const blob = await response.blob()
+            if (request !== sampleRequest.current) return false
+            const file = new File([blob], src.split('/').pop()!, {type: 'image/webp'})
+            await handleFiles([file], 'sample', tolerance)
+            if (request !== sampleRequest.current) return false
+            document.getElementById('background-editor')?.scrollIntoView({ block: 'start' })
+            return true
+          }} />
       </div>
     )
   }
@@ -5492,6 +5483,15 @@ export function ImageToolWorkspace({
         if (pdfSort === 'size') return right.file.size - left.file.size
         return left.originalIndex - right.originalIndex
       })
+    const movePdfPage = (from: number, to: number) => {
+      if (!Number.isInteger(from) || from < 0 || from >= files.length || to < 0 || to >= files.length || from === to) return
+      const pages = sortedPdfFiles.map(({ file }) => file)
+      const [moved] = pages.splice(from, 1)
+      pages.splice(to, 0, moved)
+      clearOutputs()
+      setFiles(pages)
+      setPdfSort('custom')
+    }
     const addPdfFiles = async (nextFiles: File[]) => {
       clearOutputs()
       const accepted = nextFiles.filter((file) => file.type.startsWith('image/'))
@@ -5499,7 +5499,12 @@ export function ImageToolWorkspace({
         setError("We couldn't read these images. Please upload JPG, PNG, WebP, GIF, BMP, or TIFF files.")
         return
       }
-      setFiles((current) => [...current, ...accepted].slice(0, 30))
+      if (files.length + accepted.length > 20) {
+        setError(t.tool.errorTooMany.replace('{max}', '20'))
+        return
+      }
+      if (!files.length) trackToolFileLoaded('image-to-pdf', 'upload', accepted[0].type, accepted[0].size / 1024)
+      setFiles((current) => [...current, ...accepted])
       if (!previewUrl) {
         setPreviewUrl(URL.createObjectURL(accepted[0]))
         const bitmap = await loadBitmap(accepted[0])
@@ -5523,14 +5528,14 @@ export function ImageToolWorkspace({
       try {
         if (!files.length) throw new Error('Please upload images first.')
         const orderedFiles = sortedPdfFiles.map((item) => item.file)
-        const blob = await createPdf(orderedFiles, pdfOptions)
+        const blob = await exportPdfWithMetrics(orderedFiles, pdfOptions)
         setProcessed({
           name: 'nanoimage-images.pdf',
           blob,
           size: blob.size,
           url: URL.createObjectURL(blob),
         })
-        setStatus('Done. Your PDF is ready to download.')
+        setStatus((lang === 'zh-CN' ? 'PDF 已生成' : 'PDF ready') + ' · ' + formatSize(blob.size) + ' (' + blob.size.toLocaleString() + ' B)')
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : 'Something went wrong while creating your PDF.')
         setStatus('')
@@ -5542,7 +5547,9 @@ export function ImageToolWorkspace({
     }
     const pageLabel = pdfOptions.pageSize === 'a4' ? 'A4 (210 × 297 mm)' : 'Letter (8.5 × 11 in)'
     const pdfPreviewPageStyle = {
-      aspectRatio: pdfOptions.orientation === 'landscape' ? '1.414 / 1' : '1 / 1.414',
+      aspectRatio: pdfOptions.orientation === 'landscape'
+        ? pdfOptions.pageSize === 'letter' ? '11 / 8.5' : '297 / 210'
+        : pdfOptions.pageSize === 'letter' ? '8.5 / 11' : '210 / 297',
       padding: `${clamp(pdfOptions.margin * 0.08, 0.55, 2.1)}rem`,
     } as CSSProperties
     const pdfPreviewImageStyle = {
@@ -5563,8 +5570,8 @@ export function ImageToolWorkspace({
             <div className="privacy-card">
               <span><HomeIcon name="smile" /> {t.tool.free100}</span>
               <span><HomeIcon name="lock" /> {t.tool.noSignup}</span>
-              <span><HomeIcon name="shield" /> Your files stay private</span>
-              <span><HomeIcon name="bolt" /> Works in your browser</span>
+              <span><HomeIcon name="shield" /> {t.tool.staysPrivate}</span>
+              <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
             </div>
           </section>
           <UploadDropzone multiple onFiles={handleFiles} />
@@ -5581,34 +5588,46 @@ export function ImageToolWorkspace({
             <div className="convert-list-heading">
               <strong>Images ({files.length})</strong>
               <div>
-                <span>Sort by</span>
-                <select value={pdfSort} onChange={(event) => setPdfSort(event.target.value as typeof pdfSort)}>
-                  <option value="custom">Custom</option>
-                  <option value="name">Name</option>
-                  <option value="size">Size</option>
+                <span>{t.tool.sortBy}</span>
+                <select value={pdfSort} onChange={(event) => { clearOutputs(); setPdfSort(event.target.value as typeof pdfSort) }}>
+                  <option value="custom">{t.tool.custom}</option>
+                  <option value="name">{t.tool.sortName}</option>
+                  <option value="size">{t.tool.sortSize}</option>
                 </select>
-                <UploadButton label="Add More" multiple onFiles={addPdfFiles} />
-                <button type="button" onClick={clearPdfFiles}>Clear All <HomeIcon name="trash" /></button>
+                <UploadButton label={t.tool.addMore} multiple onFiles={addPdfFiles} />
+                <button type="button" onClick={clearPdfFiles}>{t.tool.clearAll} <HomeIcon name="trash" /></button>
               </div>
             </div>
             <div className="pdf-file-list">
               {sortedPdfFiles.map(({ file, originalIndex, preview }, index) => (
-                <div className="pdf-file-row" key={`${file.name}-${originalIndex}`}>
-                  <span className="drag-handle">⋮⋮</span>
-                  <img src={preview} alt="" />
+                <div className="pdf-file-row" key={`${file.name}-${originalIndex}`} draggable
+                  onDragStart={(event) => event.dataTransfer.setData('application/x-nanoimage-page', String(index))}
+                  onDragOver={(event) => { if (event.dataTransfer.types.includes('application/x-nanoimage-page')) event.preventDefault() }}
+                  onDrop={(event) => {
+                    const source = event.dataTransfer.getData('application/x-nanoimage-page')
+                    if (!source) return
+                    event.preventDefault()
+                    movePdfPage(Number(source), index)
+                  }}
+                >
+                  <span style={{ display: 'grid' }}>
+                    <button type="button" aria-label={`Move ${file.name} up`} disabled={!index} onClick={() => movePdfPage(index, index - 1)}>↑</button>
+                    <button type="button" aria-label={`Move ${file.name} down`} disabled={index === files.length - 1} onClick={() => movePdfPage(index, index + 1)}>↓</button>
+                  </span>
+                  <img src={preview} alt="" draggable={false} />
                   <div><strong>{index + 1} {file.name}</strong><small>{formatSize(file.size)}</small></div>
-                  <button type="button" onClick={() => removePdfFile(originalIndex)}>×</button>
+                  <button type="button" aria-label={`${t.tool.remove} ${file.name}`} onClick={() => removePdfFile(originalIndex)}>×</button>
                 </div>
               ))}
               {!files.length && <div className="convert-empty-list">Upload images to create a PDF.</div>}
             </div>
-            <UploadButton label="Add More Images" multiple onFiles={addPdfFiles} />
+            <UploadButton label={t.tool.addMore} multiple onFiles={addPdfFiles} />
           </section>
 
           <section className="pdf-preview-card">
-            <div className="pdf-preview-toolbar"><button type="button">‹</button><button type="button">›</button><strong>1 / {Math.max(files.length, 1)}</strong><button type="button">−</button><select><option>Fit</option></select><button type="button">+</button></div>
+            <div className="pdf-preview-toolbar"><strong>{t.tool.preview} · {pageLabel} × {files.length}</strong></div>
             <div className="pdf-page-preview">
-              {(sortedPdfFiles.length ? sortedPdfFiles : []).slice(0, 3).map(({ preview, file }) => <figure key={file.name} style={pdfPreviewPageStyle}><img src={preview} alt="" style={pdfPreviewImageStyle} />{pdfOptions.caption && <figcaption>{file.name}</figcaption>}</figure>)}
+              {sortedPdfFiles.map(({ preview, file, originalIndex }) => <figure key={originalIndex} style={pdfPreviewPageStyle}><img src={preview} alt="" style={pdfPreviewImageStyle} />{pdfOptions.caption && <figcaption>{file.name}</figcaption>}</figure>)}
               {!sortedPdfFiles.length && <span>PDF preview will appear here.</span>}
             </div>
           </section>
@@ -5616,25 +5635,23 @@ export function ImageToolWorkspace({
           <aside className="pdf-settings-card">
             <fieldset className="pdf-settings-fieldset">
               <legend className="pdf-settings-legend">{t.tool.pdfPageSettings}</legend>
-            <label>Page Size<select value={pdfOptions.pageSize} onChange={(event) => updatePdfOption('pageSize', event.target.value as PdfOptions['pageSize'])}><option value="a4">A4 (210 × 297 mm)</option><option value="letter">Letter (8.5 × 11 in)</option></select></label>
-            <div className="pdf-radio-row"><span>Orientation</span><label><input checked={pdfOptions.orientation === 'portrait'} type="radio" onChange={() => updatePdfOption('orientation', 'portrait')} /> Portrait</label><label><input checked={pdfOptions.orientation === 'landscape'} type="radio" onChange={() => updatePdfOption('orientation', 'landscape')} /> Landscape</label></div>
-            <label>Margin<select value={pdfOptions.margin} onChange={(event) => updatePdfOption('margin', Number(event.target.value))}><option value={10}>Small (10 mm)</option><option value={20}>Normal (20 mm)</option><option value={30}>Large (30 mm)</option></select></label>
-            <label>Image Fit<select value={pdfOptions.imageFit} onChange={(event) => updatePdfOption('imageFit', event.target.value as PdfOptions['imageFit'])}><option value="fit">Fit to page</option><option value="fill">Fill page</option><option value="actual">Actual size</option></select></label>
-            <label>Spacing Between Images <span>{pdfOptions.spacing} mm</span><input min="0" max="40" type="range" value={pdfOptions.spacing} onChange={(event) => updatePdfOption('spacing', Number(event.target.value))} /></label>
+            <label>{t.tool.pageSize}<select value={pdfOptions.pageSize} onChange={(event) => updatePdfOption('pageSize', event.target.value as PdfOptions['pageSize'])}><option value="a4">A4 (210 × 297 mm)</option><option value="letter">Letter (8.5 × 11 in)</option></select></label>
+            <div className="pdf-radio-row"><span>{t.tool.orientation}</span><label><input checked={pdfOptions.orientation === 'portrait'} type="radio" onChange={() => updatePdfOption('orientation', 'portrait')} /> {t.tool.portrait}</label><label><input checked={pdfOptions.orientation === 'landscape'} type="radio" onChange={() => updatePdfOption('orientation', 'landscape')} /> {t.tool.landscape}</label></div>
+            <label>{t.tool.margin}<select value={pdfOptions.margin} onChange={(event) => updatePdfOption('margin', Number(event.target.value))}><option value={10}>10 mm</option><option value={20}>20 mm</option><option value={30}>30 mm</option></select></label>
+            <label>{t.tool.imageFit}<select value={pdfOptions.imageFit} onChange={(event) => updatePdfOption('imageFit', event.target.value as PdfOptions['imageFit'])}><option value="fit">{t.tool.fitMode}</option><option value="fill">{t.tool.fillMode}</option><option value="actual">{t.tool.actualSizeMode}</option></select></label>
             <div className="convert-options">
-              <strong>More Options</strong>
-              <label><input checked={pdfOptions.caption} type="checkbox" onChange={(event) => updatePdfOption('caption', event.target.checked)} /> Add image filename as caption</label>
-              <label><input checked={pdfOptions.sameSize} type="checkbox" onChange={(event) => updatePdfOption('sameSize', event.target.checked)} /> Make all pages the same size</label>
-              <label><input checked={pdfOptions.compress} type="checkbox" onChange={(event) => updatePdfOption('compress', event.target.checked)} /> Compress PDF</label>
+              <strong>{t.tool.advancedOptions}</strong>
+              <label><input checked={pdfOptions.caption} type="checkbox" onChange={(event) => updatePdfOption('caption', event.target.checked)} /> {t.tool.caption}</label>
+              {pdfOptions.caption && <label>{t.tool.spacing} <span>{pdfOptions.spacing} mm</span><input min="0" max="40" type="range" value={pdfOptions.spacing} onChange={(event) => updatePdfOption('spacing', Number(event.target.value))} /></label>}
+              <label><input checked={pdfOptions.compress} type="checkbox" onChange={(event) => updatePdfOption('compress', event.target.checked)} /> {lang === 'zh-CN' ? '压缩 PDF 结构（保留图片分辨率）' : 'Compress PDF structure (keeps image resolution)'}</label>
             </div>
             </fieldset>
           </aside>
 
           <div className="pdf-bottom-bar">
-            <button className="secondary" type="button" onClick={clearPdfFiles}><HomeIcon name="rotate" /> Reset</button>
-            <span className="privacy-note"><HomeIcon name="sparkle" /> Tip: You can drag and drop to reorder images.</span>
-            <button className="secondary" type="submit"><HomeIcon name="file" /> Convert to PDF</button>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('image-to-pdf', 'pdf', false)}><HomeIcon name="download" /> Download PDF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download PDF</button>}
+            <button className="secondary" type="button" onClick={clearPdfFiles}><HomeIcon name="rotate" /> {t.tool.reset}</button>
+            <span className="privacy-note"><HomeIcon name="sparkle" /> {lang === 'zh-CN' ? '导出后核对文件大小。若超出限制，先压缩原图。' : 'Check the output size. Compress the source images first if needed.'}</span>
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('image-to-pdf', 'pdf', false)}><HomeIcon name="download" /> {t.tool.downloadPdf}</a> : <button className="primary" type="submit" disabled={!files.length}><HomeIcon name="file" /> {t.tool.convertToPdf}</button>}
           </div>
           {error && <p className="error">{error}</p>}
           {status && <p className="status">{status} {processed ? `(${pageLabel})` : ''}</p>}
@@ -6885,7 +6902,7 @@ export function ImageToolWorkspace({
             {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
           </aside>
         </div>
-        <form className="tool-panels compress-tool-panels" onSubmit={process}>
+        <form ref={bwPanel} className="tool-panels compress-tool-panels" onSubmit={monochrome ? event => event.preventDefault() : process}>
           <aside className="settings-panel">
             <p className="settings-panel-title">{settingsTitle(tool, t, b1, localName)}</p>
             {isCompressTool && (
@@ -6898,7 +6915,7 @@ export function ImageToolWorkspace({
                 </div>
               </div>
             )}
-            <ToolSettings tool={tool} settings={settings} setSettings={setSettings} onSettingsChange={() => { clearOutputs(); if (isCompressTool) setCompressPreset('custom') }} />
+            <ToolSettings tool={tool} settings={settings} setSettings={setSettings} onSettingsChange={() => { if (!monochrome) clearOutputs(); if (isCompressTool) setCompressPreset('custom') }} />
             {tool.slug !== 'black-and-white-image' && (
               <button className="primary full apply-button" type="submit">
                 {buttonLabel(tool.slug, t)}
@@ -6915,7 +6932,7 @@ export function ImageToolWorkspace({
           <section className="preview-panel">
             <div className="preview-heading">
               <p className="preview-title">{t.tool.preview}</p>
-              <button type="button" className="compare-button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>
+              {!monochrome && <button type="button" className="compare-button"><HomeIcon name="convert" /> {toolUi.compare ?? 'Compare'}</button>}
             </div>
           {previewUrl ? (
             <div className="preview-grid">
@@ -6926,7 +6943,7 @@ export function ImageToolWorkspace({
               </figure>
               {processed ? (
                 <figure>
-                  <div className="figure-top"><span>{t.tool.result}</span><em>{formatSize(processed.size)} {resultSavedPercent > 0 && `(-${resultSavedPercent}%)`}</em></div>
+                  <div className="figure-top"><span>{t.tool.result}</span><em>{formatSize(processed.size)} {!monochrome && resultSavedPercent > 0 && `(-${resultSavedPercent}%)`}</em></div>
                   {processed.blob.type === 'application/pdf' || processed.name.endsWith('.zip') ? (
                     <div className="file-result">{processed.name}</div>
                   ) : (
@@ -6935,17 +6952,23 @@ export function ImageToolWorkspace({
                   <figcaption>{t.tool.result} {formatSize(processed.size)}</figcaption>
                 </figure>
               ) : (
-                <div className="empty-preview">{t.tool.noImageYet}</div>
+                <div className="empty-preview">{monochrome && !error ? t.tool.processingBrowser : t.tool.noImageYet}</div>
               )}
             </div>
           ) : (
             <div className="empty-preview">{t.tool.noImageYet}</div>
           )}
-          {(status || resultSavedPercent > 0) && (
+          {(status || !monochrome && resultSavedPercent > 0) && (
             <div className="combined-success">
-              {resultSavedPercent > 0 && <strong>Great! Your file is {resultSavedPercent}% smaller.</strong>}
+              {!monochrome && resultSavedPercent > 0 && <strong>Great! Your file is {resultSavedPercent}% smaller.</strong>}
               {status && <span>{status}</span>}
             </div>
+          )}
+          {monochrome && previewUrl && settings.bwMode === 'binary' && (
+            <ToneProbe key={previewUrl} lang={currentLang} src={previewUrl} onApply={threshold => {
+              trackToolPresetClick(tool.slug, 'two-point-threshold')
+              setSettings(prev => prev.bwThreshold === threshold ? prev : {...prev, bwThreshold: threshold})
+            }} />
           )}
           {metadata && (
             <div className="metadata-box">
@@ -6984,12 +7007,16 @@ export function ImageToolWorkspace({
                   <HomeIcon name="download" /> {downloadLabel(processed, t)}
                 </a>
               ) : (
-                <button className="primary" type="submit"><HomeIcon name="download" /> {downloadLabel(undefined, t)}</button>
+                <button className="primary" disabled={monochrome} type="submit"><HomeIcon name="download" /> {downloadLabel(undefined, t)}</button>
               )}
             </div>
           </div>
         </section>
       </form>
+      {monochrome && <ThresholdLab lang={currentLang} thresholdLabel={b1.bwThreshold} onTry={value => {
+        trackToolPresetClick(tool.slug, 'desk-' + value)
+        void handleTrySample(value)
+      }} />}
     </div>
   )
 }
@@ -7009,6 +7036,7 @@ export function ToolSettings({
   const b1 = BATCH1_UI_TEXTS[lang as LangCode] ?? BATCH1_UI_TEXTS.en
   const rcUi = RESIZE_CROP_UI[lang as LangCode] ?? RESIZE_CROP_UI.en
   const update = <K extends keyof ToolSettingsState>(key: K, value: ToolSettingsState[K]) => {
+    if (tool.slug === 'black-and-white-image' && settings[key] === value) return
     onSettingsChange?.()
     setSettings((current) => ({ ...current, [key]: value }))
   }
@@ -7101,6 +7129,13 @@ export function ToolSettings({
             </label>
           </div>
         )}
+        <label style={{display:'block',marginTop:'1rem'}}>
+          {t.tool.format}
+          {currentMode === 'binary' ? <strong> · PNG</strong> :
+            <select value={settings.format} onChange={event => update('format', event.target.value as OutputFormat)}>
+              {Object.entries(formatLabels).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+            </select>}
+        </label>
       </div>
     )
   }
@@ -7593,7 +7628,7 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
   if (!ctx) throw new Error('Your browser does not support Canvas processing.')
   const format = slug === 'convert-to-webp'
     ? 'image/webp'
-    : slug === 'change-background' && (settings.backgroundMode === 'transparent' || settings.backgroundAreas?.some((area) => area.backgroundMode === 'transparent'))
+    : slug === 'change-background' || (slug === 'black-and-white-image' && settings.bwMode === 'binary')
       ? 'image/png'
       : slug === 'add-text'
         ? (file.type && ['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ? (file.type as OutputFormat) : (settings.format || 'image/png'))
@@ -7670,69 +7705,21 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
     } else {
       canvas.width = bitmap.width
       canvas.height = bitmap.height
-      const sourceCanvas = document.createElement('canvas')
-      sourceCanvas.width = bitmap.width
-      sourceCanvas.height = bitmap.height
-      const sourceCtx = sourceCanvas.getContext('2d')
-      if (!sourceCtx) throw new Error('Your browser does not support Canvas processing.')
-      sourceCtx.drawImage(bitmap, 0, 0)
-      const sourceData = sourceCtx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height)
-      const output = new ImageData(new Uint8ClampedArray(sourceData.data), sourceData.width, sourceData.height)
-      const areas = settings.backgroundAreas?.length
-        ? settings.backgroundAreas
-        : settings.cropWidth && settings.cropHeight
-          ? [{
-              id: 1,
-              x: settings.cropX,
-              y: settings.cropY,
-              width: settings.cropWidth,
-              height: settings.cropHeight,
-              background: settings.background,
-              backgroundMode: settings.backgroundMode,
-              backgroundImageDataUrl: settings.backgroundImageDataUrl,
-              tolerance: settings.colorTolerance,
-            }]
-          : []
-      if (!areas.length) throw new Error('Please click or drag on the image to add a background edit first.')
-      for (const area of areas) {
-        await paintCanvasBackground(ctx, canvas.width, canvas.height, {
-          ...settings,
-          background: area.background,
-          backgroundMode: area.backgroundMode,
-          backgroundImageDataUrl: area.backgroundImageDataUrl,
-        })
-        const backgroundData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-        const sampleX = clamp(Math.round(area.x + area.width / 2), 0, bitmap.width - 1)
-        const sampleY = clamp(Math.round(area.y + area.height / 2), 0, bitmap.height - 1)
-        const sampleIndex = (sampleY * bitmap.width + sampleX) * 4
-        const sampleR = sourceData.data[sampleIndex]
-        const sampleG = sourceData.data[sampleIndex + 1]
-        const sampleB = sourceData.data[sampleIndex + 2]
-        const maxDistance = 441.68
-        const toleranceDistance = maxDistance * clamp(area.tolerance / 100, 0.1, 1)
-        for (let index = 0; index < sourceData.data.length; index += 4) {
-          const r = sourceData.data[index]
-          const g = sourceData.data[index + 1]
-          const b = sourceData.data[index + 2]
-          const alpha = sourceData.data[index + 3]
-          const max = Math.max(r, g, b)
-          const min = Math.min(r, g, b)
-          const luminance = (r * 0.299) + (g * 0.587) + (b * 0.114)
-          const likelyPlainBackground = luminance > 224 && max - min < 34
-          const sampleDistance = Math.hypot(r - sampleR, g - sampleG, b - sampleB)
-          const sampledBackground = sampleDistance <= toleranceDistance
-          const sampleAmount = sampledBackground ? 1 - clamp(sampleDistance / toleranceDistance, 0, 0.85) : 0
-          const whiteAmount = likelyPlainBackground ? clamp((luminance - 224) / 31, 0, 1) : 0
-          const replaceAmount = alpha < 250 ? 1 : Math.max(sampleAmount, whiteAmount)
-          if (replaceAmount > 0) {
-            output.data[index] = Math.round((r * (1 - replaceAmount)) + (backgroundData.data[index] * replaceAmount))
-            output.data[index + 1] = Math.round((g * (1 - replaceAmount)) + (backgroundData.data[index + 1] * replaceAmount))
-            output.data[index + 2] = Math.round((b * (1 - replaceAmount)) + (backgroundData.data[index + 2] * replaceAmount))
-            output.data[index + 3] = area.backgroundMode === 'transparent' ? Math.round(alpha * (1 - replaceAmount)) : 255
-          }
-        }
+      ctx.drawImage(bitmap, 0, 0)
+      const subject = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      maskBackdrop(subject.data, canvas.width, canvas.height, settings.colorTolerance, settings.backgroundAreas)
+      ctx.putImageData(subject, 0, 0)
+      if (settings.backgroundMode !== 'transparent') {
+        const bg = document.createElement('canvas')
+        bg.width = canvas.width
+        bg.height = canvas.height
+        const base = bg.getContext('2d')
+        if (!base) throw new Error('Canvas unavailable')
+        await paintCanvasBackground(base, bg.width, bg.height, settings)
+        ctx.globalCompositeOperation = 'destination-over'
+        ctx.drawImage(bg, 0, 0)
+        ctx.globalCompositeOperation = 'source-over'
       }
-      ctx.putImageData(output, 0, 0)
     }
   } else if (slug === 'change-color') {
     canvas.width = bitmap.width
@@ -7941,7 +7928,7 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
       const lum = 0.299 * r + 0.587 * g + 0.114 * b
 
       if (mode === 'binary') {
-        const v = lum >= threshold ? 255 : 0
+        const v = tone(r, g, b) >= threshold ? 255 : 0
         data[i] = v
         data[i + 1] = v
         data[i + 2] = v
@@ -8071,6 +8058,13 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
   }
 }
 
+async function exportPdfWithMetrics(files: File[], options: PdfOptions) {
+  const start = performance.now()
+  const blob = await createPdf(files, options)
+  trackToolProcessComplete('image-to-pdf', performance.now() - start, files.reduce((n, file) => n + file.size, 0) / 1024, blob.size / 1024, options.pageSize)
+  return blob
+}
+
 async function createPdf(files: File[], options: PdfOptions = {
   pageSize: 'a4',
   orientation: 'portrait',
@@ -8078,10 +8072,9 @@ async function createPdf(files: File[], options: PdfOptions = {
   imageFit: 'fit',
   spacing: 10,
   caption: false,
-  sameSize: true,
   compress: true,
 }) {
-  const { PDFDocument, PageSizes } = await loadPdfLib()
+  const { PDFDocument, PageSizes, pushGraphicsState, popGraphicsState, rectangle, clip, endPath } = await loadPdfLib()
   const pdf = await PDFDocument.create()
   const baseSize = options.pageSize === 'letter' ? PageSizes.Letter : PageSizes.A4
   const pageSize: [number, number] = options.orientation === 'landscape' ? [baseSize[1], baseSize[0]] : [baseSize[0], baseSize[1]]
@@ -8156,7 +8149,7 @@ async function createPdf(files: File[], options: PdfOptions = {
           })
           return pdf.embedJpg(new Uint8Array(await converted.blob.arrayBuffer()))
         })
-    const page = pdf.addPage(options.sameSize ? pageSize : pageSize)
+    const page = pdf.addPage(pageSize)
     const availableWidth = Math.max(1, page.getWidth() - margin * 2)
     const captionSpace = options.caption ? 18 + spacing : 0
     const availableHeight = Math.max(1, page.getHeight() - margin * 2 - captionSpace)
@@ -8165,12 +8158,16 @@ async function createPdf(files: File[], options: PdfOptions = {
       : options.imageFit === 'actual'
         ? image.scale(Math.min(1, Math.min(availableWidth / image.width, availableHeight / image.height)))
         : image.scaleToFit(availableWidth, availableHeight)
+    if (options.imageFit === 'fill') {
+      page.pushOperators(pushGraphicsState(), rectangle(margin, margin + captionSpace, availableWidth, availableHeight), clip(), endPath())
+    }
     page.drawImage(image, {
       x: margin + (availableWidth - fit.width) / 2,
       y: margin + captionSpace + (availableHeight - fit.height) / 2,
       width: fit.width,
       height: fit.height,
     })
+    if (options.imageFit === 'fill') page.pushOperators(popGraphicsState())
     if (options.caption) {
       page.drawText(file.name, {
         x: margin,
@@ -8739,7 +8736,7 @@ type TargetSlug = typeof TARGET_SLUGS[number]
 function getTargetInfo(slug: string): { kb: number; bytes: number; label: string } | null {
   if (slug === 'compress-image-to-20kb') return { kb: 20, bytes: 20480, label: '20KB' }
   if (slug === 'compress-image-to-50kb') return { kb: 50, bytes: 51200, label: '50KB' }
-  if (slug === 'compress-image-to-100kb') return { kb: 100, bytes: 102400, label: '100KB' }
+  if (slug === 'compress-image-to-100kb') return { kb: 100, bytes: 99_999, label: '100KB' }
   if (slug === 'compress-image-to-200kb') return { kb: 200, bytes: 204800, label: '200KB' }
   if (slug === 'compress-image-to-500kb') return { kb: 500, bytes: 512000, label: '500KB' }
   if (slug === 'compress-image-to-1mb') return { kb: 1024, bytes: 1048576, label: '1MB' }
@@ -8753,7 +8750,7 @@ function isTargetSizeSlug(slug: string): slug is TargetSlug {
 type TargetAdvanced = {
   format: 'auto' | 'image/jpeg' | 'image/webp' | 'image/png'
   allowResize: boolean
-  removeMetadata: boolean // canvas always strips; kept for UI parity
+  removeMetadata: boolean
   preserveTransparency: boolean
   maxWidth: 'auto' | 2560 | 1920 | 1280 | number
   qualityPreference: 'best' | 'smaller' // biases search start or acceptance
@@ -8800,7 +8797,7 @@ async function compressToTargetOnce(
   // Build a working canvas at (possibly reduced) size
   let w = source.width
   let h = source.height
-  if (Math.max(w, h) > maxSide) {
+  if (allowResize && Math.max(w, h) > maxSide) {
     const s = maxSide / Math.max(w, h)
     w = Math.round(w * s)
     h = Math.round(h * s)
@@ -8816,7 +8813,7 @@ async function compressToTargetOnce(
   let best: { blob: Blob; quality: number } | null = null
   let lo = pref === 'smaller' ? 0.25 : 0.30
   let hi = pref === 'smaller' ? 0.90 : 0.95
-  const iters = 8
+  const iters = outFormat === 'image/png' ? 1 : 8
 
   for (let i = 0; i < iters; i++) {
     const q = (lo + hi) / 2
@@ -8870,7 +8867,9 @@ async function compressImageToTarget(
   }
 
   // If original already under target, return original (no re-encode per PRD default)
-  if (originalSize <= targetBytes) {
+  if (originalSize <= targetBytes && !opts.removeMetadata && opts.format === 'auto'
+    && opts.maxWidth === 'auto' && opts.qualityPreference === 'best'
+    && ['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
     return {
       blob: file,
       outputSize: originalSize,
@@ -8899,8 +8898,8 @@ async function compressImageToTarget(
 
   // Resize fallback loop: progressive auto-downscale when quality reduction alone cannot fit target.
   // For ultra-small targets (20KB/50KB), allow downscaling down to 96px min side across up to 16 steps.
-  const minAllowedSide = targetBytes <= 55 * 1024 ? 96 : 320
-  const maxResizeSteps = targetBytes <= 55 * 1024 ? 16 : 8
+  const minAllowedSide = targetBytes <= 100_000 ? 96 : 320
+  const maxResizeSteps = targetBytes <= 100_000 ? 20 : 8
   if (!result && opts.allowResize) {
     let current = bitmap
     for (let _i = 0; _i < maxResizeSteps; _i++) {
@@ -8955,12 +8954,10 @@ async function compressImageToTarget(
 
   const outBlob = result.blob
   const outSize = outBlob.size
-  const _targetKB = Math.round(targetBytes / 1024)
-  const _pctOfTarget = (outSize / targetBytes) * 100
 
   let status: 'success' | 'already-under' | 'failed' = 'success'
   let statusMessage: string
-  const finalSizeLabel = `${outSize.toLocaleString()} B (${(outSize / 1024).toFixed(1)} KB)`
+  const finalSizeLabel = `${outSize.toLocaleString()} B`
   if (outSize > targetBytes) {
     status = 'failed'
     statusMessage = `Target not met. Try another format or size.`
@@ -9004,6 +9001,9 @@ function TargetSizeCompressor({
   const targetKB = targetInfo.kb
   const targetBytes = targetInfo.bytes
   const targetLabel = targetInfo.label
+  const formatTargetSize = (size: number) => targetKB === 100
+    ? `${(size / 1000).toLocaleString(lang, { maximumFractionDigits: 3 })} KB`
+    : formatSize(size)
 
   const [files, setFiles] = useState<File[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
@@ -9017,13 +9017,15 @@ function TargetSizeCompressor({
   const [adv, setAdv] = useState<TargetAdvanced>({
     format: 'auto',
     allowResize: true,
-    removeMetadata: true,
+    removeMetadata: false,
     preserveTransparency: true,
     maxWidth: 'auto',
     qualityPreference: 'best',
   })
 
+  const attemptId = useRef(0)
   const clearAll = () => {
+    attemptId.current++
     results.forEach(r => URL.revokeObjectURL(r.url))
     setFiles([])
     setResults([])
@@ -9032,11 +9034,14 @@ function TargetSizeCompressor({
   }
 
   const updateAdv = (patch: Partial<TargetAdvanced>) => {
-    setAdv(prev => ({ ...prev, ...patch }))
+    const next = { ...adv, ...patch }
+    setAdv(next)
+    if (files.length) void processFiles(files, 'upload', next)
   }
 
-  const processFiles = async (incoming: File[], source: 'upload' | 'sample' | 'chain' = 'upload') => {
+  const processFiles = async (incoming: File[], source: 'upload' | 'sample' | 'chain' = 'upload', options = adv) => {
     if (!incoming.length) return
+    const request = ++attemptId.current
     const t0 = performance.now()
     setError('')
     setIsProcessing(true)
@@ -9046,50 +9051,34 @@ function TargetSizeCompressor({
       setIsProcessing(false)
       return
     }
-    const limited = accepted.slice(0, 20)
-    trackToolFileLoaded(tool.slug, source, limited[0].type || 'image/*', limited[0].size / 1024)
+    if (accepted.length > 20) {
+      setError(t.tool.errorTooMany.replace('{max}', '20'))
+      setIsProcessing(false)
+      return
+    }
+    const limited = accepted
+    if (incoming !== files) trackToolFileLoaded(tool.slug, source, limited[0].type || 'image/*', limited[0].size / 1024)
     setFiles(limited)
 
     const newResults: typeof results = []
     for (const f of limited) {
       try {
-        const r = await compressImageToTarget(f, targetBytes, adv)
+        const r = await compressImageToTarget(f, targetBytes, options)
         const url = URL.createObjectURL(r.blob)
         newResults.push({ original: f, result: r, url })
       } catch (e: unknown) {
-        // produce a failed placeholder using low quality
-        const bm = await loadBitmap(f)
-        const c = document.createElement('canvas')
-        const ct = c.getContext('2d')!
-        const mw = Math.min(bm.width, 1200)
-        const mh = Math.round(bm.height * (mw / bm.width))
-        c.width = mw; c.height = mh
-        ct.drawImage(bm, 0, 0, mw, mh)
-        const blob = await canvasToBlob(c, 'image/jpeg', 0.3)
-        const url = URL.createObjectURL(blob)
-        const errMsg = e instanceof Error ? e.message : 'Processing failed'
-        newResults.push({
-          original: f,
-          result: {
-            blob,
-            outputSize: blob.size,
-            status: 'failed',
-            statusMessage: errMsg || 'Processing failed',
-            resized: mw !== bm.width,
-            outputFormat: 'image/jpeg',
-            width: mw,
-            height: mh,
-            originalSize: f.size,
-          },
-          url,
-        })
+        if (request === attemptId.current) setError(e instanceof Error ? e.message : t.tool.errorNotImage)
+      }
+      if (request !== attemptId.current) {
+        newResults.forEach(r => URL.revokeObjectURL(r.url))
+        return
       }
     }
     // cleanup old
     results.forEach(r => URL.revokeObjectURL(r.url))
     setResults(newResults)
     setIsProcessing(false)
-    if (newResults.length > 0) {
+    if (newResults.length === limited.length && newResults.every(r => r.result.status !== 'failed')) {
       const totalInKb = newResults.reduce((sum, r) => sum + r.result.originalSize, 0) / 1024
       const totalOutKb = newResults.reduce((sum, r) => sum + r.result.outputSize, 0) / 1024
       trackToolProcessComplete(tool.slug, performance.now() - t0, totalInKb, totalOutKb, targetLabel)
@@ -9110,9 +9099,11 @@ function TargetSizeCompressor({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingUpload])
 
+  const canDownload = (item: typeof results[number]) => !isProcessing && item.result.status !== 'failed' && item.result.outputSize <= targetBytes
+  const canDownloadAll = results.length === files.length && results.length > 0 && results.every(canDownload)
   const downloadOne = (idx: number) => {
     const item = results[idx]
-    if (!item) return
+    if (!item || !canDownload(item)) return
     const ext = extensionFor(item.result.outputFormat)
     trackToolDownload(tool.slug, ext, false)
     const a = document.createElement('a')
@@ -9122,7 +9113,7 @@ function TargetSizeCompressor({
   }
 
   const downloadAll = async () => {
-    if (!results.length) return
+    if (!canDownloadAll) return
     if (results.length === 1) {
       downloadOne(0)
       return
@@ -9180,7 +9171,7 @@ function TargetSizeCompressor({
         <div className="target-upload-meta">
           <small>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            {(t as any).targetCompressor?.targetSizePrefix ?? 'Target size:'} {targetLabel}
+            {(t as any).targetCompressor?.targetSizePrefix ?? 'Target size:'} {targetLabel}{targetKB === 100 && ` · < ${(targetBytes + 1).toLocaleString(lang)} B`}
           </small>
           <small className="target-hint">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -9210,7 +9201,7 @@ function TargetSizeCompressor({
             <div className="results-actions">
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               <button type="button" className="secondary" onClick={reprocess}>{(t as any).targetCompressor?.reprocess ?? 'Re-compress with current settings'}</button>
-              <button type="button" className="primary" onClick={downloadAll}>
+              <button type="button" className="primary" disabled={!canDownloadAll} onClick={downloadAll}>
                 {(() => {
                   /* eslint-disable @typescript-eslint/no-explicit-any */
                   const tc: any = (t as any).targetCompressor;
@@ -9240,18 +9231,16 @@ function TargetSizeCompressor({
                   <div className="meta">
                     <div className="filename" title={r.original.name}>{r.original.name}</div>
                     <div className="sizes">
-                      <span>{t.tool.original}: {formatSize(r.result.originalSize)} ({r.result.originalSize.toLocaleString()} B)</span>
-                      <span>{t.tool.result}: {formatSize(r.result.outputSize)} ({r.result.outputSize.toLocaleString()} B)</span>
-                      <span className="saved">{t.tool.saving} {formatSize(saved)} ({savedPct}%)</span>
+                      <span>{t.tool.original}: {formatTargetSize(r.result.originalSize)} ({r.result.originalSize.toLocaleString()} B)</span>
+                      <span>{t.tool.result}: {formatTargetSize(r.result.outputSize)} ({r.result.outputSize.toLocaleString()} B)</span>
+                      <span className="saved">{t.tool.saving} {formatTargetSize(saved)} ({savedPct}%)</span>
                     </div>
                     <div className="status-line">
                       <span className={`status-badge ${r.result.status}`}>{r.result.statusMessage}</span>
                       <span className="target-badge">{targetLabel}</span>
                     </div>
-                    {targetKB === 100 && r.result.outputSize > 100000 && r.result.outputSize <= targetBytes && (
-                      <div className="strict-limit-hint" style={{ fontSize: '0.78rem', color: '#b45309', background: '#fffbeb', border: '1px solid #fde68a', padding: '3px 7px', borderRadius: '4px', margin: '4px 0' }}>
-                        ⚠️ {lang === 'zh-CN' ? '文件超过 100,000 字节。若表单按严格十进制限制，请继续减小体积。' : 'Over 100,000 bytes. Check your form’s limit.'}
-                      </div>
+                    {targetKB === 100 && !under && (
+                      <small className="strict-limit-hint">{lang === 'zh-CN' ? '未达标，请换用 JPG、WebP 或允许缩小尺寸。' : 'Over the limit. Try JPG or WebP, or allow resizing.'}</small>
                     )}
                     <div className="details">
                       <span>{r.result.outputFormat.replace('image/', '').toUpperCase()}</span>
@@ -9262,7 +9251,7 @@ function TargetSizeCompressor({
                   </div>
                   <div className="actions">
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    <button className="download" onClick={() => downloadOne(idx)}><HomeIcon name="download" /> {(t as any).targetCompressor?.download ?? 'Download'}</button>
+                    <button className="download" disabled={!canDownload(r)} onClick={() => downloadOne(idx)}><HomeIcon name="download" /> {(t as any).targetCompressor?.download ?? 'Download'}</button>
                   </div>
                 </div>
               )
@@ -9272,7 +9261,7 @@ function TargetSizeCompressor({
           <p className="privacy-note"><HomeIcon name="lock" /> {t.tool.privacySaved}</p>
           <PostProcessPanel
             toolSlug={tool.slug}
-            blob={results[0]?.result.blob}
+            blob={results[0] && canDownload(results[0]) ? results[0].result.blob : undefined}
             fileName={`${fileNameWithoutExtension(results[0]?.original.name ?? 'image')}-${targetLabel.toLowerCase()}.${extensionFor(results[0]?.result.outputFormat ?? 'image/jpeg')}`}
             navigate={navigate}
             canChainImage={results.length === 1}
@@ -9287,7 +9276,7 @@ function TargetSizeCompressor({
         <div className="adv-grid">
           <label>
             {(t as any).targetCompressor?.outputFormat ?? 'Output format'}
-            <select value={adv.format} onChange={e => { updateAdv({ format: e.target.value as TargetAdvanced['format'] }); if (results.length) reprocess() }}>
+            <select value={adv.format} onChange={e => { updateAdv({ format: e.target.value as TargetAdvanced['format'] }) }}>
               <option value="auto">Auto</option>
               <option value="image/jpeg">JPG</option>
               <option value="image/webp">WebP</option>
@@ -9295,7 +9284,7 @@ function TargetSizeCompressor({
             </select>
           </label>
           <label className="check">
-            <input type="checkbox" checked={adv.allowResize} onChange={e => { updateAdv({ allowResize: e.target.checked }); if (results.length) reprocess() }} /> {(t as any).targetCompressor?.allowResize ?? 'Allow resizing if needed'}
+            <input type="checkbox" checked={adv.allowResize} onChange={e => { updateAdv({ allowResize: e.target.checked }) }} /> {(t as any).targetCompressor?.allowResize ?? 'Allow resizing if needed'}
           </label>
           <label className="check">
             <input type="checkbox" checked={adv.removeMetadata} onChange={e => updateAdv({ removeMetadata: e.target.checked })} /> {(t as any).targetCompressor?.removeMetadata ?? 'Remove metadata'}
@@ -9305,7 +9294,7 @@ function TargetSizeCompressor({
           </label>
           <label>
             {(t as any).targetCompressor?.maxWidth ?? 'Max width'}
-            <select value={String(adv.maxWidth)} onChange={e => { const v = e.target.value === 'auto' ? 'auto' : Number(e.target.value) as TargetAdvanced['maxWidth']; updateAdv({ maxWidth: v }); if (results.length) reprocess() }}>
+            <select value={String(adv.maxWidth)} onChange={e => { const v = e.target.value === 'auto' ? 'auto' : Number(e.target.value) as TargetAdvanced['maxWidth']; updateAdv({ maxWidth: v }) }}>
               <option value="auto">Auto</option>
               <option value="2560">2560 px</option>
               <option value="1920">1920 px (HD)</option>
@@ -9314,14 +9303,14 @@ function TargetSizeCompressor({
           </label>
           <label>
             {(t as any).targetCompressor?.qualityPref ?? 'Quality preference'}
-            <select value={adv.qualityPreference} onChange={e => { updateAdv({ qualityPreference: e.target.value as TargetAdvanced['qualityPreference'] }); if (results.length) reprocess() }}>
+            <select value={adv.qualityPreference} onChange={e => { updateAdv({ qualityPreference: e.target.value as TargetAdvanced['qualityPreference'] }) }}>
               <option value="best">{(t as any).targetCompressor?.bestQuality ?? 'Best quality'}</option>
               <option value="smaller">{(t as any).targetCompressor?.smallerFile ?? 'Smaller file (may look softer)'}</option>
             </select>
           </label>
         </div>
         <p className="adv-note">{
-          ((t as any).targetCompressor?.advNote ?? 'Changes apply on next compress. The tool always tries to stay ≤ {label} while keeping the highest viable quality.').replace('{label}', targetLabel)
+          ((t as any).targetCompressor?.advNote ?? 'Settings apply immediately. Check the output against the limit of {label}.').replace('{label}', targetKB === 100 ? `${targetBytes.toLocaleString(lang)} B` : targetLabel)
         }</p>
         {/* eslint-enable @typescript-eslint/no-explicit-any */}
       </details>
@@ -9505,10 +9494,12 @@ async function paintCanvasBackground(ctx: CanvasRenderingContext2D, width: numbe
   }
   if (settings.backgroundMode === 'image' && settings.backgroundImageDataUrl) {
     const background = await loadBitmapFromDataUrl(settings.backgroundImageDataUrl)
-    const scale = Math.max(width / background.width, height / background.height)
-    const drawWidth = background.width * scale
-    const drawHeight = background.height * scale
+    const fit = settings.backgroundFit ?? 'cover'
+    const scale = (fit === 'contain' ? Math.min : Math.max)(width / background.width, height / background.height)
+    const drawWidth = fit === 'fill' ? width : background.width * scale
+    const drawHeight = fit === 'fill' ? height : background.height * scale
     ctx.drawImage(background, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight)
+    background.close()
     return
   }
   ctx.fillStyle = settings.background === 'transparent' ? '#ffffff' : settings.background
@@ -9596,37 +9587,46 @@ async function createPassportPhoto(file: File, options: PassportRenderOptions): 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas is not supported')
-  const widthPx = Math.max(1, Math.round((options.preset.width / 25.4) * options.preset.dpi))
-  const heightPx = Math.max(1, Math.round((options.preset.height / 25.4) * options.preset.dpi))
+  // Presets already store pixel counts. The physical size is a print reference.
+  const { width: widthPx, height: heightPx } = options.preset
   canvas.width = widthPx
   canvas.height = heightPx
-  ctx.fillStyle = options.background || '#ffffff'
+  ctx.fillStyle = options.background === 'transparent' ? '#ffffff' : options.background || '#ffffff'
   ctx.fillRect(0, 0, widthPx, heightPx)
-  const zoom = options.zoom ?? 1
+  const angle = (options.rotation ?? 0) * Math.PI / 180
+  const cos = Math.abs(Math.cos(angle))
+  const sin = Math.abs(Math.sin(angle))
+  const zoom = Math.max((widthPx * cos + heightPx * sin) / bitmap.width, (heightPx * cos + widthPx * sin) / bitmap.height) * (options.zoom ?? 1)
   const drawW = bitmap.width * zoom
   const drawH = bitmap.height * zoom
-  const centerX = widthPx / 2 + (options.offsetX ?? 0)
-  const centerY = heightPx / 2 + (options.offsetY ?? 0)
+  const centerX = widthPx / 2 + widthPx * (options.offsetX ?? 0) / 100
+  const centerY = heightPx / 2 + heightPx * (options.offsetY ?? 0) / 100
   ctx.save()
   ctx.translate(centerX, centerY)
-  ctx.rotate(((options.rotation ?? 0) * Math.PI) / 180)
+  ctx.rotate(angle)
   ctx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1)
+  ctx.filter = `brightness(${100 + (options.brightness ?? 0)}%) contrast(${100 + (options.contrast ?? 0)}%) saturate(${100 + (options.saturation ?? 0)}%)`
   ctx.drawImage(bitmap, -drawW / 2, -drawH / 2, drawW, drawH)
   ctx.restore()
+  bitmap.close()
   const outType = options.format ?? 'image/jpeg'
-  let quality = outType === 'image/png' ? undefined : 0.95
-  let blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to render passport photo'))), outType, quality),
+  const encode = async (quality: number) => setPrintDensity(
+    await canvasToBlob(canvas, outType, quality), options.preset.dpi,
   )
-  if (options.targetKb && outType !== 'image/png') {
-    const targetBytes = options.targetKb * 1024
-    let tries = 0
-    while (blob.size > targetBytes && quality && quality > 0.4 && tries < 8) {
-      quality -= 0.08
-      blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to render passport photo'))), outType, quality),
-      )
-      tries += 1
+  let blob = await encode(0.95)
+  if (options.targetKb && outType === 'image/jpeg') {
+    const limit = options.targetKb * 1000
+    if (blob.size >= limit) {
+      // Preserve the required dimensions even when a very small limit is infeasible.
+      let lo = 0.1
+      let hi = 0.95
+      blob = await encode(lo)
+      for (let i = 0; i < 7 && blob.size < limit; i++) {
+        const mid = (hi + lo) / 2
+        const candidate = await encode(mid)
+        if (candidate.size < limit) { blob = candidate; lo = mid }
+        else hi = mid
+      }
     }
   }
   const ext = extensionFor(outType)
@@ -9643,25 +9643,24 @@ async function createPassportPrintSheet(singlePhotoBlob: Blob, preset: PassportP
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas is not supported')
-  const cardW = Math.max(1, Math.round((preset.width / 25.4) * preset.dpi))
-  const cardH = Math.max(1, Math.round((preset.height / 25.4) * preset.dpi))
-  const cols = 2
-  const rows = 3
-  const gap = Math.max(12, Math.round(cardW * 0.08))
-  canvas.width = cols * cardW + (cols + 1) * gap
-  canvas.height = rows * cardH + (rows + 1) * gap
+  const { width: cardW, height: cardH, dpi } = preset
+  canvas.width = 4 * dpi
+  canvas.height = 6 * dpi
+  const cols = Math.floor(canvas.width / cardW)
+  const rows = Math.floor(canvas.height / cardH)
+  const gapX = (canvas.width - cols * cardW) / (cols + 1)
+  const gapY = (canvas.height - rows * cardH) / (rows + 1)
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
-  for (let r = 0; r < rows; r += 1) {
-    for (let c = 0; c < cols; c += 1) {
-      const x = gap + c * (cardW + gap)
-      const y = gap + r * (cardH + gap)
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = Math.round(gapX + c * (cardW + gapX))
+      const y = Math.round(gapY + r * (cardH + gapY))
       ctx.drawImage(bitmap, x, y, cardW, cardH)
     }
   }
-  const blob = await new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to render print sheet'))), format, format === 'image/png' ? undefined : 0.95),
-  )
+  bitmap.close()
+  const blob = await setPrintDensity(await canvasToBlob(canvas, format, 0.95), dpi)
   const ext = extensionFor(format)
   return {
     name: `nanoimage-passport-sheet.${ext}`,

@@ -109,7 +109,7 @@ const raw: Record<string, unknown> = {
     qualityPref: 'Preferensi kualitas',
     bestQuality: 'Kualitas terbaik',
     smallerFile: 'File lebih kecil (mungkin sedikit lebih lembut)',
-    advNote: 'Perubahan berlaku pada kompresi berikutnya. Alat selalu berusaha menjaga ≤ {label} dengan kualitas setinggi mungkin.',
+    advNote: 'Perubahan langsung diterapkan. Periksa batas {label}.',
     needDifferent: 'Butuh ukuran berbeda?',
     allTools: 'Semua alat kompresi gambar',
     allToolsDesc: 'Kualitas manual, massal, opsi lainnya',
@@ -462,7 +462,7 @@ const raw: Record<string, unknown> = {
     horizontal: 'Horizontal',
     vertical: 'Vertikal',
     fit: 'Pas',
-    bgNote: 'Pratinjau dan ekspor latar belakang menggunakan penggantian latar polos di browser. Foto kompleks mungkin perlu penyesuaian manual.',
+    bgNote: 'Warna hanya mengisi area transparan atau kosong. Latar yang tidak transparan tetap sama.',
     natural: 'Alami',
     idClean: 'ID bersih',
     bright: 'Cerah',
@@ -1062,10 +1062,10 @@ const raw: Record<string, unknown> = {
       breadcrumbName: 'Hitam & Putih',
       description: 'Ubah foto berwarna menjadi hitam putih (grayscale) secara instan di browser tanpa unggah.',
       tips: [
-        'Foto kontras tinggi menghasilkan konversi hitam putih terbaik.',
-        'Ekspor sebagai PNG untuk teks tajam atau JPG/WebP untuk file lebih kecil.',
-        'Gunakan mode biner untuk pindaian dokumen guna menghemat tinta printer.',
-        'Foto Anda diproses 100% secara pribadi di browser Anda.',
+        'Pilih skala abu-abu untuk mempertahankan gradasi.',
+        'Naikkan ambang jika teks hilang.',
+        'Turunkan jika kertas menghitam.',
+        'Hitung tujuh tanda butir pada contoh CV.',
       ],
     },
     'invert-image-colors': { name: 'Balikkan Warna Gambar Online – Efek Negatif', breadcrumbName: 'Balikkan Warna', description: 'Balikkan warna gambar apa pun dalam satu klik untuk efek negatif foto di browser.' },
@@ -1270,7 +1270,7 @@ const raw: Record<string, unknown> = {
           'Pilih preset seperti 35×45 mm, US 2×2 inci, atau ukuran kustom.',
           'Unggah potret menghadap depan yang jelas.',
           'Sejajarkan garis kepala, mata, dan dagu lalu pilih warna latar belakang.',
-          'Atur format, DPI, dan batas ukuran file, lalu unduh foto atau lembar cetak 4×6.',
+          'Pilih format, lalu unduh foto atau lembar cetak 4×6 pada 300 DPI. Batas ukuran hanya untuk foto JPG tunggal.',
         ],
       },
       'image-to-pdf': {
@@ -1602,13 +1602,13 @@ const raw: Record<string, unknown> = {
         { q: 'Bisakah menambah beberapa kotak teks pada satu gambar?', a: 'Ya, klik "+ Tambah Lapisan" untuk menambahkan beberapa teks berbeda.' },
       ],
       'change-background': [
-        { q: 'Bagaimana cara mengubah latar belakang foto menjadi putih?', a: 'Buka tab Warna pada Latar Belakang, pilih putih (#ffffff), lalu klik area latar.' },
+        { q: 'Bagaimana cara mengubah latar belakang foto menjadi putih?', a: 'Pilih putih (#FFFFFF). Jika memakai warna tepi, mulai dengan toleransi 7% dan periksa garis tepi sebelum mengunduh.' },
       ],
       'change-color': [
         { q: 'Bisakah mengganti warna pakaian atau objek tertentu?', a: 'Ya, sapukan kuas pada objek lalu pilih warna baru dari palet.' },
       ],
       'black-and-white-image': [
-        { q: 'Apakah konversi ke hitam putih mengurangi kualitas?', a: 'Tidak, resolusi asli tetap dipertahankan.' },
+        { q: 'Apakah konversi ke hitam putih mengurangi kualitas?', a: 'Lebar dan tinggi dalam piksel tetap sama. Mode biner menghilangkan gradasi sehingga garis tipis bisa hilang. Periksa teks kecil sebelum mengunduh PNG dan simpan foto asli.' },
       ],
       'invert-image-colors': [
         { q: 'Bisakah mengubah negatif film menjadi foto normal?', a: 'Ya, unggah pindaian negatif film dan pembalikan warna akan memulihkannya ke positif.' },

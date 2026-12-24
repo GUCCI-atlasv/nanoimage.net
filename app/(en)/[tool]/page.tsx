@@ -20,15 +20,19 @@ export async function generateMetadata(
   let pageTitle = stripBrandSuffix(tool.title)
   const brandedTitle = withBrandTitle(tool.title)
   let description = tool.subtitle
+  if (slug === 'black-and-white-image') {
+    pageTitle = 'Convert Images to Black and White or Grayscale Online'
+    description = 'Pick a faint stroke and blank paper to find a black and white threshold for your scan. Compare three settings on one résumé and download a PNG.'
+  }
   if (slug === 'grid-maker') {
     pageTitle = 'Free Online Grid Maker for Drawing'
     description = 'Create a free drawing grid online. Upload a reference photo or make a blank printable grid, customize rows, columns, labels, colors, and opacity, then export PNG, JPG, or PDF. No signup, no upload.'
   }
   if (slug === 'compress-image-to-20kb') { pageTitle = 'Compress Image to 20KB Online – Free, Auto-Resize'; description = 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload portals — free, no upload.' }
   if (slug === 'compress-image-to-50kb') { pageTitle = 'Compress Image to 50KB Online – Free, No Upload'; description = 'Compress JPG, PNG, or WebP photos to under 50KB automatically in your browser. Built for exam forms, passport portals, and ID uploads — free, private.' }
-  if (slug === 'passport-photo') { pageTitle = 'Free Passport Photo Maker Online – 2026 Official Biometric & Visa Compliance Tool'; description = 'Create official 2x2" US passport, 35x45mm Schengen, and visa photos compliant with 2026 biometric standards. Zero upload, free 300 DPI print sheets, and instant rejection checklist.' }
-  if (slug === 'image-to-pdf') { pageTitle = 'Image to PDF Converter Free – Combine JPG to PDF Under 25MB (Private, No Upload)'; description = 'Merge JPG, PNG, and photos into a single PDF under email limit (25MB). Set A4/Letter margins, 150/300 DPI, and zero server upload. Fast, private, and 100% in-browser.' }
-  if (slug === 'compress-image-to-100kb') { pageTitle = 'Compress Image to 100 KB Online'; description = 'Compress a JPG, PNG or WebP in your browser. Check the file size, format and dimensions before downloading. This tool uses a limit of 102,400 bytes.' }
+  if (slug === 'passport-photo') { pageTitle = 'Passport Photo Maker – Crop to Size and Print a 4 × 6 Sheet'; description = 'Crop a portrait to 600 × 600 px or 35 × 45 mm, adjust the framing and export a JPG, PNG or 4 × 6 inch print sheet. Check the requirements before submitting.' }
+  if (slug === 'image-to-pdf') { pageTitle = 'Image to PDF Converter – Combine JPG and PNG Files Online'; description = 'Combine up to 20 images into one PDF in your browser. Set A4 or Letter paper, page orientation and margins. Check the final file size before downloading.' }
+  if (slug === 'compress-image-to-100kb') { pageTitle = 'Compress Image to 100 KB Online'; description = 'Compress a JPG, PNG or WebP in your browser. Check the file size, format and dimensions before downloading. The target is strictly below 100,000 bytes.' }
   if (slug === 'compress-image-to-200kb') { pageTitle = 'Compress Image to 200KB Online – Free & Private'; description = 'Compress JPG, PNG, or WebP photos to under 200KB in your browser. Ideal for visa, passport, ID, and document uploads. Free, private, no upload.' }
   if (slug === 'compress-image-to-500kb') { pageTitle = 'Compress Image to 500KB Online – Free, No Signup'; description = 'Reduce JPG, PNG, or WebP images to under 500KB in your browser. Perfect for email attachments, blog images, CMS uploads, and product photos.' }
   if (slug === 'compress-image-to-1mb') { pageTitle = 'Compress Image to 1MB Online – Free, In Browser'; description = 'Compress JPG, PNG, or WebP photos to under 1MB instantly in your browser. Great for phone photos, email, social sharing, and upload limits.' }

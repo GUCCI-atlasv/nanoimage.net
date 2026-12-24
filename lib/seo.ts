@@ -603,7 +603,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
     screenshot: OG_IMAGE,
     ogTitle: 'Free Object Remover Online – Erase Unwanted Objects Locally | NanoImage',
     ogDescription:
-      'Brush over unwanted objects, tourists, text, or blemishes and erase them in your browser. 100% private client-side processing with no signup or watermark.',
+      'Brush out distractions in your browser. Replay four masks on real photos to see where a line breaks or a shadow remains, then adjust the selection and save a PNG.',
     featureList: [
       'Interactive brush mask with adjustable size',
       'Client-side smart inpainting reconstruction',
@@ -612,7 +612,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       '100% private — images never leave browser memory',
     ],
     datePublished: '2026-07-01',
-    dateModified: '2026-11-12',
+    dateModified: '2026-12-24',
     howToTotalTime: 'PT2M',
     howToStepNames: [
       'Upload your photo',
@@ -666,21 +666,21 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'passport-photo': {
     ogImage: `${BASE}/OG/passport-photo.png`,
     screenshot: `${BASE}/OG/passport-photo.png`,
-    ogTitle: 'Free Passport Photo Maker Online – 2026 Official Biometric & Visa Compliance Tool',
+    ogTitle: 'Passport Photo Maker – Crop to Size and Print a 4 × 6 Sheet',
     ogDescription:
-      'Create official 2x2" US passport, 35x45mm Schengen, and visa photos compliant with 2026 biometric standards. Zero upload, free 300 DPI print sheets, and instant rejection checklist.',
+      'Crop a portrait to 600 × 600 px or 35 × 45 mm, adjust the framing and export a JPG, PNG or 4 × 6 inch print sheet. Check the requirements before submitting.',
     featureList: [
       'Passport, visa, and ID photo presets',
       'Face alignment crop guides',
-      'Plain background color replacement',
-      'DPI and pixel-perfect output sizes',
-      'Optional 50KB, 100KB, or custom file size limit',
+      'Background fill behind the photo',
+      '300 DPI export with preset pixel dimensions',
+      'Optional file size limit for a single JPG',
       'JPG and PNG export',
       '4x6 inch print sheet',
       'Private browser-based processing',
     ],
     datePublished: '2026-06-07',
-    dateModified: '2026-06-08',
+    dateModified: '2026-12-24',
     howToTotalTime: 'PT2M',
     howToStepNames: [
       'Choose a photo preset',
@@ -725,9 +725,9 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'image-to-pdf': {
     ogImage: `${BASE}/OG/image-to-pdf.png`,
     screenshot: `${BASE}/OG/image-to-pdf.png`,
-    ogTitle: 'Image to PDF Converter Free – Combine JPG to PDF Under 25MB (Private, No Upload)',
+    ogTitle: 'Image to PDF Converter – Combine JPG and PNG Files Online',
     ogDescription:
-      'Merge JPG, PNG, and photos into a single PDF under email limit (25MB). Set A4/Letter margins, 150/300 DPI, and zero server upload. Fast, private, and 100% in-browser.',
+      'Combine up to 20 images into one PDF in your browser. Set A4 or Letter paper, page orientation and margins. Check the final file size before downloading.',
     featureList: [
       'Merge up to 20 images into one PDF',
       'A4 and Letter page sizes',
@@ -737,7 +737,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       '100% browser-based — no upload',
     ],
     datePublished: '2025-07-01',
-    dateModified: '2026-05-21',
+    dateModified: '2026-12-24',
     howToTotalTime: 'PT2M',
   },
   'resize-image': {
@@ -844,7 +844,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
     ],
     ogTitle: 'Change Image Background Color Online — Free',
     ogDescription:
-      'Change photo background to white, color, gradient, or custom image. Free, private, no signup. JPG, PNG, WebP & GIF.',
+      'Change a photo background to white, a color or a new image. Compare three tolerances on a portrait and a red shoe to spot lost detail before you export.',
     featureList: [
       'Change background to white, black, or any color',
       'Transparent, gradient, and image backgrounds',
@@ -853,7 +853,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       '100% browser-based — no upload',
     ],
     datePublished: '2025-06-01',
-    dateModified: '2026-05-21',
+    dateModified: '2026-12-24',
     howToTotalTime: 'PT2M',
   },
   'enhance-image': {

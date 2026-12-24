@@ -24,20 +24,28 @@ export async function generateMetadata(
   if (lang === 'en' || !lang) {
     if (slug === 'compress-image-to-20kb') { title = 'Compress Image to 20KB Online – Free, Auto-Resize | NanoImage'; description = 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload limits — free, no upload.' }
     if (slug === 'compress-image-to-50kb') { title = 'Compress Image to 50KB Online – Free, No Upload | NanoImage'; description = 'Compress JPG, PNG, or WebP photos to under 50KB in your browser. Perfect for government portals, exam application photos, and strict ID limits — free, private.' }
-    if (slug === 'passport-photo') { title = 'Free Passport Photo Maker Online – 2026 Official Biometric & Visa Compliance Tool | NanoImage'; description = 'Create official 2x2" US passport, 35x45mm Schengen, and visa photos compliant with 2026 biometric standards. Zero upload, free 300 DPI print sheets, and instant rejection checklist.' }
-    if (slug === 'image-to-pdf') { title = 'Image to PDF Converter Free – Combine JPG to PDF Under 25MB (Private, No Upload) | NanoImage'; description = 'Merge JPG, PNG, and photos into a single PDF under email limit (25MB). Set A4/Letter margins, 150/300 DPI, and zero server upload. Fast, private, and 100% in-browser.' }
-    if (slug === 'compress-image-to-100kb') { title = 'Compress Image to 100 KB Online | NanoImage'; description = 'Compress a JPG, PNG or WebP in your browser. Check the file size, format and dimensions before downloading. This tool uses a limit of 102,400 bytes.' }
+    if (slug === 'passport-photo') { title = 'Passport Photo Maker – Crop to Size and Print a 4 × 6 Sheet | NanoImage'; description = 'Crop a portrait to 600 × 600 px or 35 × 45 mm, adjust the framing and export a JPG, PNG or 4 × 6 inch print sheet. Check the requirements before submitting.' }
+    if (slug === 'image-to-pdf') { title = 'Image to PDF Converter – Combine JPG and PNG Files Online | NanoImage'; description = 'Combine up to 20 images into one PDF in your browser. Set A4 or Letter paper, page orientation and margins. Check the final file size before downloading.' }
+    if (slug === 'compress-image-to-100kb') { title = 'Compress Image to 100 KB Online | NanoImage'; description = 'Compress a JPG, PNG or WebP in your browser. Check the file size, format and dimensions before downloading. The target is strictly below 100,000 bytes.' }
     if (slug === 'compress-image-to-200kb') { title = 'Compress Image to 200KB Online – Free & Private | NanoImage'; description = 'Compress JPG, PNG, or WebP photos to under 200KB in your browser. Ideal for visa, passport, ID, and document uploads. Free, private, no upload.' }
     if (slug === 'compress-image-to-500kb') { title = 'Compress Image to 500KB Online – Free, No Signup | NanoImage'; description = 'Reduce JPG, PNG, or WebP images to under 500KB in your browser. Perfect for email attachments, blog images, CMS uploads, and product photos.' }
     if (slug === 'compress-image-to-1mb') { title = 'Compress Image to 1MB Online – Free, In Browser | NanoImage'; description = 'Compress JPG, PNG, or WebP photos to under 1MB instantly in your browser. Great for phone photos, email, social sharing, and upload limits.' }
   } else if (lang === 'zh' || lang === 'zh-CN') {
+    if (slug === 'black-and-white-image') {
+      title = '图片转黑白｜灰度转换与文档二值化 - NanoImage'
+      description = '把照片转成灰度图，或点选文档上的笔画和纸面，算出能分开两者的黑白阈值。用同一张简历比较三档效果，核对小字和标点后下载 PNG。'
+    }
+    if (slug === 'object-remover') {
+      title = '在线消除笔｜涂抹去除照片中的多余物体 - NanoImage'
+      description = '在浏览器内涂抹去除照片杂物，下载 PNG。用实拍照片试擦月亮、天线和桌上的笔，对照原图、涂抹范围和结果，找出如何避免断线和阴影残留。'
+    }
     if (slug === 'change-background') {
       title = '在线换照片背景｜证件照换底色、商品图换白底 - NanoImage'
-      description = '给证件照换白底、蓝底或红底，也能把商品照片的背景换成纯白。用浏览器在本机处理，放大检查边缘后下载，或继续裁成证件照尺寸。'
+      description = '给证件照换白底、蓝底或红底，或为商品图换背景。用人像和红鞋实拍图对比三档容差，放大查看脸颊和鞋头误删的像素，再选适合自己照片的设置。'
     }
     if (slug === 'compress-image-to-100kb') {
       title = '在线压缩图片至 100 KB｜查看实际大小和尺寸 - NanoImage'
-      description = '选择 JPG、PNG 或 WebP 图片，在本机压缩。下载前查看文件大小、格式和像素尺寸。本工具按 102,400 字节计算 100 KB。'
+      description = '选择 JPG、PNG 或 WebP 图片，在本机压缩。下载前查看文件大小、格式和像素尺寸。目标为严格小于 100,000 字节。'
     }
   } else if (lang === 'es') {
     if (slug === 'change-color') {

@@ -17,15 +17,28 @@ export function trackEvent(eventName: string, params?: Record<string, string | n
   }
 }
 
+type InputSource = 'upload' | 'sample' | 'chain'
+
+// Keep only the last input category per tool in this page. A blank canvas may
+// produce an export without loading a file, so never infer an upload by default.
+const inputByTool = new Map<string, InputSource>()
+
+function sourceParams(toolSlug: string): Record<string, string> {
+  const input_source = inputByTool.get(toolSlug)
+  return input_source ? { input_source } : {}
+}
+
 export function trackToolFileLoaded(
   toolSlug: string,
-  source: 'upload' | 'sample' | 'chain',
+  source: InputSource,
   fileType: string,
   fileSizeKb: number,
 ) {
+  if (typeof window !== 'undefined') inputByTool.set(toolSlug, source)
   trackEvent('tool_file_loaded', {
     tool_slug: toolSlug,
     source,
+    input_source: source,
     file_type: fileType || 'unknown',
     file_size_kb: Math.max(0, Math.round(fileSizeKb)),
   })
@@ -40,6 +53,7 @@ export function trackToolProcessComplete(
 ) {
   trackEvent('tool_process_complete', {
     tool_slug: toolSlug,
+    ...sourceParams(toolSlug),
     duration_ms: Math.max(0, Math.round(durationMs)),
     input_kb: Math.max(0, Math.round(inputKb)),
     output_kb: Math.max(0, Math.round(outputKb)),
@@ -51,6 +65,7 @@ export function trackToolProcessComplete(
 export function trackToolDownload(toolSlug: string, outputFormat: string, isBatch: boolean) {
   trackEvent('tool_download', {
     tool_slug: toolSlug,
+    ...sourceParams(toolSlug),
     output_format: outputFormat,
     is_batch: isBatch,
   })

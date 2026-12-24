@@ -1,0 +1,22 @@
+.threshold-lab,.tone-probe {color:var(--ink);min-width:0;border:1px solid var(--line);border-radius:20px;background:white;padding:clamp(14px,2.3vw,30px);margin-top:24px}
+.threshold-lab h2 {line-height:1.24;font-size:clamp(21px,2.1vw,30px);margin:0}
+.threshold-lab p,.tone-probe p {max-width:84ch;line-height:1.65;margin:10px 0 18px;color:#554d60}
+.threshold-grid {display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:12px}
+.threshold-grid figure {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;border-radius:14px;padding:12px 8px;background:var(--cream);text-align:center;min-width:0}
+.threshold-grid img,.threshold-source svg {width:100%;height:auto;display:block}
+.threshold-grid figure>img {max-width:164px;image-rendering:pixelated;border:1px solid var(--line)}
+.threshold-source,.tone-photo {position:relative;line-height:0}
+.threshold-source svg {position:absolute;inset:0}
+.threshold-grid figcaption {font-size:14px;line-height:1.6;flex:1;overflow-wrap:anywhere}
+.threshold-grid figure:first-child figcaption{flex:0}
+.threshold-lab button,.tone-probe button {color:#4d2aa1;background:#efe9ff;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:700;min-height:44px}
+.threshold-lab button:hover,.tone-probe button:hover,.tone-probe button[aria-pressed=true] {color:white;background:#6037ca}
+.tone-probe {padding:14px;margin:16px 0;line-height:1.55;background:var(--cream)}
+.tone-probe p {margin:0 0 10px}
+.tone-targets {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tone-photo {width:fit-content;max-width:100%;margin:auto}
+.tone-probe .tone-photo img {display:block;max-width:100%;max-height:400px;width:auto;height:auto;border-radius:0;cursor:crosshair;object-fit:fill;padding:0}
+.tone-photo b {pointer-events:none;position:absolute;transform:translate(-50%,-100%);font-size:12px;line-height:20px;width:20px;text-align:center;background:#5928cb;color:white;border-radius:10px 10px 10px 0;box-shadow:0 0 0 2px white}
+.tone-probe [role=status]:not(:empty){margin-top:10px}
+@media(max-width:880px){.threshold-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.threshold-grid{gap:8px}.threshold-grid figure{padding:10px 5px}.threshold-lab button,.threshold-grid figcaption{font-size:13px}.threshold-grid figcaption b{display:block}}

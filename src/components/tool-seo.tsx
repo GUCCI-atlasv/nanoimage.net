@@ -1,6 +1,6 @@
 'use client'
 import { tools } from '@/src/data'
-import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
+import { stripLangPrefix, useI18n, useLangPath, type LangCode } from '@/src/i18n'
 
 export function ToolFaqSection({ slug }: { slug: string }) {
   const { t } = useI18n()
@@ -113,14 +113,10 @@ const DEFAULT_STEPS_BY_LANG: Partial<Record<LangCode, { title: string; steps: [s
 }
 
 const PASSPORT_SPECS_ROWS = [
-  { country: 'United States (Passport & Visa)', physical: '2 × 2 inch (51 × 51 mm)', pixels: '600 × 600 px (300 DPI)', bg: 'Plain White / Off-white', cap: '≤ 240 KB (State Dept)' },
-  { country: 'US DV Green Card Lottery', physical: '2 × 2 inch (Square 1:1)', pixels: '600 × 600 px exact', bg: 'Plain White', cap: '≤ 240 KB JPG' },
-  { country: 'Schengen Visa (EU Europe)', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Light Grey / White', cap: '≤ 100–500 KB' },
-  { country: 'United Kingdom (HMPO)', physical: '35 × 45 mm', pixels: '600 × 750 px min', bg: 'Plain Cream / Light Grey', cap: '50 KB – 10 MB' },
-  { country: 'China Passport / Visa (小二寸)', physical: '33 × 48 mm', pixels: '390 × 567 px (300 DPI)', bg: 'Pure White', cap: '40 KB – 120 KB' },
-  { country: 'India Passport / OCI Visa', physical: '2 × 2 inch (51 × 51 mm)', pixels: '600 × 600 px', bg: 'Plain White', cap: '20 KB – 300 KB' },
-  { country: 'Canada Passport & Visa', physical: '50 × 70 mm (Visa: 35 × 45 mm)', pixels: '591 × 827 px (300 DPI)', bg: 'Plain White', cap: '≤ 4 MB (Online)' },
-  { country: 'Japan / South Korea Passport', physical: '35 × 45 mm', pixels: '413 × 531 px (300 DPI)', bg: 'Plain White', cap: '≤ 100–500 KB' },
+  ['2 × 2 in', '600 × 600', '2 × 3'],
+  ['33 × 48 mm', '390 × 567', '3 × 3'],
+  ['35 × 45 mm', '413 × 531', '2 × 3'],
+  ['50 × 70 mm', '591 × 827', '2 × 2'],
 ]
 
 const REFERENCES_HEADING: Record<string, string> = {
@@ -148,7 +144,8 @@ function renderBodyWithLinks(text: string, lp: (path: string) => string): React.
       parts.push(text.slice(lastIndex, match.index))
     }
     const label = match[1]
-    const path = match[2]
+    // Translated copy may already contain a locale. Apply the reader’s locale once.
+    const path = stripLangPrefix(match[2])
     parts.push(
       <a href={lp(path)} key={`${match.index}-${path}`}>
         {label}
@@ -299,43 +296,22 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
 
       {slug === 'passport-photo' && !section?.tables?.length && (
         <article className="tool-seo-block" id="official-passport-dimensions">
-          <h2>
-            {lang === 'zh-CN'
-              ? '2026 各国护照、签证与绿卡抽签标准尺寸速查表'
-              : lang === 'hi'
-              ? '2026 आधिकारिक पासपोर्ट, वीज़ा और DV लॉटरी फ़ोटो साइज चार्ट'
-              : lang === 'id'
-              ? 'Tabel Ukuran Resmi Foto Paspor, Visa & Lotere DV 2026'
-              : '2026 Official Passport, Visa & DV Lottery Photo Size Chart'}
-          </h2>
-          <p>
-            {lang === 'zh-CN'
-              ? '提交电子签证或打印证件照前，请核对目标国家/地区的物理尺寸、像素分辨率（300 DPI）、背景底色与文件大小上限：'
-              : lang === 'hi'
-              ? 'एक्सपोर्ट करने से पहले प्रिंट आयाम, 300 DPI पिक्सेल रिज़ॉल्यूशन, बैकग्राउंड रंग और ऑनलाइन पोर्टल की KB सीमा जांच लें:'
-              : lang === 'id'
-              ? 'Periksa dimensi cetak, resolusi piksel 300 DPI, warna latar, dan batas KB portal resmi sebelum mengekspor:'
-              : 'Verify physical print dimensions, 300 DPI pixel resolution, background color, and online portal KB limits before exporting:'}
-          </p>
+          <h2>{t.passportPhoto.presetDetails} · 300 DPI</h2>
           <div className="article-table-wrapper">
             <table className="article-table">
               <thead>
                 <tr>
-                  <th>Country / Document</th>
-                  <th>Physical Size</th>
-                  <th>Pixels (300 DPI)</th>
-                  <th>Background</th>
-                  <th>Portal Size Cap</th>
+                  <th>{t.passportPhoto.size}</th>
+                  <th>{t.passportPhoto.pixels}</th>
+                  <th>{t.passportPhoto.printSheet}</th>
                 </tr>
               </thead>
               <tbody>
-                {PASSPORT_SPECS_ROWS.map((row) => (
-                  <tr key={row.country}>
-                    <td><strong>{row.country}</strong></td>
-                    <td>{row.physical}</td>
-                    <td>{row.pixels}</td>
-                    <td>{row.bg}</td>
-                    <td>{row.cap}</td>
+                {PASSPORT_SPECS_ROWS.map(([size, pixels, grid]) => (
+                  <tr key={size}>
+                    <td><strong>{size}</strong></td>
+                    <td>{pixels} px</td>
+                    <td>{grid}</td>
                   </tr>
                 ))}
               </tbody>

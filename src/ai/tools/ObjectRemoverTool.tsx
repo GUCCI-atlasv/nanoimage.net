@@ -5,6 +5,8 @@ import { PostProcessPanel } from '@/src/components/PostProcessPanel'
 import { trackToolDownload, trackToolFileLoaded, trackToolProcessComplete } from '@/src/lib/analytics'
 import { DropZone } from '../components/DropZone'
 import { BeforeAfterSlider } from '../components/BeforeAfterSlider'
+import { exampleMask, removalExamples, type RemovalExample } from '../lib/removalExamples'
+import { examplesCopy, RemovalExamples } from './RemovalExamples'
 import {
   createMaskCanvas,
   strokeMask,
@@ -175,13 +177,19 @@ export function ObjectRemoverTool({
   const [pct, setPct] = useState(0)
   const [brushMode, setBrushMode] = useState<BrushMode>('paint')
   const [brushSize, setBrushSize] = useState(18)
+  const [presetResult, setPresetResult] = useState(false)
+  const [sample, setSample] = useState<RemovalExample | null>(null)
+  const [loading, setLoading] = useState(false)
+  const editor = useRef<HTMLDivElement>(null)
+  const loadId = useRef(0)
+  const exampleText = examplesCopy[lang]
 
   const srcCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const displayRef = useRef<HTMLCanvasElement>(null)
   const [beforeCanvas, setBeforeCanvas] = useState<HTMLCanvasElement | null>(null)
   const [afterCanvas, setAfterCanvas] = useState<HTMLCanvasElement | null>(null)
-  const [imgDims, setImgDims] = useState<{ w: number; h: number }>({ w: 1, h: 1 })
+  const [srcW, setSrcW] = useState(1)
   const [fileBaseName, setFileBaseName] = useState('image')
   const historyRef = useRef<ImageData[]>([])
   const pointerRef = useRef<{ x: number; y: number } | null>(null)
@@ -236,34 +244,64 @@ export function ObjectRemoverTool({
   }, [])
 
   const loadImage = useCallback(
-    async (file: File, source: 'upload' | 'chain' = 'upload') => {
-      trackToolFileLoaded(activeSlug, source, file.type, file.size / 1024)
-      const bitmap = await createImageBitmap(file)
-      const W = bitmap.width
-      const H = bitmap.height
+    async (input: File | RemovalExample, source: 'upload' | 'chain' | 'sample' = 'upload') => {
+      const request = ++loadId.current
+      setLoading(true)
+      try {
+        const example = 'url' in input ? input : null
+        let file: File
+        if ('url' in input) {
+          const response = await fetch(input.url)
+          if (!response.ok) throw new Error('Sample unavailable')
+          file = new File([await response.blob()], input.id + '.webp', { type: 'image/webp' })
+        } else file = input
+        const bitmap = await createImageBitmap(file)
+        if (loadId.current !== request) {
+          bitmap.close()
+          return false
+        }
+        const W = bitmap.width
+        const H = bitmap.height
 
-      const src = document.createElement('canvas')
-      src.width = W
-      src.height = H
-      src.getContext('2d')!.drawImage(bitmap, 0, 0)
-      srcCanvasRef.current = src
+        const src = document.createElement('canvas')
+        src.width = W
+        src.height = H
+        src.getContext('2d')!.drawImage(bitmap, 0, 0)
+        bitmap.close()
+        srcCanvasRef.current = src
 
-      const mask = createMaskCanvas(W, H)
-      maskCanvasRef.current = mask
+        const mask = createMaskCanvas(W, H)
+        if (example) {
+          mask.getContext('2d')!.putImageData(new ImageData(exampleMask(example, W, H), W, H), 0, 0)
+          setBrushSize(8)
+        }
+        setSample(example)
+        setBrushMode('paint')
+        maskCanvasRef.current = mask
 
-      const before = document.createElement('canvas')
-      before.width = W
-      before.height = H
-      before.getContext('2d')!.drawImage(src, 0, 0)
-      setBeforeCanvas(before)
-      setImgDims({ w: W, h: H })
-      setFileBaseName(file.name.replace(/\.[^.]+$/, '') || 'image')
+        const before = document.createElement('canvas')
+        before.width = W
+        before.height = H
+        before.getContext('2d')!.drawImage(src, 0, 0)
+        setBeforeCanvas(before)
+        setSrcW(W)
+        setFileBaseName(file.name.replace(/\.[^.]+$/, '') || 'image')
 
-      historyRef.current = []
-      setPhase('painting')
-      renderComposite()
+        historyRef.current = []
+        trackToolFileLoaded(activeSlug, source, file.type, file.size / 1024)
+        if (!example) setPhase('painting')
+        return true
+      } catch (e) {
+        if (loadId.current === request) {
+          setError(String(e))
+          setPhase('error')
+        }
+        return false
+      } finally {
+        if (loadId.current === request) setLoading(false)
+      }
     },
-    [activeSlug, renderComposite],
+    [activeSlug],
   )
 
   useEffect(() => {
@@ -374,7 +412,7 @@ export function ObjectRemoverTool({
     renderComposite()
   }
 
-  async function runInpaint() {
+  async function runInpaint(preset: string = brushMode) {
     const src = srcCanvasRef.current
     const mask = maskCanvasRef.current
     if (!src || !mask) return
@@ -384,13 +422,20 @@ export function ObjectRemoverTool({
     setPct(0)
     try {
       const result = await inpaintMasked(src, mask, (p) => setPct(p.pct))
+      setPresetResult(preset.startsWith('sample-'))
       setAfterCanvas(result)
       setPhase('done')
-      trackToolProcessComplete(activeSlug, performance.now() - t0, 0, 0, brushMode)
+      trackToolProcessComplete(activeSlug, performance.now() - t0, 0, 0, preset)
     } catch (e) {
       setError(String(e))
       setPhase('error')
     }
+  }
+
+  async function tryExample(example: RemovalExample) {
+    if (!await loadImage(example, 'sample')) return
+    editor.current?.scrollIntoView({ block: 'start' })
+    await runInpaint('sample-' + example.id)
   }
 
   function downloadResult() {
@@ -407,12 +452,16 @@ export function ObjectRemoverTool({
     const src = srcCanvasRef.current!
     src.getContext('2d')!.drawImage(afterCanvas, 0, 0)
     clearMask(maskCanvasRef.current!)
+    setSample(null)
     historyRef.current = []
     setPhase('painting')
     renderComposite()
   }
 
   function reset() {
+    loadId.current++
+    setLoading(false)
+    setSample(null)
     setPhase('idle')
     setPct(0)
     srcCanvasRef.current = null
@@ -422,22 +471,23 @@ export function ObjectRemoverTool({
     historyRef.current = []
   }
 
-  const srcW = imgDims.w
-  const srcH = imgDims.h
   const maxW = 760
   const dW = Math.min(maxW, srcW)
-  const dH = Math.round((dW / srcW) * srcH)
 
   return (
-    <div className="tool-wrap">
+    <div ref={editor} className={variant === 'object' ? 'tool-wrap object-removal-tool' : 'tool-wrap'}>
       {phase === 'idle' && (
         <>
           <DropZone
+            disabled={loading}
             accept="image/jpeg,image/png,image/webp"
             onFiles={(files) => {
               if (files[0]) void loadImage(files[0])
             }}
           />
+          {variant === 'object' && (
+            <RemovalExamples lang={lang} busy={loading} onTry={tryExample} />
+          )}
           {variant === 'watermark' && (
             <p className="privacy-tip" style={{ marginTop: 10 }}>
               {ui.rightsNote}
@@ -460,7 +510,7 @@ export function ObjectRemoverTool({
                 className={`pill${brushMode === 'box' ? ' active' : ''}`}
                 onClick={() => setBrushMode('box')}
               >
-                {ui.box}
+                {variant === 'object' && lang.startsWith('zh') ? (lang === 'zh-TW' ? '矩形選取' : '矩形框选') : ui.box}
               </button>
               <button
                 className={`pill${brushMode === 'erase' ? ' active' : ''}`}
@@ -499,7 +549,7 @@ export function ObjectRemoverTool({
             ref={displayRef}
             style={{
               width: dW,
-              height: dH,
+              height: 'auto',
               display: 'block',
               cursor: brushMode === 'erase' ? 'cell' : 'crosshair',
               borderRadius: 12,
@@ -547,16 +597,18 @@ export function ObjectRemoverTool({
 
       {phase === 'done' && beforeCanvas && afterCanvas && (
         <div className="result-wrap">
+          {sample && presetResult && <p className="object-removal-caption">{exampleText.tips[removalExamples.indexOf(sample)]}</p>}
           <BeforeAfterSlider
             beforeCanvas={beforeCanvas}
             afterCanvas={afterCanvas}
-            beforeLabel="Before"
-            afterLabel="After"
+            beforeLabel={exampleText.labels[0]}
+            afterLabel={exampleText.labels[2]}
           />
           <div className="action-row">
             <button className="btn btn-primary" onClick={downloadResult}>
-              {ui.download}
+              {variant === 'object' && lang === 'zh-CN' ? '下载 PNG' : variant === 'object' && lang === 'zh-TW' ? '下載 PNG' : ui.download}
             </button>
+            {sample && <button className="btn btn-secondary" onClick={() => setPhase('painting')}>{exampleText.adjust}</button>}
             <button className="btn" onClick={keepEditing}>
               {ui.keepEdit}
             </button>

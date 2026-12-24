@@ -1,0 +1,26 @@
+.object-removal-tool,
+.object-removal-tool .result-wrap {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.object-removal-tool { scroll-margin-top: 6rem; }
+.object-removal-tool .result-wrap canvas { max-width: 100%; height: auto !important; }
+.object-removal-tool .btn { line-height: 1.35; }
+.removal-examples { margin: 1rem 0 0; }
+.removal-examples h2 { margin: 0; font-size: clamp(1.25rem, 2.7vw, 1.65rem); line-height: 1.35; color: var(--ink); }
+.removal-examples p, .object-removal-caption { color: var(--muted); margin: .5rem 0; line-height: 1.65; font-size: .95rem; }
+.removal-examples > p { max-width: 75ch; }
+.removal-studies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.25rem; margin-top: 1.2rem; }
+.removal-studies article { padding-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.removal-studies h3 { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .75rem; justify-content: space-between; width: 100%; font-size: 1.05rem; line-height: 1.45; margin: 0 0 .6rem; color: var(--ink); }
+.removal-studies small { color: var(--muted); font-weight: 500; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.removal-studies figure { position: relative; margin: 0; width: 100%; }
+.removal-studies img { border-radius: .65rem; width: 100%; height: auto; display: block; }
+.removal-studies figcaption { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--muted); font-size: .78rem; line-height: 1.4; margin-top: .25rem; text-align: center; }
+.removal-studies figure::after { content: ""; pointer-events: none; position: absolute; left: 33.333%; top: 0; width: 33.333%; aspect-ratio: 5 / 4; border-inline: 2px solid #fff; box-sizing: border-box; }
+.removal-studies .btn { margin-top: auto; padding: .63rem 1rem; min-height: 44px; font-size: .9rem; }
+.removal-studies p { margin-bottom: .85rem; }
+@media (max-width: 780px) {
+  .removal-studies { grid-template-columns: minmax(0, 1fr); }
+  .object-removal-tool .pill { min-height: 38px; line-height: 1.4; }
+}
