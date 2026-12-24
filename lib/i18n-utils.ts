@@ -55,11 +55,16 @@ export const LANG_TO_URL: Record<string, string | null> = {
 
 /**
  * Given a lang code and a root-relative path (e.g. '/compress-image'),
- * return the lang-prefixed path (e.g. '/zh/compress-image').
+ * return the lang-prefixed path (e.g. '/zh/compress-image') only once.
  */
 export function langPath(lang: string, path: string): string {
   const prefix = LANG_TO_URL[lang]
-  return prefix ? `/${prefix}${path}` : path
+  if (!prefix) return path
+  const base = `/${prefix}`
+  if (path === base || path.startsWith(base + '/') || path.startsWith(base + '?') || path.startsWith(base + '#')) {
+    return path
+  }
+  return base + path
 }
 
 /**

@@ -824,6 +824,28 @@
 /pt-PT/video-to-gif/  /pt/video-to-gif  301
 /pt-PT/video-to-mp3/  /pt/video-to-mp3  301
 
+# ── Dynamic: old tool links with a repeated locale, including trailing slashes ──
+/zh/zh/:tool/  /zh/:tool  301
+/zh/zh/:tool  /zh/:tool  301
+/zh-TW/zh-TW/:tool/  /zh-TW/:tool  301
+/zh-TW/zh-TW/:tool  /zh-TW/:tool  301
+/ja/ja/:tool/  /ja/:tool  301
+/ja/ja/:tool  /ja/:tool  301
+/ko/ko/:tool/  /ko/:tool  301
+/ko/ko/:tool  /ko/:tool  301
+/fr/fr/:tool/  /fr/:tool  301
+/fr/fr/:tool  /fr/:tool  301
+/es/es/:tool/  /es/:tool  301
+/es/es/:tool  /es/:tool  301
+/pt/pt/:tool/  /pt/:tool  301
+/pt/pt/:tool  /pt/:tool  301
+/ru/ru/:tool/  /ru/:tool  301
+/ru/ru/:tool  /ru/:tool  301
+/hi/hi/:tool/  /hi/:tool  301
+/hi/hi/:tool  /hi/:tool  301
+/id/id/:tool/  /id/:tool  301
+/id/id/:tool  /id/:tool  301
+
 # ── Dynamic: locale prefix aliases (zh-CN→zh, pt-BR/pt-PT→pt) ──
 /zh-CN/*  /zh/:splat  301
 /pt-BR/*  /pt/:splat  301
