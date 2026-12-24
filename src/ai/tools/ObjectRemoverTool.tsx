@@ -189,6 +189,13 @@ export function ObjectRemoverTool({
   const displayRef = useRef<HTMLCanvasElement>(null)
   const [beforeCanvas, setBeforeCanvas] = useState<HTMLCanvasElement | null>(null)
   const [afterCanvas, setAfterCanvas] = useState<HTMLCanvasElement | null>(null)
+  const [pngUrl, setPngUrl] = useState('')
+  const inputBytes = useRef(0)
+  const outputName = (base: string) => base + (variant === 'watermark' ? '-no-watermark.png' : '-cleaned.png')
+  useEffect(() => () => {
+    if (pngUrl) URL.revokeObjectURL(pngUrl)
+  }, [pngUrl])
+  useEffect(() => () => { ++loadId.current }, [])
   const [srcW, setSrcW] = useState(1)
   const [fileBaseName, setFileBaseName] = useState('image')
   const historyRef = useRef<ImageData[]>([])
@@ -283,6 +290,8 @@ export function ObjectRemoverTool({
         before.width = W
         before.height = H
         before.getContext('2d')!.drawImage(src, 0, 0)
+        inputBytes.current = file.size
+        setPngUrl('')
         setBeforeCanvas(before)
         setSrcW(W)
         setFileBaseName(file.name.replace(/\.[^.]+$/, '') || 'image')
@@ -417,16 +426,25 @@ export function ObjectRemoverTool({
     const mask = maskCanvasRef.current
     if (!src || !mask) return
 
+    const request = loadId.current
     const t0 = performance.now()
     setPhase('processing')
+    setPngUrl('')
     setPct(0)
     try {
-      const result = await inpaintMasked(src, mask, (p) => setPct(p.pct))
+      const result = await inpaintMasked(src, mask, (p) => { if (request === loadId.current) setPct(p.pct) })
+      if (request !== loadId.current) return
+      // Encode before enabling the link so a native click can save the PNG.
+      const png = await new Promise<Blob | null>(resolve => result.toBlob(resolve, 'image/png'))
+      if (request !== loadId.current) return
+      if (!png) throw new Error('PNG export failed')
+      setPngUrl(URL.createObjectURL(png))
       setPresetResult(preset.startsWith('sample-'))
       setAfterCanvas(result)
       setPhase('done')
-      trackToolProcessComplete(activeSlug, performance.now() - t0, 0, 0, preset)
+      trackToolProcessComplete(activeSlug, performance.now() - t0, inputBytes.current / 1024, png.size / 1024, preset)
     } catch (e) {
+      if (request !== loadId.current) return
       setError(String(e))
       setPhase('error')
     }
@@ -436,15 +454,6 @@ export function ObjectRemoverTool({
     if (!await loadImage(example, 'sample')) return
     editor.current?.scrollIntoView({ block: 'start' })
     await runInpaint('sample-' + example.id)
-  }
-
-  function downloadResult() {
-    if (!afterCanvas) return
-    trackToolDownload(activeSlug, 'png', false)
-    const a = document.createElement('a')
-    a.href = afterCanvas.toDataURL('image/png')
-    a.download = `${fileBaseName}-${variant === 'watermark' ? 'no-watermark' : 'cleaned'}.png`
-    a.click()
   }
 
   function keepEditing() {
@@ -467,6 +476,7 @@ export function ObjectRemoverTool({
     srcCanvasRef.current = null
     maskCanvasRef.current = null
     setBeforeCanvas(null)
+    setPngUrl('')
     setAfterCanvas(null)
     historyRef.current = []
   }
@@ -595,7 +605,7 @@ export function ObjectRemoverTool({
         </div>
       )}
 
-      {phase === 'done' && beforeCanvas && afterCanvas && (
+      {phase === 'done' && beforeCanvas && afterCanvas && pngUrl && (
         <div className="result-wrap">
           {sample && presetResult && <p className="object-removal-caption">{exampleText.tips[removalExamples.indexOf(sample)]}</p>}
           <BeforeAfterSlider
@@ -605,9 +615,10 @@ export function ObjectRemoverTool({
             afterLabel={exampleText.labels[2]}
           />
           <div className="action-row">
-            <button className="btn btn-primary" onClick={downloadResult}>
+            <a className="btn btn-primary" href={pngUrl} download={outputName(fileBaseName)}
+              onClick={() => trackToolDownload(activeSlug, 'png', false)}>
               {variant === 'object' && lang === 'zh-CN' ? '下载 PNG' : variant === 'object' && lang === 'zh-TW' ? '下載 PNG' : ui.download}
-            </button>
+            </a>
             {sample && <button className="btn btn-secondary" onClick={() => setPhase('painting')}>{exampleText.adjust}</button>}
             <button className="btn" onClick={keepEditing}>
               {ui.keepEdit}
@@ -619,7 +630,7 @@ export function ObjectRemoverTool({
           <PostProcessPanel
             toolSlug={activeSlug}
             canvas={afterCanvas}
-            fileName={`${fileBaseName}-${variant === 'watermark' ? 'no-watermark' : 'cleaned'}.png`}
+            fileName={outputName(fileBaseName)}
             navigate={navigate}
           />
         </div>
