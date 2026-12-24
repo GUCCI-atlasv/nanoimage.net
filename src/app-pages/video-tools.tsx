@@ -393,7 +393,7 @@ export function VideoToGifPage({ tool, navigate }: { tool: Tool; navigate: (to: 
 
       {/* Left / Main column */}
       <div className="video-main-col">
-        <Breadcrumbs current={localGifName} navigate={navigate} />
+        <Breadcrumbs current={localGifName} categoryId={tool.category} navigate={navigate} />
 
         {/* Header */}
         <div className="video-page-header">

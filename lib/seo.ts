@@ -305,8 +305,10 @@ export function buildToolJsonLd(opts: ToolJsonLdOptions): object {
     softwareApp.screenshot = toolSeo.screenshot
   }
 
+  // Tool routes are /slug or /locale/slug. Use the matching locale home.
+  const homeUrl = new URL('.', url).href.replace(/\/$/, '')
   const breadcrumbItems: object[] = [
-    { '@type': 'ListItem', position: 1, name: homeLabel, item: BASE },
+    { '@type': 'ListItem', position: 1, name: homeLabel, item: homeUrl },
   ]
   if (toolsLabel && toolsUrl) {
     breadcrumbItems.push({ '@type': 'ListItem', position: 2, name: toolsLabel, item: toolsUrl })

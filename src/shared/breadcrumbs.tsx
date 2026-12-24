@@ -11,14 +11,15 @@ export function Breadcrumbs({
 }) {
   const { t } = useI18n()
   const lp = useLangPath()
+  const homeHref = lp('/').replace(/\/$/, '') || '/'
   const toolsHref = categoryId ? lp(`/tools/${categoryId}`) : lp('/#tools')
   return (
     <nav className="breadcrumbs" aria-label="Breadcrumb">
-      <a href={lp('/')}>{t.breadcrumbs.home}</a>
-      <span>/</span>
+      <a href={homeHref}>{t.breadcrumbs.home}</a>
+      <span aria-hidden="true">/</span>
       <a href={toolsHref}>{t.breadcrumbs.tools}</a>
-      <span>/</span>
-      <span>{current}</span>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{current}</span>
     </nav>
   )
 }

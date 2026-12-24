@@ -83,7 +83,6 @@ export default async function ToolPage(
       slug === 'compress-image-to-200kb' ? 'Compress Image to 200KB' :
       slug === 'compress-image-to-500kb' ? 'Compress Image to 500KB' :
       'Compress Image to 1MB'
-    const crumbName = h1
     jsonLd = {
       '@context': 'https://schema.org',
       '@graph': [
@@ -91,8 +90,8 @@ export default async function ToolPage(
           '@type': 'BreadcrumbList',
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://nanoimage.net/' },
-            { '@type': 'ListItem', position: 2, name: 'Compress Image', item: 'https://nanoimage.net/compress-image' },
-            { '@type': 'ListItem', position: 3, name: crumbName, item: url },
+            { '@type': 'ListItem', position: 2, name: toolsLabel, item: toolsUrl },
+            { '@type': 'ListItem', position: 3, name: breadcrumbName || h1, item: url },
           ],
         },
         {

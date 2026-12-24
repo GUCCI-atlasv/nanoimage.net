@@ -1235,6 +1235,8 @@
 
 .breadcrumbs {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 0.45rem;
   margin-bottom: 1rem;
@@ -5760,6 +5762,20 @@
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0.7rem;
+}
+
+.upscale-settings-card .scale-button-grid:not(.resampling-button-grid) {
+  grid-template-columns: repeat(3, minmax(2rem, 1fr)) minmax(0, auto);
+}
+
+.upscale-settings-card .scale-button-grid button {
+  padding-inline: 0.25rem;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.upscale-settings-card .format-pills {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .resampling-button-grid {

@@ -429,7 +429,11 @@ const raw: Record<string, unknown> = {
         'Redimensionador de imágenes online gratis. Píxeles, porcentaje o tamaño objetivo (KB/MB). JPG, PNG, WebP, GIF. Sin registro, 100 % privado.',
     },
     'batch-compress': { name: 'Compresión por lotes', description: 'Comprime varias imágenes a la vez.' },
-    'upscale-image': { name: 'Ampliar imagen', description: 'Amplía imágenes preservando la nitidez.' },
+    'upscale-image': {
+      name: 'Ampliar imagen',
+      description: 'Ajusta el tamaño y la nitidez de tu imagen.',
+      tips: ['Al ampliar al doble, una foto de 960 × 640 px pasa a 1920 × 1280 px. El archivo también puede pesar más.'],
+    },
     'crop-image': {
       name: 'Recortar imagen online — gratis y privado',
       description: 'Herramienta gratis para recortar imágenes online. Píxeles, proporciones, varias zonas en ZIP. PNG, JPG, WebP. Sin registro, en el navegador.',
@@ -1067,15 +1071,14 @@ const raw: Record<string, unknown> = {
     ],
   },
   upscaleImagePage: {
-    heroTitle: 'Quick Start Guide',
-    heroIntro:
-      'Upload JPG, PNG, WebP, or GIF (up to 20MB), choose 2x, 3x, or 4x scale, pick Smooth for photos or Sharp for text and edges, adjust sharpen, and download — no upload to servers, no account required.',
-    quickHelpTitle: 'Quick Tips',
+    heroTitle: 'Guía rápida',
+    heroIntro: 'Elige una imagen JPG, PNG, WebP o GIF de hasta 20 MB. Selecciona la escala y el formato de salida. Pulsa «Aplicar» y después «Descargar imagen».',
+    quickHelpTitle: 'Consejos',
     quickHelpSteps: [
-      'Use 2x or 3x for the best results.',
-      'Smooth works best for photos.',
-      'Sharp works best for text and edges.',
-      'Higher sharpness may add detail but can also add noise.',
+      'Prueba primero con 2× y revisa los detalles al 100 %.',
+      'Elige «Suave» para las fotos.',
+      'Usa «Nítido» para texto y líneas finas.',
+      'Si aparecen halos en los bordes, reduce la nitidez.',
     ],
   },
   faqs: {

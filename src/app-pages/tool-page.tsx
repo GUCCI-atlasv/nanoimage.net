@@ -899,7 +899,6 @@ export function ToolPage({
       {mvpSlugs.has(tool.slug) ? (
         <ImageToolWorkspace
           tool={tool}
-          breadcrumbLabel={breadcrumbLabel}
           pendingUpload={pendingUpload}
           onPendingUploadConsumed={onPendingUploadConsumed}
           navigate={navigate}
@@ -958,14 +957,12 @@ export function ToolPage({
 
 export function ImageToolWorkspace({
   tool,
-  breadcrumbLabel,
   pendingUpload,
   onPendingUploadConsumed,
   navigate,
   onProcessedChange,
 }: {
   tool: Tool
-  breadcrumbLabel?: string
   pendingUpload?: PendingUpload | null
   onPendingUploadConsumed?: () => void
   navigate?: (to: string) => void
@@ -3156,8 +3153,6 @@ export function ImageToolWorkspace({
       <div className="workspace change-color-workspace">
         <div className="pixelate-top-grid">
           <section className="pixelate-title-card">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="palette" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
@@ -4572,8 +4567,6 @@ export function ImageToolWorkspace({
       <div className="workspace collage-workspace">
         <form className="collage-layout" onSubmit={process}>
           <aside className="collage-left-card">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="grid" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <h3 className="pixelate-help-intro-title">{ic.heroTitle}</h3>
@@ -4700,8 +4693,6 @@ export function ImageToolWorkspace({
       <div className="workspace gif-workspace">
         <div className="compress-top gif-top-grid">
           <section className="compress-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="image" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <h3 className="pixelate-help-intro-title">{gm.heroTitle}</h3>
@@ -4828,8 +4819,6 @@ export function ImageToolWorkspace({
       <div className="workspace meme-workspace">
         <div className="compress-top meme-top-grid">
           <section className="compress-title-card">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="smile" /></span>
             <h1>{localName}</h1>
             <p>Create funny memes with easy-to-use tools. {t.tool.free100} and runs in your browser.</p>
             <div className="privacy-card">
@@ -4979,15 +4968,13 @@ export function ImageToolWorkspace({
       <div className="workspace upscale-workspace">
         <div className="compress-top">
           <section className="compress-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="upload" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
               <span><HomeIcon name="smile" /> {t.tool.free100}</span>
               <span><HomeIcon name="lock" /> {t.tool.noSignup}</span>
               <span><HomeIcon name="shield" /> {t.tool.staysPrivate}</span>
-              <span><HomeIcon name="bolt" /> Works in your browser</span>
+              <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
             </div>
           </section>
           <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
@@ -5003,22 +4990,21 @@ export function ImageToolWorkspace({
 
         <form className="upscale-layout" onSubmit={process}>
           <aside className="upscale-settings-card">
-            <p className="panel-title">Upscale Settings</p>
-            <label>Scale</label>
-            <div className="scale-button-grid">{[2, 3, 4].map((scale) => <button className={settings.upscaleScale === scale && !upscaleCustomMode ? 'active' : ''} key={scale} type="button" onClick={() => updateScale(scale)}>{scale}x</button>)}<button className={upscaleCustomMode ? 'active' : ''} type="button" onClick={() => setUpscaleCustomMode(true)}>Custom</button></div>
+            <p className="panel-title">{t.tool.settings}</p>
+            <label>{t.tool.scaleFactor}</label>
+            <div className="scale-button-grid">{[2, 3, 4].map((scale) => <button className={settings.upscaleScale === scale && !upscaleCustomMode ? 'active' : ''} key={scale} type="button" onClick={() => updateScale(scale)}>{scale}x</button>)}<button className={upscaleCustomMode ? 'active' : ''} type="button" onClick={() => setUpscaleCustomMode(true)}>{t.tool.custom}</button></div>
             {upscaleCustomMode && (
-              <label>Custom Scale <span>{settings.upscaleScale}x</span><input min="1" max="6" step="0.1" type="number" value={settings.upscaleScale} onChange={(event) => updateCustomScale(Number(event.target.value) || 1)} /></label>
+              <label>{t.tool.scale} <span>{settings.upscaleScale}x</span><input min="1" max="6" step="0.1" type="number" value={settings.upscaleScale} onChange={(event) => updateCustomScale(Number(event.target.value) || 1)} /></label>
             )}
             <div className="dimension-grid">
-              <label>Width<input type="number" value={settings.width} onChange={(event) => updateUpscaleSize('width', Number(event.target.value))} /></label>
-              <label>Height<input type="number" value={settings.height} onChange={(event) => updateUpscaleSize('height', Number(event.target.value))} /></label>
+              <label>{t.tool.width}<input type="number" min="1" disabled={!previewUrl} value={previewUrl ? settings.width : ''} onChange={(event) => updateUpscaleSize('width', Number(event.target.value))} /></label>
+              <label>{t.tool.height}<input type="number" min="1" disabled={!previewUrl} value={previewUrl ? settings.height : ''} onChange={(event) => updateUpscaleSize('height', Number(event.target.value))} /></label>
             </div>
-            <small>Original: {originalWidth} × {originalHeight} px</small>
-            <label>Resampling Method</label>
-            <div className="scale-button-grid resampling-button-grid"><button className={settings.resampling === 'smooth' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'smooth' })) }}>Smooth</button><button className={settings.resampling === 'sharp' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'sharp' })) }}>Sharp</button></div>
-            <label>Sharpen <span>{settings.sharpness}%</span><input min="0" max="100" type="range" value={settings.sharpness} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, sharpness: Number(event.target.value) })) }} /></label>
-            <p className="panel-title">Output Settings</p>
-            <label>Format</label>
+            {previewUrl && <small>{t.tool.original}: {originalWidth} × {originalHeight} px</small>}
+            <label>{t.tool.resamplingMethod}</label>
+            <div className="scale-button-grid resampling-button-grid"><button className={settings.resampling === 'smooth' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'smooth' })) }}>{t.tool.smooth}</button><button className={settings.resampling === 'sharp' ? 'active' : ''} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, resampling: 'sharp' })) }}>{t.tool.sharp}</button></div>
+            <label>{t.tool.sharpness} <span>{settings.sharpness}%</span><input min="0" max="100" type="range" value={settings.sharpness} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, sharpness: Number(event.target.value) })) }} /></label>
+            <p className="panel-title">{t.tool.format}</p>
             <div className="format-pills">
               {[
                 ['image/png', 'PNG'],
@@ -5026,28 +5012,28 @@ export function ImageToolWorkspace({
                 ['image/webp', 'WebP'],
               ].map(([format, label]) => <button className={settings.format === format ? 'active' : ''} key={format} type="button" onClick={() => { clearOutputs(); setSettings((current) => ({ ...current, format: format as OutputFormat })) }}>{label}</button>)}
             </div>
-            <label>Quality <span>{Math.round(settings.quality * 100)}%</span><input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, quality: Number(event.target.value) })) }} /></label>
-            <button className="secondary full" type="button" onClick={resetUpscaleSettings}><HomeIcon name="rotate" /> Reset</button>
+            <label>{t.tool.quality} <span>{Math.round(settings.quality * 100)}%</span><input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => { clearOutputs(); setSettings((current) => ({ ...current, quality: Number(event.target.value) })) }} /></label>
+            <button className="secondary full" type="button" onClick={resetUpscaleSettings}><HomeIcon name="rotate" /> {t.tool.reset}</button>
           </aside>
 
           <section className="upscale-preview-card">
             <div className="rotate-preview-toolbar"><div><span>{toolUi.zoom ?? 'Zoom'}</span><button type="button" onClick={() => setRotateZoom((value) => clamp(value - 10, 50, 200))}>−</button><strong>{rotateZoom}%</strong><button type="button" onClick={() => setRotateZoom((value) => clamp(value + 10, 50, 200))}>+</button><button type="button" onClick={() => setRotateZoom(100)}>{t.tool.fit}</button></div><div><span>{toolUi.compare ?? 'Compare'}</span><label className="switch"><input checked={upscaleCompare} type="checkbox" onChange={(event) => setUpscaleCompare(event.target.checked)} /><i></i></label><button type="button" onClick={resetUpscaleSettings}><HomeIcon name="rotate" /> {t.tool.reset}</button></div></div>
             {previewUrl ? (
               <div className={`upscale-compare ${upscaleCompare ? '' : 'single-preview'}`}>
-                {upscaleCompare && <figure><span>Original<br />{originalWidth} × {originalHeight}</span><img src={previewUrl} alt="Original preview" style={{ filter: 'blur(2px)', transform: `scale(${rotateZoom / 100})` }} /></figure>}
-                <figure><span>Upscaled {settings.upscaleScale}x<br />{settings.width} × {settings.height}</span><img src={previewImage} alt="Upscaled preview" style={{ transform: `scale(${rotateZoom / 100})` }} /></figure>
+                {upscaleCompare && <figure><span>{t.tool.original}<br />{originalWidth} × {originalHeight}</span><img src={previewUrl} alt={t.tool.original} style={{ filter: 'blur(2px)', transform: `scale(${rotateZoom / 100})` }} /></figure>}
+                <figure><span>{t.tool.result} {settings.upscaleScale}×<br />{settings.width} × {settings.height}</span><img src={previewImage} alt={t.tool.result} style={{ transform: `scale(${rotateZoom / 100})` }} /></figure>
                 {upscaleCompare && <div className="compare-handle">↔</div>}
-                <em>Original: {originalWidth} × {originalHeight}px → Upscaled: {settings.width} × {settings.height}px ({settings.upscaleScale}x)</em>
+                <em>{t.tool.original}: {originalWidth} × {originalHeight} px → {t.tool.result}: {settings.width} × {settings.height} px ({settings.upscaleScale}×)</em>
               </div>
-            ) : <div className="empty-preview">Upload an image to upscale.</div>}
+            ) : <div className="empty-preview">{t.tool.noImageYet}</div>}
             {error && <p className="error">{error}</p>}
-            {status && <div className="change-bg-success"><span><HomeIcon name="shield" /></span><div><strong>Upscale ready!</strong><p>{status}</p></div><HomeIcon name="sparkle" /></div>}
-            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> Higher scale means larger file size. Use 2x for best balance between quality and performance.</p>
+            {status && <div className="change-bg-success"><span><HomeIcon name="shield" /></span><div>{processed && <strong>{t.tool.done}</strong>}<p>{status}</p></div><HomeIcon name="sparkle" /></div>}
+            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {localTips[0]}</p>
           </section>
 
           <div className="upscale-bottom-bar">
             <span></span>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('upscale-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> Download Upscaled Image</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Download Upscaled Image</button>}
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('upscale-image', processed.name.split('.').pop() ?? 'png', false)}><HomeIcon name="download" /> {t.tool.download}</a> : <button className="primary" type="submit" disabled={!previewUrl}>{t.tool.apply}</button>}
           </div>
         </form>
       </div>
@@ -5160,8 +5146,6 @@ export function ImageToolWorkspace({
       <div className="workspace grid-maker-workspace">
         <div className="grid-maker-shell">
           <aside className="photo-left-card grid-maker-intro">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="grid" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <p className="grid-maker-hero-support">{gridUi.heroSupport}</p>
@@ -5388,8 +5372,6 @@ export function ImageToolWorkspace({
       <div className="workspace photo-grid-workspace">
         <div className="photo-grid-shell">
           <aside className="photo-left-card">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="grid" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <h3 className="pixelate-help-intro-title">{pg.heroTitle}</h3>
@@ -5719,8 +5701,6 @@ export function ImageToolWorkspace({
       <div className="workspace enhance-workspace">
         <div className="pixelate-top-grid">
           <section className="pixelate-title-card">
-            <Breadcrumbs current={localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="magic" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
@@ -5924,8 +5904,6 @@ export function ImageToolWorkspace({
       <div className="workspace convert-workspace">
         <div className="convert-top-grid">
           <section className="convert-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="convert" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
@@ -6396,8 +6374,6 @@ export function ImageToolWorkspace({
       <div className="workspace pixelate-workspace">
         <div className="pixelate-top-grid">
           <section className="pixelate-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="dots" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
@@ -6660,8 +6636,6 @@ export function ImageToolWorkspace({
       <div className="workspace blur-workspace pixelate-workspace">
         <div className="pixelate-top-grid">
           <section className="pixelate-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="sun" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <p className="tool-hero-subtitle">{bp.heroTitle}</p>
@@ -6774,8 +6748,6 @@ export function ImageToolWorkspace({
       <div className="workspace remove-exif-workspace">
         <div className="remove-exif-top-grid">
           <section className="remove-exif-title-card">
-            <Breadcrumbs current={breadcrumbLabel ?? localName} navigate={(to) => window.history.pushState({}, '', to)} />
-            <span className="title-doodle"><HomeIcon name="info" /></span>
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
             <div className="privacy-card">
