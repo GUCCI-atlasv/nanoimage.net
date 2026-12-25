@@ -1,0 +1,315 @@
+import type { LangCode } from '@/src/i18n'
+
+export type GridGuide = {
+  examplesTitle: string
+  before: string
+  after: string
+  examples: [string, string, string][]
+  tableTitle: string
+  columns: [string, string, string]
+  rows: [string, string, string][]
+  workflow: [string, string, string, string]
+  backlink: string
+  blog: string
+  printFaq: { q: string; a: string }
+}
+
+export const gridGuide: Record<LangCode, GridGuide> = {
+  en: {
+    examplesTitle: 'Three ways to draw from a photo',
+    before: 'Original',
+    after: 'With grid',
+    examples: [
+      ['Portrait in blue light, cropped to 4:5', 'Portrait with a white 8 × 10 drawing grid', 'Count down three squares from the top to find the eye line, then mark the pupils.'],
+      ['Mountain stream between pine trees at sunset', 'Mountain stream with a white 12 × 8 grid for a mural', 'For a mural 240 cm wide, divide the width into 12 columns of 20 cm each.'],
+      ['New York skyline across the water at dusk', 'New York skyline with a white 8-column isometric grid at 30°', 'Use the vertical line through the tallest tower as a starting point for the neighboring buildings.'],
+    ],
+    tableTitle: 'Which grid fits your drawing?',
+    columns: ['Project', 'Grid', 'How to use it'],
+    rows: [
+      ['Portrait', '8 × 10', 'Crop to 4:5 and keep the lines thin enough to see the eyes clearly.'],
+      ['Mural', '12 × 8', 'Mark the same number of columns and rows on the wall and the sketch.'],
+      ['Class worksheet', '4 × 6 · A1', 'Turn on labels so everyone can start in the same square.'],
+      ['Architecture', 'Isometric · 30°', 'Draw the corners vertically and follow the diagonals for depth.'],
+      ['Geometric pattern', 'Triangular', 'Repeat a motif along the diagonals, alternating two colors.'],
+      ['Blank A4 paper', '1 cm · 19 × 27', 'Set the side length to 1 cm and measure ten squares after printing.'],
+    ],
+    workflow: ['Enlarge a small reference photo', 'Crop a portrait to 4:5', 'Increase contrast to see shadows', 'Combine reference images into one PDF'],
+    backlink: 'Drawing Grid Maker',
+    blog: 'Learn how to draw in proportion with the grid method',
+    printFaq: {
+      q: 'How do I print a grid at actual size on A4, US Letter or 8 × 10 inch paper?',
+      a: 'Select your paper size and set the grid spacing in centimeters or inches. The grid leaves a margin of at least 1 cm on each side. A blank A4 sheet in portrait orientation fits 19 columns and 27 rows of 1 cm squares. Export a PDF and print at 100% (Actual size) with Fit to page off. Check with a ruler that ten squares span 10 cm.',
+    },
+  },
+  'zh-CN': {
+    examplesTitle: '三张照片，三种打格画法',
+    before: '原图',
+    after: '加网格后',
+    examples: [
+      ['裁成 4:5 的蓝光人像照片', '叠加 8 列 10 行白色方格的人像参考图', '从上往下数三格就能找到眼睛的高度，再标出两侧瞳孔的位置。'],
+      ['夕阳下穿过松林的山间溪流', '叠加 12 列 8 行白色网格的山溪壁画参考图', '要画一幅宽 240 厘米的壁画，把墙面等分成 12 列，每列宽 20 厘米。'],
+      ['黄昏时分隔水望见的纽约天际线', '叠加 8 列白色 30° 等距网格的纽约天际线', '以穿过最高楼尖顶的竖线为基准，依次定位左右两侧的楼房。'],
+    ],
+    tableTitle: '不同画法怎么选网格？',
+    columns: ['用途', '网格设置', '画法建议'],
+    rows: [
+      ['人像临摹', '8 × 10', '先裁成 4:5，再把网格线调细，以免遮住眼部细节。'],
+      ['壁画放大', '12 × 8', '在墙面和小稿上画出相同的行数和列数。'],
+      ['课堂练习', '4 × 6 · A1', '打开行列标签，让全班从同一格开始画。'],
+      ['建筑草图', '等距 · 30°', '用竖线定墙角，沿斜线画出建筑的进深。'],
+      ['几何图案', '三角形', '沿斜线重复同一个图案，交替填入两种颜色。'],
+      ['A4 空白方格纸', '1 厘米 · 19 × 27', '将方格边长设为 1 厘米，打印后量一下连续十格的长度。'],
+    ],
+    workflow: ['放大尺寸较小的参考照片', '把人像裁剪为 4:5', '增强对比度，分清明暗', '将多张参考图合并成一份 PDF'],
+    backlink: '绘画网格工具',
+    blog: '学习用网格法画准比例',
+    printFaq: {
+      q: '怎样在 A4、Letter 或 8 × 10 英寸的纸上按实际尺寸打印网格？',
+      a: '选择对应的纸张尺寸，再用厘米或英寸设置网格间距。工具会在四边各留出至少 1 厘米。以纵向 A4 空白纸为例，边长 1 厘米的方格能排 19 列、27 行。导出 PDF，打印时选「实际大小」或 100%，关闭「适合页面」。用尺量连续十格，应为 10 厘米。',
+    },
+  },
+  'zh-TW': {
+    examplesTitle: '三張照片，三種格線畫法',
+    before: '原圖',
+    after: '加上格線後',
+    examples: [
+      ['裁成 4:5 的藍光人像照片', '疊加 8 欄 10 列白色方格的人像參考圖', '從上緣往下數三格就能找到眼睛的高度，再標出兩邊瞳孔的位置。'],
+      ['夕陽下流過松林的山間溪流', '疊加 12 欄 8 列白色格線的山溪壁畫參考圖', '要畫一幅寬 240 公分的壁畫，把牆面等分成 12 欄，每欄寬 20 公分。'],
+      ['黃昏時分隔水望見的紐約天際線', '疊加 8 欄白色 30° 等角格線的紐約天際線', '以穿過最高樓尖頂的垂直線為基準，找出兩側建築物的位置。'],
+    ],
+    tableTitle: '不同畫法適合哪種格線？',
+    columns: ['用途', '格線設定', '畫法建議'],
+    rows: [
+      ['人像臨摹', '8 × 10', '先裁成 4:5，再把格線調細，避免蓋住眼部細節。'],
+      ['壁畫放大', '12 × 8', '在牆面和草稿上畫出相同的欄數和列數。'],
+      ['課堂練習', '4 × 6 · A1', '開啟欄列標籤，讓全班從同一格開始畫。'],
+      ['建築草圖', '等角 · 30°', '沿著垂直線畫牆角，再沿斜線畫出建築的深度。'],
+      ['幾何圖案', '三角形', '沿著斜線重複畫同一個圖案，交替填入兩種顏色。'],
+      ['A4 空白方格紙', '1 公分 · 19 × 27', '將方格邊長設為 1 公分，列印後量一下連續十格的長度。'],
+    ],
+    workflow: ['放大較小的參考照片', '將人像裁切為 4:5', '提高對比，分辨明暗', '將多張參考圖合併為一份 PDF'],
+    backlink: '繪畫格線工具',
+    blog: '學習用格線法畫出正確比例',
+    printFaq: {
+      q: '如何在 A4、Letter 或 8 × 10 英吋的紙上依實際尺寸列印格線？',
+      a: '選擇對應的紙張大小，再用公分或英吋設定網格間距。工具會在四邊各留出至少 1 公分。以直向 A4 空白紙為例，邊長 1 公分的方格能排 19 欄、27 列。匯出 PDF，列印時選擇「實際大小」或 100%，關閉「符合頁面大小」。用尺量連續十格，長度應為 10 公分。',
+    },
+  },
+  ja: {
+    examplesTitle: '写真にグリッドを重ねて描く3つの例',
+    before: '元の写真',
+    after: 'グリッド付き',
+    examples: [
+      ['4:5 に切り抜いた青い光のポートレート', '白いグリッドを横8マス、縦10マスに重ねた人物写真', '上から3マス下の線で目の高さを確認し、左右の瞳の位置に印を付けます。'],
+      ['夕暮れの松林を流れる山あいの川', '横12マス、縦8マスの白いグリッドを重ねた渓流の壁画用写真', '幅240 cmの壁画なら、横を12等分すると1マスの幅は20 cmです。'],
+      ['水辺から眺める夕暮れのニューヨークの街並み', 'ニューヨークのビル群に重ねた白い8列の等角グリッド（30°）', '一番高いビルの先端を通る縦線を基準に、両隣のビルの位置を決めます。'],
+    ],
+    tableTitle: '描きたいものに合わせたグリッドの選び方',
+    columns: ['用途', 'グリッド', '描き方のコツ'],
+    rows: [
+      ['人物の模写', '8 × 10', '写真を4:5に切り抜き、目元が見えるように線を細くします。'],
+      ['壁画の拡大転写', '12 × 8', '下絵と壁で縦横のマス数をそろえます。'],
+      ['授業用プリント', '4 × 6 · A1', '行と列のラベルを表示すると、全員で同じマスから描き始められます。'],
+      ['建築スケッチ', '等角 · 30°', '縦線に沿って建物の角を描き、斜線で奥行きを表します。'],
+      ['幾何学模様', '三角形', '斜線に沿って同じ模様を繰り返し、2色で交互に塗ります。'],
+      ['A4の方眼紙', '1 cm · 19 × 27', '辺の長さを1 cmに設定し、印刷後に10マス分の長さを測ります。'],
+    ],
+    workflow: ['小さな参考写真を拡大する', '人物写真を4:5に切り抜く', 'コントラストを上げて陰影を見やすくする', '複数の参考画像を1つのPDFにまとめる'],
+    backlink: '描画用グリッド作成ツール',
+    blog: 'グリッドを使って正確な比率で描く方法',
+    printFaq: {
+      q: 'A4、レター、8 × 10インチの用紙にグリッドを実寸で印刷するには？',
+      a: '用紙サイズを選び、グリッド間隔をcmまたはインチで指定します。上下左右にそれぞれ1 cm以上の余白が自動で入ります。縦向きのA4用紙なら、1 cm角の方眼が横19マス、縦27マス入ります。PDFを書き出し、印刷時に「用紙に合わせる」をオフにして「実際のサイズ」（100%）を選びます。印刷後、10マス分が10 cmになることを定規で確認してください。',
+    },
+  },
+  ko: {
+    examplesTitle: '사진에 그리드를 씌워 그리는 세 가지 방법',
+    before: '원본',
+    after: '그리드 적용',
+    examples: [
+      ['4:5 비율로 자른 푸른 조명의 인물 사진', '가로 8칸, 세로 10칸의 흰색 그리드를 씌운 인물 사진', '위에서 세 칸 내려온 선으로 눈높이를 맞춘 뒤 양쪽 눈동자의 위치를 표시하세요.'],
+      ['해 질 무렵 소나무 숲 사이로 흐르는 계곡물', '가로 12칸, 세로 8칸의 흰색 그리드를 씌운 계곡 풍경 벽화 참고 사진', '폭이 240cm인 벽화를 그릴 때 가로를 12칸으로 나누면 한 칸의 폭은 20cm입니다.'],
+      ['해 질 무렵 강 건너로 보이는 뉴욕의 스카이라인', '흰색 30° 등각 그리드를 8열로 씌운 뉴욕의 스카이라인', '가장 높은 건물의 첨탑을 지나는 세로선을 기준으로 양옆 건물의 위치를 잡으세요.'],
+    ],
+    tableTitle: '그림에 맞는 그리드 고르기',
+    columns: ['용도', '그리드', '활용법'],
+    rows: [
+      ['인물화', '8 × 10', '사진을 4:5로 자르고 눈매가 잘 보이도록 선을 가늘게 설정하세요.'],
+      ['벽화 확대', '12 × 8', '벽과 밑그림의 가로세로 칸 수를 맞추세요.'],
+      ['수업용 활동지', '4 × 6 · A1', '행과 열에 라벨을 표시하면 모두 같은 칸부터 그릴 수 있습니다.'],
+      ['건축 스케치', '등각 · 30°', '세로선을 따라 모서리를 그리고 사선으로 깊이를 표현하세요.'],
+      ['기하학 무늬', '삼각형', '사선을 따라 같은 무늬를 반복하고 두 가지 색을 번갈아 칠하세요.'],
+      ['A4 모눈종이', '1cm · 19 × 27', '한 변의 길이를 1cm로 설정하고 인쇄한 뒤 열 칸의 길이를 재세요.'],
+    ],
+    workflow: ['작은 참고 사진 확대하기', '인물 사진을 4:5로 자르기', '대비를 높여 명암 구분하기', '참고 이미지 여러 장을 PDF 하나로 합치기'],
+    backlink: '드로잉 그리드 만들기',
+    blog: '그리드로 비율을 정확하게 맞춰 그리는 방법',
+    printFaq: {
+      q: 'A4, 레터 또는 8 × 10인치 용지에 그리드를 실제 크기로 인쇄하려면 어떻게 하나요?',
+      a: '용지 크기를 선택하고 격자 간격을 cm 또는 인치 단위로 설정하세요. 상하좌우에 각각 1cm 이상의 여백이 자동으로 생깁니다. A4 용지를 세로로 놓으면 한 변이 1cm인 정사각형이 가로 19칸, 세로 27칸 들어갑니다. PDF로 내보낸 뒤 인쇄할 때 페이지 맞춤을 끄고 실제 크기(100%)를 선택하세요. 인쇄물에서 열 칸의 길이가 10cm인지 자로 확인하세요.',
+    },
+  },
+  fr: {
+    examplesTitle: 'Trois façons de dessiner à partir d’une photo',
+    before: 'Photo originale',
+    after: 'Avec la grille',
+    examples: [
+      ['Portrait sous une lumière bleue, recadré au format 4:5', 'Portrait avec un quadrillage blanc de 8 colonnes et 10 lignes', 'Comptez trois carreaux depuis le haut pour repérer la ligne des yeux, puis placez les pupilles.'],
+      ['Torrent de montagne entre les pins au coucher du soleil', 'Torrent avec un quadrillage blanc de 12 colonnes et 8 lignes pour une fresque', 'Pour une fresque de 240 cm de large, divisez la largeur en 12 colonnes de 20 cm.'],
+      ['Vue de New York depuis l’autre rive au crépuscule', 'New York sous une grille isométrique blanche de 8 colonnes inclinée à 30°', 'Prenez la verticale qui passe par la flèche de la plus haute tour comme repère pour placer les immeubles voisins.'],
+    ],
+    tableTitle: 'Quelle grille choisir pour votre dessin ?',
+    columns: ['Projet', 'Grille', 'Conseil'],
+    rows: [
+      ['Portrait', '8 × 10', 'Recadrez la photo au format 4:5 et affinez les traits pour garder les yeux bien visibles.'],
+      ['Fresque murale', '12 × 8', 'Reportez sur le mur le même nombre de lignes et de colonnes que sur la maquette.'],
+      ['Fiche de classe', '4 × 6 · A1', 'Affichez les coordonnées pour que toute la classe commence dans la même case.'],
+      ['Croquis d’architecture', 'Isométrique · 30°', 'Tracez les arêtes verticales et suivez les diagonales pour donner de la profondeur.'],
+      ['Motif géométrique', 'Triangulaire', 'Répétez le motif en diagonale en alternant deux couleurs.'],
+      ['Papier quadrillé A4', '1 cm · 19 × 27', 'Réglez le côté sur 1 cm et mesurez dix carreaux après impression.'],
+    ],
+    workflow: ['Agrandir une petite photo de référence', 'Recadrer un portrait au format 4:5', 'Renforcer le contraste pour distinguer les ombres', 'Réunir plusieurs images dans un seul PDF'],
+    backlink: 'Grille de dessin en ligne',
+    blog: 'Apprendre à respecter les proportions avec la mise au carreau',
+    printFaq: {
+      q: 'Comment imprimer une grille à taille réelle sur du papier A4, Lettre US ou 8 × 10 pouces ?',
+      a: 'Choisissez le format du papier et réglez l’espacement en cm ou en pouces. La grille laisse une marge d’au moins 1 cm de chaque côté. Sur une feuille A4 vierge en mode portrait, des carreaux de 1 cm forment 19 colonnes et 27 lignes. Exportez le PDF et imprimez à taille réelle (100 %) sans ajuster à la page. Vérifiez à la règle que dix carreaux mesurent 10 cm.',
+    },
+  },
+  es: {
+    examplesTitle: 'Tres formas de dibujar a partir de una foto',
+    before: 'Foto original',
+    after: 'Con cuadrícula',
+    examples: [
+      ['Retrato con luz azul recortado en proporción 4:5', 'Retrato con una cuadrícula blanca de 8 columnas y 10 filas', 'Cuenta tres cuadros desde arriba para situar la línea de los ojos y marca las pupilas.'],
+      ['Arroyo de montaña entre pinos al atardecer', 'Arroyo con una cuadrícula blanca de 12 columnas y 8 filas para un mural', 'Para un mural de 240 cm de ancho, divide la pared en 12 columnas de 20 cm cada una.'],
+      ['Vista de Nueva York desde la otra orilla al anochecer', 'Edificios de Nueva York con una cuadrícula isométrica blanca de 8 columnas a 30°', 'Usa la vertical que pasa por la aguja de la torre más alta para ubicar los edificios vecinos.'],
+    ],
+    tableTitle: '¿Qué cuadrícula le va mejor a tu dibujo?',
+    columns: ['Proyecto', 'Cuadrícula', 'Consejo'],
+    rows: [
+      ['Retrato', '8 × 10', 'Recorta la foto en proporción 4:5 y elige líneas finas para ver bien los ojos.'],
+      ['Mural', '12 × 8', 'Marca en la pared el mismo número de filas y columnas que en el boceto.'],
+      ['Ficha para clase', '4 × 6 · A1', 'Activa las coordenadas para que toda la clase empiece en la misma casilla.'],
+      ['Boceto arquitectónico', 'Isométrica · 30°', 'Traza las esquinas en vertical y sigue las diagonales para dar profundidad.'],
+      ['Patrón geométrico', 'Triangular', 'Repite el motivo en diagonal y alterna dos colores.'],
+      ['Papel cuadriculado A4', '1 cm · 19 × 27', 'Ajusta el lado a 1 cm y mide diez cuadros seguidos después de imprimir.'],
+    ],
+    workflow: ['Ampliar una foto de referencia pequeña', 'Recortar un retrato en proporción 4:5', 'Aumentar el contraste para distinguir las sombras', 'Combinar varias imágenes de referencia en un PDF'],
+    backlink: 'Creador de cuadrículas para dibujar',
+    blog: 'Cómo mantener las proporciones con el método de la cuadrícula',
+    printFaq: {
+      q: '¿Cómo imprimo una cuadrícula a tamaño real en papel A4, Carta o de 8 × 10 pulgadas?',
+      a: 'Elige el tamaño del papel y ajusta el espaciado en cm o pulgadas. La cuadrícula deja al menos 1 cm de margen a cada lado. En una hoja A4 en blanco y en vertical caben 19 columnas y 27 filas de cuadrados de 1 cm de lado. Exporta el PDF e imprime a tamaño real (100 %) sin ajustar a la página. Comprueba con una regla que diez cuadrados seguidos midan 10 cm.',
+    },
+  },
+  pt: {
+    examplesTitle: 'Três maneiras de desenhar a partir de uma foto',
+    before: 'Foto original',
+    after: 'Com grade',
+    examples: [
+      ['Retrato sob luz azul recortado na proporção 4:5', 'Retrato com grade branca de 8 colunas e 10 linhas', 'Conte três quadrados de cima para baixo para encontrar a linha dos olhos e marque as pupilas.'],
+      ['Riacho entre pinheiros nas montanhas ao pôr do sol', 'Riacho com grade branca de 12 colunas e 8 linhas para pintura mural', 'Para um mural de 240 cm de largura, divida a área em 12 colunas de 20 cm cada.'],
+      ['Vista de Nova York da outra margem ao anoitecer', 'Prédios de Nova York com grade isométrica branca de 8 colunas a 30°', 'Use a vertical que passa pela ponta da torre mais alta para posicionar os prédios vizinhos.'],
+    ],
+    tableTitle: 'Qual grade usar no seu desenho?',
+    columns: ['Projeto', 'Grade', 'Dica'],
+    rows: [
+      ['Retrato', '8 × 10', 'Recorte a foto na proporção 4:5 e use linhas finas para enxergar os detalhes dos olhos.'],
+      ['Mural', '12 × 8', 'Marque na parede o mesmo número de linhas e colunas do esboço.'],
+      ['Atividade em sala', '4 × 6 · A1', 'Ative as coordenadas para a turma começar no mesmo quadrado.'],
+      ['Esboço de arquitetura', 'Isométrica · 30°', 'Trace as quinas na vertical e siga as diagonais para dar profundidade.'],
+      ['Padrão geométrico', 'Triangular', 'Repita a figura na diagonal e alterne duas cores.'],
+      ['Papel quadriculado A4', '1 cm · 19 × 27', 'Defina o lado como 1 cm e meça dez quadrados seguidos após a impressão.'],
+    ],
+    workflow: ['Ampliar uma foto de referência pequena', 'Recortar um retrato na proporção 4:5', 'Aumentar o contraste para ver as sombras', 'Juntar várias imagens de referência em um PDF'],
+    backlink: 'Criador de grades para desenho',
+    blog: 'Como manter as proporções com o método da grade',
+    printFaq: {
+      q: 'Como imprimir a grade no tamanho real em papel A4, Carta ou de 8 × 10 polegadas?',
+      a: 'Escolha o tamanho do papel e ajuste o espaçamento em cm ou polegadas. A grade deixa pelo menos 1 cm de margem de cada lado. Em uma folha A4 em branco na vertical, cabem 19 colunas e 27 linhas de quadrados de 1 cm de lado. Exporte o PDF e imprima no tamanho real (100%), sem ajustar à página. Confira com uma régua se dez quadrados seguidos medem 10 cm.',
+    },
+  },
+  ru: {
+    examplesTitle: 'Три примера рисования по фото с сеткой',
+    before: 'Исходное фото',
+    after: 'С сеткой',
+    examples: [
+      ['Портрет в синем свете с соотношением сторон 4:5', 'Портрет с белой сеткой из 8 столбцов и 10 рядов', 'Отсчитайте три клетки от верхнего края, чтобы найти линию глаз, затем наметьте зрачки.'],
+      ['Горная река среди сосен на закате', 'Фото горной реки с белой сеткой 12 × 8 для росписи стены', 'Для росписи шириной 240 см разделите стену на 12 столбцов по 20 см.'],
+      ['Вид на Нью-Йорк с противоположного берега в сумерках', 'Панорама Нью-Йорка с белой изометрической сеткой в 8 столбцов под углом 30°', 'Ориентируйтесь на вертикаль, проходящую через шпиль самой высокой башни, чтобы наметить соседние здания.'],
+    ],
+    tableTitle: 'Как выбрать сетку для рисунка',
+    columns: ['Задача', 'Сетка', 'Совет'],
+    rows: [
+      ['Портрет', '8 × 10', 'Обрежьте фото до пропорций 4:5 и выберите тонкие линии, чтобы не закрыть глаза.'],
+      ['Роспись стены', '12 × 8', 'Разметьте на стене столько же рядов и столбцов, сколько на эскизе.'],
+      ['Задание для класса', '4 × 6 · A1', 'Включите координаты, чтобы весь класс начал с одной и той же клетки.'],
+      ['Архитектурный эскиз', 'Изометрия · 30°', 'Углы здания рисуйте по вертикалям, а глубину передавайте диагоналями.'],
+      ['Геометрический узор', 'Треугольники', 'Повторяйте узор по диагонали, чередуя два цвета.'],
+      ['Лист А4 в клетку', '1 см · 19 × 27', 'Задайте сторону клетки 1 см и измерьте десять клеток подряд после печати.'],
+    ],
+    workflow: ['Увеличить небольшое фото для рисунка', 'Обрезать портрет до пропорций 4:5', 'Повысить контраст, чтобы лучше видеть тени', 'Объединить несколько образцов в один PDF'],
+    backlink: 'Сетка для рисования по фото',
+    blog: 'Как сохранить пропорции при рисовании по клеткам',
+    printFaq: {
+      q: 'Как распечатать сетку в натуральную величину на бумаге A4, Letter или 8 × 10 дюймов?',
+      a: 'Выберите формат бумаги и задайте шаг сетки в сантиметрах или дюймах. С каждой стороны останется поле не менее 1 см. На чистом листе А4 в книжной ориентации помещается 19 столбцов и 27 рядов квадратов со стороной 1 см. Сохраните PDF и при печати выберите масштаб 100 % без подгонки под страницу. Измерьте линейкой десять клеток подряд. Должно получиться 10 см.',
+    },
+  },
+  hi: {
+    examplesTitle: 'फ़ोटो की मदद से चित्र बनाने के तीन तरीके',
+    before: 'मूल फ़ोटो',
+    after: 'ग्रिड के साथ',
+    examples: [
+      ['नीली रोशनी में लिया गया पोर्ट्रेट, 4:5 अनुपात में क्रॉप किया हुआ', 'पोर्ट्रेट पर 8 कॉलम और 10 पंक्तियों वाली सफ़ेद ग्रिड', 'आँखों की ऊँचाई तय करने के लिए ऊपर से तीन खाने गिनें और फिर दोनों पुतलियों की जगह पर निशान लगाएँ।'],
+      ['सूर्यास्त के समय चीड़ के पेड़ों के बीच बहती पहाड़ी नदी', 'दीवार पर चित्र बनाने के लिए पहाड़ी नदी की फ़ोटो पर 12 × 8 की सफ़ेद ग्रिड', '240 सेमी चौड़ा चित्र बनाने के लिए दीवार पर 20 सेमी चौड़े 12 कॉलम बनाएँ।'],
+      ['शाम के समय दूसरे किनारे से दिखती न्यूयॉर्क की ऊँची इमारतें', 'न्यूयॉर्क की इमारतों पर 8 कॉलम वाली 30° की सफ़ेद आइसोमेट्रिक ग्रिड', 'सबसे ऊँची इमारत की चोटी से गुज़रने वाली खड़ी रेखा देखकर आस-पास की इमारतों की जगह तय करें।'],
+    ],
+    tableTitle: 'किस चित्र के लिए कौन सी ग्रिड चुनें?',
+    columns: ['चित्र', 'ग्रिड', 'सुझाव'],
+    rows: [
+      ['पोर्ट्रेट', '8 × 10', 'फ़ोटो को 4:5 में क्रॉप करें और पतली रेखाएँ रखें ताकि आँखें साफ़ दिखें।'],
+      ['भित्ति चित्र', '12 × 8', 'दीवार और स्केच पर बराबर संख्या में पंक्तियाँ और कॉलम बनाएँ।'],
+      ['कक्षा का अभ्यास', '4 × 6 · A1', 'निर्देशांक दिखाएँ ताकि सभी बच्चे एक ही खाने से शुरू कर सकें।'],
+      ['इमारत का स्केच', 'आइसोमेट्रिक · 30°', 'किनारे खड़ी रेखाओं पर बनाएँ और गहराई दिखाने के लिए तिरछी रेखाओं का सहारा लें।'],
+      ['ज्यामितीय पैटर्न', 'त्रिकोणीय', 'तिरछी रेखाओं पर एक ही आकृति को दोहराएँ और बारी-बारी से दो रंग भरें।'],
+      ['खाली A4 ग्राफ़ पेपर', '1 सेमी · 19 × 27', 'भुजा की लंबाई 1 सेमी रखें और प्रिंट करने के बाद लगातार दस खानों की लंबाई मापें।'],
+    ],
+    workflow: ['छोटी रेफ़रेंस फ़ोटो को बड़ा करें', 'पोर्ट्रेट को 4:5 में क्रॉप करें', 'छाया साफ़ देखने के लिए कंट्रास्ट बढ़ाएँ', 'कई रेफ़रेंस फ़ोटो को एक PDF में जोड़ें'],
+    backlink: 'ड्रॉइंग के लिए ग्रिड मेकर',
+    blog: 'ग्रिड से चित्र का अनुपात सही रखना सीखें',
+    printFaq: {
+      q: 'A4, Letter या 8 × 10 इंच के कागज़ पर ग्रिड को वास्तविक आकार में कैसे प्रिंट करें?',
+      a: 'कागज़ का आकार चुनें और ग्रिड का अंतर सेमी या इंच में तय करें। हर किनारे पर कम से कम 1 सेमी जगह खाली रहती है। पोर्ट्रेट मोड में खाली A4 शीट पर 1 सेमी के वर्गों के 19 कॉलम और 27 पंक्तियाँ बनती हैं। PDF एक्सपोर्ट करें और प्रिंट करते समय पेज पर फ़िट करने का विकल्प बंद करके वास्तविक आकार (100%) चुनें। स्केल से मापें कि लगातार दस खानों की लंबाई 10 सेमी है।',
+    },
+  },
+  id: {
+    examplesTitle: 'Tiga cara menggambar dari foto',
+    before: 'Foto asli',
+    after: 'Dengan kisi',
+    examples: [
+      ['Potret dengan pencahayaan biru yang dipotong ke rasio 4:5', 'Potret dengan kisi putih 8 kolom dan 10 baris', 'Hitung tiga kotak dari atas untuk menentukan garis mata, lalu tandai posisi kedua pupil.'],
+      ['Sungai di pegunungan di antara pepohonan pinus saat senja', 'Foto sungai dengan kisi putih 12 × 8 untuk mural', 'Untuk mural selebar 240 cm, bagi bidang gambar menjadi 12 kolom dengan lebar masing-masing 20 cm.'],
+      ['Pemandangan gedung-gedung New York dari seberang sungai saat senja', 'Gedung-gedung New York dengan kisi isometrik putih 8 kolom bersudut 30°', 'Gunakan garis vertikal yang melewati puncak menara tertinggi untuk menentukan posisi gedung di kedua sisinya.'],
+    ],
+    tableTitle: 'Kisi mana yang cocok untuk gambar Anda?',
+    columns: ['Proyek', 'Kisi', 'Tips'],
+    rows: [
+      ['Potret', '8 × 10', 'Potong foto ke rasio 4:5 dan gunakan garis tipis agar mata terlihat jelas.'],
+      ['Mural', '12 × 8', 'Buat jumlah baris dan kolom yang sama pada dinding dan sketsa.'],
+      ['Lembar latihan', '4 × 6 · A1', 'Aktifkan koordinat agar semua siswa mulai dari kotak yang sama.'],
+      ['Sketsa arsitektur', 'Isometrik · 30°', 'Gambar sudut bangunan secara vertikal dan ikuti garis diagonal untuk memberi kesan kedalaman.'],
+      ['Pola geometris', 'Segitiga', 'Ulangi motif sepanjang garis diagonal dan gunakan dua warna secara bergantian.'],
+      ['Kertas kotak A4', '1 cm · 19 × 27', 'Atur panjang sisi ke 1 cm dan ukur sepuluh kotak berurutan setelah dicetak.'],
+    ],
+    workflow: ['Perbesar foto referensi yang kecil', 'Potong potret ke rasio 4:5', 'Tingkatkan kontras agar bayangan lebih jelas', 'Gabungkan beberapa gambar referensi menjadi satu PDF'],
+    backlink: 'Pembuat kisi untuk menggambar',
+    blog: 'Pelajari cara menjaga proporsi gambar dengan metode kisi',
+    printFaq: {
+      q: 'Bagaimana cara mencetak kisi sesuai ukuran asli di kertas A4, Letter, atau 8 × 10 inci?',
+      a: 'Pilih ukuran kertas dan atur jarak kisi dalam cm atau inci. Kisi menyisakan margin minimal 1 cm di setiap sisi. Pada kertas A4 kosong dengan orientasi potret, kotak bersisi 1 cm akan membentuk 19 kolom dan 27 baris. Ekspor PDF, lalu cetak pada ukuran asli (100%) tanpa menyesuaikan ukuran dengan halaman. Gunakan penggaris untuk memastikan panjang sepuluh kotak berurutan adalah 10 cm.',
+    },
+  },
+}

@@ -8,6 +8,7 @@
  */
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
+import { NoScriptNotice } from '@/components/NoScriptNotice'
 import { I18nProvider } from '@/src/i18n'
 import { buildSiteJsonLd } from '@/lib/seo'
 import '@/src/index.css'
@@ -89,13 +90,8 @@ export default function EnLayout({ children }: { children: React.ReactNode }) {
           data-site="nanoimage.net"
           strategy="afterInteractive"
         />
-        <noscript>
-          <p style={{ textAlign: 'center', padding: '2rem', fontFamily: 'sans-serif' }}>
-            NanoImage requires JavaScript to run. Please enable JavaScript in your browser to use
-            our free image tools.
-          </p>
-        </noscript>
         <I18nProvider initialLang="en">{children}</I18nProvider>
+        <NoScriptNotice lang="en" />
       </body>
     </html>
   )

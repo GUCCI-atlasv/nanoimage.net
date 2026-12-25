@@ -1,0 +1,120 @@
+.drawing-examples h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 2vw, 1.7rem);
+  letter-spacing: -.02em;
+}
+
+.drawing-pairs {
+  display: grid;
+  grid-template-columns: 4fr 7.5fr 7.5fr;
+  gap: clamp(16px, 2vw, 32px);
+}
+
+.drawing-pairs figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.drawing-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.drawing-pair img {
+  margin-top: .4rem;
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: .45rem;
+}
+
+.drawing-pairs figcaption strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  margin: .8rem 0 .35rem;
+  font-size: .92rem;
+}
+
+.drawing-pairs figcaption p,
+.drawing-guide .tool-howto-card p {
+  font-size: .92rem;
+  line-height: 1.55;
+  color: #475569;
+  margin: .3rem 0 0;
+}
+
+.drawing-guide .tool-howto-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+
+.drawing-guide .tool-howto-card {
+  border-top: 1px solid var(--line);
+  padding-top: .9rem;
+}
+
+.drawing-guide .tool-howto-num {
+  display: block;
+  color: #6d40c6;
+  font-weight: 800;
+  margin-bottom: .4rem;
+}
+
+.drawing-guide .tool-seo-block {
+  margin-top: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.drawing-guide .article-table-wrapper {
+  margin: 0;
+}
+
+.drawing-guide .article-table th {
+  white-space: normal;
+}
+
+.drawing-guide .article-table {
+  overflow-wrap: anywhere;
+}
+
+.drawing-guide .tool-related-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+}
+
+.drawing-guide .tool-seo-category-link a {
+  color: #6236ae;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .drawing-guide .tool-howto-cards, .drawing-guide .tool-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drawing-pairs {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 640px;
+    gap: 1.6rem;
+  }
+
+  .drawing-pairs figure:first-child .drawing-pair {
+    max-width: 360px;
+  }
+}
+
+@media (max-width: 560px) {
+  .drawing-guide .tool-howto-cards, .drawing-guide .tool-related-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .75rem;
+  }
+  .drawing-guide .tool-howto-card {
+    display: grid;
+    grid-template-columns: 1.4rem minmax(0, 1fr);
+  }
+}

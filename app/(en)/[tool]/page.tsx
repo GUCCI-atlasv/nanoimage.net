@@ -24,10 +24,6 @@ export async function generateMetadata(
     pageTitle = 'Convert Images to Black and White or Grayscale Online'
     description = 'Pick a faint stroke and blank paper to find a black and white threshold for your scan. Compare three settings on one résumé and download a PNG.'
   }
-  if (slug === 'grid-maker') {
-    pageTitle = 'Free Online Grid Maker for Drawing'
-    description = 'Create a free drawing grid online. Upload a reference photo or make a blank printable grid, customize rows, columns, labels, colors, and opacity, then export PNG, JPG, or PDF. No signup, no upload.'
-  }
   if (slug === 'compress-image-to-20kb') { pageTitle = 'Compress Image to 20KB Online – Free, Auto-Resize'; description = 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload portals — free, no upload.' }
   if (slug === 'compress-image-to-50kb') { pageTitle = 'Compress Image to 50KB Online – Free, No Upload'; description = 'Compress JPG, PNG, or WebP photos to under 50KB automatically in your browser. Built for exam forms, passport portals, and ID uploads — free, private.' }
   if (slug === 'passport-photo') { pageTitle = 'Passport Photo Maker – Crop to Size and Print a 4 × 6 Sheet'; description = 'Crop a portrait to 600 × 600 px or 35 × 45 mm, adjust the framing and export a JPG, PNG or 4 × 6 inch print sheet. Check the requirements before submitting.' }
@@ -45,7 +41,7 @@ export async function generateMetadata(
   const social = getToolSocialMeta(slug)
   const ogTitle = social.ogTitle ?? brandedTitle
   const ogDescription = social.ogDescription ?? description
-  const metaDescription = slug === 'grid-maker' ? description : ogDescription
+  const metaDescription = ogDescription
   const availableLangs = getAvailableToolLangs(slug)
 
   return {

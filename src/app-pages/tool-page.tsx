@@ -5,6 +5,8 @@ import { tools, type Tool } from '@/src/data'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import { langPath } from '@/lib/i18n-utils'
 import { setPrintDensity } from '@/src/lib/print-density'
+import { defaultGridOptions, gridLayout, gridPdf, renderGridMakerCanvas, type GridMakerOptions, type GridMakerType } from '@/src/lib/grid-layout'
+import { GridPrintSettings } from './GridPrintSettings'
 import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
 import { BackgroundLab, backgroundWords } from '@/src/components/BackgroundLab'
 import { ThresholdLab, ToneProbe } from '@/src/components/ThresholdLab'
@@ -159,19 +161,6 @@ type PhotoGridOptions = {
 }
 
 type PhotoGridOffsets = Record<number, { x: number; y: number }>
-
-type GridMakerType = 'square' | 'rectangular' | 'triangular' | 'isometric'
-
-type GridMakerOptions = {
-  gridType: GridMakerType
-  columns: number
-  rows: number
-  lineWidth: number
-  color: string
-  opacity: number
-  showLabels: boolean
-  background: string
-}
 
 type GifOptions = {
   width: number
@@ -389,14 +378,11 @@ const mvpSlugs = new Set(tools.filter((tool) => tool.mvp).map((tool) => tool.slu
 
 type GridMakerUiCopy = {
   gridTypes: Record<GridMakerType, string>
-  heroSupport: string
-  trust: string[]
   uploadTitle: string
   uploadHint: string
   uploadImage: string
   replaceImage: string
   createBlank: string
-  usageNote: string
   gridTypeTitle: string
   presetsTitle: string
   previewLabel: string
@@ -409,9 +395,6 @@ type GridMakerUiCopy = {
   opacity: string
   lineColor: string
   blankBackground: string
-  showLabels: string
-  gridPresetsTitle: string
-  blankDimensions: string
   localNote: string
   downloadFile: string
   print: string
@@ -422,14 +405,11 @@ type GridMakerUiCopy = {
 const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   en: {
     gridTypes: { square: 'Square', rectangular: 'Rectangular', triangular: 'Triangular', isometric: 'Isometric' },
-    heroSupport: 'Choose square, rectangular, triangular, or isometric grids. Adjust rows, columns, line width, color, opacity, and labels, then export your grid as PNG, JPG, or PDF. No signup, no upload.',
-    trust: ['Free online grid maker', 'No signup', 'No image upload', 'PNG, JPG, PDF export', 'Printable drawing grids', 'Works in your browser'],
     uploadTitle: 'Upload a reference image',
     uploadHint: 'Or skip upload to export a blank printable grid.',
     uploadImage: 'Upload Image',
     replaceImage: 'Replace Image',
     createBlank: 'Create Blank Grid',
-    usageNote: 'Use this for drawing, tracing, murals, classroom worksheets, and proportional sketching.',
     gridTypeTitle: 'Grid Type',
     presetsTitle: 'Presets',
     previewLabel: 'Drawing grid preview',
@@ -442,9 +422,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Opacity',
     lineColor: 'Line Color',
     blankBackground: 'Blank Grid Background',
-    showLabels: 'Show A-B-C / 1-2-3 labels',
-    gridPresetsTitle: 'Grid Presets',
-    blankDimensions: 'Blank 1600 × 1200',
     localNote: 'All drawing grids are rendered locally. Your reference image never leaves this browser.',
     downloadFile: 'Download File',
     print: 'Print',
@@ -453,14 +430,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   'zh-CN': {
     gridTypes: { square: '方形', rectangular: '矩形', triangular: '三角形', isometric: '等距' },
-    heroSupport: '选择方形、矩形、三角形或等距网格，调整行列、线宽、颜色、透明度和标签，然后导出 PNG、JPG 或 PDF。无需注册，不上传图片。',
-    trust: ['免费在线网格工具', '无需注册', '不上传图片', 'PNG、JPG、PDF 导出', '可打印绘画网格', '在浏览器中运行'],
     uploadTitle: '上传参考图片',
     uploadHint: '也可以跳过上传，直接导出空白可打印网格。',
     uploadImage: '上传图片',
     replaceImage: '替换图片',
     createBlank: '创建空白网格',
-    usageNote: '适用于绘画、临摹、壁画、课堂练习纸和比例素描。',
     gridTypeTitle: '网格类型',
     presetsTitle: '预设',
     previewLabel: '绘画网格预览',
@@ -473,9 +447,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: '透明度',
     lineColor: '线条颜色',
     blankBackground: '空白网格背景',
-    showLabels: '显示 A-B-C / 1-2-3 标签',
-    gridPresetsTitle: '网格预设',
-    blankDimensions: '空白 1600 × 1200',
     localNote: '所有绘画网格都在本地渲染。你的参考图片不会离开此浏览器。',
     downloadFile: '下载文件',
     print: '打印',
@@ -484,14 +455,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   'zh-TW': {
     gridTypes: { square: '方形', rectangular: '矩形', triangular: '三角形', isometric: '等距' },
-    heroSupport: '選擇方形、矩形、三角形或等距格線，調整行列、線寬、顏色、透明度和標籤，然後匯出 PNG、JPG 或 PDF。無需註冊，不上傳圖片。',
-    trust: ['免費線上格線工具', '無需註冊', '不上傳圖片', 'PNG、JPG、PDF 匯出', '可列印繪畫格線', '在瀏覽器中執行'],
     uploadTitle: '上傳參考圖片',
     uploadHint: '也可以跳過上傳，直接匯出空白可列印格線。',
     uploadImage: '上傳圖片',
     replaceImage: '替換圖片',
     createBlank: '建立空白格線',
-    usageNote: '適用於繪畫、臨摹、壁畫、課堂練習紙和比例素描。',
     gridTypeTitle: '格線類型',
     presetsTitle: '預設',
     previewLabel: '繪畫格線預覽',
@@ -504,9 +472,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: '透明度',
     lineColor: '線條顏色',
     blankBackground: '空白格線背景',
-    showLabels: '顯示 A-B-C / 1-2-3 標籤',
-    gridPresetsTitle: '格線預設',
-    blankDimensions: '空白 1600 × 1200',
     localNote: '所有繪畫格線都在本機渲染。你的參考圖片不會離開此瀏覽器。',
     downloadFile: '下載檔案',
     print: '列印',
@@ -515,14 +480,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   ja: {
     gridTypes: { square: '正方形', rectangular: '長方形', triangular: '三角形', isometric: 'アイソメトリック' },
-    heroSupport: '正方形、長方形、三角形、アイソメトリックのグリッドを選び、行・列・線幅・色・透明度・ラベルを調整して PNG、JPG、PDF に書き出せます。登録不要、アップロード不要です。',
-    trust: ['無料オンライングリッドメーカー', '登録不要', '画像アップロードなし', 'PNG、JPG、PDF 書き出し', '印刷用描画グリッド', 'ブラウザで動作'],
     uploadTitle: '参考画像をアップロード',
     uploadHint: 'アップロードせずに空白の印刷用グリッドも書き出せます。',
     uploadImage: '画像をアップロード',
     replaceImage: '画像を置き換え',
     createBlank: '空白グリッドを作成',
-    usageNote: '描画、模写、壁画、授業ワークシート、比例スケッチに使えます。',
     gridTypeTitle: 'グリッド種類',
     presetsTitle: 'プリセット',
     previewLabel: '描画グリッドのプレビュー',
@@ -535,9 +497,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: '不透明度',
     lineColor: '線の色',
     blankBackground: '空白グリッド背景',
-    showLabels: 'A-B-C / 1-2-3 ラベルを表示',
-    gridPresetsTitle: 'グリッドプリセット',
-    blankDimensions: '空白 1600 × 1200',
     localNote: '描画グリッドはすべてローカルで描画されます。参考画像はこのブラウザから離れません。',
     downloadFile: 'ファイルをダウンロード',
     print: '印刷',
@@ -546,14 +505,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   ko: {
     gridTypes: { square: '정사각형', rectangular: '직사각형', triangular: '삼각형', isometric: '아이소메트릭' },
-    heroSupport: '정사각형, 직사각형, 삼각형, 아이소메트릭 그리드를 선택하고 행, 열, 선 두께, 색상, 투명도, 라벨을 조정한 뒤 PNG, JPG 또는 PDF로 내보내세요. 가입도 업로드도 필요 없습니다.',
-    trust: ['무료 온라인 그리드 메이커', '가입 없음', '이미지 업로드 없음', 'PNG, JPG, PDF 내보내기', '인쇄 가능한 드로잉 그리드', '브라우저에서 실행'],
     uploadTitle: '참고 이미지 업로드',
     uploadHint: '업로드를 건너뛰고 빈 인쇄용 그리드를 내보낼 수도 있습니다.',
     uploadImage: '이미지 업로드',
     replaceImage: '이미지 교체',
     createBlank: '빈 그리드 만들기',
-    usageNote: '드로잉, 모사, 벽화, 수업 워크시트, 비례 스케치에 사용하세요.',
     gridTypeTitle: '그리드 유형',
     presetsTitle: '프리셋',
     previewLabel: '드로잉 그리드 미리보기',
@@ -566,9 +522,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: '투명도',
     lineColor: '선 색상',
     blankBackground: '빈 그리드 배경',
-    showLabels: 'A-B-C / 1-2-3 라벨 표시',
-    gridPresetsTitle: '그리드 프리셋',
-    blankDimensions: '빈 1600 × 1200',
     localNote: '모든 드로잉 그리드는 로컬에서 렌더링됩니다. 참고 이미지는 이 브라우저를 떠나지 않습니다.',
     downloadFile: '파일 다운로드',
     print: '인쇄',
@@ -577,14 +530,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   fr: {
     gridTypes: { square: 'Carrée', rectangular: 'Rectangulaire', triangular: 'Triangulaire', isometric: 'Isométrique' },
-    heroSupport: 'Choisissez une grille carrée, rectangulaire, triangulaire ou isométrique. Réglez lignes, colonnes, épaisseur, couleur, opacité et repères, puis exportez en PNG, JPG ou PDF. Sans compte, sans upload.',
-    trust: ['Créateur de grille gratuit', 'Sans inscription', 'Sans upload d’image', 'Export PNG, JPG, PDF', 'Grilles de dessin imprimables', 'Fonctionne dans le navigateur'],
     uploadTitle: 'Importer une image de référence',
     uploadHint: 'Ou ignorez l’import pour exporter une grille vierge imprimable.',
     uploadImage: 'Importer une image',
     replaceImage: 'Remplacer l’image',
     createBlank: 'Créer une grille vierge',
-    usageNote: 'À utiliser pour dessin, copie, fresques, fiches de classe et croquis proportionnel.',
     gridTypeTitle: 'Type de grille',
     presetsTitle: 'Préréglages',
     previewLabel: 'Aperçu de la grille de dessin',
@@ -597,9 +547,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Opacité',
     lineColor: 'Couleur des lignes',
     blankBackground: 'Fond de la grille vierge',
-    showLabels: 'Afficher les repères A-B-C / 1-2-3',
-    gridPresetsTitle: 'Préréglages de grille',
-    blankDimensions: 'Vierge 1600 × 1200',
     localNote: 'Toutes les grilles sont rendues localement. Votre image de référence ne quitte jamais ce navigateur.',
     downloadFile: 'Télécharger le fichier',
     print: 'Imprimer',
@@ -608,14 +555,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   es: {
     gridTypes: { square: 'Cuadrada', rectangular: 'Rectangular', triangular: 'Triangular', isometric: 'Isométrica' },
-    heroSupport: 'Elige cuadrículas cuadradas, rectangulares, triangulares o isométricas. Ajusta filas, columnas, grosor, color, opacidad y etiquetas, y exporta en PNG, JPG o PDF. Sin registro ni subida.',
-    trust: ['Creador de cuadrícula gratis', 'Sin registro', 'Sin subir imágenes', 'Exportación PNG, JPG, PDF', 'Cuadrículas imprimibles', 'Funciona en el navegador'],
     uploadTitle: 'Sube una imagen de referencia',
     uploadHint: 'O salta la subida para exportar una cuadrícula en blanco imprimible.',
     uploadImage: 'Subir imagen',
     replaceImage: 'Reemplazar imagen',
     createBlank: 'Crear cuadrícula en blanco',
-    usageNote: 'Úsalo para dibujo, copia, murales, hojas de clase y bocetos proporcionales.',
     gridTypeTitle: 'Tipo de cuadrícula',
     presetsTitle: 'Presets',
     previewLabel: 'Vista previa de cuadrícula de dibujo',
@@ -628,9 +572,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Opacidad',
     lineColor: 'Color de línea',
     blankBackground: 'Fondo de cuadrícula en blanco',
-    showLabels: 'Mostrar etiquetas A-B-C / 1-2-3',
-    gridPresetsTitle: 'Presets de cuadrícula',
-    blankDimensions: 'En blanco 1600 × 1200',
     localNote: 'Todas las cuadrículas se renderizan localmente. Tu imagen de referencia nunca sale de este navegador.',
     downloadFile: 'Descargar archivo',
     print: 'Imprimir',
@@ -639,14 +580,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   pt: {
     gridTypes: { square: 'Quadrada', rectangular: 'Retangular', triangular: 'Triangular', isometric: 'Isométrica' },
-    heroSupport: 'Escolha grades quadradas, retangulares, triangulares ou isométricas. Ajuste linhas, colunas, espessura, cor, opacidade e etiquetas, e exporte em PNG, JPG ou PDF. Sem cadastro e sem upload.',
-    trust: ['Criador de grade grátis', 'Sem cadastro', 'Sem upload de imagem', 'Exportação PNG, JPG, PDF', 'Grades imprimíveis', 'Funciona no navegador'],
     uploadTitle: 'Envie uma imagem de referência',
     uploadHint: 'Ou pule o envio para exportar uma grade em branco imprimível.',
     uploadImage: 'Enviar imagem',
     replaceImage: 'Trocar imagem',
     createBlank: 'Criar grade em branco',
-    usageNote: 'Use para desenho, cópia, murais, folhas de aula e esboços proporcionais.',
     gridTypeTitle: 'Tipo de grade',
     presetsTitle: 'Modelos',
     previewLabel: 'Prévia da grade de desenho',
@@ -659,9 +597,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Opacidade',
     lineColor: 'Cor da linha',
     blankBackground: 'Fundo da grade em branco',
-    showLabels: 'Mostrar etiquetas A-B-C / 1-2-3',
-    gridPresetsTitle: 'Modelos de grade',
-    blankDimensions: 'Em branco 1600 × 1200',
     localNote: 'Todas as grades são renderizadas localmente. Sua imagem de referência nunca sai deste navegador.',
     downloadFile: 'Baixar arquivo',
     print: 'Imprimir',
@@ -670,14 +605,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   ru: {
     gridTypes: { square: 'Квадратная', rectangular: 'Прямоугольная', triangular: 'Треугольная', isometric: 'Изометрическая' },
-    heroSupport: 'Выберите квадратную, прямоугольную, треугольную или изометрическую сетку. Настройте строки, столбцы, толщину, цвет, прозрачность и метки, затем экспортируйте PNG, JPG или PDF. Без регистрации и загрузки.',
-    trust: ['Бесплатный генератор сетки', 'Без регистрации', 'Без загрузки изображения', 'Экспорт PNG, JPG, PDF', 'Сетки для печати', 'Работает в браузере'],
     uploadTitle: 'Загрузите референс',
     uploadHint: 'Или пропустите загрузку, чтобы экспортировать пустую сетку для печати.',
     uploadImage: 'Загрузить изображение',
     replaceImage: 'Заменить изображение',
     createBlank: 'Создать пустую сетку',
-    usageNote: 'Используйте для рисунка, копирования, муралов, учебных листов и пропорциональных скетчей.',
     gridTypeTitle: 'Тип сетки',
     presetsTitle: 'Пресеты',
     previewLabel: 'Предпросмотр сетки для рисования',
@@ -690,9 +622,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Прозрачность',
     lineColor: 'Цвет линий',
     blankBackground: 'Фон пустой сетки',
-    showLabels: 'Показать метки A-B-C / 1-2-3',
-    gridPresetsTitle: 'Пресеты сетки',
-    blankDimensions: 'Пустая 1600 × 1200',
     localNote: 'Все сетки рендерятся локально. Ваш референс не покидает этот браузер.',
     downloadFile: 'Скачать файл',
     print: 'Печать',
@@ -701,14 +630,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   hi: {
     gridTypes: { square: 'वर्गाकार (Square)', rectangular: 'आयताकार (Rectangular)', triangular: 'त्रिकोणीय (Triangular)', isometric: 'आइसोमेट्रिक (Isometric)' },
-    heroSupport: 'वर्गाकार, आयताकार, त्रिकोणीय या आइसोमेट्रिक ग्रिड चुनें। पंक्तियाँ, कॉलम, लाइन चौड़ाई, रंग, अपारदर्शिता और लेबल एडजस्ट करें, फिर PNG, JPG या PDF में एक्सपोर्ट करें। बिना साइन-अप, बिना अपलोड।',
-    trust: ['मुफ़्त ऑनलाइन ग्रिड मेकर', 'साइन-अप नहीं', 'कोई इमेज अपलोड नहीं', 'PNG, JPG, PDF एक्सपोर्ट', 'प्रिंटेबल ड्राइंग ग्रिड', 'ब्राउज़र में चलता है'],
     uploadTitle: 'संदर्भ इमेज अपलोड करें',
     uploadHint: 'या खाली प्रिंटेबल ग्रिड एक्सपोर्ट करने के लिए अपलोड छोड़ें।',
     uploadImage: 'इमेज अपलोड करें',
     replaceImage: 'इमेज बदलें',
     createBlank: 'खाली ग्रिड बनाएं',
-    usageNote: 'ड्राइंग, ट्रेसिंग, भित्तिचित्र, कक्षा वर्कशीट और अनुपात स्केचिंग के लिए उपयोग करें।',
     gridTypeTitle: 'ग्रिड प्रकार',
     presetsTitle: 'प्रीसेट्स',
     previewLabel: 'ड्राइंग ग्रिड प्रीव्यू',
@@ -721,9 +647,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'अपारदर्शिता',
     lineColor: 'लाइन रंग',
     blankBackground: 'खाली ग्रिड बैकग्राउंड',
-    showLabels: 'A-B-C / 1-2-3 लेबल दिखाएं',
-    gridPresetsTitle: 'ग्रिड प्रीसेट्स',
-    blankDimensions: 'खाली 1600 × 1200',
     localNote: 'सभी ड्राइंग ग्रिड स्थानीय रूप से रेंडर होते हैं। आपकी संदर्भ इमेज इस ब्राउज़र से बाहर नहीं जाती।',
     downloadFile: 'फ़ाइल डाउनलोड करें',
     print: 'प्रिंट करें',
@@ -732,14 +655,11 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   id: {
     gridTypes: { square: 'Persegi', rectangular: 'Persegi Panjang', triangular: 'Segitiga', isometric: 'Isometrik' },
-    heroSupport: 'Pilih grid persegi, persegi panjang, segitiga, atau isometrik. Atur baris, kolom, ketebalan garis, warna, opasitas, dan label, lalu ekspor sebagai PNG, JPG, atau PDF. Tanpa daftar, tanpa unggah.',
-    trust: ['Pembuat grid online gratis', 'Tanpa daftar', 'Tanpa unggah gambar', 'Ekspor PNG, JPG, PDF', 'Grid melukis siap cetak', 'Berjalan di browser'],
     uploadTitle: 'Unggah gambar referensi',
     uploadHint: 'Atau lewati unggahan untuk mengekspor grid cetak kosong.',
     uploadImage: 'Unggah Gambar',
     replaceImage: 'Ganti Gambar',
     createBlank: 'Buat Grid Kosong',
-    usageNote: 'Gunakan untuk menggambar, menjiplak, mural, lembar tugas sekolah, dan sketsa proporsional.',
     gridTypeTitle: 'Jenis Grid',
     presetsTitle: 'Preset',
     previewLabel: 'Pratinjau grid melukis',
@@ -752,9 +672,6 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
     opacity: 'Opasitas',
     lineColor: 'Warna Garis',
     blankBackground: 'Latar Grid Kosong',
-    showLabels: 'Tampilkan label A-B-C / 1-2-3',
-    gridPresetsTitle: 'Preset Grid',
-    blankDimensions: 'Kosong 1600 × 1200',
     localNote: 'Semua grid dirender secara lokal. Gambar referensi Anda tidak pernah meninggalkan browser ini.',
     downloadFile: 'Unduh File',
     print: 'Cetak',
@@ -1045,16 +962,8 @@ export function ImageToolWorkspace({
   const [photoGridZoom, setPhotoGridZoom] = useState(100)
   const gridMakerCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const [gridMakerPreviewScale, setGridMakerPreviewScale] = useState(100)
-  const [gridMakerOptions, setGridMakerOptions] = useState<GridMakerOptions>({
-    gridType: 'square',
-    columns: 4,
-    rows: 4,
-    lineWidth: 2,
-    color: '#111827',
-    opacity: 0.6,
-    showLabels: true,
-    background: '#ffffff',
-  })
+  const [gridMakerOptions, setGridMakerOptions] = useState<GridMakerOptions>(defaultGridOptions)
+  const gridRequest = useRef(0)
   const [gifOptions, setGifOptions] = useState<GifOptions>({
     width: 1280,
     height: 720,
@@ -1229,15 +1138,14 @@ export function ImageToolWorkspace({
       const canvas = gridMakerCanvasRef.current
       if (!canvas) return
       const image = files[0] ? await loadBitmap(files[0]) : null
-      if (cancelled) {
+      try {
+        if (!cancelled) renderGridMakerCanvas(canvas, image, gridMakerOptions, { preview: true })
+      } finally {
         image?.close()
-        return
       }
-      renderGridMakerCanvas(canvas, image, gridMakerOptions, { preview: true })
-      image?.close()
     }
     void renderPreview().catch((caught) => {
-      setError(caught instanceof Error ? caught.message : GRID_MAKER_UI[currentLang].errors.preview)
+      if (!cancelled) setError(caught instanceof Error ? caught.message : GRID_MAKER_UI[currentLang].errors.preview)
     })
     return () => {
       cancelled = true
@@ -5043,104 +4951,122 @@ export function ImageToolWorkspace({
   if (tool.slug === 'grid-maker') {
     const gridUi = GRID_MAKER_UI[currentLang]
     const gridTypeLabels = gridUi.gridTypes
-    const gridPresets: Array<[number, number, string]> = [
-      [3, 3, '3×3'],
-      [4, 4, '4×4'],
-      [6, 6, '6×6'],
-      [8, 8, '8×8'],
-      [12, 12, '12×12'],
-      [16, 12, '16×12'],
+    const photo = files[0] && settings.width && settings.height ? settings : null
+    const layout = gridLayout(gridMakerOptions, photo)
+    const gridPresets: Array<[number, number]> = [
+      [3, 3], [4, 4], [4, 6], [6, 6], [8, 8], [8, 10], [10, 12], [12, 8], [12, 12], [16, 12],
     ]
-    const updateGridMakerOptions = (patch: Partial<GridMakerOptions>) => {
+    const clearGridOutput = () => {
+      gridRequest.current++
       clearOutputs()
-      setGridMakerOptions((current) => {
-        const next = { ...current, ...patch }
-        if (patch.gridType === 'square') next.rows = next.columns
-        if (patch.columns && next.gridType === 'square') next.rows = patch.columns
-        return next
-      })
+    }
+    const updateGridMakerOptions = (patch: Partial<GridMakerOptions>) => {
+      clearGridOutput()
+      setGridMakerOptions((current) => ({ ...current, ...patch }))
     }
     const addGridReference = async (nextFiles: File[], source: 'upload' | 'sample' = 'upload') => {
-      clearOutputs()
+      clearGridOutput()
+      const job = gridRequest.current
       const file = nextFiles.find((item) => item.type.startsWith('image/'))
       if (!file) {
         setError(gridUi.errors.upload)
         return
       }
-      trackToolFileLoaded('grid-maker', source, file.type || 'image/jpeg', file.size / 1024)
-      setFiles([file])
-      setPreviewUrl(URL.createObjectURL(file))
-      const bitmap = await loadBitmap(file)
-      setSettings((current) => ({ ...current, width: bitmap.width, height: bitmap.height }))
-      bitmap.close()
-      setError('')
+      try {
+        const bitmap = await loadBitmap(file)
+        const { width, height } = bitmap
+        bitmap.close()
+        if (job !== gridRequest.current) return
+        trackToolFileLoaded('grid-maker', source, file.type || 'image/jpeg', file.size / 1024)
+        setFiles([file])
+        setPreviewUrl(URL.createObjectURL(file))
+        setSettings((current) => ({ ...current, width, height }))
+      } catch {
+        if (job === gridRequest.current) setError(gridUi.errors.upload)
+      }
     }
     const trySampleGrid = async () => {
-      const sample = await createSampleCanvasFile('sample-portrait-study.jpg', 960, 720, ['#fed7aa', '#fdba74', '#ea580c'], 'Reference Study')
-      await addGridReference([sample], 'sample')
+      const job = ++gridRequest.current
+      try {
+        const response = await fetch('/assets/grid-maker/portrait-before.webp')
+        if (!response.ok) throw new Error(gridUi.errors.upload)
+        const blob = await response.blob()
+        if (job !== gridRequest.current) return
+        const sample = new File([blob], 'portrait.webp', { type: 'image/webp' })
+        if (gridMakerOptions === defaultGridOptions) {
+          updateGridMakerOptions({ columns: 8, rows: 10, color: '#ffffff', lineWidth: 1, opacity: 0.7, labels: 'none' })
+        }
+        await addGridReference([sample], 'sample')
+      } catch {
+        if (job === gridRequest.current) setError(gridUi.errors.upload)
+      }
     }
     const clearGridMakerImage = () => {
-      clearOutputs()
+      clearGridOutput()
+      if (gridMakerOptions.color === gridMakerOptions.background) {
+        const color = gridMakerOptions.background === defaultGridOptions.color ? '#ffffff' : defaultGridOptions.color
+        setGridMakerOptions(current => ({ ...current, color }))
+      }
       setFiles([])
       setPreviewUrl('')
       setSettings((current) => ({ ...current, width: 0, height: 0 }))
+      gridMakerCanvasRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     }
     const resetGridMaker = () => {
-      clearOutputs()
-      setGridMakerOptions({
-        gridType: 'square',
-        columns: 4,
-        rows: 4,
-        lineWidth: 2,
-        color: '#111827',
-        opacity: 0.6,
-        showLabels: true,
-        background: '#ffffff',
-      })
+      clearGridOutput()
+      setGridMakerOptions(defaultGridOptions)
       setGridMakerPreviewScale(100)
     }
-    const exportGridMaker = async (format: OutputFormat) => {
+    const exportGridMaker = async (format: OutputFormat | 'pdf') => {
+      const job = ++gridRequest.current
       const t0 = performance.now()
-      setError('')
-      setStatus(gridUi.status.creating.replace('{format}', formatLabels[format]))
+      clearOutputs()
+      setStatus(format === 'pdf' ? gridUi.status.creatingPdf : gridUi.status.creating.replace('{format}', formatLabels[format]))
       try {
-        const result = await createGridMakerImage(files[0], gridMakerOptions, format)
+        const result = await createGridMakerFile(files[0], gridMakerOptions, format)
+        if (job !== gridRequest.current) {
+          URL.revokeObjectURL(result.url)
+          return
+        }
         setProcessed(result)
-        setStatus(gridUi.status.imageReady)
-        trackToolProcessComplete('grid-maker', performance.now() - t0, (files[0]?.size ?? 0) / 1024, result.size / 1024, `${gridMakerOptions.columns}x${gridMakerOptions.rows}`)
+        setStatus(format === 'pdf' ? gridUi.status.pdfReady : gridUi.status.imageReady)
+        trackToolProcessComplete('grid-maker', performance.now() - t0, (files[0]?.size ?? 0) / 1024, result.size / 1024, format === 'pdf' ? 'pdf' : `${layout.columns}x${layout.rows}`)
       } catch (caught) {
-        setError(caught instanceof Error ? caught.message : gridUi.errors.image)
-        setStatus('')
-      }
-    }
-    const exportGridMakerPdf = async () => {
-      const t0 = performance.now()
-      setError('')
-      setStatus(gridUi.status.creatingPdf)
-      try {
-        const result = await createGridMakerPdf(files[0], gridMakerOptions)
-        setProcessed(result)
-        setStatus(gridUi.status.pdfReady)
-        trackToolProcessComplete('grid-maker', performance.now() - t0, (files[0]?.size ?? 0) / 1024, result.size / 1024, 'pdf')
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : gridUi.errors.pdf)
+        if (job !== gridRequest.current) return
+        setError(caught instanceof Error ? caught.message : format === 'pdf' ? gridUi.errors.pdf : gridUi.errors.image)
         setStatus('')
       }
     }
     const printGridMaker = async () => {
+      // Open in the click handler so mobile browsers recognize the user gesture.
+      const win = window.open('', '_blank')
+      if (!win) { setError(gridUi.errors.popup); return }
       try {
-        const result = await createGridMakerImage(files[0], gridMakerOptions, 'image/png')
-        const printWindow = window.open('', '_blank')
-        if (!printWindow) throw new Error(gridUi.errors.popup)
-        printWindow.document.write(`<!doctype html><html><head><title>NanoImage Grid Maker</title><style>body{margin:0;display:grid;min-height:100vh;place-items:center;background:#fff}img{max-width:100%;max-height:100vh}@media print{img{max-width:100%;max-height:100%}}</style></head><body><img src="${result.url}" alt="${gridUi.previewLabel}" onload="window.print();window.onafterprint=window.close"></body></html>`)
-        printWindow.document.close()
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : gridUi.errors.print)
+        const result = await createGridMakerFile(files[0], gridMakerOptions, 'image/png')
+        try {
+          if (win.closed) return
+          win.document.title = 'NanoImage Grid Maker'
+          const style = win.document.createElement('style')
+          style.textContent = `@page{size:${layout.paperWidth}mm ${layout.paperHeight}mm;margin:0}
+            body{margin:0}img{display:block;max-width:100%;margin:auto}
+            @media print{img{position:absolute;max-width:none;left:${(layout.paperWidth-layout.width)/2}mm;top:${(layout.paperHeight-layout.height)/2}mm;width:${layout.width}mm;height:${layout.height}mm}}`
+          win.document.head.append(style)
+          const img = win.document.createElement('img')
+          img.alt = gridUi.previewLabel
+          img.src = result.url
+          win.document.body.append(img)
+          await img.decode()
+          win.onafterprint = () => win.close()
+          win.print()
+        } finally {
+          URL.revokeObjectURL(result.url)
+        }
+      } catch {
+        win.close()
+        setError(gridUi.errors.print)
       }
     }
-    const currentDimensions = files[0] && settings.width && settings.height
-      ? `${settings.width} × ${settings.height}`
-      : gridUi.blankDimensions
+    const currentDimensions = `${layout.pixelWidth} × ${layout.pixelHeight}`
 
     return (
       <div className="workspace grid-maker-workspace">
@@ -5148,19 +5074,10 @@ export function ImageToolWorkspace({
           <aside className="photo-left-card grid-maker-intro">
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
-            <p className="grid-maker-hero-support">{gridUi.heroSupport}</p>
-            <div className="privacy-card">
-              <span><HomeIcon name="grid" /> {gridUi.trust[0]}</span>
-              <span><HomeIcon name="lock" /> {gridUi.trust[1]}</span>
-              <span><HomeIcon name="shield" /> {gridUi.trust[2]}</span>
-              <span><HomeIcon name="download" /> {gridUi.trust[3]}</span>
-              <span><HomeIcon name="bolt" /> {gridUi.trust[4]}</span>
-              <span><HomeIcon name="sparkle" /> {gridUi.trust[5]}</span>
-            </div>
             <div className="grid-maker-upload-card">
               {files[0] ? (
                 <figure>
-                  <img src={filePreviewUrls[0]} alt="Reference image for drawing grid" />
+                  <img src={filePreviewUrls[0]} alt={gridUi.uploadTitle} />
                   <figcaption>
                     <strong>{files[0].name}</strong>
                     <span>{currentDimensions} · {formatSize(files[0].size)}</span>
@@ -5174,12 +5091,11 @@ export function ImageToolWorkspace({
                 </div>
               )}
               <UploadButton label={files[0] ? gridUi.replaceImage : gridUi.uploadImage} onFiles={addGridReference} />
+              <button className="secondary full" type="button" onClick={clearGridMakerImage}><HomeIcon name="grid" /> {gridUi.createBlank}</button>
               <button className="secondary full" type="button" onClick={() => void trySampleGrid()}>
                 {SAMPLE_IMAGE_CTA[currentLang] ?? SAMPLE_IMAGE_CTA.en}
               </button>
-              <button className="secondary full" type="button" onClick={clearGridMakerImage}><HomeIcon name="rotate" /> {gridUi.createBlank}</button>
             </div>
-            <p className="privacy-note"><HomeIcon name="sparkle" /> {gridUi.usageNote}</p>
           </aside>
 
           <section className="photo-editor-card grid-maker-editor">
@@ -5188,17 +5104,25 @@ export function ImageToolWorkspace({
                 <strong>{gridUi.gridTypeTitle}</strong>
                 <div>
                   {(Object.keys(gridTypeLabels) as GridMakerType[]).map((type) => (
-                    <button className={gridMakerOptions.gridType === type ? 'active' : ''} key={type} type="button" onClick={() => updateGridMakerOptions({ gridType: type })}>{gridTypeLabels[type]}</button>
+                    <button className={gridMakerOptions.gridType === type ? 'active' : ''} aria-pressed={gridMakerOptions.gridType === type} key={type} type="button" onClick={() => updateGridMakerOptions({ gridType: type })}>{gridTypeLabels[type]}</button>
                   ))}
                 </div>
               </section>
-              <section>
-                <strong>{gridUi.presetsTitle}</strong>
-                <div>{gridPresets.slice(0, 4).map(([columns, rows, label]) => <button className={gridMakerOptions.columns === columns && gridMakerOptions.rows === rows ? 'active' : ''} key={label} type="button" onClick={() => updateGridMakerOptions({ columns, rows })}>{label}</button>)}</div>
-              </section>
+              {(!photo || gridMakerOptions.gridType === 'rectangular' || gridMakerOptions.gridType === 'square') && (
+                <section>
+                  <strong>{gridUi.presetsTitle}</strong>
+                  <div>{gridPresets.map(([columns, rows]) => {
+                    const matches = gridMakerOptions.unit === 'count' && layout.columns === columns && layout.rows === rows
+                      && (!photo || gridMakerOptions.gridType !== 'square' || photo.width * rows === photo.height * columns)
+                    // When the aspect ratios differ, use rectangular cells to keep the full photo.
+                    const gridType = photo && photo.width * rows !== photo.height * columns ? 'rectangular' : gridMakerOptions.gridType
+                    return <button className={matches ? 'active' : ''} aria-pressed={matches} key={`${columns}x${rows}`} type="button" onClick={() => updateGridMakerOptions({ columns, rows, gridType, unit: 'count' })}>{columns}×{rows}</button>
+                  })}</div>
+                </section>
+              )}
             </div>
-            <div className="grid-maker-canvas-wrap" style={{ transform: `scale(${gridMakerPreviewScale / 100})`, touchAction: 'none' }}>
-              <canvas ref={gridMakerCanvasRef} aria-label={gridUi.previewLabel} style={{ touchAction: 'none' }} />
+            <div className="grid-maker-canvas-wrap">
+              <canvas ref={gridMakerCanvasRef} aria-label={gridUi.previewLabel} style={{ width: `min(${gridMakerPreviewScale}%, ${4.4 * gridMakerPreviewScale * layout.pixelWidth / layout.pixelHeight}px)` }} />
             </div>
             <div className="photo-editor-controls">
               <button type="button" onClick={() => setGridMakerPreviewScale((value) => clamp(value - 10, 50, 150))}>−</button>
@@ -5214,21 +5138,16 @@ export function ImageToolWorkspace({
           <aside className="photo-right-card">
             <section className="photo-settings-section">
               <div className="areas-heading"><p className="collage-panel-title">{gridUi.settingsTitle}</p><span>{currentDimensions}</span></div>
-              <label>{gridUi.columns} <span>{gridMakerOptions.columns}</span><input min="1" max="50" type="range" value={gridMakerOptions.columns} onChange={(event) => updateGridMakerOptions({ columns: Number(event.target.value) })} /></label>
-              <label>{gridUi.rows} <span>{gridMakerOptions.rows}</span><input disabled={gridMakerOptions.gridType === 'square'} min="1" max="50" type="range" value={gridMakerOptions.rows} onChange={(event) => updateGridMakerOptions({ rows: Number(event.target.value) })} /></label>
+              <GridPrintSettings lang={currentLang} options={gridMakerOptions} layout={layout} photo={Boolean(photo)}
+                columns={gridUi.columns} rows={gridUi.rows} update={updateGridMakerOptions} />
               <label>{gridUi.lineWidth} <span>{gridMakerOptions.lineWidth}px</span><input min="1" max="10" type="range" value={gridMakerOptions.lineWidth} onChange={(event) => updateGridMakerOptions({ lineWidth: Number(event.target.value) })} /></label>
               <label>{gridUi.opacity} <span>{Math.round(gridMakerOptions.opacity * 100)}%</span><input min="0.1" max="1" step="0.05" type="range" value={gridMakerOptions.opacity} onChange={(event) => updateGridMakerOptions({ opacity: Number(event.target.value) })} /></label>
               <label>{gridUi.lineColor} <input type="color" value={gridMakerOptions.color} onChange={(event) => updateGridMakerOptions({ color: event.target.value })} /></label>
               <label>{gridUi.blankBackground} <input type="color" value={gridMakerOptions.background} onChange={(event) => updateGridMakerOptions({ background: event.target.value })} /></label>
-              <label className="checkbox-row"><input checked={gridMakerOptions.showLabels} type="checkbox" onChange={(event) => updateGridMakerOptions({ showLabels: event.target.checked })} /> {gridUi.showLabels}</label>
-            </section>
-            <section>
-              <div className="areas-heading"><p className="collage-panel-title">{gridUi.gridPresetsTitle}</p></div>
-              <div className="photo-layout-grid">{gridPresets.map(([columns, rows, label]) => <button className={gridMakerOptions.columns === columns && gridMakerOptions.rows === rows ? 'active' : ''} key={label} type="button" onClick={() => updateGridMakerOptions({ columns, rows })}><span style={{ gridTemplateColumns: `repeat(${Math.min(columns, 4)}, 1fr)` }}>{Array.from({ length: Math.min(columns * rows, 12) }).map((_, index) => <i key={index}></i>)}</span><small>{label}</small></button>)}</div>
             </section>
           </aside>
 
-            <div className="photo-bottom-bar">
+          <div className="photo-bottom-bar">
             <span className="privacy-note"><HomeIcon name="shield" /> {gridUi.localNote}</span>
             {processed ? (
               <a
@@ -5243,7 +5162,7 @@ export function ImageToolWorkspace({
             <button className="secondary" type="button" onClick={printGridMaker}>{gridUi.print}</button>
             <button className="primary" type="button" onClick={() => void exportGridMaker('image/png')}>PNG</button>
             <button className="primary" type="button" onClick={() => void exportGridMaker('image/jpeg')}>JPG</button>
-            <button className="primary" type="button" onClick={() => void exportGridMakerPdf()}>PDF</button>
+            <button className="primary" type="button" onClick={() => void exportGridMaker('pdf')}>PDF</button>
           </div>
         </div>
       </div>
@@ -8195,170 +8114,31 @@ async function createPhotoGrid(files: File[], options: PhotoGridOptions, offsets
   }
 }
 
-async function createGridMakerImage(file: File | undefined, options: GridMakerOptions, format: OutputFormat): Promise<ProcessedFile> {
+async function createGridMakerFile(file: File | undefined, options: GridMakerOptions, format: OutputFormat | 'pdf'): Promise<ProcessedFile> {
   const image = file ? await loadBitmap(file) : null
   const canvas = document.createElement('canvas')
-  renderGridMakerCanvas(canvas, image, options, { preview: false, format })
-  image?.close()
-  const blob = await canvasToBlob(canvas, format, format === 'image/png' ? 1 : 0.92)
-  const baseName = file ? fileNameWithoutExtension(file.name) : 'blank-grid'
-  return {
-    blob,
-    size: blob.size,
-    url: URL.createObjectURL(blob),
-    name: `nanoimage-grid-${baseName}.${extensionFor(format)}`,
+  let layout
+  try {
+    layout = renderGridMakerCanvas(canvas, image, options, { format })
+  } finally {
+    image?.close()
   }
-}
-
-async function createGridMakerPdf(file: File | undefined, options: GridMakerOptions): Promise<ProcessedFile> {
-  const imageResult = await createGridMakerImage(file, options, 'image/png')
-  const { PDFDocument, PageSizes } = await loadPdfLib()
-  const pdf = await PDFDocument.create()
-  const bytes = new Uint8Array(await imageResult.blob.arrayBuffer())
-  const embedded = await pdf.embedPng(bytes)
-  const page = pdf.addPage(PageSizes.A4)
-  const margin = 24
-  const availableWidth = page.getWidth() - margin * 2
-  const availableHeight = page.getHeight() - margin * 2
-  const scale = Math.min(availableWidth / embedded.width, availableHeight / embedded.height)
-  const width = embedded.width * scale
-  const height = embedded.height * scale
-  page.drawImage(embedded, {
-    x: margin + (availableWidth - width) / 2,
-    y: margin + (availableHeight - height) / 2,
-    width,
-    height,
-  })
-  const pdfBytes = await pdf.save()
-  const blob = new Blob([pdfBytes.buffer.slice(0) as ArrayBuffer], { type: 'application/pdf' })
-  const baseName = file ? fileNameWithoutExtension(file.name) : 'blank-grid'
-  return {
-    blob,
-    size: blob.size,
-    url: URL.createObjectURL(blob),
-    name: `nanoimage-grid-${baseName}.pdf`,
-  }
-}
-
-function renderGridMakerCanvas(
-  canvas: HTMLCanvasElement,
-  image: ImageBitmap | null,
-  options: GridMakerOptions,
-  renderOptions: { preview?: boolean; format?: OutputFormat } = {},
-) {
-  const sourceWidth = image?.width ?? 1600
-  const sourceHeight = image?.height ?? 1200
-  const previewScale = renderOptions.preview ? Math.min(1, 920 / Math.max(sourceWidth, sourceHeight)) : 1
-  canvas.width = Math.max(1, Math.round(sourceWidth * previewScale))
-  canvas.height = Math.max(1, Math.round(sourceHeight * previewScale))
-  const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Your browser does not support Canvas processing.')
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
-  if (!image || renderOptions.format === 'image/jpeg') {
-    ctx.fillStyle = options.background
-    ctx.fillRect(0, 0, canvas.width, canvas.height)
-  }
-  if (image) ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
-  drawGridMakerLines(ctx, canvas.width, canvas.height, options)
-}
-
-function drawGridMakerLines(ctx: CanvasRenderingContext2D, width: number, height: number, options: GridMakerOptions) {
-  const columns = Math.round(clamp(options.columns, 1, 50))
-  const rows = Math.round(clamp(options.gridType === 'square' ? options.columns : options.rows, 1, 50))
-  const cellWidth = width / columns
-  const cellHeight = height / rows
-  ctx.save()
-  ctx.globalAlpha = clamp(options.opacity, 0.1, 1)
-  ctx.strokeStyle = options.color
-  ctx.lineWidth = Math.max(1, options.lineWidth)
-  ctx.lineCap = 'square'
-
-  if (options.gridType === 'isometric') {
-    drawIsometricGrid(ctx, width, height, cellWidth, cellHeight)
+  const raster = await canvasToBlob(canvas, format === 'pdf' ? 'image/png' : format, 0.92)
+  let blob: Blob
+  if (format === 'pdf') {
+    const { PDFDocument } = await loadPdfLib()
+    blob = await gridPdf(PDFDocument, raster, layout)
   } else {
-    ctx.beginPath()
-    for (let column = 0; column <= columns; column += 1) {
-      const x = Math.round(column * cellWidth) + 0.5
-      ctx.moveTo(x, 0)
-      ctx.lineTo(x, height)
-    }
-    for (let row = 0; row <= rows; row += 1) {
-      const y = Math.round(row * cellHeight) + 0.5
-      ctx.moveTo(0, y)
-      ctx.lineTo(width, y)
-    }
-    ctx.stroke()
-    if (options.gridType === 'triangular') {
-      ctx.beginPath()
-      for (let row = 0; row < rows; row += 1) {
-        for (let column = 0; column < columns; column += 1) {
-          const x = column * cellWidth
-          const y = row * cellHeight
-          ctx.moveTo(x, y)
-          ctx.lineTo(x + cellWidth, y + cellHeight)
-        }
-      }
-      ctx.stroke()
-    }
+    const dpi = clamp(Math.round(layout.pixelWidth * 25.4 / layout.width), 1, 65535)
+    blob = await setPrintDensity(raster, dpi)
   }
-  ctx.restore()
-  if (options.showLabels) drawGridMakerLabels(ctx, width, height, columns, rows, options)
-}
-
-function drawIsometricGrid(ctx: CanvasRenderingContext2D, width: number, height: number, cellWidth: number, cellHeight: number) {
-  const spacing = Math.max(24, Math.min(cellWidth, cellHeight))
-  const diagonalRise = spacing * 0.58
-  ctx.beginPath()
-  for (let x = -width; x <= width * 2; x += spacing) {
-    ctx.moveTo(x, 0)
-    ctx.lineTo(x + width, height)
-    ctx.moveTo(x, height)
-    ctx.lineTo(x + width, 0)
+  const baseName = file ? fileNameWithoutExtension(file.name) : 'blank-grid'
+  return {
+    blob,
+    size: blob.size,
+    url: URL.createObjectURL(blob),
+    name: `nanoimage-grid-${baseName}.${format === 'pdf' ? 'pdf' : extensionFor(format)}`,
   }
-  for (let y = 0; y <= height; y += diagonalRise) {
-    ctx.moveTo(0, y)
-    ctx.lineTo(width, y)
-  }
-  ctx.stroke()
-}
-
-function drawGridMakerLabels(ctx: CanvasRenderingContext2D, width: number, height: number, columns: number, rows: number, options: GridMakerOptions) {
-  const fontSize = Math.round(clamp(Math.min(width, height) * 0.025, 13, 34))
-  ctx.save()
-  ctx.globalAlpha = clamp(options.opacity + 0.25, 0.35, 1)
-  ctx.font = `700 ${fontSize}px Inter, Arial, sans-serif`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  const pad = Math.max(6, fontSize * 0.35)
-  const labelBox = fontSize + pad
-  const drawLabel = (label: string, x: number, y: number) => {
-    ctx.fillStyle = 'rgba(255,255,255,0.72)'
-    ctx.fillRect(x - labelBox / 2, y - labelBox / 2, labelBox, labelBox)
-    ctx.fillStyle = options.color
-    ctx.fillText(label, x, y + 0.5)
-  }
-  for (let column = 0; column < columns; column += 1) {
-    drawLabel(columnLabel(column), (column + 0.5) * (width / columns), labelBox / 2)
-  }
-  ctx.textAlign = 'left'
-  for (let row = 0; row < rows; row += 1) {
-    const y = (row + 0.5) * (height / rows)
-    ctx.fillStyle = 'rgba(255,255,255,0.72)'
-    ctx.fillRect(pad * 0.5, y - labelBox / 2, labelBox, labelBox)
-    ctx.fillStyle = options.color
-    ctx.fillText(String(row + 1), pad, y + 0.5)
-  }
-  ctx.restore()
-}
-
-function columnLabel(index: number) {
-  let label = ''
-  let value = index
-  do {
-    label = String.fromCharCode(65 + (value % 26)) + label
-    value = Math.floor(value / 26) - 1
-  } while (value >= 0)
-  return label
 }
 
 function createCollageItems(count: number, template: CollageOptions['template']): CollageItem[] {

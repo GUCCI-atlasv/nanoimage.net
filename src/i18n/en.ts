@@ -1234,8 +1234,7 @@ export const en = {
     'grid-maker': {
       name: 'Free Online Grid Maker for Drawing',
       breadcrumbName: 'Grid Maker',
-      description:
-        'Create a drawing grid online for free. Upload a reference photo to add a customizable grid, or start with a blank printable grid for sketching, portraits, murals, classroom worksheets, and grid method drawing.',
+      description: 'Add a grid to a photo or make blank printable grid paper. Work privately in your browser and save a PNG, JPG or PDF.',
     },
     'remove-exif': {
       name: 'EXIF Remover – Remove EXIF Data from Photos Online',
@@ -1732,55 +1731,14 @@ export const en = {
         ],
       },
       'grid-maker': {
-        introTitle: 'Free Online Grid Maker for Drawing',
-        desc:
-          'Create a drawing grid online for free. Upload a reference photo to add a customizable grid, or start with a blank printable grid for sketching, portraits, murals, classroom worksheets, and grid method drawing. Choose square, rectangular, triangular, or isometric grids. Adjust rows, columns, line width, color, opacity, and labels, then export your grid as PNG, JPG, or PDF. No signup, no upload — your image stays in your browser.',
-        blocks: [
-          {
-            title: 'Create a Drawing Grid in Seconds',
-            body: 'NanoImage Grid Maker helps artists, students, teachers, and hobbyists create accurate drawing grids without installing software. Add a grid overlay to any reference image, customize the grid style, and download a ready-to-use file for digital drawing, sketching, tracing practice, or print. Whether you are copying a portrait, scaling artwork to a larger canvas, preparing a mural, or creating classroom drawing worksheets, this free online grid maker gives you a fast and private way to build the exact grid you need.',
-          },
-          {
-            title: 'Add a Grid to a Photo Online',
-            body: 'Use the grid overlay tool to place rows and columns directly on top of your reference photo. This makes it easier to compare shapes, proportions, angles, and spacing one cell at a time. A photo grid for drawing is especially useful for portrait drawing, animal and wildlife drawing, landscape sketching, still life studies, comic and illustration layouts, enlarging artwork to canvas, mural planning, and art classroom exercises.',
-          },
-          {
-            title: 'Grid Types You Can Create',
-            body: 'Square Grid Maker: create a classic square drawing grid for portraits, sketches, reference photos, and proportion practice. Rectangular Grid Maker: use rectangular grids when your image or canvas has a non-square aspect ratio. Triangular Grid Maker: generate triangular grids for geometric art, pattern design, technical drawing, and creative composition studies. Isometric Grid Maker: create isometric grids for 3D-style drawing, pixel art, architecture sketches, game assets, diagrams, and technical illustrations.',
-          },
-          {
-            title: 'Printable Grid Maker',
-            body: 'Create a blank printable grid without uploading an image. Choose your grid size and style, then export it as a PDF or image file for drawing practice, worksheets, notes, planning, or classroom use. Printable grids work well for art practice sheets, drawing worksheets, proportion exercises, isometric drawing practice, graph-style sketching, mural planning, and classroom handouts.',
-          },
-          {
-            title: 'Popular Uses for Artists and Teachers',
-            body: 'This artist grid generator is useful for portraits, proportion practice, mural scaling, classroom art exercises, sketchbook warmups, tracing practice, and preparing reference sheets for students. Use fewer rows and columns for quick sketches, or increase the grid density for detailed portrait and realism work.',
-          },
-          {
-            title: 'Why Artists Use the Grid Method',
-            body: 'The grid method helps artists break a complex image into smaller, easier-to-draw sections. Instead of trying to copy the whole image at once, you compare one grid cell at a time, which makes it easier to keep proportions, spacing, and angles accurate. This technique is useful for beginners learning proportion, students practicing observation, teachers creating exercises, and professional artists transferring sketches or reference photos to larger surfaces.',
-          },
-          {
-            title: 'Private, Free, and Browser-Based',
-            body: 'NanoImage Grid Maker runs directly in your browser. Your image does not need to be uploaded to a server, so you can create drawing grids from personal photos, client references, or classroom materials with more privacy. There is no signup, no watermark, and no app download required.',
-          },
-          {
-            title: 'Grid Maker vs. Photo Grid',
-            body: 'Grid Maker is for one reference image and adds a drawing grid on top. Photo Grid combines multiple photos into a collage layout. If you want a collage, use Photo Grid; if you want a proportional drawing aid, use Grid Maker.',
-          },
-        ],
-        howToTitle: 'How to Use the Grid Maker',
-        howToStepNames: [
-          'Upload a reference image or choose a blank grid',
-          'Select your grid type',
-          'Adjust rows, columns, and style',
-          'Export your drawing grid',
-        ],
+        desc: 'Overlay a square, rectangular, triangular or isometric grid on a reference photo. Make blank PDF grid paper in centimeters or inches. Your photo stays in your browser.',
+        howToTitle: 'How to add a grid to a photo or print blank grid paper',
+        howToStepNames: ['Pick a reference', 'Choose the grid', 'Set the spacing', 'Save or print'],
         howTo: [
-          'Upload a reference image or choose a blank grid.',
-          'Select your grid type: square, rectangular, triangular, or isometric.',
-          'Adjust the number of rows and columns, then customize line color, line width, opacity, and labels.',
-          'Export your drawing grid as PNG, JPG, or PDF, then print the grid or use it digitally as a reference.',
+          'Open a photo from your device, try the sample or choose Create Blank Grid for a worksheet.',
+          'Use squares to copy a portrait, rectangles for independent row and column counts, triangles for patterns or isometric lines for a 3D sketch.',
+          'Set a count or enter a size in cm or inches. Adjust line width, color and opacity. On square or rectangular grids, choose edge labels or an A1 code in each cell.',
+          'Save a PNG for crisp lines or a JPG for a smaller photo. For a measured print, select the paper size, export a PDF and print at 100%.',
         ],
       },
       'rotate-image': {
@@ -3139,19 +3097,12 @@ export const en = {
         { q: 'What grid sizes are available?', a: 'Choose from 1×1, 2×2, 3×3, 4×4, and more layouts (up to 4×4). Upload up to 20 photos and the grid fills automatically.' },
       ],
       'grid-maker': [
-        { q: 'What is a grid maker?', a: 'A grid maker is an online tool that creates rows, columns, or geometric grid lines. Artists use grid makers to add grids to reference photos, create printable blank grids, and draw with more accurate proportions.' },
-        { q: 'Is NanoImage Grid Maker free?', a: 'Yes. NanoImage Grid Maker is a free online grid maker. You can create a drawing grid, customize it, and export the result without signing up.' },
-        { q: 'How do I add a grid to a photo?', a: 'Upload your reference photo, choose a grid type, adjust rows and columns, customize the grid style, and export the image with the grid overlay. You can then print it or use it as a digital drawing reference.' },
-        { q: 'Can I use this grid maker for drawing?', a: 'Yes. This tool is designed as a grid maker for drawing. It helps with portraits, sketches, murals, classroom worksheets, proportion practice, and grid method drawing.' },
-        { q: 'Can I create a blank printable grid?', a: 'Yes. You can create a blank grid without uploading a photo. Choose the grid style and export it as a printable PNG, JPG, or PDF.' },
-        { q: 'What grid types are supported?', a: 'NanoImage Grid Maker supports square, rectangular, triangular, and isometric grids. These grid types work for drawing, sketching, design, worksheets, technical illustrations, and geometric art.' },
-        { q: 'Can I add letters and numbers to the grid?', a: 'Yes. You can add labels to make each grid cell easier to identify. Labels are helpful when copying a reference image onto paper or canvas.' },
-        { q: 'Can I export the grid as a PDF?', a: 'Yes. You can export your grid as PNG, JPG, or PDF, depending on whether you want to use it digitally or print it.' },
-        { q: 'Does my image get uploaded?', a: 'No. The grid maker runs in your browser, so your image stays on your device during processing.' },
-        { q: 'What is the best grid size for drawing?', a: 'Beginners often start with a simple grid such as 4x4, 5x5, or 8x8. More detailed drawings may need more rows and columns, while quick sketches usually work better with fewer grid lines.' },
-        { q: 'Can I use this for portrait drawing?', a: 'Yes. A drawing grid is useful for portraits because it helps you compare facial proportions, feature placement, angles, and spacing more accurately.' },
-        { q: 'Can I use this for murals or scaling artwork?', a: 'Yes. Grid drawing is commonly used to scale a small reference image onto a larger canvas, wall, poster, or mural while keeping the original proportions.' },
-        { q: 'What is the difference from Photo Grid?', a: 'Photo Grid combines multiple photos into a collage. Grid Maker overlays a drawing grid on one reference image for sketching, tracing, and proportion practice.' },
+        { q: 'Are my photos uploaded to a server?', a: 'No. Your browser reads the photo, draws the grid and creates the download on this device. You do not need an account.' },
+        { q: 'Can I make a blank grid without choosing a photo?', a: 'Yes. Choose Create Blank Grid, select a paper size and set the spacing. For graph paper, try a 0.5 cm square grid with a light gray line and no labels.' },
+        { q: 'Which grid should I use for drawing?', a: 'Squares keep the same scale in both directions. Rectangles let you set rows and columns separately. Triangular grids have horizontal lines and 60° diagonals for patterns. Isometric grids have vertical lines and 30° diagonals for drawing boxes and buildings.' },
+        { q: 'How do I match a portrait to an 8 × 10 inch canvas?', a: 'Crop the photo to a 4:5 ratio first. Choose Square and set 8 columns. The photo will have 10 rows. Draw 1-inch squares on your canvas and copy each cell by its A1, B2 or C3 label. The printed reference can be smaller than the canvas.' },
+        { q: 'Why is there a partial square at the edge of my photo?', a: 'The tool keeps the whole photo in proportion. If its height is not a multiple of the square size, the last row is partial. Crop the photo to the target ratio or use Rectangular to fit an exact number of rows.' },
+        { q: 'How do I scale a photo for a mural?', a: 'Divide the wall width by the column count. For a 240 × 160 cm mural with 12 columns and 8 rows, mark the wall every 20 cm in both directions. Check the width and height before painting.' },
       ],
       'remove-exif': [
         { q: 'How do I remove EXIF data from a photo?', a: 'Upload your photo to NanoImage, choose whether to remove all EXIF metadata or location only, pick an output format, and click Remove EXIF. Download the clean file instantly — everything runs in your browser with no upload to our servers.' },

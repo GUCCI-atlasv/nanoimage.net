@@ -941,9 +941,9 @@ export const tools: Tool[] = [
     ],
     mvp: true,
     badge: 'NEW',
-    title: 'Free Online Grid Maker for Drawing | NanoImage',
+    title: 'Free Online Grid Maker for Drawing — Photo Overlay & Printable PDF | NanoImage',
     subtitle:
-      'Create a free drawing grid online. Upload a reference photo or make a blank printable grid, customize rows, columns, labels, colors, and opacity, then export PNG, JPG, or PDF. No signup, no upload.',
+      'Add a square, rectangular, triangular or isometric grid to a photo, or make blank printable PDF grid paper in cm or inches. No upload or signup.',
     tips: ['Use a 4×4 or 6×6 grid for quick sketching.', 'Turn labels on to reference cells like C3 while drawing.', 'Use blank grid mode to print worksheet-style grid paper.'],
   },
   {

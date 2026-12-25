@@ -2,6 +2,8 @@
  * Server-side i18n helper for generateMetadata and JSON-LD generation.
  * Imports plain translation objects directly (no React, safe for Server Components).
  */
+import { gridGuide } from '@/src/i18n/grid-guide'
+import type { LangCode } from '@/src/i18n'
 import { en } from '@/src/i18n/en'
 import { zhCN } from '@/src/i18n/zh-CN'
 import { zhTW } from '@/src/i18n/zh-TW'
@@ -222,6 +224,19 @@ export function getToolMeta(
   const langCode = URL_TO_LANG[urlLang] ?? 'en'
   const t = TRANSLATIONS[langCode] ?? en
 
+  if (slug === 'grid-maker') {
+    if (langCode === 'en') {
+      const grid = tools.find((tool) => tool.slug === slug)!
+      return { title: grid.title, description: grid.subtitle }
+    }
+    if (langCode === 'zh-CN') {
+      return {
+        title: '免费在线绘画打格工具 — 照片加网格与空白网格纸 PDF 生成 | NanoImage',
+        description: '给照片加方形、矩形、三角形或等距网格，用 A1、B2 坐标逐格临摹。按厘米或英寸设置格距，生成 A4、Letter 或 8×10 英寸空白网格纸，导出 PDF、PNG 或 JPG。图片在浏览器本地处理，无需上传或注册。',
+      }
+    }
+  }
+
   const staticMeta = STATIC_TOOL_META[langCode]?.[slug]
   if (staticMeta) return staticMeta
 
@@ -235,12 +250,6 @@ export function getToolMeta(
 
   // Target-size compressor landing pages (English per PRD)
   if (langCode === 'en') {
-    if (slug === 'grid-maker') {
-      return {
-        title: 'Free Online Grid Maker for Drawing | NanoImage',
-        description: 'Create a free drawing grid online. Upload a reference photo or make a blank printable grid, customize rows, columns, labels, colors, and opacity, then export PNG, JPG, or PDF. No signup, no upload.',
-      }
-    }
     if (slug === 'compress-image') {
       // Per compress-image SEO optimization PRD: generic hub positioning, no exact-size terms in title/meta
       return {
@@ -735,7 +744,9 @@ export function getToolSchemaData(
   toolSeo?: ToolSeoExtras
 } {
   const t = getTranslations(urlLang)
-  const faqs = (t.faqs.items as Record<string, { q: string; a: string }[]>)[slug] ?? []
+  const items = (t.faqs.items as Record<string, { q: string; a: string }[]>)[slug] ?? []
+  const grid = slug === 'grid-maker' ? gridGuide[(URL_TO_LANG[urlLang] ?? 'en') as LangCode] : undefined
+  const faqs = grid ? [grid.printFaq, ...items] : items
   const toolSection = t.faqs.toolSections?.[slug]
   const homeLabel = t.breadcrumbs.home ?? 'Home'
   const toolsLabel = t.breadcrumbs.tools ?? 'Tools'
@@ -762,7 +773,15 @@ export function getToolSchemaData(
     toolsLabel,
     toolsUrl,
     breadcrumbName,
-    toolSeo: extras,
+    toolSeo: grid && urlLang !== 'en' && extras ? {
+      ...extras,
+      featureList: [
+        toolEntry?.description ?? grid.backlink,
+        'A4 / Letter / 8 × 10 in · cm / in',
+        'A1, B2, C3…',
+        'PNG / JPG / PDF',
+      ],
+    } : extras,
   }
 }
 

@@ -1,10 +1,16 @@
 'use client'
 import { tools } from '@/src/data'
+import { gridGuide } from '@/src/i18n/grid-guide'
+import { GridExamples } from './GridExamples'
+
+const gridWorkflow = ['upscale-image', 'crop-image', 'enhance-image', 'image-to-pdf']
+const gridReferrers = new Set(['crop-image', 'image-to-pdf', 'image-collage', 'resize-image'])
 import { stripLangPrefix, useI18n, useLangPath, type LangCode } from '@/src/i18n'
 
 export function ToolFaqSection({ slug }: { slug: string }) {
-  const { t } = useI18n()
-  const faqs = t.faqs.items[slug]
+  const { t, lang } = useI18n()
+  const items = t.faqs.items[slug] ?? []
+  const faqs = slug === 'grid-maker' ? [gridGuide[lang].printFaq, ...items] : items
   if (!faqs || faqs.length === 0) return null
   return (
     <section className="tool-faq-section">
@@ -193,7 +199,11 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
     relatedToolsHints?: Record<string, string>
     relatedToolsHintsByPage?: Record<string, Record<string, string>>
   }).toolSections
+  const guide = slug === 'grid-maker' ? gridGuide[lang] : undefined
   const section = toolSections?.[slug]
+  const tables = guide
+    ? [{ title: guide.tableTitle, headers: guide.columns, rows: guide.rows, lead: undefined }]
+    : section?.tables
   const relatedByPage = (t.faqs as {
     relatedToolsHintsByPage?: Record<string, Record<string, string>>
     relatedToolsHints?: Record<string, string>
@@ -202,16 +212,22 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
   const relatedFallback = (t.faqs as {
     relatedToolsHints?: Record<string, string>
   }).relatedToolsHints
-  const relatedEntries = relatedByPage ? Object.entries(relatedByPage) : []
+  const relatedEntries: [string, string][] = guide
+    ? gridWorkflow.map((path, index) => [path, guide.workflow[index]])
+    : Object.entries(relatedByPage ?? {})
+  if (gridReferrers.has(slug) && !relatedByPage?.['grid-maker']) {
+    relatedEntries.push(['grid-maker', t.toolsData['grid-maker'].description])
+  }
   const toolsData = t.toolsData as Record<string, { name?: string; breadcrumbName?: string; description?: string }>
   const defaultSteps = DEFAULT_STEPS_BY_LANG[lang] ?? DEFAULT_STEPS_BY_LANG.en!
   const visualSteps = section?.howTo?.length ? section.howTo : defaultSteps.steps
   const howToHeading = section?.howToTitle ?? defaultSteps.title
 
   return (
-    <section className="tool-seo-content" aria-label={`${toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug} guide`}>
-      {section?.introTitle ? <h2>{section.introTitle}</h2> : null}
-      {section?.desc ? <p className="tool-seo-lead">{renderBodyWithLinks(section.desc, lp)}</p> : null}
+    <section className={guide ? 'tool-seo-content drawing-guide' : 'tool-seo-content'} aria-label={`${toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug} guide`}>
+      {guide && <GridExamples lang={lang} />}
+      {!guide && section?.introTitle ? <h2>{section.introTitle}</h2> : null}
+      {!guide && section?.desc ? <p className="tool-seo-lead">{renderBodyWithLinks(section.desc, lp)}</p> : null}
 
       {/* 3-Step Visual Guide Card Strip (eliminates thin content & boosts scannability) */}
       <article className="tool-seo-block tool-visual-howto">
@@ -231,14 +247,14 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
         </div>
       </article>
 
-      {section?.blocks?.map((block) => (
+      {!guide && section?.blocks?.map((block) => (
         <article className="tool-seo-block" key={block.title}>
           <h2>{block.title}</h2>
           <p>{renderBodyWithLinks(block.body, lp)}</p>
         </article>
       ))}
 
-      {section?.tables?.map((table) => (
+      {tables?.map((table) => (
         <article className="tool-seo-block" key={table.title}>
           <h2>{table.title}</h2>
           {table.lead ? <p>{table.lead}</p> : null}
@@ -326,7 +342,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
           <div className="tool-related-grid">
             {relatedEntries.map(([relatedSlug, hint]) => (
               <a href={lp(`/${relatedSlug}`)} key={relatedSlug}>
-                <strong>{toolsData[relatedSlug]?.breadcrumbName ?? toolsData[relatedSlug]?.name ?? relatedSlug}</strong>
+                <strong>{relatedSlug === 'grid-maker' ? gridGuide[lang].backlink : toolsData[relatedSlug]?.breadcrumbName ?? toolsData[relatedSlug]?.name ?? relatedSlug}</strong>
                 <span>{hint || relatedFallback?.[relatedSlug] || tools.find((tool) => tool.slug === relatedSlug)?.description}</span>
               </a>
             ))}
@@ -344,6 +360,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
       {categoryId ? (
         <article className="tool-seo-block tool-seo-category-link">
           <h2>{categoryHub?.exploreCategory ?? 'Explore more tools in this category'}</h2>
+          {guide && <p><a href={lp('/blog/what-is-grid-maker')}>{guide.blog}</a></p>}
           <p>
             <a href={lp(`/tools/${categoryId}`)}>
               {(t.categories as Record<string, { title?: string }>)?.[categoryId]?.title ?? categoryId}

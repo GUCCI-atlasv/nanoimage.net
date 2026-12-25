@@ -28,6 +28,8 @@ const PUBLIC_SM_GOOGLE = join(ROOT, 'public', 'sitemap-google.xml')
 const OUT_SM_GOOGLE = join(OUT_DIR, 'sitemap-google.xml')
 const TODAY = new Date().toISOString().slice(0, 10)
 
+const allLocales = (path) => [path, ...LANG_ORDER.map((lang) => `/${lang}${path}`)]
+
 export const GOOGLE_ROUTES = new Set([
   '/',
   '/tools',
@@ -52,7 +54,7 @@ export const GOOGLE_ROUTES = new Set([
   '/fr/black-and-white-image',
   '/zh/object-remover',
   '/object-remover',
-  '/zh/grid-maker',
+  ...allLocales('/grid-maker'),
   '/zh/upscale-image',
 ])
 
@@ -82,8 +84,8 @@ const HIGH_INTENT_SLUGS = new Set([
 // Record material releases by URL, using the release date rather than the build
 // date. Extend this map when content changes. Shared page source mtimes are
 // intentionally ignored. Changes to headers alone do not date the page anew.
-const allLocales = (path) => [path, ...LANG_ORDER.map((lang) => `/${lang}${path}`)]
 const contentUpdates = new Map([
+  ...allLocales('/grid-maker').map((route) => [route, '2026-12-25']),
   ...[
     ...allLocales('/change-background'),
     ...allLocales('/black-and-white-image'),

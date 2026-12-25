@@ -11,6 +11,7 @@
  */
 import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
+import { NoScriptNotice } from '@/components/NoScriptNotice'
 import { I18nProvider } from '@/src/i18n'
 import { URL_TO_LANG } from '@/lib/i18n-utils'
 import { buildSiteJsonLd, URL_TO_BCP47 } from '@/lib/seo'
@@ -118,13 +119,8 @@ export default async function LangLayout({
           data-site="nanoimage.net"
           strategy="afterInteractive"
         />
-        <noscript>
-          <p style={{ textAlign: 'center', padding: '2rem', fontFamily: 'sans-serif' }}>
-            NanoImage requires JavaScript to run. Please enable JavaScript in your browser to use
-            our free image tools.
-          </p>
-        </noscript>
         <I18nProvider initialLang={langCode}>{children}</I18nProvider>
+        <NoScriptNotice lang={langCode} />
       </body>
     </html>
   )

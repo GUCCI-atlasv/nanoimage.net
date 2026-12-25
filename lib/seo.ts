@@ -288,12 +288,13 @@ export function buildToolJsonLd(opts: ToolJsonLdOptions): object {
     webpage.dateModified = toolSeo.dateModified
   }
 
+  const isGridMaker = url.endsWith('/grid-maker')
   const softwareApp: Record<string, unknown> = {
-    '@type': 'SoftwareApplication',
+    '@type': isGridMaker ? 'WebApplication' : 'SoftwareApplication',
     '@id': `${url}#app`,
     name: pageName,
     url,
-    applicationCategory: 'MultimediaApplication',
+    applicationCategory: isGridMaker ? 'DesignApplication' : 'MultimediaApplication',
     operatingSystem: 'Web Browser',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     description: appDesc,
@@ -1182,17 +1183,12 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'grid-maker': {
     ogImage: `${BASE}/OG/grid-maker.png`,
     screenshot: `${BASE}/OG/grid-maker.png`,
-    ogTitle: 'Free Online Grid Maker for Drawing',
-    ogDescription:
-      'Add customizable grids to reference photos or create blank printable grids for drawing, sketching, portraits, murals, and classroom worksheets. Free, private, and browser-based.',
     featureList: [
-      'Add a grid to a photo',
-      'Create blank printable grids',
-      'Square, rectangular, triangular, and isometric grids',
-      'Custom rows and columns',
-      'Grid labels',
-      'PNG, JPG, and PDF export',
-      'Browser-based image processing',
+      'Square, rectangular, triangular and isometric drawing grids',
+      'Blank printable PDF grids on A4, Letter and 8 × 10 inch paper',
+      'Cell spacing in centimeters or inches and A1 coordinates',
+      'Local processing without uploading photos',
+      'PNG, JPG and PDF export',
     ],
     howToStepNames: [
       'Upload a reference image',
@@ -1201,7 +1197,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       'Export the grid',
     ],
     datePublished: '2026-06-22',
-    dateModified: '2026-06-22',
+    dateModified: '2026-12-25',
     howToTotalTime: 'PT2M',
   },
 }
