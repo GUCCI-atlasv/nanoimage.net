@@ -6762,7 +6762,13 @@
   .grid-maker-shell .grid-maker-empty { display: none; }
   .grid-maker-shell .grid-maker-upload-card { gap: 0.5rem; margin-top: 0.6rem; }
   .grid-maker-shell .grid-maker-intro p { margin-bottom: 0; }
-  .grid-maker-shell .grid-maker-intro h1 { margin-top: 0; }
+  .grid-maker-shell .grid-maker-intro { padding: 1rem; }
+  .grid-maker-shell .grid-maker-intro h1 {
+    margin-top: 0;
+    font-size: clamp(1.45rem, 6.6vw, 1.85rem);
+    line-height: 1.15;
+    text-wrap: balance;
+  }
   .grid-maker-shell .grid-maker-intro .upload-button { min-height: 2.9rem; }
   .grid-maker-shell .grid-maker-canvas-wrap { min-height: 190px; }
   .grid-maker-shell .photo-bottom-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
@@ -6772,6 +6778,45 @@
   .grid-maker-shell .photo-bottom-bar .primary { min-width: 0; padding: 0 0.2rem; font-size: 0.85rem; overflow-wrap: anywhere; }
   .grid-maker-shell .photo-bottom-bar .secondary { font-size: 0.8rem; }
   .grid-maker-shell input[type='number'] { font-size: 1rem; }
+}
+
+@media (max-width: 720px) {
+  .site-shell:has(.grid-maker-shell) .header { gap: .25rem; padding: .5rem .75rem; }
+  .site-shell:has(.grid-maker-shell) .header-actions { gap: .35rem; }
+  .site-shell:has(.grid-maker-shell) .logo img { width: clamp(5.8rem, 25vw, 7.5rem); }
+  .site-shell:has(.grid-maker-shell) .language { padding: 0 .45rem; min-height: 2.5rem; }
+  .site-shell:has(.grid-maker-shell) .nav { padding-top: 0; align-items: center; }
+  .site-shell:has(.grid-maker-shell) .tools-menu { margin-block: 0; padding-block: 0; }
+  .site-shell:has(.grid-maker-shell) .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    min-height: 2.6rem;
+    padding-inline: .45rem;
+  }
+  .grid-maker-shell .grid-maker-upload-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-maker-upload-card .upload-button,
+  .grid-maker-upload-card figure { grid-column: 1 / -1; }
+  .grid-maker-shell .grid-maker-upload-card .secondary {
+    padding: .45rem;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .grid-maker-shell .photo-editor-toolbar section > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-maker-shell .photo-editor-toolbar section + section > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .grid-maker-shell .photo-editor-toolbar button {
+    overflow-wrap: anywhere;
+    padding-inline: .12rem;
+    font-size: .79rem;
+  }
 }
 
 .color-mode-tabs {

@@ -5156,7 +5156,7 @@ export function ImageToolWorkspace({
                 download={processed.name}
                 onClick={() => trackToolDownload('grid-maker', processed.name.split('.').pop() ?? 'png', false)}
               >
-                <HomeIcon name="download" /> {processed.name.endsWith('.pdf') ? 'PDF' : gridUi.downloadFile}
+                <HomeIcon name="download" /> {gridUi.downloadFile} · {processed.name.split('.').pop()?.toUpperCase()}
               </a>
             ) : null}
             <button className="secondary" type="button" onClick={printGridMaker}>{gridUi.print}</button>
