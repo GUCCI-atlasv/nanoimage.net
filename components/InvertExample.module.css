@@ -1,0 +1,140 @@
+.example {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2.25fr);
+  gap: 16px clamp(18px, 2vw, 32px);
+  align-items: center;
+  margin-top: 24px;
+  padding: clamp(14px, 2.3vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.guide h2 {
+  margin: 0;
+  font-size: clamp(21px, 2vw, 27px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.example p {
+  margin: 0;
+  color: #554d60;
+  line-height: 1.55;
+  font-size: 15px;
+}
+
+.guide p,
+.pair {
+  margin-top: 12px;
+}
+
+.pair,
+.pair code,
+.photos output {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pair { flex-wrap: wrap; gap: 10px; }
+.pair code,
+.photos output {
+  font: 600 14px/1.5 ui-monospace, monospace;
+  min-height: 21px;
+}
+
+.example i {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(23 18 31 / 16%);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 16px);
+}
+
+.photos figure { margin: 0; }
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  cursor: crosshair;
+  background: var(--cream);
+}
+
+.photo img {
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
+.negative { filter: invert(100%); }
+
+.marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #17121f, inset 0 0 0 1px #17121f;
+  pointer-events: none;
+}
+
+.photos figcaption,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+}
+
+.photos figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.actions {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  gap: 12px 16px;
+}
+
+.actions p { flex: 1 1 260px; }
+.actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 11px;
+  color: #4d2aa1;
+  background: #efe9ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.actions button:hover,
+.actions button:focus-visible {
+  color: white;
+  background: #6037ca;
+}
+
+@media (max-width: 900px) {
+  .example { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .example p { font-size: 14px; }
+  .photos figcaption { flex-direction: column; align-items: flex-start; font-size: 13px; }
+  .photos output, .pair code { font-size: 13px; }
+  .actions button { width: 100%; }
+  .marker { width: 10px; height: 10px; }
+}

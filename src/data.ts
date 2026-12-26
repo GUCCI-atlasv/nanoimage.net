@@ -59,7 +59,7 @@ export const toolFaqs: Record<string, FaqItem[]> = {
   ],
   'batch-compress': [
     { q: 'What is Batch Compress for?', a: 'It lets you compress multiple images at once with the same settings.' },
-    { q: 'How many images can I process?', a: 'A safe limit is up to 20 images, about 20MB each, with a total around 200MB.' },
+    { q: 'How many images can I process?', a: 'Process up to 50 images per batch. Try smaller batches on devices with limited memory.' },
     { q: 'How do I download the results?', a: 'You can download individual images or export all results as a ZIP file.' },
   ],
   'upscale-image': [
@@ -146,9 +146,9 @@ export const toolFaqs: Record<string, FaqItem[]> = {
     { q: 'What is the difference between black and white and grayscale?', a: 'In everyday use they mean the same thing: an image made of gray tones. This tool applies a standard grayscale conversion that preserves natural tonal range.' },
   ],
   'invert-image-colors': [
-    { q: 'How do I invert the colors of an image?', a: 'Upload your image and the colors invert instantly — like a photo negative. Download as PNG, JPG, or WebP. Free, no signup.' },
-    { q: 'What does inverting colors do?', a: 'Every color is replaced by its opposite: black becomes white, blue becomes orange. Inverting twice restores the original image.' },
-    { q: 'Can I turn a film negative into a normal photo?', a: 'Yes. Upload a scanned negative and inversion recovers the positive image. Fine-tune the result with our Enhance Image tool.' },
+    { q: 'How do I invert the colors of an image?', a: 'Choose an image, select PNG, JPG or WebP and click Apply. Compare the preview with the original before downloading.' },
+    { q: 'What does inverting colors do?', a: 'Each RGB channel changes to 255 minus its original value. Black becomes white and pure blue (#0000FF) becomes yellow (#FFFF00). Alpha stays the same.' },
+    { q: 'Can I turn a film negative into a normal photo?', a: 'Inverting a scan previews a positive image. Color negatives often have an orange mask, so you may need to correct the color balance separately.' },
     { q: 'Is this color inverter free and private?', a: 'Yes. 100% free, no account, and all processing happens in your browser — your image never leaves your device.' },
     { q: 'What formats are supported?', a: 'JPG, PNG, WebP, and GIF up to 20MB. Export in your chosen format.' },
   ],
@@ -467,9 +467,9 @@ export const tools: Tool[] = [
     description: 'Compress multiple images and download a ZIP.',
     keywords: ['batch', 'compress', 'zip', 'multiple'],
     mvp: true,
-    title: 'Batch Compress Images',
-    subtitle: 'Compress up to 20 images at a time and download the results as a ZIP.',
-    tips: ['Max 20 images per batch.', 'Each image should be 20MB or smaller.'],
+    title: 'Batch Compress Images Online — Free ZIP Download',
+    subtitle: 'Compress up to 50 images in your browser and download the results as a ZIP.',
+    tips: ['Max 50 images per batch.', 'Each image should be 20MB or smaller.'],
   },
   {
     slug: 'upscale-image',
@@ -660,11 +660,11 @@ export const tools: Tool[] = [
     description: 'Invert the colors of any image to create a negative.',
     keywords: ['invert image colors', 'invert colors online', 'color inverter', 'negative image', 'invert photo', 'free', 'online'],
     mvp: true,
-    title: 'Invert Image Colors Online Free – Photo Negative Maker',
+    title: 'Invert Image Colors Online — Photo Negative Tool',
     subtitle:
-      'Invert colors of any image online — free, one click, no signup. Create a photo negative effect in your browser; files never leave your device.',
+      'Invert image colors in your browser. Preview a photo negative or reverse a diagram from light to dark. Export as PNG to keep transparency.',
     tips: [
-      'Inverting twice restores the original image.',
+      'Use PNG to avoid JPEG compression artifacts.',
       'Great for checking scanned film negatives and creating art effects.',
       'Export as PNG to keep exact inverted colors.',
       'Your photo never leaves your device.',
@@ -834,29 +834,29 @@ export const tools: Tool[] = [
     badge: 'NEW',
     title: "GIF Compressor — Compress GIF to 10MB Locally",
     subtitle:
-      "Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.",
-    tips: ["Pick a target-size preset: Discord, 10MB, 5MB, 512KB or 256KB.", "Lower the scale, skip frames or cut the palette (64 or 32) to shrink a GIF the most.", "Need to make a GIF from images first? Use GIF Maker, then compress."],
+      "Compress a GIF locally with a 10 MB target, Discord presets or a custom size. Adjust dimensions, colors and frame skip without uploading your file.",
+    tips: ["Choose 10 MB, a Discord preset or a smaller target such as 8 MB or 256 KB.", "Lower the scale, skip frames or cut the palette (64 or 32) to shrink a GIF the most.", "Need to make a GIF from images first? Use GIF Maker, then compress."],
   },
   {
     slug: 'compress-gif-for-discord',
-    name: 'Compress GIF for Discord (~8MB)',
+    name: 'Compress GIF for Discord',
     category: 'create-more',
-    description: 'Shrink animated GIFs under Discord’s 8MB non-Nitro limit locally.',
+    description: 'Compress animated GIFs locally for Discord chat, emoji or stickers.',
     keywords: [
       'compress gif for discord',
       'discord gif compressor',
       'compress gif under 8mb discord',
-      'discord 8mb gif limit',
+      'discord gif size limit',
       'discord pfp gif compressor',
       'discord 256kb emoji gif',
     ],
     mvp: true,
     badge: 'DISCORD',
-    title: 'Compress GIF for Discord Under 8MB Online — No Nitro',
+    title: 'Compress GIF for Discord — Free Online',
     subtitle:
-      'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap right in your browser. Free, private, zero server uploads.',
+      'Compress a GIF in your browser for Discord. Choose 20 MB for free chat, 50 MB for Nitro Basic or 8 MB for a smaller file. No upload needed.',
     tips: [
-      'Discord (~8MB) is pre-selected so your clip fits standard channels without Nitro.',
+      'Start with the 20 MB preset, then check the limit shown in Discord. Choose 50 MB for Nitro Basic or 8 MB for a smaller file.',
       'Use 256KB preset for custom animated Discord server emojis.',
       'Reduce Scale to 75% and Colors to 128 before skipping frames for smoother playback.',
     ],
@@ -1186,12 +1186,12 @@ Ready to make your own? Head over to [Video to GIF](/video-to-gif) and create yo
     slug: "how-to-bulk-compress-images",
     category: "Tips",
     title: "How to Bulk Compress Images Without Losing Quality",
-    excerpt: "Compress a lot of images at once without wrecking quality. Use NanoImage’s free bulk image compressor in your browser—up to 20 files, ZIP download, no upload.",
+    excerpt: "Compress a lot of images at once without wrecking quality. Use NanoImage’s free bulk image compressor in your browser—up to 50 files, ZIP download, no upload.",
     date: '2026-10-05',
     readTime: "7 min read",
-    metaDescription: "Compress a lot of images at once without wrecking quality. Use NanoImage’s free bulk image compressor in your browser—up to 20 files, ZIP download, no upload.",
+    metaDescription: "Compress a lot of images at once without wrecking quality. Use NanoImage’s free bulk image compressor in your browser—up to 50 files, ZIP download, no upload.",
     coverImage: '/blog/bulk-compress-before-after-1200x675.jpg',
-    body: "How do I compress a lot of images at once without losing quality? Use a bulk image compressor that lets you set quality, preview results, and download the whole batch as a ZIP. On NanoImage’s [batch compress tool](/batch-compress), you can compress up to 20 JPG, PNG, WebP, or GIF files in your browser—nothing is uploaded to a server. Start around mid quality, check the before/after sizes, and only lower the setting if you still need smaller files.\n\nThat is the short answer. Below is the full workflow, what “without losing quality” actually means, and how to avoid common mistakes when you have a folder of photos to shrink.\n\n## Why batch compression beats one-by-one\n\nIf you have 15 product shots or a week of blog images, opening each file in a single compressor wastes time. You also tend to pick different quality settings for each file, so the set looks inconsistent.\n\nBatch compression means one upload for many files, one quality choice for the batch, one place to compare total original size vs total compressed size, and one ZIP download when you are done.\n\nNanoImage’s [bulk image compressor](/batch-compress) is built for that: max 20 images, 20MB each, formats JPG / PNG / WebP / GIF, all processed locally in the browser.\n\n## What “without losing quality” really means\n\nEvery useful compressor for photos trades some data for a smaller file. The goal is not zero change. The goal is a file that still looks sharp at the size you display it, while cutting weight for the web, email, or CMS uploads.\n\nPractical rules:\n- **Photos:** JPG or WebP at a moderate quality setting usually looks fine and shrinks a lot.\n- **Graphics with text or sharp edges, or anything with transparency:** Prefer PNG when you need crisp lines or an alpha channel.\n- **Preview first:** Always check a few frames of the batch before you download the ZIP.\n- **Stop when it looks good:** The best result is the smallest file that still looks right—not the tiniest number on the screen.\n\nIf one hero image needs careful tuning and the rest are bulk work, compress the batch first, then open that single file in the regular [Compress Image](/compress-image) tool and nudge quality on its own.\n\n## Step-by-step: compress a batch on NanoImage\n\n### 1. Collect the files\n\nPut the images you need in one folder on your Mac or Windows machine. Stick to JPG, PNG, WebP, or GIF. Skip anything over 20MB, or resize it first if a single file is oversized.\n\nAim for 20 files or fewer per run. If you have 40 photos, do two batches. That matches the tool’s limit and keeps previews manageable.\n\n### 2. Open the batch compress page\n\nGo to [https://nanoimage.net/batch-compress](/batch-compress). You do not need an account. The page runs in Chrome, Firefox, Safari, or Edge on Mac and Windows the same way.\n\n### 3. Upload or drag and drop\n\nClick the upload area or drag the files onto it. You should see the list build with original sizes. Use **Select all** if you want every file included.\n\nConfirm the tip line on the page: JPG for photos, PNG for graphics and transparency, lower quality for smaller files, and preview before you download.\n\n### 4. Set quality and run compression\n\nAdjust the quality setting for the batch. Start in the middle if you are unsure. Run compression and watch total original size, total compressed size, and space saved.\n\nIf savings look strong but a photo looks soft or blocky in preview, raise quality and run again. If files are still huge and look fine, lower quality a bit.\n\n### 5. Download the ZIP\n\nClick **Compress & Download ZIP**. Unpack the ZIP into a new folder so you do not overwrite originals. Spot-check a few images at 100% zoom, especially faces, small text, and product edges.\n\nNeed a clean slate? Use **Reset** and start the next batch.\n\n![Batch of photos before and after bulk compression showing smaller file sizes](/blog/bulk-compress-before-after-1200x675.jpg)\n\n## Mac and Windows notes\n\nYou do not need a separate “bulk image compressor Mac” app for this workflow. Because NanoImage runs in the browser:\n- On Mac: Safari or Chrome both work; drag from Finder onto the page.\n- On Windows: Edge or Chrome; drag from File Explorer the same way.\n\nPrivacy is the same on both: processing stays on your device. The site states that images are not uploaded to their servers.\n\n## When batch compress is the wrong tool\n\nUse a different path when:\n- **You only have one image.** Use [Compress Image](/compress-image) instead of the batch page.\n- **You need an exact KB cap** (for example under 100KB for a form). Use NanoImage’s target-size compress pages after or instead of a general batch pass.\n- **Dimensions are wrong.** Resize first if images are huge (4000px-wide phone photos for an 800px blog slot), then compress. Smaller dimensions plus sensible quality beats crushing quality alone.\n- **You need a format change more than a size cut.** Convert first (for example to WebP), then compress if still needed.\n\n## Checklist before you publish\n1. 1. Compare two or three compressed files to the originals at display size.\n2. 2. If the batch totals show a solid size cut and previews look fine, you are done.\n3. 3. Keep originals until the site or client signs off.\n4. 4. Name the output folder clearly (product-photos-compressed).\n\n## Common mistakes\n\n**Crushing quality on the first try.** Start mid, then lower only if you need more savings.\n\n**Flattening transparency.** Do not force everything to JPG when you need PNG.\n\n**Skipping the preview.** Totals can look great while one logo in the batch is ruined.\n\n**Ignoring the 20-file / 20MB limits.** Split the folder instead of forcing oversized files.\n\n**Using random compress sites that store files.** Prefer a local-in-browser tool for client or unpublished photos. NanoImage’s batch page works that way.\n\n## Quick recap\n\nTo compress a lot of images at once without losing quality: open the [batch compress tool](/batch-compress), drop in up to 20 JPG/PNG/WebP/GIF files, set a moderate quality, preview, then download the ZIP. Raise quality if anything looks soft; lower it only when you still need more savings. Use [Compress Image](/compress-image) for one-off fixes, and keep originals until you are happy with the set.",
+    body: "How do I compress a lot of images at once without losing quality? Use a bulk image compressor that lets you set quality, preview results, and download the whole batch as a ZIP. On NanoImage’s [batch compress tool](/batch-compress), you can compress up to 50 JPG, PNG, WebP, or GIF files in your browser—nothing is uploaded to a server. Start around mid quality, check the before/after sizes, and only lower the setting if you still need smaller files.\n\nThat is the short answer. Below is the full workflow, what “without losing quality” actually means, and how to avoid common mistakes when you have a folder of photos to shrink.\n\n## Why batch compression beats one-by-one\n\nIf you have 15 product shots or a week of blog images, opening each file in a single compressor wastes time. You also tend to pick different quality settings for each file, so the set looks inconsistent.\n\nBatch compression means one upload for many files, one quality choice for the batch, one place to compare total original size vs total compressed size, and one ZIP download when you are done.\n\nNanoImage’s [bulk image compressor](/batch-compress) is built for that: max 50 images, 20MB each, formats JPG / PNG / WebP / GIF, all processed locally in the browser.\n\n## What “without losing quality” really means\n\nEvery useful compressor for photos trades some data for a smaller file. The goal is not zero change. The goal is a file that still looks sharp at the size you display it, while cutting weight for the web, email, or CMS uploads.\n\nPractical rules:\n- **Photos:** JPG or WebP at a moderate quality setting usually looks fine and shrinks a lot.\n- **Graphics with text or sharp edges, or anything with transparency:** Prefer PNG when you need crisp lines or an alpha channel.\n- **Preview first:** Always check a few frames of the batch before you download the ZIP.\n- **Stop when it looks good:** The best result is the smallest file that still looks right—not the tiniest number on the screen.\n\nIf one hero image needs careful tuning and the rest are bulk work, compress the batch first, then open that single file in the regular [Compress Image](/compress-image) tool and nudge quality on its own.\n\n## Step-by-step: compress a batch on NanoImage\n\n### 1. Collect the files\n\nPut the images you need in one folder on your Mac or Windows machine. Stick to JPG, PNG, WebP, or GIF. Skip anything over 20MB, or resize it first if a single file is oversized.\n\nFor large photos, smaller batches can reduce memory use. If you have 40 photos, do two batches. That matches the tool’s limit and keeps previews manageable.\n\n### 2. Open the batch compress page\n\nGo to [https://nanoimage.net/batch-compress](/batch-compress). You do not need an account. The page runs in Chrome, Firefox, Safari, or Edge on Mac and Windows the same way.\n\n### 3. Upload or drag and drop\n\nClick the upload area or drag the files onto it. You should see the list build with original sizes. Use **Select all** if you want every file included.\n\nConfirm the tip line on the page: JPG for photos, PNG for graphics and transparency, lower quality for smaller files, and preview before you download.\n\n### 4. Set quality and run compression\n\nAdjust the quality setting for the batch. Start in the middle if you are unsure. Run compression and watch total original size, total compressed size, and space saved.\n\nIf savings look strong but a photo looks soft or blocky in preview, raise quality and run again. If files are still huge and look fine, lower quality a bit.\n\n### 5. Download the ZIP\n\nClick **Compress & Download ZIP**. Unpack the ZIP into a new folder so you do not overwrite originals. Spot-check a few images at 100% zoom, especially faces, small text, and product edges.\n\nNeed a clean slate? Use **Reset** and start the next batch.\n\n![Batch of photos before and after bulk compression showing smaller file sizes](/blog/bulk-compress-before-after-1200x675.jpg)\n\n## Mac and Windows notes\n\nYou do not need a separate “bulk image compressor Mac” app for this workflow. Because NanoImage runs in the browser:\n- On Mac: Safari or Chrome both work; drag from Finder onto the page.\n- On Windows: Edge or Chrome; drag from File Explorer the same way.\n\nPrivacy is the same on both: processing stays on your device. The site states that images are not uploaded to their servers.\n\n## When batch compress is the wrong tool\n\nUse a different path when:\n- **You only have one image.** Use [Compress Image](/compress-image) instead of the batch page.\n- **You need an exact KB cap** (for example under 100KB for a form). Use NanoImage’s target-size compress pages after or instead of a general batch pass.\n- **Dimensions are wrong.** Resize first if images are huge (4000px-wide phone photos for an 800px blog slot), then compress. Smaller dimensions plus sensible quality beats crushing quality alone.\n- **You need a format change more than a size cut.** Convert first (for example to WebP), then compress if still needed.\n\n## Checklist before you publish\n1. 1. Compare two or three compressed files to the originals at display size.\n2. 2. If the batch totals show a solid size cut and previews look fine, you are done.\n3. 3. Keep originals until the site or client signs off.\n4. 4. Name the output folder clearly (product-photos-compressed).\n\n## Common mistakes\n\n**Crushing quality on the first try.** Start mid, then lower only if you need more savings.\n\n**Flattening transparency.** Do not force everything to JPG when you need PNG.\n\n**Skipping the preview.** Totals can look great while one logo in the batch is ruined.\n\n**Ignoring the 50-file / 20MB limits.** Split the folder instead of forcing oversized files.\n\n**Using random compress sites that store files.** Prefer a local-in-browser tool for client or unpublished photos. NanoImage’s batch page works that way.\n\n## Quick recap\n\nTo compress a lot of images at once without losing quality: open the [batch compress tool](/batch-compress), drop in up to 50 JPG/PNG/WebP/GIF files, set a moderate quality, preview, then download the ZIP. Raise quality if anything looks soft; lower it only when you still need more savings. Use [Compress Image](/compress-image) for one-off fixes, and keep originals until you are happy with the set.",
   },
   {
     slug: "how-to-crop-discord-profile-picture",
@@ -1230,23 +1230,23 @@ You do not need Photoshop or an ad-heavy online avatar maker that uploads your s
 
 ## How to Crop & Compress a Nitro Animated GIF Avatar
 
-Have Discord Nitro and want an animated GIF profile picture? Discord caps animated avatars at **8 MB–10 MB** (and rejects oversized GIFs or breaks animation if you pass them through a standard still-image cropper):
+If you have Discord Nitro, check the upload limit in the avatar editor. Chat attachment limits and avatar limits can differ. A still-image editor can flatten a GIF, so prepare the source before making the animation.
 
 1. **Square-crop the source video or frames first:** If you are starting from a 16:9 gameplay clip or MP4, trim it to 3–6 seconds with [Video to GIF](/video-to-gif) (480px wide @ 10–12 FPS) or crop your source frames in [Crop Image](/crop-image) before building a loop in [GIF Maker](/gif-maker).
 2. **Keep dimensions compact:** Animated GIFs do not need to be 1080×1080. Aim for **360×360 px to 512×512 px** so Discord's uploader processes the loop quickly without frame drops.
-3. **Shrink under 8 MB cleanly:** Drop the animated **.gif** into [Compress GIF for Discord](/compress-gif-for-discord) with the **Discord Free (~8MB)** preset selected. Lower **Colors** to 128 and **Scale** to 75%–85% before touching Frame Skip so motion stays silky smooth.
+3. **Check the file size.** Open [Compress GIF for Discord](/compress-gif-for-discord) and choose a target below the limit in the avatar editor. Try 128 colors and a scale of 75%–85%. Preview the motion before reducing the frame count.
 
 ## Complete 2026 Discord Image & Server Asset Dimensions Table
 
-Building out a full Discord profile or community server? Use these exact verified pixel dimensions and file caps:
+Use these dimensions as starting points and check the limit shown in the relevant Discord upload dialog.
 
-| Discord Asset Type | Recommended Dimensions | Aspect Ratio | Max File Size | Best NanoImage Tool |
+| Discord Asset Type | Recommended Dimensions | Aspect Ratio | Size Guide | Best NanoImage Tool |
 |---|---|---|---|---|
-| **Profile Picture (PFP)** | **512 × 512 px** (min 128×128) | 1:1 (Circular mask) | 8 MB (JPG/PNG/GIF) | [Crop Image](/crop-image) + [Resize Image](/resize-image) |
-| **Profile Banner** | **600 × 240 px** (or 1200 × 480) | 5:2 | 10 MB | [Crop Image](/crop-image) |
-| **Server Icon** | **512 × 512 px** | 1:1 (Circular mask) | 8 MB | [Crop Image](/crop-image) |
-| **Server Banner (Boost Lvl 2+)** | **960 × 540 px** (or 1920 × 1080) | 16:9 | 10 MB | [Resize Image](/resize-image) |
-| **Server Invite Splash** | **1920 × 1080 px** | 16:9 | 10 MB | [Resize Image](/resize-image) |
+| **Profile Picture (PFP)** | **512 × 512 px** (min 128×128) | 1:1 (Circular mask) | Check upload dialog | [Crop Image](/crop-image) + [Resize Image](/resize-image) |
+| **Profile Banner** | **600 × 240 px** (or 1200 × 480) | 5:2 | Check upload dialog | [Crop Image](/crop-image) |
+| **Server Icon** | **512 × 512 px** | 1:1 (Circular mask) | Check upload dialog | [Crop Image](/crop-image) |
+| **Server Banner (Boost Lvl 2+)** | **960 × 540 px** (or 1920 × 1080) | 16:9 | Check upload dialog | [Resize Image](/resize-image) |
+| **Server Invite Splash** | **1920 × 1080 px** | 16:9 | Check upload dialog | [Resize Image](/resize-image) |
 | **Custom Animated Emoji** | **128 × 128 px** | 1:1 | **256 KB strict** | [Compress GIF for Discord](/compress-gif-for-discord) |
 | **Custom Server Sticker** | **320 × 320 px** | 1:1 | **512 KB strict** | [Compress GIF for Discord](/compress-gif-for-discord) |
 
@@ -1267,7 +1267,7 @@ Building out a full Discord profile or community server? Use these exact verifie
     coverImage: "/assets/blog/compress-gif-cover.png",
     body: `An email newsletter bounces because of a 6 MB animated banner. A Slack custom emoji fails the 128 KB upload check. A Shopify product gallery slows mobile Core Web Vitals to a crawl. Whenever an animated GIF exceeds a platform limit, you need to shrink the file size without turning the loop into a choppy slideshow.
 
-*(Targeting Discord's 8 MB free limit, 25 MB Nitro Basic tier, or 256 KB server emoji cap? Read our dedicated [Discord GIF 8MB/25MB Compression Guide](/blog/compress-gif-for-discord-under-8mb) or open [Compress GIF for Discord](/compress-gif-for-discord).)*
+Sending a GIF to Discord? Check the upload limit in the app. See the [Discord GIF compression guide](/blog/compress-gif-for-discord-under-8mb) or open [Compress GIF for Discord](/compress-gif-for-discord) to choose a chat, emoji or sticker preset.
 
 ![Before and after storyboard showing a GIF file size shrinking after compression](/assets/blog/compress-gif-demo.png)
 
@@ -3014,7 +3014,7 @@ On a flaky connection, TinyPNG can take 30 seconds or fail. NanoImage is unaffec
 
 ## The Feature Coverage Question
 
-TinyPNG does one thing: compress JPG, PNG, and WebP files. NanoImage does 15: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, Invert, Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
+TinyPNG does one thing: compress JPG, PNG, and WebP files. NanoImage does 15: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, [Invert Image Colors](/invert-image-colors), Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
 
 Real image jobs are usually multi-step. With NanoImage you can complete an entire workflow — resize → compress → watermark — in one tab, without bouncing between tools.
 
@@ -3507,7 +3507,7 @@ Built and maintained by one developer (Ivan Kuckir) since 2013. Learning curve: 
 
 Fifteen single-purpose image tools, all running on the Canvas API. Each tool does one thing in 1–3 clicks. No layer panel, no brush tool.
 
-The 15 tools: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, Invert, Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
+The 15 tools: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, [Invert Image Colors](/invert-image-colors), Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
 
 ---
 

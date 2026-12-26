@@ -196,7 +196,7 @@ const raw: Record<string, unknown> = {
     uploadImages: '画像を複数アップロード',
     orDragImage: 'またはここに画像をドラッグ＆ドロップ · JPG、PNG、WebP、GIF · 最大20MB',
     orDragImages: 'またはここに画像をドラッグ＆ドロップ · 最大20枚 · 各20MB',
-    orDragGifImages: 'or drag and drop images here · JPG, PNG, WebP, GIF · Max 50 images · 20MB each',
+    orDragGifImages: 'またはここに画像をドラッグ＆ドロップ · 最大50枚 · 各20MB',
     reset: 'リセット',
     download: '画像をダウンロード',
     downloadZip: 'ZIPをダウンロード',
@@ -522,10 +522,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: '画像PDFコンバーター', description: 'JPG・PNG・WebP・GIF画像をオンラインでPDFに変換。無料、広告なし、登録不要。' },
     'gif-maker': { name: 'GIFメーカー', description: '複数の画像からアニメーションGIFを作成します。' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'GIF 圧縮ツール',
       breadcrumbName: 'GIF圧縮',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        'ブラウザ内で GIF を圧縮できます。10 MB、Discord 用プリセット、または任意のサイズを選べます。画像のアップロードは不要です。',
     },
     'meme-generator': { name: 'ミームメーカー', description: '任意の画像にミームテキストを即座に追加します。' },
     'image-collage': { name: '画像コラージュ', description: 'テンプレートを使って美しい画像コラージュを作成します。' },

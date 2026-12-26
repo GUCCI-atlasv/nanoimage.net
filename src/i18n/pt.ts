@@ -196,7 +196,7 @@ const raw: Record<string, unknown> = {
     uploadImages: 'Fazer upload de imagens',
     orDragImage: 'ou arraste e solte uma imagem aqui · JPG, PNG, WebP, GIF · Máx. 20 MB',
     orDragImages: 'ou arraste e solte imagens aqui · Máx. 20 imagens · 20 MB cada',
-    orDragGifImages: 'or drag and drop images here · JPG, PNG, WebP, GIF · Max 50 images · 20MB each',
+    orDragGifImages: 'ou arraste e solte imagens aqui · Máx. 50 imagens · 20 MB cada',
     reset: 'Redefinir',
     download: 'Baixar imagem',
     downloadZip: 'Baixar ZIP',
@@ -511,10 +511,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: 'Conversor de Imagem para PDF', description: 'Converta imagens JPG, PNG, WebP ou GIF para PDF online. Gratuito, sem anúncios, sem cadastro.' },
     'gif-maker': { name: 'Criador de GIF', description: 'Crie GIFs animados a partir de várias imagens.' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'Compressor de GIF',
       breadcrumbName: 'Compressor de GIF',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        'Comprima o GIF no navegador sem enviá-lo a um servidor. Escolha 10 MB, uma predefinição para o Discord ou um tamanho personalizado.',
     },
     'meme-generator': { name: 'Criador de memes', description: 'Adicione texto de meme a qualquer imagem.' },
     'image-collage': { name: 'Colagem de imagens', description: 'Crie belas colagens com modelos.' },

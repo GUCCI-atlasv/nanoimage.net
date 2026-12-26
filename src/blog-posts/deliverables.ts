@@ -815,48 +815,50 @@ Start with [Privacy & Protection](/tools/privacy-protection), or go directly to 
   {
     slug: 'compress-gif-for-discord-under-8mb',
     category: 'Tips',
-    title: 'How to Compress GIFs for Discord Under 8MB Without Ruining Quality',
+    title: 'How to Compress a GIF for Discord and Get Under 8 MB',
     excerpt:
-      'Hit Discord’s “files are too powerful” wall? Shrink animated GIFs under the ~8MB non-Nitro limit in your browser — keep the loop smooth, no upload, no Nitro.',
+      'Choose a GIF size for Discord chat, emoji or stickers. For a smaller download, try the optional 8 MB preset and preview the motion before posting.',
     date: '2026-11-12',
-    readTime: '8 min read',
+    readTime: '3 min read',
     metaDescription:
-      'Compress Discord GIFs under 8MB without Nitro. Local browser workflow: scale, palette, frame skip, and safe margins for chat, emoji, and stickers.',
+      'Compress a GIF for Discord with 20 MB and 50 MB chat presets, or choose 8 MB for a smaller file. Learn how to adjust dimensions, colors and frame skip.',
     coverImage: '/assets/blog/compress-gif-cover.png',
-    body: `Discord will reject oversized attachments with a blunt message: your files are too powerful. For most non-Nitro accounts that means animated GIFs must land under roughly **8MB–10MB**, while custom animated server emojis need **256KB** and stickers often need **512KB**. Paying for Nitro is one option. Compressing the GIF properly is usually faster — and free.
+    body: `A GIF that comes out at 12 MB may already fit in a free Discord chat. Before you lower the quality, check where the file is going. [Discord’s File Attachments FAQ](https://support.discord.com/hc/en-us/articles/25444343291031-File-Attachments-FAQ) lists **20 MB** for free accounts and **50 MB** for Nitro Basic. Discord tests different limits, so follow the number shown in your app.
 
-This guide shows a practical client-side workflow with NanoImage’s dedicated [Compress GIF for Discord](/compress-gif-for-discord) landing page (default ~8MB preset) and the general [GIF Compressor](/gif-compressor). Everything runs in your browser. The file never uploads.
+If you want a smaller file, the optional **8 MB** preset is useful for sharing a short reaction on a slow connection. The dedicated [Compress GIF for Discord](/compress-gif-for-discord) tool starts at 20 MB. The general [GIF Compressor](/gif-compressor) starts at 10 MB. Both process files in your browser.
 
 ## Quick answer
 
-1. Open [Compress GIF for Discord](/compress-gif-for-discord).
-2. Keep the **Discord (~8MB)** preset selected (or switch to **256KB** for server emoji).
-3. Drop your GIF. Preview before/after size.
-4. If still over target: lower **Scale** to 70–85%, then **Colors** to 128/64, then raise **Frame Skip** only if needed.
-5. Download and upload to Discord.
+1. Open [Compress GIF for Discord](/compress-gif-for-discord) and choose your GIF.
+2. Select the **8 MB** preset for a smaller copy, or choose the target that matches your upload limit.
+3. Click **Compress GIF**. Check the file size and preview a full loop.
+4. If the file is still too big, try **Scale** at 70–85% and **Colors** at 128 or 64. Increase **Frame Skip** only if necessary.
+5. Download the result, then share it on Discord.
 
 Starting from an MP4 clip? Convert with [Video to GIF](/video-to-gif) first, then compress.
 
 ## Why Discord GIFs get huge
 
-GIF size scales with **frames × resolution × palette**. A 1080p screen recording converted at 30fps can explode past 30MB even for a few seconds. Nitro hides the problem; non-Nitro channels do not.
+A 1080p recording at 30 frames per second gives a GIF encoder more than 60 million pixels to process each second. Even a short clip can become a large file, especially when lots of the scene changes from one frame to the next.
 
-Three levers almost always beat “smash quality to zero”:
+Try these adjustments in order, checking the preview after each one.
 
 - **Scale (dimensions)** — Fewer pixels per frame is the biggest win with the least motion damage.
 - **Colors (palette)** — 256 → 128 or 64 often looks fine for memes and reactions.
-- **Frame skip** — Halving frames keeps timing if the encoder stretches delays, but overdoing it makes motion stutter.
+- **Frame skip** — Keeping fewer frames can reduce the size. Watch for jerky movement or a change in playback speed.
 
 ## Recommended Discord presets
 
 | Use case | Target | First settings to try |
 | --- | --- | --- |
-| Chat / channel GIF | ~8MB (safe under 10MB) | Scale 75–90%, Colors 128, Frame Skip 0–1 |
-| Animated avatar / banner | 5–8MB | Square crop first, then Discord preset |
+| Chat attachment (free) | 20 MB or the limit in your app | Scale 75–90%, Colors 128, Frame Skip 1 |
+| Chat attachment (Nitro Basic) | 50 MB or the limit in your app | Start at full size and check the result |
+| Smaller chat download | 8 MB | Scale 70–85%, Colors 128, Frame Skip 1 |
+| Animated avatar / banner | Check the profile editor | Prepare the source at the correct aspect ratio |
 | Custom animated emoji | ≤256KB | Scale hard (often ≤128px), Colors 64, Frame Skip 1–2 |
 | Sticker-like clip | ≤512KB | Similar to emoji, slightly larger canvas |
 
-Need a circular Discord profile crop first? Use [Crop Image](/crop-image) at 1:1, then convert/compress.
+For a square avatar, use [Crop Image](/crop-image) on the still source images before creating the GIF. A still-image cropper can flatten an existing animation.
 
 ## Step-by-step without wrecking the loop
 
@@ -866,15 +868,15 @@ If a 900px-wide GIF drops to 650px and suddenly fits under 8MB, stop there. Smoo
 
 ### 2) Reduce palette next
 
-Meme GIFs and UI screen captures tolerate 64–128 colors. Photographic loops may need 128–192. Check the preview — banding on gradients is your cue to raise colors again.
+Meme GIFs and UI screen captures often work with 64 or 128 colors. If gradients show visible bands, try 256 colors and compare the file size again.
 
 ### 3) Use frame skip as a last resort
 
-Frame Skip \`1\` keeps every other frame. Frame Skip \`2\` is stronger and more stutter-prone. Prefer it for long high-FPS recordings, not short reaction loops.
+Frame Skip **1** keeps every frame on the first pass. **2** keeps every other frame and **3** keeps every third frame. A size preset can trigger extra compression passes, so check the final playback speed and motion.
 
 ### 4) Leave a safety margin
 
-Discord’s UI limit and the true reject threshold can differ by channel boosts. Aim for **~7.5–7.9MB** instead of 8.00MB exactly so uploads do not fail after Discord’s own re-encode.
+If you need the file strictly below 8 MB and the preview rounds to 8.00 MB, check the exact size in your file manager. If the file is too close to the limit, reduce the scale one more step or choose a lower target.
 
 ## Privacy note for private Discord clips
 
@@ -882,21 +884,21 @@ Many “free GIF compressors” upload your file to a server. If the clip includ
 
 ## FAQ
 
-### What is the Discord GIF size limit without Nitro in 2026?
+### How large can a GIF be in a free Discord chat?
 
-Typical non-Nitro attachment caps sit around 8MB–10MB depending on the server/channel. Animated custom emoji usually must be 256KB or smaller.
+The published free attachment limit is 20 MB. If your app shows a different limit, use that figure. Custom animated emoji have their own 256 KB target.
 
 ### Can I compress a 30MB 4K GIF under 8MB?
 
-Yes. Start with Scale ~60–70%, Colors 64–128, then Frame Skip 1–2 if needed. Very long recordings may need a shorter trim before compression.
+It depends on the length and motion. Try a scale of 60–70% and 64 or 128 colors. If the file is still too large, shorten the original recording and create a new GIF.
 
 ### Does compression break the animation?
 
-Not if you use a GIF-aware encoder. Tools that only rewrite the first frame will spit out a still image. NanoImage’s Discord compressor rewrites the animation pipeline in-browser.
+The compressor processes animated frames. Watch the preview for changes in speed, smoothness or fine details. If motion looks jerky, use Frame Skip 1 and try a smaller canvas instead.
 
-## Final takeaway
+## Before you post
 
-You do not need Nitro to post most reaction GIFs. Hit the [Discord GIF compressor](/compress-gif-for-discord), keep a safe margin under 8MB, and only escalate to palette/frame cuts after scaling. For general targets, use [GIF Compressor](/gif-compressor); for square PFPs, crop first with [Crop Image](/crop-image).`,
+If your GIF already fits, you can share the original. Otherwise, open the [Discord GIF compressor](/compress-gif-for-discord) and pick the largest target your upload allows. For an optional smaller copy, use 8 MB. For other destinations, try the [GIF Compressor](/gif-compressor).`,
   },
   {
     slug: 'passport-photo-dimensions-guide-2026',

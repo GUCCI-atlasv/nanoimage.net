@@ -8,11 +8,11 @@ import { loadScriptOnce, runModuleScript, useStaticToolBoot } from './static-too
 import './static-tools.css'
 
 const OMGGIF_SRC = '/assets/gif-compressor/omggif.js'
-const COMPRESSOR_SRC = '/assets/gif-compressor/compressor-app.js?v=20261113-25mb'
+const COMPRESSOR_SRC = '/assets/gif-compressor/compressor-app.js?v=20261226'
 
 const UI = {
   en: {
-    drop: 'Drop a GIF here or click to upload',
+    drop: 'Drop a GIF here or choose a local file',
     before: 'Before',
     after: 'After',
     preset: 'Target size preset',
@@ -22,10 +22,10 @@ const UI = {
     colors: 'Colors / palette',
     frameSkip: 'Frame skip',
     compress: 'Compress GIF',
-    download: 'Download compressed GIF',
+    download: 'Download GIF',
   },
   zh: {
-    drop: '拖放 GIF 到此处，或点击上传',
+    drop: '拖放 GIF 到此处，或点击选择本地文件',
     before: '压缩前',
     after: '压缩后',
     preset: '目标体积预设',
@@ -35,7 +35,7 @@ const UI = {
     colors: '色板 / 颜色数',
     frameSkip: '抽帧',
     compress: '压缩 GIF',
-    download: '下载压缩后的 GIF',
+    download: '下载 GIF',
   },
   hi: {
     drop: 'GIF यहाँ छोड़ें या अपलोड करने के लिए क्लिक करें',
@@ -73,13 +73,13 @@ export function GifCompressorTool({
   tool,
   navigate,
   breadcrumbLabel,
-  defaultPreset = '512kb',
+  defaultPreset = '10mb',
   copySlug = 'gif-compressor',
 }: {
   tool: Tool
   navigate: (to: string) => void
   breadcrumbLabel: string
-  defaultPreset?: 'discord' | '25mb' | '10mb' | '5mb' | '512kb' | '256kb'
+  defaultPreset?: 'discord' | '50mb' | '25mb' | '20mb' | '10mb' | '5mb' | '512kb' | '256kb'
   copySlug?: 'gif-compressor' | 'compress-gif-for-discord'
 }) {
   const { copy, copyLang } = useStaticToolCopy(copySlug)
@@ -89,28 +89,35 @@ export function GifCompressorTool({
   const [outResult, setOutResult] = useState<{ blob: Blob; fileName: string } | null>(null)
 
   useEffect(() => {
+    const root = rootRef.current
     const onDone = (e: Event) => {
       const detail = (e as CustomEvent<{ blob: Blob; fileName: string }>).detail
       if (detail?.blob) setOutResult(detail)
     }
+    const reset = () => setOutResult(null)
     window.addEventListener('nanoimage:gif-compressed', onDone)
-    return () => window.removeEventListener('nanoimage:gif-compressed', onDone)
+    window.addEventListener('nanoimage:gif-reset', reset)
+    return () => {
+      window.removeEventListener('nanoimage:gif-compressed', onDone)
+      window.removeEventListener('nanoimage:gif-reset', reset)
+      root?.dispatchEvent(new Event('nanoimage:gif-dispose'))
+    }
   }, [])
 
   useStaticToolBoot(rootRef, async () => {
     // omggif defines the global GifReader used by compressor-app.js; load it once per page.
     if (typeof window.GifReader === 'undefined') await loadScriptOnce(OMGGIF_SRC)
     // compressor-app.js binds at module evaluation, so re-evaluate it for every mount.
-    await runModuleScript(COMPRESSOR_SRC)
+    if (rootRef.current?.isConnected) await runModuleScript(COMPRESSOR_SRC)
   })
 
   return (
-    <div className="gc-wrap" ref={rootRef}>
+    <div className="gc-wrap" ref={rootRef} data-gc-lang={copyLang}>
       <Breadcrumbs current={breadcrumbLabel} categoryId={tool.category} navigate={navigate} />
       <StaticToolHero prefix="gc" copy={copy} />
       <div className="gc-grid">
         <div className="gc-card">
-          <div className="gc-drop" id="gc-drop">
+          <div className="gc-drop" id="gc-drop" role="button" tabIndex={0} style={{ overflowWrap: 'anywhere' }}>
             <strong>{ui.drop}</strong>
             <div id="gc-filename" className="gc-drop-meta" />
             <div id="gc-meta" className="gc-drop-count" />
@@ -130,25 +137,28 @@ export function GifCompressorTool({
               </figcaption>
             </figure>
           </div>
-          <p id="gc-status" />
+          <p id="gc-status" role="status" aria-live="polite" />
         </div>
         <div className="gc-card gc-actions" id="gc-actions" hidden>
           <label>
             {ui.preset}
-            <select id="gc-preset" defaultValue={defaultPreset}>
-              <option value="discord">Discord Free (~8MB)</option>
-              <option value="25mb">Discord Nitro Basic (~25MB)</option>
+            <select id="gc-preset" defaultValue={defaultPreset} aria-describedby="gc-limit">
+              <option value="50mb">50 MB</option>
+              <option value="25mb">25 MB</option>
+              <option value="20mb">20 MB</option>
               <option value="10mb">10 MB</option>
+              <option value="discord">8 MB</option>
               <option value="5mb">5 MB</option>
-              <option value="512kb">512 KB (Sticker)</option>
-              <option value="256kb">256 KB (Emoji)</option>
+              <option value="512kb">512 KB</option>
+              <option value="256kb">256 KB</option>
               <option value="custom">{ui.custom}</option>
             </select>
           </label>
           <label id="gc-custom-wrap" hidden>
             {ui.customKb}
-            <input id="gc-custom-kb" type="number" min={50} step={50} defaultValue={512} />
+            <input id="gc-custom-kb" type="number" min={1} step={1} defaultValue={512} aria-describedby="gc-limit" />
           </label>
+          <small id="gc-limit" aria-live="polite" />
           <label>
             {ui.scale} <span id="gc-scale-val">{scale}%</span>
             <input
@@ -173,9 +183,9 @@ export function GifCompressorTool({
           <label>
             {ui.frameSkip}
             <select id="gc-frame-skip" defaultValue="1">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
+              <option value="1">{copyLang === 'zh' ? '1 · 每帧都保留' : copyLang === 'en' ? '1 · Keep every frame' : '1'}</option>
+              <option value="2">{copyLang === 'zh' ? '2 · 每 2 帧保留 1 帧' : copyLang === 'en' ? '2 · Keep every second frame' : '2'}</option>
+              <option value="3">{copyLang === 'zh' ? '3 · 每 3 帧保留 1 帧' : copyLang === 'en' ? '3 · Keep every third frame' : '3'}</option>
             </select>
           </label>
           <button type="button" id="gc-compress">

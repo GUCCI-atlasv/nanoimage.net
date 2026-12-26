@@ -102,7 +102,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: 'Export as PDF' },
     'gif-maker': { icon: '🎞️', label: 'Open in GIF Maker' },
     'gif-compressor': { icon: '🗜️', label: 'Compress GIF Further' },
-    'compress-gif-for-discord': { icon: '💬', label: 'Fit Discord Limit (10/25MB)' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Compress GIF for Discord' },
   },
   zh: {
     'convert-to-webp': { icon: '⚡', label: '一键转为 WebP' },
@@ -123,7 +123,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: '合成导出 PDF' },
     'gif-maker': { icon: '🎞️', label: '进入 GIF 动图编辑' },
     'gif-compressor': { icon: '🗜️', label: '继续压缩 GIF' },
-    'compress-gif-for-discord': { icon: '💬', label: '压到 Discord 上限 (10/25MB)' },
+    'compress-gif-for-discord': { icon: '💬', label: '压缩 Discord 动图' },
   },
   'zh-TW': {
     'convert-to-webp': { icon: '⚡', label: '一鍵轉為 WebP' },
@@ -144,7 +144,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: '匯出為 PDF' },
     'gif-maker': { icon: '🎞️', label: '前往 GIF 製作' },
     'gif-compressor': { icon: '🗜️', label: '進一步壓縮 GIF' },
-    'compress-gif-for-discord': { icon: '💬', label: '壓至 Discord 8MB 內' },
+    'compress-gif-for-discord': { icon: '💬', label: '壓縮 Discord 動圖' },
   },
   ja: {
     'convert-to-webp': { icon: '⚡', label: 'WebPに変換' },
@@ -249,7 +249,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: 'PDF로 내보내기' },
     'gif-maker': { icon: '🎞️', label: 'GIF 메이커로 열기' },
     'gif-compressor': { icon: '🗜️', label: 'GIF 추가 압축' },
-    'compress-gif-for-discord': { icon: '💬', label: 'Discord 용량 맞춤 (10/25MB)' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Discord용 GIF 압축' },
   },
   ru: {
     'convert-to-webp': { icon: '⚡', label: 'Конвертировать в WebP' },
@@ -270,7 +270,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: 'Сохранить в PDF' },
     'gif-maker': { icon: '🎞️', label: 'Открыть в GIF Maker' },
     'gif-compressor': { icon: '🗜️', label: 'Сжать GIF сильнее' },
-    'compress-gif-for-discord': { icon: '💬', label: 'Под лимит Discord (10/25 МБ)' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Сжать GIF для Discord' },
   },
   hi: {
     'convert-to-webp': { icon: '⚡', label: 'WebP में बदलें' },
@@ -291,7 +291,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: 'PDF में बदलें' },
     'gif-maker': { icon: '🎞️', label: 'GIF मेकर में खोलें' },
     'gif-compressor': { icon: '🗜️', label: 'GIF और कंप्रेस करें' },
-    'compress-gif-for-discord': { icon: '💬', label: 'Discord सीमा (8/25MB) में फिट करें' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Discord के लिए GIF कंप्रेस करें' },
   },
   id: {
     'convert-to-webp': { icon: '⚡', label: 'Konversi ke WebP' },
@@ -312,7 +312,7 @@ const ACTION_LABELS: Record<'en' | 'zh' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 
     'image-to-pdf': { icon: '📄', label: 'Ekspor sebagai PDF' },
     'gif-maker': { icon: '🎞️', label: 'Buka di Pembuat GIF' },
     'gif-compressor': { icon: '🗜️', label: 'Kompres GIF Lagi' },
-    'compress-gif-for-discord': { icon: '💬', label: 'Sesuaikan Batas Discord (8/25MB)' },
+    'compress-gif-for-discord': { icon: '💬', label: 'Kompres GIF untuk Discord' },
   },
 }
 

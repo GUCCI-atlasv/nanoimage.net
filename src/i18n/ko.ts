@@ -196,7 +196,7 @@ const raw: Record<string, unknown> = {
     uploadImages: '이미지 여러 장 업로드',
     orDragImage: '또는 이미지를 여기에 드래그 앤 드롭 · JPG, PNG, WebP, GIF · 최대 20MB',
     orDragImages: '또는 이미지를 여기에 드래그 앤 드롭 · 최대 20장 · 각 20MB',
-    orDragGifImages: 'or drag and drop images here · JPG, PNG, WebP, GIF · Max 50 images · 20MB each',
+    orDragGifImages: '또는 이미지를 여기에 드래그 앤 드롭 · 최대 50장 · 각 20MB',
     reset: '초기화',
     download: '이미지 다운로드',
     downloadZip: 'ZIP 다운로드',
@@ -528,10 +528,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: '이미지 PDF 변환기', description: 'JPG, PNG, WebP, GIF 이미지를 온라인으로 PDF로 변환. 무료, 광고 없음, 가입 불필요.' },
     'gif-maker': { name: 'GIF 만들기', description: '여러 이미지로 애니메이션 GIF를 만듭니다.' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'GIF 압축 도구',
       breadcrumbName: 'GIF 압축',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        '브라우저에서 GIF를 압축하세요. 10 MB, Discord용 설정 또는 원하는 용량을 선택할 수 있습니다. 파일을 서버에 올리지 않습니다.',
     },
     'meme-generator': { name: '밈 만들기', description: '모든 이미지에 즉시 밈 텍스트를 추가합니다.' },
     'image-collage': { name: '이미지 콜라주', description: '템플릿으로 아름다운 이미지 콜라주를 만듭니다.' },

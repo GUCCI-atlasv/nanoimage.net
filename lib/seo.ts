@@ -539,17 +539,17 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
     screenshot: `${BASE}/OG/compress-image.png`,
     ogTitle: 'Compress Image Online – Free, Private Image Compressor | NanoImage',
     ogDescription:
-      'Compress JPG, PNG, WebP, and GIF images online for free. 100% client-side browser compression — no upload, no signup, and full privacy.',
+      'Compress images online for free. Adjust quality, compare file sizes and save JPG, PNG or WebP files in your browser. No uploads or sign-up.',
     featureList: [
       'Compress JPG, PNG, WebP, and GIF up to 80% smaller',
       'Quality presets and fine-grained slider',
-      'Exact KB/MB target compression links (100KB, 200KB, 500KB, 1MB)',
+      'Target sizes from 20 KB to 1 MB with exact byte counts',
       'Before & after file size preview',
       'One-click workflow chaining to WebP, Resize, or Crop',
       '100% client-side — photos never leave your device',
     ],
     datePublished: '2025-06-01',
-    dateModified: '2026-11-12',
+    dateModified: '2026-12-26',
     howToTotalTime: 'PT1M',
     howToStepNames: [
       'Drop or select your image',
@@ -560,9 +560,9 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'batch-compress': {
     ogImage: `${BASE}/OG/batch-compress.png`,
     screenshot: `${BASE}/OG/batch-compress.png`,
-    ogTitle: 'Batch Image Compressor – Compress Up to 50 Photos Locally | NanoImage',
+    ogTitle: 'Batch Compress Images Online — Free ZIP Download | NanoImage',
     ogDescription:
-      'Bulk compress up to 50 JPG, PNG, and WebP images simultaneously in your browser and download a single ZIP. Zero server uploads, 100% free.',
+      'Compress up to 50 images at once in your browser. Adjust quality, choose an output format and download one ZIP. No server uploads.',
     featureList: [
       'Concurrent multi-image compression up to 50 photos',
       'One-click ZIP archive download',
@@ -571,7 +571,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       '100% browser-based — works offline',
     ],
     datePublished: '2025-06-01',
-    dateModified: '2026-11-12',
+    dateModified: '2026-12-26',
     howToTotalTime: 'PT2M',
     howToStepNames: [
       'Drop up to 50 images',
@@ -647,22 +647,22 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
   'compress-gif-for-discord': {
     ogImage: `${BASE}/OG/gif-maker.png`,
     screenshot: `${BASE}/OG/gif-maker.png`,
-    ogTitle: 'Compress GIF for Discord Under 8MB Online – Free, No Nitro | NanoImage',
+    ogTitle: 'Compress GIF for Discord — Free Online | NanoImage',
     ogDescription:
-      'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit right in your browser. Smart palette, scale, and frame controls — free, private, no upload.',
+      'Compress a GIF for Discord in your browser. Choose a file size, adjust dimensions and colors, then preview the animation. No server uploads.',
     featureList: [
-      'Pre-locked Discord (~8MB) target threshold',
-      'Also supports 10MB, 5MB, 512KB, and 256KB emoji/sticker caps',
+      '20 MB default with 50 MB, 25 MB, 10 MB and 8 MB options',
+      'Choose a custom size or a smaller file target',
       'Scale, frame-skip, and color-palette controls',
       'Live before & after animation preview',
       '100% client-side GIF compression — zero server uploads',
     ],
     datePublished: '2026-11-12',
-    dateModified: '2026-11-12',
+    dateModified: '2026-12-26',
     howToTotalTime: 'PT1M',
     howToStepNames: [
       'Drop your animated GIF',
-      'Keep the Discord (~8MB) preset or tune scale/colors',
+      'Choose the limit shown in Discord and adjust size or colors',
       'Compress locally and download for Discord',
     ],
   },
@@ -1011,13 +1011,13 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
     screenshot: `${BASE}/OG/gif-maker.png`,
     featureList: [
       'Compress GIF to 10MB, 5MB, 512KB or 256KB',
-      'Discord (~8MB) preset',
+      '20 MB and 50 MB Discord presets',
       'Scale, frame skip and palette controls',
       'Before/after size preview',
       'No upload, no signup',
     ],
     datePublished: '2026-09-15',
-    dateModified: '2026-10-08',
+    dateModified: '2026-12-26',
     howToTotalTime: 'PT1M',
   },
   'remove-exif': {

@@ -10,6 +10,8 @@ import { GridPrintSettings } from './GridPrintSettings'
 import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
 import { BackgroundLab, backgroundWords } from '@/src/components/BackgroundLab'
 import { ThresholdLab, ToneProbe } from '@/src/components/ThresholdLab'
+import { InvertExample, INVERT_SAMPLE } from '@/components/InvertExample'
+import { BATCH_IMAGE_LIMIT, getTargetInfo, isTargetSizeSlug, invertRGB, uniqueArchiveName } from '@/src/lib/image-tools'
 import { tone } from '@/src/lib/threshold'
 import { maskBackdrop } from '@/src/lib/backdrop-edge'
 import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
@@ -351,10 +353,10 @@ async function getSampleFileForTool(slug: string): Promise<File> {
   if (slug === 'change-color') {
     return createSampleCanvasFile('sample-color.jpg', 800, 600, ['#2563eb', '#1d4ed8', '#f59e0b'], 'T-Shirt / Color Sample')
   }
-  if (slug === 'change-background' || slug === 'black-and-white-image') {
+  if (slug === 'change-background' || slug === 'black-and-white-image' || slug === 'invert-image-colors') {
     const path = slug === 'change-background'
       ? '/assets/showcase/v2/change-background/headshot-before.webp'
-      : '/assets/threshold/desk.png'
+      : slug === 'invert-image-colors' ? INVERT_SAMPLE : '/assets/threshold/desk.png'
     const response = await fetch(path)
     if (!response.ok) throw new Error('Sample unavailable')
     const blob = await response.blob()
@@ -730,6 +732,7 @@ export function ToolPage({
   onPendingUploadConsumed: () => void
 }) {
   const { t } = useI18n()
+  const lp = useLangPath()
   const [activeProcessed, setActiveProcessed] = useState<ProcessedFile | null>(null)
   useEffect(() => {
     setActiveProcessed(null)
@@ -749,8 +752,8 @@ export function ToolPage({
   if (isStaticToolSlug(tool.slug)) {
     return (
       <section className="tool-page static-tool-page">
-        {tool.slug === 'gif-compressor' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
-        {tool.slug === 'compress-gif-for-discord' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} defaultPreset="discord" copySlug="compress-gif-for-discord" />}
+        {tool.slug === 'gif-compressor' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} defaultPreset="10mb" />}
+        {tool.slug === 'compress-gif-for-discord' && <GifCompressorTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} defaultPreset="20mb" copySlug="compress-gif-for-discord" />}
         {tool.slug === 'png-to-webp' && <WebpConvertTool tool={tool} mode="png" navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
         {tool.slug === 'jpg-to-webp' && <WebpConvertTool tool={tool} mode="jpg" navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
         {tool.slug === 'jpg-to-bmp' && <BmpConvertTool tool={tool} navigate={navigate} breadcrumbLabel={breadcrumbLabel} />}
@@ -838,27 +841,27 @@ export function ToolPage({
           <h2>{(t as any).compressImageHub?.title ?? 'Compress to a specific file size'}</h2>
           <p className="hub-lead">{(t as any).compressImageHub?.lead ?? 'Need to meet an upload limit? Use a dedicated target-size compressor to automatically reduce your image under a specific file size.'}</p>
           <div className="hub-cards">
-            <a href="/compress-image-to-20kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-20kb') }}>
+            <a href={lp('/compress-image-to-20kb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to20?.title ?? 'Compress Image to 20KB'}</strong>
               <span>{(t as any).compressImageHub?.to20?.desc ?? 'Best for exam signatures, strict government forms, and tiny ID slots.'}</span>
             </a>
-            <a href="/compress-image-to-50kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-50kb') }}>
+            <a href={lp('/compress-image-to-50kb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to50?.title ?? 'Compress Image to 50KB'}</strong>
               <span>{(t as any).compressImageHub?.to50?.desc ?? 'Best for exam portrait photos, HR portals, and passport forms.'}</span>
             </a>
-            <a href="/compress-image-to-100kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-100kb') }}>
+            <a href={lp('/compress-image-to-100kb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to100?.title ?? 'Compress Image to 100KB'}</strong>
               <span>{(t as any).compressImageHub?.to100?.desc ?? 'Best for avatars, online forms, and small upload limits.'}</span>
             </a>
-            <a href="/compress-image-to-200kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-200kb') }}>
+            <a href={lp('/compress-image-to-200kb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to200?.title ?? 'Compress Image to 200KB'}</strong>
               <span>{(t as any).compressImageHub?.to200?.desc ?? 'Best for document photos, passport photos, and official uploads.'}</span>
             </a>
-            <a href="/compress-image-to-500kb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-500kb') }}>
+            <a href={lp('/compress-image-to-500kb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to500?.title ?? 'Compress Image to 500KB'}</strong>
               <span>{(t as any).compressImageHub?.to500?.desc ?? 'Best for email attachments, blog images, and product photos.'}</span>
             </a>
-            <a href="/compress-image-to-1mb" className="hub-card" onClick={(e) => { e.preventDefault(); navigate('/compress-image-to-1mb') }}>
+            <a href={lp('/compress-image-to-1mb')} className="hub-card">
               <strong>{(t as any).compressImageHub?.to1m?.title ?? 'Compress Image to 1MB'}</strong>
               <span>{(t as any).compressImageHub?.to1m?.desc ?? 'Best for phone photos, social sharing, and larger upload limits.'}</span>
             </a>
@@ -1235,7 +1238,7 @@ export function ImageToolWorkspace({
       setError(t.tool.errorNotImage)
       return
     }
-    const maxFiles = ['gif-maker', 'batch-compress'].includes(tool.slug) ? 50 : 20
+    const maxFiles = tool.slug === 'batch-compress' ? BATCH_IMAGE_LIMIT : tool.slug === 'gif-maker' ? 50 : 20
     if (['batch-compress', 'gif-maker', 'image-collage', 'image-to-pdf'].includes(tool.slug) && accepted.length > maxFiles) {
       setError(t.tool.errorTooMany.replace('{max}', String(maxFiles)))
       return
@@ -1555,7 +1558,7 @@ export function ImageToolWorkspace({
       const sample = await getSampleFileForTool(tool.slug)
       if (sampleRequest.current !== request) return
       await handleFiles([sample], 'sample', 7, typeof bwSample === 'number' ? bwSample : undefined)
-      if (tool.slug === 'black-and-white-image') bwPanel.current?.scrollIntoView({ block: 'start' })
+      if (tool.slug === 'black-and-white-image' || tool.slug === 'invert-image-colors') bwPanel.current?.scrollIntoView({ block: 'start' })
     } catch {
       if (request === sampleRequest.current) setError(backgroundWords[currentLang].failed)
     }
@@ -1589,7 +1592,8 @@ export function ImageToolWorkspace({
         })
         const JSZip = await loadJSZip()
         const zip = new JSZip()
-        results.forEach((item) => zip.file(item.name, item.blob))
+        const used = new Set<string>()
+        results.forEach((item) => zip.file(uniqueArchiveName(item.name, used), item.blob))
         const zipBlob = await zip.generateAsync({ type: 'blob' })
         setProcessed({
           name: 'nanoimage-compressed-images.zip',
@@ -5968,7 +5972,7 @@ export function ImageToolWorkspace({
               <span><HomeIcon name="smile" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
-          <UploadDropzone multiple onFiles={handleFiles} />
+          <UploadDropzone multiple onFiles={handleFiles} hintSmall={t.tool.orDragGifImages} />
           <aside className="compress-tips-card">
             <p className="panel-title"><HomeIcon name="sparkle" /> Tips for better compression</p>
             <p>✓ JPG is best for photos and complex images</p>
@@ -6904,6 +6908,7 @@ export function ImageToolWorkspace({
           </div>
         </section>
       </form>
+      {tool.slug === 'invert-image-colors' && <InvertExample lang={currentLang} onTry={() => { void handleTrySample() }} />}
       {monochrome && <ThresholdLab lang={currentLang} thresholdLabel={b1.bwThreshold} onTry={value => {
         trackToolPresetClick(tool.slug, 'desk-' + value)
         void handleTrySample(value)
@@ -7850,9 +7855,14 @@ async function processImage(file: File, slug: string, settings: ToolSettingsStat
   } else if (slug === 'invert-image-colors') {
     canvas.width = bitmap.width
     canvas.height = bitmap.height
-    ctx.filter = 'invert(100%)'
     ctx.drawImage(bitmap, 0, 0)
-    ctx.filter = 'none'
+    // Canvas filters are unavailable on some mobile browsers. Work in strips
+    // to preserve alpha without allocating a second full-resolution buffer.
+    for (let y = 0; y < canvas.height; y += 256) {
+      const strip = ctx.getImageData(0, y, canvas.width, Math.min(256, canvas.height - y))
+      invertRGB(strip.data)
+      ctx.putImageData(strip, 0, y)
+    }
   } else if (slug === 'blur-image') {
     canvas.width = bitmap.width
     canvas.height = bitmap.height
@@ -8475,30 +8485,6 @@ function isSameImageMime(format: OutputFormat, fileType: string) {
 // Implements PRD §7: binary search quality + resize fallback, auto format, status
 // ─────────────────────────────────────────────────────────────────────────────
 
-const TARGET_SLUGS = [
-  'compress-image-to-20kb',
-  'compress-image-to-50kb',
-  'compress-image-to-100kb',
-  'compress-image-to-200kb',
-  'compress-image-to-500kb',
-  'compress-image-to-1mb',
-] as const
-type TargetSlug = typeof TARGET_SLUGS[number]
-
-function getTargetInfo(slug: string): { kb: number; bytes: number; label: string } | null {
-  if (slug === 'compress-image-to-20kb') return { kb: 20, bytes: 20480, label: '20KB' }
-  if (slug === 'compress-image-to-50kb') return { kb: 50, bytes: 51200, label: '50KB' }
-  if (slug === 'compress-image-to-100kb') return { kb: 100, bytes: 99_999, label: '100KB' }
-  if (slug === 'compress-image-to-200kb') return { kb: 200, bytes: 204800, label: '200KB' }
-  if (slug === 'compress-image-to-500kb') return { kb: 500, bytes: 512000, label: '500KB' }
-  if (slug === 'compress-image-to-1mb') return { kb: 1024, bytes: 1048576, label: '1MB' }
-  return null
-}
-
-function isTargetSizeSlug(slug: string): slug is TargetSlug {
-  return (TARGET_SLUGS as readonly string[]).includes(slug)
-}
-
 type TargetAdvanced = {
   format: 'auto' | 'image/jpeg' | 'image/webp' | 'image/png'
   allowResize: boolean
@@ -8655,7 +8641,7 @@ async function compressImageToTarget(
   if (!result && opts.allowResize) {
     let current = bitmap
     for (let _i = 0; _i < maxResizeSteps; _i++) {
-      const scale = targetBytes <= 25 * 1024 ? 0.8 : 0.85
+      const scale = targetBytes <= 25_000 ? 0.8 : 0.85
       const nw = Math.max(1, Math.round(current.width * scale))
       const nh = Math.max(1, Math.round(current.height * scale))
       if (Math.min(nw, nh) < minAllowedSide) break
@@ -8753,9 +8739,9 @@ function TargetSizeCompressor({
   const targetKB = targetInfo.kb
   const targetBytes = targetInfo.bytes
   const targetLabel = targetInfo.label
-  const formatTargetSize = (size: number) => targetKB === 100
-    ? `${(size / 1000).toLocaleString(lang, { maximumFractionDigits: 3 })} KB`
-    : formatSize(size)
+  const formatTargetSize = (size: number) => size >= 1_000_000
+    ? `${(size / 1_000_000).toLocaleString(lang, { maximumFractionDigits: 3 })} MB`
+    : `${(size / 1000).toLocaleString(lang, { maximumFractionDigits: 3 })} KB`
 
   const [files, setFiles] = useState<File[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
@@ -8873,9 +8859,10 @@ function TargetSizeCompressor({
     trackToolDownload(tool.slug, 'zip', true)
     const JSZip = await loadJSZip()
     const zip = new JSZip()
-    results.forEach((r, _i) => {
+    const used = new Set<string>()
+    results.forEach(r => {
       const ext = extensionFor(r.result.outputFormat)
-      zip.file(`${fileNameWithoutExtension(r.original.name)}-${targetLabel.toLowerCase()}.${ext}`, r.result.blob)
+      zip.file(uniqueArchiveName(`${fileNameWithoutExtension(r.original.name)}-${targetLabel.toLowerCase()}.${ext}`, used), r.result.blob)
     })
     const zipBlob = await zip.generateAsync({ type: 'blob' })
     const a = document.createElement('a')
@@ -8884,8 +8871,9 @@ function TargetSizeCompressor({
     a.click()
   }
 
-  const localName = t.toolsData[tool.slug]?.name ?? tool.name
-  const localSubtitle = t.toolsData[tool.slug]?.description ?? tool.subtitle
+  const card = targetKB === 20 ? t.compressImageHub?.to20 : targetKB === 50 ? t.compressImageHub?.to50 : undefined
+  const localName = t.toolsData[tool.slug]?.name ?? card?.title ?? tool.name
+  const localSubtitle = t.toolsData[tool.slug]?.description ?? card?.desc ?? tool.subtitle
 
   const relatedTargets = [
     { slug: 'compress-image-to-20kb', label: '20KB', when: targetKB !== 20 },
@@ -8893,7 +8881,7 @@ function TargetSizeCompressor({
     { slug: 'compress-image-to-100kb', label: '100KB', when: targetKB !== 100 },
     { slug: 'compress-image-to-200kb', label: '200KB', when: targetKB !== 200 },
     { slug: 'compress-image-to-500kb', label: '500KB', when: targetKB !== 500 },
-    { slug: 'compress-image-to-1mb', label: '1MB', when: targetKB !== 1024 },
+    { slug: 'compress-image-to-1mb', label: '1MB', when: targetKB !== 1000 },
   ].filter(r => r.when)
 
   return (
@@ -8923,7 +8911,7 @@ function TargetSizeCompressor({
         <div className="target-upload-meta">
           <small>
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-            {(t as any).targetCompressor?.targetSizePrefix ?? 'Target size:'} {targetLabel}{targetKB === 100 && ` · < ${(targetBytes + 1).toLocaleString(lang)} B`}
+            {(t as any).targetCompressor?.targetSizePrefix ?? 'Target size:'} {targetLabel}{` · < ${(targetBytes + 1).toLocaleString(lang)} B`}
           </small>
           <small className="target-hint">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -8973,7 +8961,7 @@ function TargetSizeCompressor({
             {results.map((r, idx) => {
               const saved = Math.max(0, r.result.originalSize - r.result.outputSize)
               const savedPct = r.result.originalSize ? Math.round((saved / r.result.originalSize) * 100) : 0
-              const under = r.result.outputSize <= targetBytes
+              const under = r.result.status !== 'failed' && r.result.outputSize <= targetBytes
               const pctTarget = Math.round((r.result.outputSize / targetBytes) * 100)
               return (
                 <div key={idx} className={`target-result-card ${r.result.status}`}>
@@ -8991,7 +8979,7 @@ function TargetSizeCompressor({
                       <span className={`status-badge ${r.result.status}`}>{r.result.statusMessage}</span>
                       <span className="target-badge">{targetLabel}</span>
                     </div>
-                    {targetKB === 100 && !under && (
+                    {!under && (
                       <small className="strict-limit-hint">{lang === 'zh-CN' ? '未达标，请换用 JPG、WebP 或允许缩小尺寸。' : 'Over the limit. Try JPG or WebP, or allow resizing.'}</small>
                     )}
                     <div className="details">
@@ -9062,7 +9050,7 @@ function TargetSizeCompressor({
           </label>
         </div>
         <p className="adv-note">{
-          ((t as any).targetCompressor?.advNote ?? 'Settings apply immediately. Check the output against the limit of {label}.').replace('{label}', targetKB === 100 ? `${targetBytes.toLocaleString(lang)} B` : targetLabel)
+          ((t as any).targetCompressor?.advNote ?? 'Settings apply immediately. Check the output against the limit of {label}.').replace('{label}', `${targetBytes.toLocaleString(lang)} B`)
         }</p>
         {/* eslint-enable @typescript-eslint/no-explicit-any */}
       </details>

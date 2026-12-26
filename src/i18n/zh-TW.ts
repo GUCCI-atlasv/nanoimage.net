@@ -539,10 +539,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: '圖片轉PDF轉換器', description: '線上將 JPG、PNG、WebP 或 GIF 圖片轉換為 PDF。免費，無廣告，無需註冊。' },
     'gif-maker': { name: 'GIF 製作', description: '從多張圖片建立動態 GIF。' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'GIF 壓縮工具',
       breadcrumbName: 'GIF 壓縮',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        '在瀏覽器中壓縮 GIF，免上傳。可選擇 10 MB、Discord 預設值或自訂大小，並調整尺寸、色彩和影格。',
     },
     'meme-generator': { name: '迷因製作', description: '即時為任意圖片新增迷因文字。' },
     'image-collage': { name: '圖片拼貼', description: '使用範本建立精美的圖片拼貼。' },

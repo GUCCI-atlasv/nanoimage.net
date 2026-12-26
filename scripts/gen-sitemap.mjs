@@ -56,6 +56,18 @@ export const GOOGLE_ROUTES = new Set([
   '/object-remover',
   ...allLocales('/grid-maker'),
   '/zh/upscale-image',
+  '/compress-image',
+  '/compress-image-to-20kb',
+  '/compress-image-to-50kb',
+  '/compress-image-to-100kb',
+  '/compress-image-to-200kb',
+  '/compress-image-to-500kb',
+  '/compress-image-to-1mb',
+  '/batch-compress',
+  '/compress-gif-for-discord',
+  '/invert-image-colors',
+  '/zh/compress-image-to-100kb',
+  '/zh/invert-image-colors',
 ])
 
 const HIGH_INTENT_SLUGS = new Set([
@@ -107,6 +119,15 @@ const contentUpdates = new Map([
     '/blog/how-to-crop-image-online',
     '/blog/image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh',
   ].map((route) => [route, '2026-12-24']),
+  ...[
+    ...['compress-image', 'batch-compress', 'invert-image-colors', 'compress-gif-for-discord', 'gif-compressor',
+      'compress-image-to-20kb', 'compress-image-to-50kb', 'compress-image-to-200kb',
+      'compress-image-to-500kb', 'compress-image-to-1mb'].flatMap(slug => allLocales('/' + slug)),
+    '/blog/compress-gif-for-discord-under-8mb',
+    '/blog/how-to-bulk-compress-images',
+    '/blog/how-to-compress-gif',
+    '/blog/how-to-crop-discord-profile-picture',
+  ].map((route) => [route, '2026-12-26']),
 ])
 
 function publishedLastmods() {

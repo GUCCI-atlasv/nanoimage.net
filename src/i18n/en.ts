@@ -1107,7 +1107,7 @@ export const en = {
       description:
         'Free online image resizer. Resize by pixels, percentage, or target file size (KB/MB). JPG, PNG, WebP, GIF. No signup, 100% private.',
     },
-    'batch-compress': { name: 'Batch Compress', description: 'Compress multiple images in one go.' },
+    'batch-compress': { name: 'Batch Compress Images', breadcrumbName: 'Batch Compress', description: 'Compress up to 50 images at once. Set quality and format, then download one ZIP.' },
     'upscale-image': {
       name: 'Free Image Upscaler – Enlarge Photos Online Without Losing Quality',
       breadcrumbName: 'Upscale Image',
@@ -1164,7 +1164,7 @@ export const en = {
       name: 'Invert Image Colors Online – Free Color Inverter',
       breadcrumbName: 'Invert Colors',
       description:
-        'Invert colors of any image online — free, one click, no signup. Create a photo negative effect in your browser; files never leave your device.',
+        'Invert image colors in your browser. Preview a photo negative or reverse a diagram from light to dark. Export as PNG to keep transparency.',
     },
     'convert-image': {
       name: 'Free Image Converter – Convert JPG, PNG, WebP & More Online',
@@ -1210,13 +1210,13 @@ export const en = {
       name: 'GIF Compressor — Compress GIF to 10MB Locally',
       breadcrumbName: 'GIF Compressor',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        'Compress a GIF in your browser with a 10 MB target, Discord presets or a custom size. Adjust dimensions, colors and frame skip without uploading your file.',
     },
     'compress-gif-for-discord': {
-      name: 'Compress GIF for Discord (~8MB)',
+      name: 'Compress GIF for Discord',
       breadcrumbName: 'Discord GIF Compressor',
       description:
-        'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap locally in your browser. Free, private, zero server uploads.',
+        'Compress GIFs locally for Discord. Choose 20 MB for free accounts, 50 MB for Nitro Basic or 8 MB for a smaller file. Check your upload limit in Discord.',
     },
     'meme-generator': { name: 'Meme Generator', description: 'Add meme text to any image instantly.' },
     'image-collage': {
@@ -2499,7 +2499,7 @@ export const en = {
       },
       'gif-compressor': {
         introTitle: 'Universal GIF Compressor for Slack, Reddit, Email & Shopify',
-        desc: 'Shrink oversized animated GIFs directly in your browser using target-size presets (10MB, 5MB, Discord ~8MB, 512KB, 256KB) and manual controls for Canvas Scale, Color Palette, and Frame Skip. Zero server uploads, zero watermarks, and instant before/after animation preview.',
+        desc: 'Start with the 10 MB preset or select a Discord, emoji or custom size. Adjust the scale, color palette and frame skip. Preview the animation and check the file size before downloading. Your GIF stays in your browser.',
         blocks: [
           {
             title: 'The 3 GIF Compression Levers: Quality Trade-Off Order',
@@ -2515,7 +2515,7 @@ export const en = {
             title: '2026 Platform GIF Upload Limits & Recommended Presets',
             headers: ['Platform / Channel', 'Max GIF Size Limit', 'Recommended NanoImage Preset', 'Best Settings Tip'],
             rows: [
-              ['Discord (Free / Non-Nitro)', '8 MB – 10 MB', 'Discord (~8MB)', 'Scale 75%, Colors 128, Frame Skip 1'],
+              ['Discord (free chat attachments)', '20 MB, check your app', 'Discord Free (20 MB)', 'Scale 75%, Colors 128, Frame Skip 1'],
               ['Slack Custom Emoji / Chat', '128 KB (Emoji) / 10 MB (Chat)', '256 KB / 10 MB', 'Keep square 128×128 px for Slack emojis'],
               ['Reddit & Notion Embeds', '10 MB – 20 MB (faster < 5 MB)', '5 MB or 10 MB', 'Scale 80%, Colors 128 for fast mobile load'],
               ['Shopify / Product Galleries', 'Recommended < 3 MB – 5 MB', '5 MB', 'Keep 600–800 px width to protect LCP speed'],
@@ -2527,46 +2527,46 @@ export const en = {
         howToStepNames: ['Drop your GIF file', 'Pick target preset or tune levers', 'Compress & download GIF'],
         howTo: [
           'Drop any animated .gif into the browser compressor — decoding happens locally via omggif.',
-          'Pick a target preset (10MB, 5MB, Discord ~8MB, 512KB, 256KB) or tune Scale, Colors, and Frame Skip.',
+          'Select a target such as 10 MB, Discord Free (20 MB) or 8 MB, then adjust Scale, Colors and Frame Skip as needed.',
           'Preview the compressed loop alongside the before/after byte count and download immediately.',
         ],
       },
       'compress-gif-for-discord': {
-        introTitle: 'Beat Discord’s “Your Files Are Too Powerful” Limit Without Nitro',
-        desc: 'Pre-configured specifically for Discord’s 8MB free upload ceiling, 25MB Nitro Basic tier, 256KB animated server emojis, and 512KB stickers. Compress screen recordings, gaming clips, and reaction GIFs 100% locally in your browser with smooth motion and zero watermarks.',
+        introTitle: 'Which size should I choose for Discord?',
+        desc: 'For chat attachments, Discord lists 20 MB for free accounts and 50 MB for Nitro Basic. Check the limit shown in your app because Discord may test different limits. The optional 8 MB preset makes a smaller file for sharing.',
         blocks: [
           {
-            title: 'Step-by-Step Recipe: Shrink a 30MB 4K Screen Recording Under 8MB Smoothly',
-            body: 'Got a massive 30MB+ 1080p or 4K screen recording GIF? Follow this exact parameter recipe: (1) Keep the default "Discord Free (~8MB)" preset selected; (2) Drag Scale down to 60%–70% (chat embeds look sharp at 480px–640px wide and shrink quadratically); (3) Lower Colors / palette from 256 to 128 (or 64 for flat UI recordings); (4) Leave Frame Skip at 1 first—if the clip is longer than 8 seconds, switch Frame Skip to 2 to halve frame count while keeping exact playback timing.',
+            title: 'How to shrink a 30 MB GIF to a smaller target',
+            body: 'Choose the largest size that fits the upload limit. To aim for 8 MB, try Scale at 70% and Colors at 128. Start with Frame Skip 1 to keep all frames. If the result is still too large, try 64 colors or Frame Skip 2. Check the preview for legible text and smooth motion.',
           },
           {
             title: 'Animated Discord Avatars, Server Emojis (256KB) & Stickers (512KB)',
-            body: 'Need a square Nitro animated PFP? Crop your source square first in /crop-image (512×512), then bring your animated GIF here under the 8MB preset. Uploading a custom server emoji or sticker? Switch Target Size Preset directly to 256 KB (Emoji) or 512 KB (Sticker) so Discord accepts it on the first try.',
+            body: 'Check the upload dialog for your avatar or banner. For a square avatar, crop the source frames before creating the GIF. Server emoji and stickers have their own requirements. Select 256 KB for emoji or 512 KB for stickers, then check dimensions and format too.',
           },
           {
             title: 'Starting from an MP4, MOV, or WebM Video Clip?',
-            body: 'Convert your video clip directly into a compact GIF with /video-to-gif first (480px width at 10 FPS), then fine-tune it under 8MB or 256KB right here—all locally in browser memory with zero server uploads.',
+            body: 'Use /video-to-gif to trim the recording first. Start with a short loop at 480 px wide and 10 FPS, then adjust its size here for your Discord upload.',
           },
         ],
         tables: [
           {
-            title: '2026 Discord GIF & Animated Asset Size Limits Cheat Sheet',
-            headers: ['Discord Scenario', 'Official Max Limit', 'Recommended Dimensions', 'NanoImage Preset'],
+            title: 'Discord GIF size presets',
+            headers: ['Discord use', 'Size guidance', 'Suggested dimensions', 'NanoImage preset'],
             rows: [
-              ['Standard Chat Upload (Free User)', '~8 MB – 10 MB', '480 – 640 px wide', 'Discord Free (~8MB)'],
-              ['Nitro Basic Chat Upload', '25 MB – 50 MB', '720 px wide', 'Discord Nitro Basic (~25MB)'],
-              ['Server Animated Emoji', '256 KB strict', '128 × 128 px', '256 KB (Emoji)'],
-              ['Server Sticker (APNG / Lottie / GIF)', '512 KB strict', '320 × 320 px', '512 KB (Sticker)'],
-              ['Nitro Animated Avatar (PFP)', '8 MB – 10 MB', '512 × 512 px (1:1 circle safe)', 'Discord Free (~8MB) + /crop-image'],
+              ['Chat attachment (free)', '20 MB, check your app', '480–640 px wide', 'Discord Free (20 MB)'],
+              ['Chat attachment (Nitro Basic)', '50 MB, check your app', '720 px wide', 'Discord Nitro Basic (50 MB)'],
+              ['Animated server emoji', '256 KB', '128 × 128 px', '256 KB (Emoji)'],
+              ['Server sticker', '512 KB', '320 × 320 px', '512 KB (Sticker)'],
+              ['Animated avatar', 'Check the avatar editor', '512 × 512 px', 'Custom'],
             ],
           },
         ],
-        howToTitle: 'How to Compress a GIF for Discord Under 8MB',
-        howToStepNames: ['Drop your oversized GIF', 'Keep Discord (~8MB) preset', 'Download & post to Discord'],
+        howToTitle: 'How to compress a GIF for Discord',
+        howToStepNames: ['Choose a GIF', 'Match the upload limit', 'Preview and download'],
         howTo: [
           'Drop your animated GIF into the Discord compressor (files never upload to a server).',
-          'Keep "Discord Free (~8MB)" selected—or pick 25MB (Nitro Basic), 512KB (Sticker), or 256KB (Emoji)—and tune Scale/Colors if needed.',
-          'Click Compress GIF, verify the final size is under 8 MB, and upload straight to Discord.',
+          'Choose 20 MB for a free chat attachment, 50 MB for Nitro Basic or 8 MB for a smaller file. Select a lower target if your app shows a lower limit.',
+          'Click Compress GIF, check the output size and playback, then download the file and share it in Discord.',
         ],
       },
       'video-to-gif': {
@@ -2582,8 +2582,8 @@ export const en = {
             body: 'Use 480 px width and 10 FPS for the cleanest everyday balance between crisp UI/gameplay detail and fast loading. Drop to 320 px @ 8 FPS for compact reaction memes, or enable Reverse GIF and custom loop counts under Advanced Options for creative social loops.',
           },
           {
-            title: 'Need Your Exported GIF Under Discord’s 8MB or 256KB Cap?',
-            body: 'After exporting your GIF at 480px and 10 FPS, if a high-action clip still exceeds Discord’s 8MB free upload ceiling or 256KB emoji cap, pass the file directly into /compress-gif-for-discord for multi-pass palette and scale tuning. Everything runs locally on your computer or phone with zero watermarks and zero server uploads.',
+            title: 'Is your GIF too large for Discord?',
+            body: 'Check the limit in Discord, then open /compress-gif-for-discord. Choose the matching chat preset or 256 KB for a server emoji. Reduce the scale and color count if the GIF is still too large.',
           },
         ],
         tables: [
@@ -2607,28 +2607,28 @@ export const en = {
         ],
       },
       'invert-image-colors': {
-        introTitle: 'Invert Image Colors & Restore Scanned Film Negatives Online',
-        desc: 'Flip every RGB color channel to its exact photographic opposite in one click—turning black to white, white to black, and scanned analog film negatives back into viewable positives completely inside your browser with zero uploads.',
+        introTitle: 'Which images work well in negative?',
+        desc: 'Try a diagram with a white background, a scanned negative or a photograph with strong color contrasts. A full inversion changes every visible color.',
         blocks: [
           {
-            title: '3 High-Frequency Uses for Color Inversion',
-            body: '(1) Analog Film Negative Preview: Scan 35mm or medium-format film negatives on a lightbox and invert colors to instantly inspect positive exposures before heavy grading (then chain into /enhance-image to neutralize the orange film base and lift contrast); (2) Night Reading & Dark-Mode Diagrams: Invert bright white-background PDF figures, sheet music, circuit schematics, or textbook charts into eye-friendly dark backgrounds; (3) Graphic Design & Negative Art: Generate bold solarized or negative poster effects in seconds without opening Photoshop.',
+            title: 'Make a light diagram dark',
+            body: 'Black text becomes white. A red line turns cyan. Check the legend if the colors carry meaning. To change only one color, use [Change Color](/change-color).',
           },
           {
-            title: 'PNG vs. JPG Export Selection Advice & Privacy Guarantee',
-            body: 'Export inverted technical charts, UI screenshots, sheet music, and monochrome scans as PNG so crisp black/white text stays razor-sharp without JPEG ringing artifacts. Export inverted photographic portraits or film negatives as JPG (90–95%) or WebP for compact sharing. All RGB channel inversion runs purely on your device via Canvas API—your scanned film rolls and private documents never leave browser memory.',
+            title: 'Preview a film scan',
+            body: 'Inversion makes the light and dark areas of a negative easier to read. Color film can leave a blue cast because of its orange base. You may need a separate color correction step.',
           },
           {
-            title: 'Reversible Math: Inverting Twice Restores the Original',
-            body: 'Each color channel is transformed via exact complement math (255 minus R, G, B), while alpha transparency stays intact in PNG and WebP exports. Inverting an inverted image a second time restores the original hues cleanly—making it safe to preview film negatives or reverse dark diagrams without altering your original source file.',
+            title: 'Choose an output format',
+            body: 'PNG keeps transparent areas and sharp text. JPG works for opaque photos but can change pixel values slightly. For an image with only light and dark tones, try [Black and White](/black-and-white-image).',
           },
         ],
-        howToTitle: 'How to Invert Image Colors Locally',
-        howToStepNames: ['Upload photo or film scan', 'Auto-invert RGB channels', 'Choose PNG/JPG & download'],
+        howToTitle: 'How to invert image colors',
+        howToStepNames: ['Choose an image', 'Apply the effect', 'Compare and save'],
         howTo: [
-          'Drop a JPG, PNG, WebP, or GIF image (e.g., a scanned film negative or bright diagram) into the tool.',
-          'Click Apply to invert every color channel locally on Canvas and inspect the side-by-side preview.',
-          'Pick PNG for sharp charts or JPG for photos, then download or chain into /enhance-image.',
+          'Open a photo or diagram, or try the example above.',
+          'Select the output format and click Apply to invert the RGB channels.',
+          'Compare the original with the preview and download the result.',
         ],
       },
       'black-and-white-image': {
@@ -3016,9 +3016,9 @@ export const en = {
         { q: 'Can I convert a photo to black and white without uploading it?', a: 'Yes. Color conversion runs in your browser. You can test the settings on the sample before opening a personal document.' },
       ],
       'invert-image-colors': [
-        { q: 'How do I invert the colors of an image?', a: 'Upload your image and the colors invert instantly — like a photo negative. Download as PNG, JPG, or WebP. Free, no signup.' },
-        { q: 'What does inverting colors do?', a: 'Every color is replaced by its opposite: black becomes white, blue becomes orange. Inverting twice restores the original image.' },
-        { q: 'Can I turn a film negative into a normal photo?', a: 'Yes. Upload a scanned negative and inversion recovers the positive image. Fine-tune the result with our Enhance Image tool.' },
+        { q: 'How do I invert the colors of an image?', a: 'Choose an image, select PNG, JPG or WebP and click Apply. Compare the preview with the original before downloading.' },
+        { q: 'What does inverting colors do?', a: 'Each RGB channel changes to 255 minus its original value. Black becomes white and pure blue (#0000FF) becomes yellow (#FFFF00). Alpha stays the same.' },
+        { q: 'Can I turn a film negative into a normal photo?', a: 'Inverting a scan previews a positive image. Color negatives often have an orange mask, so you may need to correct the color balance separately.' },
         { q: 'Is this color inverter free and private?', a: 'Yes. 100% free, no account, and all processing happens in your browser — your image never leaves your device.' },
         { q: 'What formats are supported?', a: 'JPG, PNG, WebP, and GIF up to 20MB. Export in your chosen format.' },
       ],
@@ -3151,7 +3151,7 @@ export const en = {
         { q: 'Does Video to GIF run locally in the browser without uploading my video?', a: 'Yes. MP4, MOV, and WebM clips (up to 100MB / 60s) are decoded and quantized to GIF entirely in browser memory using WebAssembly and hardware acceleration—your personal videos never leave your device.' },
         { q: 'Why is each output GIF clip limited to 15 seconds?', a: 'GIF stores uncompressed raster frames in RAM during encoding. Capping clips at 15 seconds and 720px width prevents browser out-of-memory crashes and keeps output files shareable across social media.' },
         { q: 'What settings give the best size-to-smoothness balance for memes?', a: 'For reaction memes and animated stickers, select 320px width, 10 FPS, and a 2–4 second duration. For high-detail gameplay or product demos, choose 480px width.' },
-        { q: 'How can I compress my converted GIF further for Discord under 8MB or 256KB?', a: 'Once your GIF is created, click the recommended next action in the bottom panel to pass the file directly in memory into Compress GIF for Discord, without re-uploading.' },
+        { q: 'How can I compress my converted GIF for Discord?', a: 'Open Compress GIF for Discord, check the upload limit in your app and choose a matching target. For a smaller file, try the 8 MB preset. Server emoji have a separate 256 KB preset.' },
       ],
       'video-to-mp3': [
         { q: 'Can Video to MP3 run in the browser?', a: 'It uses browser audio tools, but performance depends on the device.' },

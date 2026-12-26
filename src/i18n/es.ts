@@ -196,7 +196,7 @@ const raw: Record<string, unknown> = {
     uploadImages: 'Subir imágenes',
     orDragImage: 'o arrastra y suelta una imagen aquí · JPG, PNG, WebP, GIF · Máx. 20 MB',
     orDragImages: 'o arrastra y suelta imágenes aquí · Máx. 20 imágenes · 20 MB cada una',
-    orDragGifImages: 'or drag and drop images here · JPG, PNG, WebP, GIF · Max 50 images · 20MB each',
+    orDragGifImages: 'o arrastra y suelta imágenes aquí · Máx. 50 imágenes · 20 MB cada una',
     reset: 'Restablecer',
     download: 'Descargar imagen',
     downloadZip: 'Descargar ZIP',
@@ -519,10 +519,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: 'Conversor de Imagen a PDF', description: 'Convierte imágenes JPG, PNG, WebP o GIF a PDF online. Gratis, sin anuncios, sin registro.' },
     'gif-maker': { name: 'Creador de GIF', description: 'Crea GIFs animados a partir de varias imágenes.' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'Compresor de GIF',
       breadcrumbName: 'Compresor GIF',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        'Comprime tu GIF en el navegador sin subirlo a un servidor. Elige 10 MB, un ajuste para Discord o un tamaño personalizado.',
     },
     'meme-generator': { name: 'Creador de memes', description: 'Añade texto de meme a cualquier imagen.' },
     'image-collage': { name: 'Collage de imágenes', description: 'Crea hermosos collages con plantillas.' },

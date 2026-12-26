@@ -129,11 +129,11 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
   en: {
     'gif-compressor': {
       title: 'GIF Compressor — Compress GIF to 10MB Locally | NanoImage',
-      description: 'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+      description: 'Compress GIF to 10MB (or Discord 20 MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
     },
     'compress-gif-for-discord': {
-      title: 'Compress GIF for Discord Under 8MB Online – Free, No Nitro | NanoImage',
-      description: 'Shrink animated GIFs under Discord’s 8MB / 10MB non-Nitro upload limit or 256KB emoji cap in your browser. Free, local, no upload, no watermark.',
+      title: 'Compress GIF for Discord — Free Online | NanoImage',
+      description: 'Compress a GIF for Discord in your browser. Choose a file size, adjust dimensions and colors, then preview the animation. No server uploads.',
     },
     'png-to-webp': {
       title: 'PNG to WebP Converter — Free, Local, No Upload | NanoImage',
@@ -151,11 +151,11 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
   'zh-CN': {
     'gif-compressor': {
       title: 'GIF 压缩到 10MB — 本地缩小动图体积，无需上传 | NanoImage',
-      description: '把 GIF 压缩到 10MB（或 Discord 约 8MB、5MB、512KB、256KB）。浏览器本地处理，可调质量、抽帧与色板。免费、不上传、无需注册。',
+      description: '把 GIF 压缩到 10MB（或 Discord 20 MB、5MB、512KB、256KB）。浏览器本地处理，可调质量、抽帧与色板。免费、不上传、无需注册。',
     },
     'compress-gif-for-discord': {
-      title: 'Discord GIF 动图压缩（8MB 以内免 Nitro）— 本地不上传 | NanoImage',
-      description: '默认锁定 Discord ~8MB 非会员上限与 256KB 动态表情包体积，浏览器本地快速压缩超大 GIF，免费、无水印、无需上传服务器。',
+      title: 'Discord GIF 压缩工具 | NanoImage',
+      description: '在浏览器本地压缩 Discord 动图。按聊天窗口显示的限制选择 20 MB、50 MB 或自定义体积，调整尺寸和颜色，预览后下载。',
     },
     'png-to-webp': {
       title: 'PNG 转 WebP — 本地免费转换，无需上传 | NanoImage',
@@ -173,11 +173,11 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
   hi: {
     'gif-compressor': {
       title: 'GIF कंप्रेसर — ब्राउज़र में 10MB से कम करें, बिना अपलोड | NanoImage',
-      description: 'ब्राउज़र में GIF को 10MB (या Discord ~8MB, 5MB, 512KB, 256KB) तक कंप्रेस करें। क्वालिटी, फ़्रेम और रंग पैलेट नियंत्रण — मुफ़्त, बिना अपलोड।',
+      description: 'ब्राउज़र में GIF को 10MB (या Discord 20 MB, 5MB, 512KB, 256KB) तक कंप्रेस करें। क्वालिटी, फ़्रेम और रंग पैलेट नियंत्रण — मुफ़्त, बिना अपलोड।',
     },
     'compress-gif-for-discord': {
-      title: 'Discord के लिए GIF 8MB से कम करें — मुफ़्त, बिना Nitro | NanoImage',
-      description: 'बिना Nitro के Discord की 8MB / 10MB सीमा या 256KB इमोजी सीमा के भीतर एनिमेटेड GIF छोटा करें। मुफ़्त, स्थानीय, शून्य अपलोड।',
+      title: 'Discord के लिए GIF कंप्रेस करें | NanoImage',
+      description: 'अपने ब्राउज़र में GIF का आकार घटाएँ। Discord की सीमा के अनुसार 20 MB, 50 MB या अपना लक्ष्य चुनें और डाउनलोड से पहले ऐनिमेशन देखें।',
     },
     'png-to-webp': {
       title: 'PNG से WebP कन्वर्टर — मुफ़्त, स्थानीय, बिना अपलोड | NanoImage',
@@ -195,11 +195,11 @@ const STATIC_TOOL_META: Record<string, Record<string, { title: string; descripti
   id: {
     'gif-compressor': {
       title: 'Kompresor GIF — Kompres GIF ke 10MB Lokal | NanoImage',
-      description: 'Kompres GIF hingga di bawah 10MB (atau Discord ~8MB, 5MB, 512KB, 256KB) di browser Anda. Gratis, tanpa unggah, tanpa daftar.',
+      description: 'Kompres GIF hingga di bawah 10MB (atau Discord 20 MB, 5MB, 512KB, 256KB) di browser Anda. Gratis, tanpa unggah, tanpa daftar.',
     },
     'compress-gif-for-discord': {
-      title: 'Kompres GIF untuk Discord di Bawah 8MB – Gratis | NanoImage',
-      description: 'Perkecil GIF animasi agar lolos batas 8MB / 10MB non-Nitro Discord atau 256KB emoji di browser. Gratis, lokal, tanpa watermark.',
+      title: 'Kompres GIF untuk Discord | NanoImage',
+      description: 'Kompres GIF langsung di browser. Pilih 20 MB, 50 MB atau ukuran khusus sesuai batas Discord, lalu periksa animasi sebelum mengunduh.',
     },
     'png-to-webp': {
       title: 'Konverter PNG ke WebP — Gratis, Lokal, Tanpa Unggah | NanoImage',
@@ -254,7 +254,7 @@ export function getToolMeta(
       // Per compress-image SEO optimization PRD: generic hub positioning, no exact-size terms in title/meta
       return {
         title: 'Compress Image Online – Free, Private Image Compressor | NanoImage',
-        description: 'Compress JPG, PNG, WebP, and GIF images online for free. Reduce image file size in your browser with no upload, no signup, and full privacy.',
+        description: 'Compress images online for free. Adjust quality, compare file sizes and save JPG, PNG or WebP files in your browser. No uploads or sign-up.',
       }
     }
     if (slug === 'compress-image-to-20kb') {
@@ -322,6 +322,12 @@ export function getToolMeta(
       description,
     }
   }
+
+  // Some translated presets have a hub card but no separate landing-page copy.
+  // Reuse the card without making a fallback page indexable.
+  const card = slug === 'compress-image-to-20kb' ? t.compressImageHub?.to20
+    : slug === 'compress-image-to-50kb' ? t.compressImageHub?.to50 : undefined
+  if (card) return { title: buildToolTitle(card.title, langCode), description: card.desc }
 
   // Fallback: English tool data
   const enEntry = (en.toolsData as Record<string, { name: string; description: string }>)?.[slug]
@@ -402,7 +408,7 @@ export const TOOLS_INDEX_META: Record<string, PageMeta> = {
   'zh-CN': {
     title: '全部免费在线图片工具目录 — 100% 浏览器本地处理 | NanoImage',
     description:
-      '浏览 NanoImage 全部 30+ 款免上传本地图片工具：压缩至 100KB、Discord 8MB 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。',
+      '浏览 NanoImage 全部 30+ 款免上传本地图片工具：压缩至 100KB、Discord 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。',
   },
   'zh-TW': {
     title: '全部免費線上圖片工具目錄 — 100% 瀏覽器本地處理 | NanoImage',
@@ -753,7 +759,9 @@ export function getToolSchemaData(
   const extras = TOOL_SEO_EXTRAS[slug]
   const toolEntry = (t.toolsData as Record<string, { name: string; description: string; breadcrumbName?: string }>)?.[slug]
   const enEntry = (en.toolsData as Record<string, { name: string; description: string; breadcrumbName?: string }>)?.[slug]
-  const breadcrumbName = toolEntry?.breadcrumbName ?? toolEntry?.name ?? enEntry?.breadcrumbName ?? enEntry?.name ?? slug
+  const card = slug === 'compress-image-to-20kb' ? t.compressImageHub?.to20
+    : slug === 'compress-image-to-50kb' ? t.compressImageHub?.to50 : undefined
+  const breadcrumbName = toolEntry?.breadcrumbName ?? toolEntry?.name ?? card?.title ?? enEntry?.breadcrumbName ?? enEntry?.name ?? slug
   const categoryId = tools.find((t) => t.slug === slug)?.category
   const toolsUrl = categoryId
     ? buildToolsCategoryUrl(urlLang, categoryId)

@@ -1,20 +1,24 @@
-
 import { GIFEncoder, quantize, applyPalette } from './gifenc/gifenc.esm.js';
 
-const PRESETS = {
-  discord: { label: 'Discord (~8MB)', maxBytes: 8 * 1024 * 1024 },
-  '25mb': { label: 'Discord Nitro Basic (~25MB)', maxBytes: Math.floor(24.5 * 1024 * 1024) },
-  '10mb': { label: '10 MB', maxBytes: 10 * 1024 * 1024 },
-  '5mb': { label: '5 MB', maxBytes: 5 * 1024 * 1024 },
-  '512kb': { label: '512 KB', maxBytes: 512 * 1024 },
-  '256kb': { label: '256 KB', maxBytes: 256 * 1024 },
-  custom: { label: 'Custom', maxBytes: null },
-};
+// Exclusive decimal limits. A file exactly at the displayed limit needs another pass.
+const LIMITS = new Map([
+  ['50mb', 50_000_000], ['25mb', 25_000_000], ['20mb', 20_000_000],
+  ['10mb', 10_000_000], ['discord', 8_000_000], ['5mb', 5_000_000],
+  ['512kb', 512_000], ['256kb', 256_000],
+]);
+
+export function byteLimit(key, customKB) {
+  if (key !== 'custom') return LIMITS.get(key) ?? null;
+  const kb = Number(customKB);
+  return Number.isSafeInteger(kb) && kb > 0 && Number.isSafeInteger(kb * 1000) ? kb * 1000 : null;
+}
 
 const state = { file: null, frames: [], width: 0, height: 0, delays: [], resultUrl: null };
-
 const $ = (sel) => document.querySelector(sel);
-const fmtBytes = (n) => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1)+' KB' : (n/1048576).toFixed(2)+' MB';
+const local = (en, zh) => $('.gc-wrap')?.dataset.gcLang === 'zh' ? zh : en;
+const exact = (n) => n.toLocaleString('en-US') + ' B';
+const fmtBytes = (n) => n < 1000 ? exact(n) : n < 1_000_000
+  ? Math.floor(n / 100) / 10 + ' KB' : Math.floor(n / 10_000) / 100 + ' MB';
 
 function setStatus(msg, isError) {
   const el = $('#gc-status');
@@ -35,7 +39,7 @@ function decodeGif(arrayBuffer) {
   const composed = ctx.createImageData(w, h);
   for (let i = 0; i < reader.numFrames(); i++) {
     const info = reader.frameInfo(i);
-    delays.push(Math.max(20, (info.delay || 10) * 10));
+    delays.push((info.delay || 10) * 10);
     const pixels = new Uint8ClampedArray(w * h * 4);
     reader.decodeAndBlitFrameRGBA(i, pixels);
     // overlay onto composed
@@ -52,7 +56,7 @@ function decodeGif(arrayBuffer) {
       composed.data.fill(0);
     }
   }
-  return { width: w, height: h, frames, delays };
+  return { width: w, height: h, frames, delays, repeat: reader.loopCount() ?? -1 };
 }
 
 function scaleImageData(imageData, tw, th) {
@@ -67,7 +71,7 @@ function scaleImageData(imageData, tw, th) {
   return ctx.getImageData(0, 0, tw, th);
 }
 
-function encodeGif(frames, delays, opts) {
+export function encodeGif(frames, delays, opts) {
   const encoder = GIFEncoder();
   const skip = Math.max(1, opts.frameSkip | 0);
   const { width: tw, height: th, colors } = opts;
@@ -76,53 +80,89 @@ function encodeGif(frames, delays, opts) {
     if (frame.width !== tw || frame.height !== th) frame = scaleImageData(frame, tw, th);
     const palette = quantize(frame.data, colors, { format: 'rgb565' });
     const indexed = applyPalette(frame.data, palette);
-    encoder.writeFrame(indexed, tw, th, { palette, delay: delays[i] || 100, repeat: 0 });
+    // Each retained frame occupies the whole interval up to the next one.
+    let remaining = 0;
+    for (let j = i; j < Math.min(i + skip, frames.length); j++) remaining += delays[j] || 100;
+    // GIF frame delays are unsigned 16-bit counts of hundredths of a second.
+    while (remaining > 0) {
+      const delay = Math.min(remaining, 655_350);
+      encoder.writeFrame(indexed, tw, th, { palette, delay, repeat: opts.repeat ?? 0 });
+      remaining -= delay;
+    }
   }
   encoder.finish();
   return new Blob([encoder.bytes()], { type: 'image/gif' });
 }
 
-async function compressToTarget() {
-  if (!state.frames.length) return;
+// Retain the smallest candidate even if a subsequent attempt is larger.
+export function fitGif(source, { limit, scale, frameSkip, colors }, encode = encodeGif) {
+  if (!Number.isSafeInteger(limit) || limit <= 0) throw new RangeError('Invalid GIF size limit');
+  let blob = source.file;
+  const colorSteps = [256, 128, 64, 32].filter(c => c <= colors);
+  // Keep frame sampling under the user's control. Try reduced palettes and scales first.
+  outer: for (const multiplier of [1, 0.85, 0.7, 0.55]) {
+    const width = Math.max(1, Math.round(source.width * scale * multiplier));
+    const height = Math.max(1, Math.round(source.height * scale * multiplier));
+    for (const c of colorSteps) {
+      const candidate = encode(source.frames, source.delays, {
+        width, height, colors: c, frameSkip, repeat: source.repeat,
+      });
+      if (candidate.size < blob.size) blob = candidate;
+      if (blob.size < limit) break outer;
+    }
+  }
+  return { blob, met: blob.size < limit, keptOriginal: blob === source.file };
+}
+
+function resetResult() {
+  if (state.resultUrl) {
+    URL.revokeObjectURL(state.resultUrl);
+    state.resultUrl = null;
+    window.dispatchEvent(new Event('nanoimage:gif-reset'));
+  }
+  const dl = $('#gc-download');
+  dl.hidden = true;
+  dl.removeAttribute('href');
+  dl.removeAttribute('download');
+  $('#gc-preview-after').hidden = true;
+  $('#gc-preview-after').removeAttribute('src');
+  $('#gc-after-size').textContent = '—';
+}
+
+function updateLimit() {
+  const preset = $('#gc-preset').value;
+  $('#gc-custom-wrap').hidden = preset !== 'custom';
+  const limit = byteLimit(preset, $('#gc-custom-kb').value);
+  $('#gc-limit').textContent = limit
+    ? local(`Target < ${exact(limit)}`, `目标小于 ${exact(limit)}`)
+    : local('Enter a positive whole number of KB.', '请填写大于零的整数 KB。');
+  $('#gc-compress').disabled = !limit;
+  return limit;
+}
+
+function compressToTarget() {
+  resetResult();
+  const limit = updateLimit();
+  if (!state.frames.length || !limit) return;
   const t0 = performance.now();
   const presetKey = $('#gc-preset').value;
   const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
-  const preset = PRESETS[presetKey];
-  let maxBytes = preset.maxBytes;
-  if (presetKey === 'custom') {
-    const kb = Number($('#gc-custom-kb').value || 0);
-    maxBytes = kb > 0 ? kb * 1024 : null;
+  setStatus(local('Compressing locally…', '正在本地压缩…'));
+  const { blob, met, keptOriginal } = fitGif(state, {
+    limit,
+    scale: Number($('#gc-scale').value) / 100,
+    frameSkip: Number($('#gc-frame-skip').value),
+    colors: Number($('#gc-colors').value),
+  });
+  const size = exact(blob.size);
+  const target = exact(limit);
+  if (!met) {
+    setStatus(local(
+      `Target missed. Smallest file ${size}. Aim below ${target}. Reduce scale, increase frame skip or choose a larger limit.`,
+      `最小结果为 ${size}，未能压到 ${target} 以下。请缩小尺寸、增加抽帧间隔或放宽限制。`
+    ), true);
+    return;
   }
-  const scale = Number($('#gc-scale').value) / 100;
-  const frameSkip = Number($('#gc-frame-skip').value);
-  let colors = Number($('#gc-colors').value);
-  let width = Math.max(16, Math.round(state.width * scale));
-  let height = Math.max(16, Math.round(state.height * scale));
-  width -= width % 2; height -= height % 2;
-
-  setStatus('Compressing locally…');
-  $('#gc-download').hidden = true;
-  if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
-
-  let blob = null;
-  const colorSteps = maxBytes ? [...new Set([colors, Math.min(colors, 128), 64, 32])] : [colors];
-  const scaleSteps = maxBytes ? [1, 0.85, 0.7, 0.55] : [1];
-  const skipSteps = maxBytes ? [...new Set([frameSkip, Math.max(frameSkip, 2), Math.max(frameSkip, 3)])] : [frameSkip];
-
-  outer: for (const sMul of scaleSteps) {
-    for (const skip of skipSteps) {
-      for (const c of colorSteps) {
-        const tw = Math.max(16, Math.round(width * sMul) - (Math.round(width * sMul) % 2));
-        const th = Math.max(16, Math.round(height * sMul) - (Math.round(height * sMul) % 2));
-        blob = encodeGif(state.frames, state.delays, { width: tw, height: th, colors: c, frameSkip: skip });
-        if (!maxBytes || blob.size <= maxBytes) break outer;
-      }
-    }
-  }
-
-  const origSize = state.file ? state.file.size : 0;
-  const keptOriginal = !!(origSize && blob.size >= origSize);
-  if (keptOriginal) blob = state.file;
 
   state.resultUrl = URL.createObjectURL(blob);
   const preview = $('#gc-preview-after');
@@ -130,9 +170,12 @@ async function compressToTarget() {
   $('#gc-after-size').textContent = fmtBytes(blob.size);
   const dl = $('#gc-download');
   dl.hidden = false; dl.href = state.resultUrl;
-  const base = (state.file?.name || 'image').replace(/\.gif$/i, '');
-  const outName = keptOriginal ? (state.file?.name || 'image.gif') : (base + '-compressed.gif');
+  const base = (state.file.name || 'image').replace(/\.gif$/i, '');
+  const outName = keptOriginal ? (state.file.name || 'image.gif') : (base + '-compressed.gif');
   dl.download = outName;
+  setStatus(keptOriginal
+    ? local(`Original kept. ${size} < ${target}.`, `原图已达标，保留原图。${size} < ${target}。`)
+    : local(`Target met. ${size} < ${target}.`, `已达标。${size} < ${target}。`));
   window.dispatchEvent(new CustomEvent('nanoimage:gif-compressed', {
     detail: { blob, fileName: outName },
   }));
@@ -140,44 +183,48 @@ async function compressToTarget() {
     window.gtag('event', 'tool_process_complete', {
       tool_slug: slug,
       duration_ms: Math.round(performance.now() - t0),
-      input_kb: Math.round(origSize / 1024),
+      input_kb: Math.round(state.file.size / 1024),
       output_kb: Math.round(blob.size / 1024),
       preset_used: presetKey,
+      kept_original: keptOriginal,
     });
-  }
-  if (keptOriginal) {
-    const zh = (document.documentElement.lang || '').toLowerCase().startsWith('zh');
-    setStatus(zh
-      ? `已是最优，保留原图（${fmtBytes(origSize)}）`
-      : `Already optimized — kept original (${fmtBytes(origSize)}).`);
-  } else {
-    const ratio = origSize ? Math.round((1 - blob.size / origSize) * 100) : 0;
-    let msg = `Done — ${fmtBytes(blob.size)} (${ratio}% smaller).`;
-    if (maxBytes && blob.size > maxBytes) msg += ` Still above target (${fmtBytes(maxBytes)}). Try a smaller scale.`;
-    setStatus(msg);
   }
 }
 
 async function onFile(file) {
+  resetResult();
+  state.frames = [];
+  state.file = null;
+  $('#gc-actions').hidden = true;
+  $('#gc-before-size').textContent = '—';
+  $('#gc-preview-before').hidden = true;
+  $('#gc-preview-before').removeAttribute('src');
+  $('#gc-meta').textContent = '';
+  $('#gc-filename').textContent = '';
   if (!file || (file.type !== 'image/gif' && !/\.gif$/i.test(file.name))) {
-    setStatus('Please choose a GIF file.', true); return;
+    setStatus(local('Please choose a GIF file.', '请选择 GIF 文件。'), true);
+    return;
   }
   state.file = file;
   $('#gc-before-size').textContent = fmtBytes(file.size);
   $('#gc-filename').textContent = file.name;
-  setStatus('Reading GIF…');
+  setStatus(local('Reading GIF…', '正在读取 GIF…'));
+  const actions = $('#gc-actions');
   try {
-    const decoded = decodeGif(await file.arrayBuffer());
-    state.frames = decoded.frames; state.delays = decoded.delays;
-    state.width = decoded.width; state.height = decoded.height;
+    const data = await file.arrayBuffer();
+    if (file !== state.file || !actions.isConnected) return;
+    const decoded = decodeGif(data);
     const c = document.createElement('canvas');
     c.width = decoded.width; c.height = decoded.height;
     c.getContext('2d').putImageData(decoded.frames[0], 0, 0);
     $('#gc-preview-before').src = c.toDataURL('image/png');
     $('#gc-preview-before').hidden = false;
-    $('#gc-meta').textContent = `${decoded.width}×${decoded.height} · ${decoded.frames.length} frames`;
-    setStatus(`Loaded ${decoded.frames.length} frames. Pick a preset and compress.`);
-    $('#gc-actions').hidden = false;
+    const n = decoded.frames.length;
+    $('#gc-meta').textContent = `${decoded.width}×${decoded.height} · ${n} ` + local('frames', '帧') + ' · ' + exact(file.size);
+    Object.assign(state, decoded);
+    setStatus(local('Choose a target and compress.', '选择目标大小后开始压缩。'));
+    actions.hidden = false;
+    updateLimit();
     if (typeof window.gtag === 'function') {
       const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
       window.gtag('event', 'tool_file_loaded', {
@@ -188,24 +235,49 @@ async function onFile(file) {
       });
     }
   } catch (err) {
+    if (file !== state.file || !actions.isConnected) return;
     console.error(err);
-    setStatus('Could not decode this GIF. Try another file.', true);
+    setStatus(local('Could not decode this GIF. Try another file.', '无法解码这张 GIF，请换一个文件。'), true);
   }
 }
 
 function bind() {
   const drop = $('#gc-drop'), input = $('#gc-file');
+  // Two async boots may finish on the same DOM after a rapid tool switch.
+  if (drop.dataset.gcBound) return;
+  drop.dataset.gcBound = '1';
+  $('.gc-wrap').addEventListener('nanoimage:gif-dispose', () => {
+    if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+    state.resultUrl = null;
+    state.file = null;
+    state.frames = [];
+    state.delays = [];
+  }, { once: true });
   drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); }
+  });
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
   drop.addEventListener('drop', (e) => {
     e.preventDefault(); drop.classList.remove('drag');
     const f = e.dataTransfer.files?.[0]; if (f) onFile(f);
   });
-  input.addEventListener('change', () => { const f = input.files?.[0]; if (f) onFile(f); });
+  input.addEventListener('change', () => {
+    const f = input.files?.[0];
+    input.value = '';
+    if (f) onFile(f);
+  });
+  const changed = () => {
+    resetResult();
+    const valid = updateLimit();
+    setStatus(valid ? local('Settings changed. Compress again.', '设置已更改，请重新压缩。') : '');
+  };
+  for (const id of ['#gc-scale', '#gc-custom-kb']) $(id).addEventListener('input', changed);
+  for (const id of ['#gc-colors', '#gc-frame-skip']) $(id).addEventListener('change', changed);
   $('#gc-preset').addEventListener('change', () => {
     const val = $('#gc-preset').value;
-    $('#gc-custom-wrap').hidden = val !== 'custom';
+    changed();
     if (typeof window.gtag === 'function') {
       const slug = location.pathname.includes('compress-gif-for-discord') ? 'compress-gif-for-discord' : 'gif-compressor';
       window.gtag('event', 'tool_preset_click', { tool_slug: slug, preset_name: val });
@@ -218,8 +290,14 @@ function bind() {
     }
   });
   $('#gc-compress').addEventListener('click', () => {
-    Promise.resolve().then(compressToTarget).catch((e) => setStatus('Compression failed: ' + (e.message || e), true));
+    try {
+      compressToTarget();
+    } catch (err) {
+      console.error(err);
+      resetResult();
+      setStatus(local('Compression failed. Try a smaller GIF.', '压缩失败，请换一张较小的 GIF。'), true);
+    }
   });
 }
 
-bind();
+if (typeof document !== 'undefined' && $('#gc-drop')) bind();

@@ -196,7 +196,7 @@ const raw: Record<string, unknown> = {
     uploadImages: 'Загрузить изображения',
     orDragImage: 'или перетащите изображение сюда · JPG, PNG, WebP, GIF · Макс. 20 МБ',
     orDragImages: 'или перетащите изображения сюда · Макс. 20 изображений · 20 МБ каждое',
-    orDragGifImages: 'or drag and drop images here · JPG, PNG, WebP, GIF · Max 50 images · 20MB each',
+    orDragGifImages: 'или перетащите изображения сюда · Макс. 50 изображений · 20 МБ каждое',
     reset: 'Сбросить',
     download: 'Скачать изображение',
     downloadZip: 'Скачать ZIP',
@@ -517,10 +517,10 @@ const raw: Record<string, unknown> = {
     'image-to-pdf': { name: 'Конвертер изображений в PDF', description: 'Конвертируйте JPG, PNG, WebP или GIF в PDF онлайн. Бесплатно, без рекламы, без регистрации.' },
     'gif-maker': { name: 'Создатель GIF', description: 'Создавайте анимированные GIF из нескольких изображений.' },
     'gif-compressor': {
-      name: 'GIF Compressor — Compress GIF to 10MB Locally',
+      name: 'Сжатие GIF',
       breadcrumbName: 'Сжатие GIF',
       description:
-        'Compress GIF to 10MB (or Discord ~8MB, 5MB, 512KB, 256KB) in your browser. Quality, frame, and palette controls. Free, no upload, no signup.',
+        'Сжимайте GIF прямо в браузере без загрузки на сервер. Выберите 10 МБ, настройку для Discord или свой размер файла.',
     },
     'meme-generator': { name: 'Создатель мемов', description: 'Мгновенно добавляйте текст мема к любому изображению.' },
     'image-collage': { name: 'Коллаж из изображений', description: 'Создавайте красивые коллажи по шаблонам.' },

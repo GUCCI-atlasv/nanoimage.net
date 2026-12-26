@@ -219,6 +219,9 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
     relatedEntries.push(['grid-maker', t.toolsData['grid-maker'].description])
   }
   const toolsData = t.toolsData as Record<string, { name?: string; breadcrumbName?: string; description?: string }>
+  if ((slug === 'black-and-white-image' || slug === 'change-color') && !relatedByPage?.['invert-image-colors']) {
+    relatedEntries.push(['invert-image-colors', toolsData['invert-image-colors']?.description ?? ''])
+  }
   const defaultSteps = DEFAULT_STEPS_BY_LANG[lang] ?? DEFAULT_STEPS_BY_LANG.en!
   const visualSteps = section?.howTo?.length ? section.howTo : defaultSteps.steps
   const howToHeading = section?.howToTitle ?? defaultSteps.title

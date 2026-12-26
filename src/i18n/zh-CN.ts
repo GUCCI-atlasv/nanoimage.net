@@ -561,13 +561,13 @@ const raw: Record<string, unknown> = {
       name: 'GIF 压缩到 10MB — 本地缩小动图体积，无需上传',
       breadcrumbName: 'GIF 压缩',
       description:
-        '把 GIF 压缩到 10MB（或 Discord 约 8MB、5MB、512KB、256KB）。浏览器本地处理，可调质量、抽帧与色板。免费、不上传、无需注册。',
+        '在浏览器压缩 GIF，无需上传。可选择 10 MB、Discord 预设或自定义大小，支持缩放、抽帧和调整色板。',
     },
     'compress-gif-for-discord': {
-      name: 'Discord GIF 动图压缩（8MB 以内免 Nitro）',
+      name: '压缩 Discord GIF 动图',
       breadcrumbName: 'Discord GIF 压缩',
       description:
-        '默认锁定 Discord ~8MB 非会员上限与 256KB 动态表情包体积，浏览器本地快速压缩超大 GIF，免费、不上传、无需注册。',
+        '在浏览器本地压缩 GIF。免费账号可选 20 MB，Nitro Basic 可选 50 MB，另有 8 MB 小文件档。请以 Discord 实际显示的限额为准。',
     },
     'meme-generator': { name: '表情包制作', description: '即时为任意图片添加表情包文字。' },
     'image-collage': {
