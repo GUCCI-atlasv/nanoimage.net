@@ -222,6 +222,19 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
   if ((slug === 'black-and-white-image' || slug === 'change-color') && !relatedByPage?.['invert-image-colors']) {
     relatedEntries.push(['invert-image-colors', toolsData['invert-image-colors']?.description ?? ''])
   }
+  const cropLinks: Record<string, string[]> = {
+    'batch-crop-images': ['crop-image', 'circle-crop-image', 'batch-compress', 'compress-image-to-200kb'],
+    'circle-crop-image': ['crop-image', 'batch-crop-images', 'resize-image', 'change-background'],
+    'crop-image': ['batch-crop-images', 'circle-crop-image'],
+    'resize-image': ['batch-crop-images', 'circle-crop-image'],
+    'batch-compress': ['batch-crop-images'],
+    'compress-image': ['batch-crop-images'],
+    'passport-photo': ['circle-crop-image'],
+    'change-background': ['circle-crop-image'],
+  }
+  for (const dest of cropLinks[slug] ?? []) {
+    if (!relatedEntries.some(([url]) => url === dest)) relatedEntries.push([dest, toolsData[dest]?.description ?? ''])
+  }
   const defaultSteps = DEFAULT_STEPS_BY_LANG[lang] ?? DEFAULT_STEPS_BY_LANG.en!
   const visualSteps = section?.howTo?.length ? section.howTo : defaultSteps.steps
   const howToHeading = section?.howToTitle ?? defaultSteps.title

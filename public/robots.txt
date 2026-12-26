@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 
 Sitemap: https://nanoimage.net/sitemap.xml
+Sitemap: https://nanoimage.net/sitemap-google.xml
 
 # LLM / AI search context (GEO)
 # https://nanoimage.net/llms.txt

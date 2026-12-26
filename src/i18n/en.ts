@@ -1115,9 +1115,9 @@ export const en = {
         'Upscale images online for free — no sign up, no upload to server. Enlarge photos 2x, 3x, 4x with sharpening controls. Works in your browser, 100% private.',
     },
     'crop-image': {
-      name: 'Crop Image Online – Free, Fast & Private',
+      name: 'Crop Image Online', breadcrumbName: 'Crop Image',
       description:
-        'Free online crop image tool. Crop by pixels, aspect ratio, or multiple areas. PNG, JPG, WebP. No signup, runs in your browser.',
+        'Crop one photo by pixel coordinates or aspect ratio. Save a single image or download several crops as a ZIP. Your photo stays in your browser.',
     },
     'rotate-image': {
       name: 'Rotate Image Online — Free, Fast & Private',
@@ -2231,25 +2231,25 @@ export const en = {
         ],
       },
       'crop-image': {
-        introTitle: 'Free Online Image Cropper — Pixel-Perfect',
+        introTitle: 'How to choose the right crop',
         desc:
-          'NanoImage is a free online crop image tool that runs entirely in your browser. Trim to exact pixels, lock aspect ratios, or export several regions from one photo — no Canva account, no Photoshop, and no upload to our servers.',
+          'Use pixel coordinates to cut out a specific part of a screenshot. Choose an aspect ratio to fit a cover or a post. Choose a size preset when the exported file must have exact dimensions. All three options run in your browser.',
         blocks: [
           {
-            title: 'Use cases & aspect ratios',
-            body: 'Social covers (16:9, 9:16), profile photos (1:1), product shots (4:3), and document excerpts. Cropping locally keeps private photos, client previews, and screenshots off third-party servers.',
+            title: 'Reproduce the wide lake photo by pixel coordinates',
+            body: 'On the 400 × 260 lake photo, select Free, then enter 384 for width and 216 for height. Set X to 8 and Y to 29, measured from the top left. This removes 8 pixels from each side and 29 from the top and bottom. The 16:9 crop keeps 79.8% of the original pixels.',
           },
           {
-            title: 'Bulk & multi-area cropping',
+            title: 'Crop several areas of one photo',
             body: 'Single-area mode for one perfect frame, or multiple regions on the same image. Drag handles, hold Shift to lock ratio, or type Crop X/Y/width/height. Download one file or all regions as a ZIP for marketing-size packs.',
           },
           {
-            title: 'Free vs Canva & Photoshop',
-            body: 'No account, no ads, no export watermark. A lightweight alternative to crop image in Canva or Adobe Express — select a region and export in the browser without installing software.',
+            title: 'A square crop and a 512 × 512 export',
+            body: 'On an 800 × 600 photo, a centered 1:1 crop removes 100 pixels from each side and keeps a 600 × 600 square. If your avatar needs to be 512 × 512, choose the Discord preset. The preview shows the part you keep and the output line shows the final dimensions.',
           },
           {
             title: 'PNG, JPG & WebP output',
-            body: 'PNG for lossless crops and flat graphics; JPG or WebP for photos. Cropping often reduces file size; pick the format that matches how you will publish the image.',
+            body: 'Choose PNG for sharp text and transparent edges. For photos, try JPG or WebP and use the quality slider to reduce file size. Check small details such as lettering before publishing.',
           },
         ],
         howToTitle: 'How to Crop an Image Online',
@@ -2947,12 +2947,12 @@ export const en = {
       ],
       'crop-image': [
         { q: 'Can I crop by aspect ratio?', a: 'Yes. Choose Free mode or presets such as 1:1 (square), 4:3, 16:9, and 9:16. Hold Shift while dragging to keep the ratio locked.' },
-        { q: 'How do I crop an image to a specific size in pixels?', a: 'After uploading, use the Crop X, Crop Y, Width, and Height fields to enter exact pixel values, or drag the selection box and read the numbers update in real time.' },
-        { q: 'Can I crop multiple areas at once (bulk crop)?', a: 'Yes. Switch to Multiple Areas, add several regions on one image, then download all crops together as a ZIP — ideal when you need several sizes from a single photo.' },
+        { q: 'How do I crop an image to a specific size in pixels?', a: 'Select Free under Aspect Ratio, then enter Width and Height under Crop by pixels. Set X and Y to move the top left corner of your selection. Size presets also resize your selection to the displayed output dimensions.' },
+        { q: 'Can I export several crops from one image?', a: 'Yes. Switch to Multiple Areas, add several regions on one image, then download all crops together as a ZIP — ideal when you need several sizes from a single photo.' },
         { q: 'Does cropping change my original file?', a: 'No. Your source file stays untouched. The tool exports a new cropped image (or ZIP) for download only.' },
         { q: 'Does cropping an image reduce file size?', a: 'Often yes, because fewer pixels are saved. Final size also depends on output format — PNG is larger, while JPG or WebP at moderate quality is usually smaller.' },
         { q: 'What is the best aspect ratio for social media?', a: '1:1 works for profile photos and Instagram posts; 16:9 for YouTube thumbnails and horizontal banners; 9:16 for Stories, Reels, and TikTok; 4:3 is common for general photos and slides.' },
-        { q: 'How do I crop a PNG image without losing quality?', a: 'Select PNG as the output format and keep quality at 100%. Cropping does not re-compress PNG the way JPG does, so edges and flat colors stay sharp.' },
+        { q: 'How do I crop a PNG image without losing quality?', a: 'Choose PNG and use a free selection at its original pixel dimensions. PNG preserves transparency and avoids lossy compression.' },
         { q: 'Do I need an account like Canva or Photoshop?', a: 'No. NanoImage runs in your browser with no signup. Your image is processed locally and is not uploaded to our servers.' },
       ],
       'rotate-image': [

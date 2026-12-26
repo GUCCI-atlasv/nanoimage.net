@@ -36,6 +36,8 @@ export const toolIconMap: Record<string, string> = {
   'batch-compress': 'stack',
   'upscale-image': 'sun',
   'crop-image': 'crop',
+  'batch-crop-images': 'stack',
+  'circle-crop-image': 'round-crop',
   'passport-photo': 'file',
   'rotate-image': 'rotate',
   'flip-image': 'flip',
@@ -164,6 +166,13 @@ export function HomeIcon({ name }: { name?: string }) {
         <>
           <path d="M9 4v19h19" />
           <path d="M4 9h19v19" />
+        </>
+      )}
+      {icon === 'round-crop' && (
+        <>
+          <circle cx="16" cy="16" r="12" strokeDasharray="5.3 2.24" />
+          <circle cx="16" cy="13" r="3.6" />
+          <path d="M9 23c1-6 13-6 14 0" />
         </>
       )}
       {icon === 'stack' && (
@@ -307,6 +316,7 @@ export function HomeIcon({ name }: { name?: string }) {
         'device',
         'file',
         'crop',
+        'round-crop',
         'stack',
         'sun',
         'rotate',

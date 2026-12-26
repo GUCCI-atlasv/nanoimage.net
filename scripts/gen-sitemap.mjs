@@ -55,6 +55,10 @@ export const GOOGLE_ROUTES = new Set([
   '/zh/object-remover',
   '/object-remover',
   ...allLocales('/grid-maker'),
+  '/crop-image',
+  ...['batch-crop-images', 'circle-crop-image'].flatMap(slug =>
+    ['', '/zh', '/ja', '/es', '/pt'].map(prefix => prefix + '/' + slug)),
+
   '/zh/upscale-image',
   '/compress-image',
   '/compress-image-to-20kb',
@@ -116,10 +120,14 @@ const contentUpdates = new Map([
     '/zh-TW/blog/what-is-grid-maker',
     '/blog/how-to-convert-image-to-pdf-online',
     '/zh/blog/how-to-convert-image-to-pdf-online',
-    '/blog/how-to-crop-image-online',
     '/blog/image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh',
   ].map((route) => [route, '2026-12-24']),
   ...[
+    ...allLocales('/crop-image'),
+    ...allLocales('/batch-crop-images'),
+    ...allLocales('/circle-crop-image'),
+    '/blog/how-to-crop-image-online',
+    '/blog/instagram-image-sizes',
     ...['compress-image', 'batch-compress', 'invert-image-colors', 'compress-gif-for-discord', 'gif-compressor',
       'compress-image-to-20kb', 'compress-image-to-50kb', 'compress-image-to-200kb',
       'compress-image-to-500kb', 'compress-image-to-1mb'].flatMap(slug => allLocales('/' + slug)),

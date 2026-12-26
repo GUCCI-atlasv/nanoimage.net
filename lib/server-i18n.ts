@@ -15,6 +15,7 @@ import { pt } from '@/src/i18n/pt'
 import { ru } from '@/src/i18n/ru'
 import { hi } from '@/src/i18n/hi'
 import { id } from '@/src/i18n/id'
+import { withCropGuides } from '@/src/i18n/crop-guides'
 import { applyLocalePatch } from '@/src/i18n/locale-patches'
 import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
 import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
@@ -35,6 +36,9 @@ const TRANSLATIONS: Record<string, Translations> = {
   ru:      applyLocalePatch('ru', ru),
   hi:      applyLocalePatch('hi', hi),
   id:      applyLocalePatch('id', id),
+}
+for (const code of Object.keys(TRANSLATIONS) as LangCode[]) {
+  TRANSLATIONS[code] = withCropGuides(code, TRANSLATIONS[code])
 }
 
 /** Get the full translation object for a URL lang prefix (e.g. 'zh', 'fr'). */
@@ -224,6 +228,10 @@ export function getToolMeta(
   const langCode = URL_TO_LANG[urlLang] ?? 'en'
   const t = TRANSLATIONS[langCode] ?? en
 
+  if (slug === 'batch-crop-images' || slug === 'circle-crop-image') {
+    const entry = t.toolsData[slug]
+    return { title: entry.name + ' - NanoImage', description: entry.description }
+  }
   if (slug === 'grid-maker') {
     if (langCode === 'en') {
       const grid = tools.find((tool) => tool.slug === slug)!

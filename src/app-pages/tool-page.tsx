@@ -1,4 +1,9 @@
 'use client'
+import dynamic from 'next/dynamic'
+import { cropBlob, fitCrop, type Rect } from '@/src/lib/crop-engine'
+import { editPixels, resizeCorner, tileRegions, type CropSelection } from '@/src/lib/crop-selection'
+import { cropControls } from '@/src/i18n/crop-controls'
+import CropExample, { CROP_EXAMPLE_URL } from '@/components/CropExample'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ChangeEvent, DragEvent, FormEvent, PointerEvent as ReactPointerEvent } from 'react'
 import { tools, type Tool } from '@/src/data'
@@ -720,6 +725,35 @@ function getToolBreadcrumbLabel(
   return entry?.breadcrumbName ?? entry?.name ?? fallbackName
 }
 
+function CropNumber({ label, value, min, max, onValue }: {
+  label: string; value: number; min: number; max: number; onValue: (n: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return <label>{label}<input type="number" inputMode="numeric" min={min} max={max} disabled={max < min || max === 0}
+    value={draft ?? value} onBlur={() => setDraft(null)}
+    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+    onChange={e => {
+      const raw = e.currentTarget.value
+      setDraft(raw)
+      if (raw !== '' && Number.isFinite(Number(raw))) onValue(Number(raw))
+    }} /></label>
+}
+
+const BatchCrop = dynamic(() => import('@/components/BatchCrop'))
+const CircleCrop = dynamic(() => import('@/components/CircleCrop'))
+
+function CropNavigation({ slug }: { slug: string }) {
+  const { lang } = useI18n()
+  const lp = useLangPath()
+  const ui = cropControls(lang)
+  return <nav className="crop-links" aria-label={ui.single}>
+    {([['crop-image', ui.single], ['batch-crop-images', ui.batch], ['circle-crop-image', ui.circle]] as const).map(([path, name]) =>
+      <a key={path} href={lp('/' + path)} aria-current={slug === path ? 'page' : undefined}>
+        <HomeIcon name={path === 'batch-crop-images' ? 'stack' : path === 'circle-crop-image' ? 'round-crop' : 'crop'} />{name}
+      </a>)}
+  </nav>
+}
+
 export function ToolPage({
   tool,
   navigate,
@@ -731,7 +765,7 @@ export function ToolPage({
   pendingUpload: PendingUpload | null
   onPendingUploadConsumed: () => void
 }) {
-  const { t } = useI18n()
+  const { t, lang } = useI18n()
   const lp = useLangPath()
   const [activeProcessed, setActiveProcessed] = useState<ProcessedFile | null>(null)
   useEffect(() => {
@@ -739,6 +773,22 @@ export function ToolPage({
   }, [tool.slug])
   const toolsData = t.toolsData as Record<string, { name: string; breadcrumbName?: string }>
   const breadcrumbLabel = getToolBreadcrumbLabel(toolsData, tool.slug, tool.name)
+  if (tool.slug === 'batch-crop-images' || tool.slug === 'circle-crop-image') {
+    const entry = t.toolsData[tool.slug]
+    const Editor = tool.slug === 'batch-crop-images' ? BatchCrop : CircleCrop
+    return <section className="tool-page crop-suite">
+      <Breadcrumbs current={breadcrumbLabel} categoryId={tool.category} navigate={navigate} />
+      <div className="crop-shell">
+        <div className="crop-heading">
+          <div><h1>{entry.name}</h1><p>{entry.description}</p></div>
+          <CropNavigation slug={tool.slug} />
+        </div>
+        <Editor lang={lang} pendingUpload={pendingUpload} onPendingUploadConsumed={onPendingUploadConsumed} />
+      </div>
+      <ToolSeoContent slug={tool.slug} />
+      <ToolFaqSection slug={tool.slug} />
+    </section>
+  }
   if (VIDEO_TOOL_SLUGS.has(tool.slug)) {
     return (
       <section className="tool-page video-tool-page">
@@ -827,7 +877,7 @@ export function ToolPage({
       ) : (
         <ComingSoonTool tool={tool} />
       )}
-      {activeProcessed && !isTargetSizeSlug(tool.slug) && (
+      {activeProcessed && !isTargetSizeSlug(tool.slug) && !(tool.slug === 'crop-image' && activeProcessed.name.endsWith('.zip')) && (
         <PostProcessPanel
           toolSlug={tool.slug}
           blob={activeProcessed.blob}
@@ -908,7 +958,13 @@ export function ImageToolWorkspace({
   const [metadata, setMetadata] = useState<Record<string, unknown> | null>(null)
   const [compressPreset, setCompressPreset] = useState<'recommended' | 'smallest' | 'high' | 'custom'>('high')
   const [cropMode, setCropMode] = useState<'single' | 'multiple'>('single')
-  const [cropAreas, setCropAreas] = useState<CropArea[]>([])
+  const [cropAreas, setCropAreas] = useState<CropSelection[]>([])
+  const [cropZoom, setCropZoom] = useState(100)
+  const [cropBusy, setCropBusy] = useState(false)
+  const cropRequest = useRef(0)
+  const cropPanel = useRef<HTMLDivElement>(null)
+  const cropUi = cropControls(currentLang)
+  useEffect(() => () => { ++cropRequest.current }, [])
   const [activeCropId, setActiveCropId] = useState(1)
   const [nextCropId, setNextCropId] = useState(2)
   const [rotateZoom, setRotateZoom] = useState(100)
@@ -1230,12 +1286,45 @@ export function ImageToolWorkspace({
     return () => { cancelled = true; window.clearTimeout(timer) }
   }, [files, tool.slug, settings, t.tool.errorNotImage])
 
-  const handleFiles = useCallback(async (nextFiles: File[], source: 'upload' | 'sample' | 'chain' = 'upload', edgeTolerance = 7, bwSample?: number) => {
+  const handleFiles = useCallback(async (nextFiles: File[], source: 'upload' | 'sample' | 'chain' = 'upload', edgeTolerance = 7, bwSample?: number, example?: Rect) => {
     if (source !== 'sample') ++sampleRequest.current
+    if (tool.slug === 'crop-image') {
+      ++cropRequest.current
+      setCropBusy(false)
+    }
     clearOutputs()
     const accepted = nextFiles.filter((file) => file.type.startsWith('image/'))
     if (!accepted.length) {
       setError(t.tool.errorNotImage)
+      return
+    }
+    if (tool.slug === 'crop-image') {
+      if (accepted.length > 1) { setError(cropUi.many); return }
+      const file = accepted[0]
+      const job = cropRequest.current
+      setCropBusy(true)
+      try {
+        const image = await loadBitmap(file)
+        const { width, height } = image
+        image.close()
+        if (cropRequest.current !== job) return
+        const rect = example ?? { x: 0, y: 0, width, height }
+        setFiles([file])
+        setPreviewUrl(URL.createObjectURL(file))
+        setCropZoom(100)
+        if (example) setCropMode('single')
+        setActiveCropId(1)
+        setNextCropId(2)
+        setCropAreas([{ ...rect, id: 1, pixelEdit: !!example }])
+        setSettings(current => ({ ...current, width, height, cropX: rect.x, cropY: rect.y, cropWidth: rect.width,
+          cropHeight: rect.height, quality: 0.92, format: file.type === 'image/jpeg' ? 'image/jpeg' : 'image/png' }))
+        trackToolFileLoaded(tool.slug, source, file.type, file.size / 1024)
+        if (source === 'sample') requestAnimationFrame(() => cropPanel.current?.scrollIntoView({ block: 'nearest' }))
+      } catch {
+        if (cropRequest.current === job) setError(t.tool.errorNotImage)
+      } finally {
+        if (cropRequest.current === job) setCropBusy(false)
+      }
       return
     }
     const maxFiles = tool.slug === 'batch-compress' ? BATCH_IMAGE_LIMIT : tool.slug === 'gif-maker' ? 50 : 20
@@ -1299,13 +1388,6 @@ export function ImageToolWorkspace({
       cropWidth: bitmap.width,
       cropHeight: bitmap.height,
     }))
-    if (tool.slug === 'crop-image') {
-      setCropMode('single')
-      setActiveCropId(1)
-      setNextCropId(2)
-      setCropAreas([{ id: 1, x: 0, y: 0, width: bitmap.width, height: bitmap.height }])
-      setSettings((value) => ({ ...value, quality: 1 }))
-    }
     if (tool.slug === 'passport-photo') {
       setPassportZoom(100)
       setPassportOffsetX(0)
@@ -1552,7 +1634,7 @@ export function ImageToolWorkspace({
         setMetadata({})
       }
     }
-  }, [clearOutputs, settings, tool.slug, t.changeColorPage.historyOriginal, t.enhanceImagePage.presetAutoEnhance, t.tool])
+  }, [clearOutputs, cropUi.many, settings, tool.slug, t.changeColorPage.historyOriginal, t.enhanceImagePage.presetAutoEnhance, t.tool])
 
   const handleTrySample = useCallback(async (bwSample?: number) => {
     const request = ++sampleRequest.current
@@ -1698,24 +1780,6 @@ export function ImageToolWorkspace({
     link.href = item.url
     link.download = item.name
     link.click()
-  }
-
-  const processCropAndDownload = async (area?: CropArea) => {
-    setError('')
-    setStatus(t.tool.processingBrowser)
-    try {
-      if (!files.length) throw new Error(t.tool.errorPleaseUpload)
-      const cropSettings = area
-        ? { ...settings, cropX: area.x, cropY: area.y, cropWidth: area.width, cropHeight: area.height }
-        : settings
-      const result = await processImage(files[0], tool.slug, cropSettings)
-      setProcessed(result)
-      setStatus('Done. Your result is ready to download.')
-      downloadProcessedFile(result)
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Something went wrong while processing this image.')
-      setStatus('')
-    }
   }
 
   const resultSaved =
@@ -2068,216 +2132,140 @@ export function ImageToolWorkspace({
   }
 
   if (tool.slug === 'crop-image') {
-    const normalizeCropArea = (area: CropArea) => {
-      const maxWidth = Math.max(1, settings.width)
-      const maxHeight = Math.max(1, settings.height)
-      const width = clamp(Math.round(area.width), 24, maxWidth)
-      const height = clamp(Math.round(area.height), 24, maxHeight)
-      return {
-        ...area,
-        x: clamp(Math.round(area.x), 0, Math.max(0, maxWidth - width)),
-        y: clamp(Math.round(area.y), 0, Math.max(0, maxHeight - height)),
-        width,
-        height,
-      }
+    const clearCropOutputs = () => {
+      ++cropRequest.current
+      setCropBusy(false)
+      clearOutputs()
     }
-
-    const activeCropArea = cropAreas.find((area) => area.id === activeCropId)
-      ?? cropAreas[0]
-      ?? { id: 1, x: settings.cropX, y: settings.cropY, width: settings.cropWidth, height: settings.cropHeight }
-
-    const syncCropSettings = (area: CropArea) => {
-      setSettings((value) => ({
-        ...value,
-        cropX: area.x,
-        cropY: area.y,
-        cropWidth: area.width,
-        cropHeight: area.height,
+    const { width: w, height: h } = settings
+    const activeCropArea: CropSelection = cropAreas.find(area => area.id === activeCropId) ?? cropAreas[0]
+      ?? { id: 1, x: 0, y: 0, width: 0, height: 0 }
+    const update = (id: number, patch: Partial<CropSelection>) => {
+      clearCropOutputs()
+      setCropAreas(areas => areas.map(area => {
+        if (area.id !== id) return area
+        const next = { ...area, ...patch }
+        next.x = clamp(Math.round(next.x), 0, w - next.width)
+        next.y = clamp(Math.round(next.y), 0, h - next.height)
+        return next
       }))
-    }
-
-    const selectCropArea = (area: CropArea) => {
-      const nextArea = normalizeCropArea(area)
-      setActiveCropId(nextArea.id)
-      syncCropSettings(nextArea)
-    }
-
-    const updateCropArea = (id: number, patch: Partial<CropArea>) => {
-      clearOutputs()
-      const source = cropAreas.find((area) => area.id === id) ?? activeCropArea
-      const nextArea = normalizeCropArea({ ...source, ...patch })
-      setCropAreas((current) => current.length
-        ? current.map((area) => area.id === id ? nextArea : area)
-        : [nextArea])
       setActiveCropId(id)
-      syncCropSettings(nextArea)
     }
-
+    const setFrame = (ratio: number, preset?: CropSelection['preset']) => {
+      if (!w || !h) return
+      update(activeCropArea.id, { ...(ratio ? fitCrop(w, h, ratio) : {}), ratio, preset, pixelEdit: false })
+      trackToolPresetClick(tool.slug, preset?.id ?? (ratio ? 'ratio' : 'free'))
+    }
+    const selectCropArea = (area: CropSelection) => {
+      if (area.id !== activeCropId) clearCropOutputs()
+      setActiveCropId(area.id)
+    }
     const addCropArea = () => {
-      if (!settings.width || !settings.height) return
-      clearOutputs()
-      const areaWidth = Math.max(48, Math.round(settings.width * 0.38))
-      const areaHeight = Math.max(48, Math.round(settings.height * 0.34))
-      const nextArea = normalizeCropArea({
-        id: nextCropId,
-        x: Math.round((settings.width - areaWidth) / 2),
-        y: Math.round((settings.height - areaHeight) / 2),
-        width: areaWidth,
-        height: areaHeight,
-      })
-      setCropMode('multiple')
-      setCropAreas((current) => [...(current.length ? current : [activeCropArea]), nextArea])
-      setActiveCropId(nextArea.id)
-      setNextCropId((value) => value + 1)
-      syncCropSettings(nextArea)
+      if (!w || !h) return
+      clearCropOutputs()
+      const width = Math.max(1, Math.round(w * .42)), height = Math.max(1, Math.round(h * .42))
+      setCropAreas(current => [...current, { id: nextCropId, x: Math.round((w - width) / 2), y: Math.round((h - height) / 2), width, height }])
+      setActiveCropId(nextCropId)
+      setNextCropId(value => value + 1)
     }
-
-    const deleteCropArea = (id = activeCropId) => {
-      clearOutputs()
-      if (cropAreas.length <= 1) {
-        const resetArea = normalizeCropArea({ id: 1, x: 0, y: 0, width: settings.width, height: settings.height })
-        setCropAreas([resetArea])
-        setActiveCropId(1)
-        syncCropSettings(resetArea)
-        return
-      }
-      const remaining = cropAreas.filter((area) => area.id !== id)
-      const nextArea = remaining[0]
-      setCropAreas(remaining)
-      setActiveCropId(nextArea.id)
-      syncCropSettings(nextArea)
-    }
-
     const resetCropSelection = () => {
-      clearOutputs()
-      const resetArea = normalizeCropArea({ id: activeCropId || 1, x: 0, y: 0, width: settings.width, height: settings.height })
-      setCropAreas((current) => {
-        if (!current.length) return [resetArea]
-        return current.map((area) => area.id === resetArea.id ? resetArea : area)
-      })
-      setActiveCropId(resetArea.id)
-      syncCropSettings(resetArea)
+      if (!w || !h) return
+      setCropZoom(100)
+      update(activeCropId, { ...fitCrop(w, h, 0), ratio: 0, preset: undefined, pixelEdit: false })
     }
-
-    const handleCropPointerDown = (
-      area: CropArea,
-      event: ReactPointerEvent<HTMLElement>,
-      mode: 'move' | 'resize' = 'move',
-      corner: 'tl' | 'tr' | 'bl' | 'br' = 'br',
-    ) => {
-      const stage = event.currentTarget.closest('.crop-image-stage') as HTMLElement | null
-      if (!stage || !settings.width || !settings.height) return
-      event.preventDefault()
-      event.stopPropagation()
-      clearOutputs()
-      selectCropArea(area)
-      const rect = stage.getBoundingClientRect()
-      const startX = event.clientX
-      const startY = event.clientY
-      const startArea = normalizeCropArea(area)
-      const scaleX = settings.width / rect.width
-      const scaleY = settings.height / rect.height
-
-      const moveCrop = (moveEvent: PointerEvent) => {
-        const deltaX = Math.round((moveEvent.clientX - startX) * scaleX)
-        const deltaY = Math.round((moveEvent.clientY - startY) * scaleY)
-        if (mode === 'move') {
-          updateCropArea(area.id, { x: startArea.x + deltaX, y: startArea.y + deltaY })
-          return
-        }
-
-        const minSize = 24
-        let nextX = startArea.x
-        let nextY = startArea.y
-        let nextWidth = startArea.width
-        let nextHeight = startArea.height
-
-        if (corner.includes('l')) {
-          nextX = clamp(startArea.x + deltaX, 0, startArea.x + startArea.width - minSize)
-          nextWidth = startArea.width + (startArea.x - nextX)
-        }
-        if (corner.includes('r')) {
-          nextWidth = clamp(startArea.width + deltaX, minSize, settings.width - startArea.x)
-        }
-        if (corner.includes('t')) {
-          nextY = clamp(startArea.y + deltaY, 0, startArea.y + startArea.height - minSize)
-          nextHeight = startArea.height + (startArea.y - nextY)
-        }
-        if (corner.includes('b')) {
-          nextHeight = clamp(startArea.height + deltaY, minSize, settings.height - startArea.y)
-        }
-
-        updateCropArea(area.id, { x: nextX, y: nextY, width: nextWidth, height: nextHeight })
-      }
-
-      const stopMove = () => {
-        window.removeEventListener('pointermove', moveCrop)
-        window.removeEventListener('pointerup', stopMove)
-      }
-
-      window.addEventListener('pointermove', moveCrop)
-      window.addEventListener('pointerup', stopMove)
+    const deleteCropArea = (id = activeCropId) => {
+      if (cropAreas.length <= 1) { resetCropSelection(); return }
+      clearCropOutputs()
+      const remaining = cropAreas.filter(area => area.id !== id)
+      setCropAreas(remaining)
+      if (id === activeCropId) setActiveCropId(remaining[0].id)
     }
-
-    const updateActiveCropArea = (patch: Partial<CropArea>) => updateCropArea(activeCropArea.id, patch)
     const splitCropGrid = (cols: number, rows: number) => {
-      if (!settings.width || !settings.height) return
-      clearOutputs()
-      const baseId = nextCropId
-      const areas: CropArea[] = []
-      for (let r = 0; r < rows; r += 1) {
-        const y0 = Math.round((r * settings.height) / rows)
-        const y1 = Math.round(((r + 1) * settings.height) / rows)
-        for (let c = 0; c < cols; c += 1) {
-          const x0 = Math.round((c * settings.width) / cols)
-          const x1 = Math.round(((c + 1) * settings.width) / cols)
-          areas.push({
-            id: baseId + areas.length,
-            x: x0,
-            y: y0,
-            width: Math.max(24, x1 - x0),
-            height: Math.max(24, y1 - y0),
-          })
-        }
-      }
+      const areas = tileRegions(w, h, cols, rows, nextCropId)
+      if (!areas.length) return
+      clearCropOutputs()
       setCropMode('multiple')
       setCropAreas(areas)
       setActiveCropId(areas[0].id)
-      setNextCropId(baseId + areas.length)
-      syncCropSettings(areas[0])
-      setStatus(`Split into ${cols}×${rows} (${areas.length} tiles). Click "Download All Areas" for a ZIP.`)
+      setNextCropId(nextCropId + areas.length)
+    }
+    const handleCropPointerDown = (
+      area: CropSelection, event: ReactPointerEvent<HTMLElement>,
+      mode: 'move' | 'resize' = 'move', corner: 'tl' | 'tr' | 'bl' | 'br' = 'br',
+    ) => {
+      const stage = event.currentTarget.closest('.crop-image-stage')
+      if (!stage || !w || !h || !event.isPrimary) return
+      selectCropArea(area)
+      if (mode === 'move' && area.width === w && area.height === h) return
+      event.preventDefault()
+      event.stopPropagation()
+      const target = event.currentTarget
+      const bounds = stage.getBoundingClientRect()
+      const { pointerId, clientX, clientY } = event
+      target.setPointerCapture(pointerId)
+      const moveCrop = (e: PointerEvent) => {
+        if (e.pointerId !== pointerId) return
+        const dx = Math.round((e.clientX - clientX) * w / bounds.width)
+        const dy = Math.round((e.clientY - clientY) * h / bounds.height)
+        update(area.id, mode === 'move' ? { x: area.x + dx, y: area.y + dy }
+          : resizeCorner(area, corner, dx, dy, w, h, e.shiftKey || event.shiftKey))
+      }
+      target.addEventListener('pointermove', moveCrop)
+      target.addEventListener('lostpointercapture', () => target.removeEventListener('pointermove', moveCrop), { once: true })
     }
     const visibleCropAreas = cropMode === 'multiple' ? cropAreas : [activeCropArea]
-    const processAllCropAreasAndDownload = async () => {
+    const exportSelection = async (single?: CropSelection) => {
+      if (!files[0] || cropBusy) return
+      const job = ++cropRequest.current
+      const start = performance.now()
+      const format = settings.format
+      const ext = extensionFor(format)
+      const areas = single ? [single] : visibleCropAreas
+      const multi = !single && cropMode === 'multiple'
+      setCropBusy(true)
       setError('')
-      setStatus('Processing all crop areas in your browser...')
+      setStatus(t.tool.processingBrowser)
+      let bitmap: ImageBitmap | undefined
       try {
-        if (!files.length) throw new Error(t.tool.errorPleaseUpload)
-        const areas = cropAreas.length ? cropAreas : [activeCropArea]
-        const results = await Promise.all(areas.map((area) => processImage(files[0], tool.slug, {
-          ...settings,
-          cropX: area.x,
-          cropY: area.y,
-          cropWidth: area.width,
-          cropHeight: area.height,
-        })))
-        const JSZip = await loadJSZip()
-        const zip = new JSZip()
-        results.forEach((item, index) => zip.file(`crop-area-${index + 1}-${item.name}`, item.blob))
-        const zipBlob = await zip.generateAsync({ type: 'blob' })
-        const result = {
-          name: 'nanoimage-cropped-areas.zip',
-          blob: zipBlob,
-          size: zipBlob.size,
-          url: URL.createObjectURL(zipBlob),
+        bitmap = await loadBitmap(files[0])
+        const archive = multi ? new (await loadJSZip())() : null
+        let blob: Blob | undefined
+        const stem = fileNameWithoutExtension(files[0].name)
+        for (const [index, area] of areas.entries()) {
+          if (job !== cropRequest.current) return
+          blob = await cropBlob(bitmap, area, { format, quality: settings.quality,
+            width: area.preset?.width, height: area.preset?.height })
+          archive?.file(`crop-${index + 1}.${ext}`, blob)
         }
-        setProcessed(result)
-        setBatch(results)
-        setStatus('Done. Your cropped areas are ready to download.')
+        if (archive) blob = await archive.generateAsync({ type: 'blob' })
+        if (!blob || job !== cropRequest.current) return
+        const name = multi ? 'nanoimage-cropped-areas.zip' : `${stem}-crop-${areas[0].id}.${ext}`
+        const result = { name, blob, size: blob.size, url: URL.createObjectURL(blob) }
+        // A row download must never replace the all-areas ZIP.
+        if (!single) setProcessed(result)
+        else window.setTimeout(() => URL.revokeObjectURL(result.url), 30000)
+        const mode = multi ? 'multiple' : areas[0].preset?.id ?? (areas[0].pixelEdit ? 'pixels' : areas[0].ratio ? 'ratio' : 'free')
+        trackToolProcessComplete(tool.slug, performance.now() - start, files[0].size / 1024, blob.size / 1024, mode)
+        setStatus(t.tool.done)
         downloadProcessedFile(result)
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'Something went wrong while processing these crop areas.')
-        setStatus('')
+      } catch {
+        if (job === cropRequest.current) { setError(t.tool.errorNotImage); setStatus('') }
+      } finally {
+        bitmap?.close()
+        if (job === cropRequest.current) setCropBusy(false)
+      }
+    }
+    const applyExample = async (rect: Rect) => {
+      const request = ++sampleRequest.current
+      try {
+        const response = await fetch(CROP_EXAMPLE_URL)
+        if (!response.ok) throw new Error('sample')
+        const blob = await response.blob()
+        if (request !== sampleRequest.current) return
+        await handleFiles([new File([blob], CROP_EXAMPLE_URL.split('/').pop()!, { type: blob.type })], 'sample', 7, undefined, rect)
+        trackToolPresetClick(tool.slug, 'example-pixels')
+      } catch {
+        if (request === sampleRequest.current) setError(t.tool.errorNotImage)
       }
     }
     const cropAreaStyle = (area: CropArea) => ({
@@ -2287,14 +2275,18 @@ export function ImageToolWorkspace({
       height: `${settings.height ? (area.height / settings.height) * 100 : 38}%`,
     }) as CSSProperties
     const cropStageStyle = {
-      aspectRatio: settings.width && settings.height ? `${settings.width} / ${settings.height}` : undefined,
-      width: settings.width && settings.height
-        ? `min(100%, ${Math.round((settings.width / settings.height) * 470)}px)`
-        : undefined,
+      aspectRatio: w && h ? `${w} / ${h}` : undefined,
+      width: w && h ? `min(${cropZoom}%, ${Math.max(1, Math.round((w / h) * 450 * cropZoom / 100))}px)` : undefined,
+      maxWidth: 'none',
     } as CSSProperties
-
+    const modeLabel = cropMode === 'multiple' ? cropUi.all + ' · ZIP' : cropUi.selected
+    const pixelFields = [
+      ['x', 'X', 0, w - activeCropArea.width], ['y', 'Y', 0, h - activeCropArea.height],
+      ['width', t.tool.width, 1, w], ['height', t.tool.height, 1, h],
+    ] as const
     return (
       <div className="workspace crop-workspace">
+        <CropNavigation slug={tool.slug} />
         <div className="compress-top">
           <section className="compress-title-card">
             <span className="title-doodle"><HomeIcon name="crop" /></span>
@@ -2303,7 +2295,6 @@ export function ImageToolWorkspace({
             <div className="privacy-card">
               <span><HomeIcon name="lock" /> {t.tool.staysPrivate}</span>
               <span><HomeIcon name="lock" /> {t.tool.noSignup}</span>
-              <span><HomeIcon name="smile" /> {t.tool.alwaysFree}</span>
             </div>
           </section>
           <UploadDropzone multiple={false} onFiles={handleFiles} onTrySample={handleTrySample} />
@@ -2312,61 +2303,40 @@ export function ImageToolWorkspace({
             {localTips.map((tip) => <p key={tip}>✓ {tip}</p>)}
           </aside>
         </div>
-        <form className={`crop-layout ${cropMode === 'single' ? 'single-crop-layout' : ''}`} onSubmit={process}>
+        {error && <p className="error" role="alert">{error}</p>}
+        <form className={`crop-layout ${cropMode === 'single' ? 'single-crop-layout' : ''}`} onSubmit={event => event.preventDefault()}>
           <aside className="settings-panel crop-settings-panel">
             <h3>{RESIZE_CROP_UI[currentLang].cropSettings}</h3>
             <div className="crop-mode-grid">
-              <button className={cropMode === 'single' ? 'active' : ''} type="button" onClick={() => setCropMode('single')}><HomeIcon name="crop" /> {RESIZE_CROP_UI[currentLang].singleArea} <small>{RESIZE_CROP_UI[currentLang].singleDesc}</small></button>
-              <button className={cropMode === 'multiple' ? 'active' : ''} type="button" onClick={() => setCropMode('multiple')}><HomeIcon name="grid" /> {RESIZE_CROP_UI[currentLang].multiArea} <small>{RESIZE_CROP_UI[currentLang].multiDesc}</small></button>
+              <button className={cropMode === 'single' ? 'active' : ''} type="button" aria-pressed={cropMode === 'single'} onClick={() => { clearCropOutputs(); setCropMode('single') }}><HomeIcon name="crop" /> {RESIZE_CROP_UI[currentLang].singleArea} <small>{RESIZE_CROP_UI[currentLang].singleDesc}</small></button>
+              <button className={cropMode === 'multiple' ? 'active' : ''} type="button" aria-pressed={cropMode === 'multiple'} onClick={() => { clearCropOutputs(); setCropMode('multiple') }}><HomeIcon name="grid" /> {RESIZE_CROP_UI[currentLang].multiArea} <small>{RESIZE_CROP_UI[currentLang].multiDesc}</small></button>
             </div>
             <label>
               {RESIZE_CROP_UI[currentLang].aspectRatio}
-              <select>
-                <option>{RESIZE_CROP_UI[currentLang].free}</option>
-                <option>{RESIZE_CROP_UI[currentLang].square}</option>
-                <option>4:3</option>
-                <option>16:9</option>
-                <option>9:16</option>
+              <select disabled={!w} value={String(activeCropArea.ratio ?? 0)} onChange={event => setFrame(Number(event.target.value))}>
+                <option value="0">{RESIZE_CROP_UI[currentLang].free}</option>
+                <option value="1">{RESIZE_CROP_UI[currentLang].square}</option>
+                {[[4,3],[3,4],[4,5],[16,9],[9,16]].map(([a,b]) => <option key={a / b} value={a / b}>{a}:{b}</option>)}
               </select>
             </label>
+            <div className="resize-section" id="crop-by-pixels">
+              <h3>{cropUi.pixels}</h3>
+              <div className="crop-number-grid">
+                {pixelFields.map(([key,label,min,max]) => <CropNumber key={key} label={label} min={min} max={max} value={activeCropArea[key]}
+                  onValue={value => update(activeCropId, editPixels(activeCropArea, key, value, w, h))} />)}
+              </div>
+            </div>
             <div className="resize-section">
               <span className="field-title">{QUICK_PRESETS_LABEL[currentLang]}</span>
               <div className="size-pills">
-                {QUICK_CANVAS_PRESETS.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    onClick={() => {
-                      trackToolPresetClick('crop-image', preset.id)
-                      if (settings.width && settings.height) {
-                        const targetRatio = preset.width / preset.height
-                        let w = settings.width
-                        let h = Math.round(w / targetRatio)
-                        if (h > settings.height) {
-                          h = settings.height
-                          w = Math.round(h * targetRatio)
-                        }
-                        updateActiveCropArea({
-                          x: Math.max(0, Math.round((settings.width - w) / 2)),
-                          y: Math.max(0, Math.round((settings.height - h) / 2)),
-                          width: Math.max(24, w),
-                          height: Math.max(24, h),
-                        })
-                      } else {
-                        updateActiveCropArea({ width: preset.width, height: preset.height })
-                      }
-                    }}
-                  >
-                    {preset.label}
+                {QUICK_CANVAS_PRESETS.map(preset => (
+                  <button key={preset.id} type="button" disabled={!w}
+                    aria-pressed={activeCropArea.preset?.id === preset.id}
+                    onClick={() => setFrame(preset.width / preset.height, preset)}>
+                    {lang === 'en' ? preset.label : `${preset.id === 'passport' ? (t.nav.toolMenu['passport-photo'] || 'ID') : preset.label.split(' ')[0]} (${preset.width}×${preset.height})`}
                   </button>
                 ))}
               </div>
-            </div>
-            <div className="crop-number-grid">
-              <label>Crop X<input min="0" type="number" value={settings.cropX} onChange={(event) => updateActiveCropArea({ x: Number(event.target.value) })} /></label>
-              <label>Crop Y<input min="0" type="number" value={settings.cropY} onChange={(event) => updateActiveCropArea({ y: Number(event.target.value) })} /></label>
-              <label>Width<input min="1" type="number" value={settings.cropWidth} onChange={(event) => updateActiveCropArea({ width: Number(event.target.value) })} /></label>
-              <label>Height<input min="1" type="number" value={settings.cropHeight} onChange={(event) => updateActiveCropArea({ height: Number(event.target.value) })} /></label>
             </div>
             <div className="resize-section">
               <span className="field-title">{t.tool.format}</span>
@@ -2377,7 +2347,7 @@ export function ImageToolWorkspace({
                     key={value}
                     type="button"
                     onClick={() => {
-                      clearOutputs()
+                      clearCropOutputs()
                       setSettings((current) => ({ ...current, format: value as OutputFormat }))
                     }}
                   >
@@ -2386,51 +2356,41 @@ export function ImageToolWorkspace({
                 ))}
               </div>
             </div>
-            <label>
+            {settings.format !== 'image/png' && <label>
               {t.tool.quality} {Math.round(settings.quality * 100)}%
-              <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => {
-                clearOutputs()
-                setSettings((value) => ({ ...value, quality: Number(event.target.value) }))
+              <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={event => {
+                clearCropOutputs()
+                const quality = Number(event.currentTarget.value)
+                setSettings(value => ({ ...value, quality }))
               }} />
-            </label>
-            <label className="toggle-row metadata-toggle">
-              <input type="checkbox" defaultChecked />
-              {RESIZE_CROP_UI[currentLang].keepExif}
-            </label>
-            <div className="how-to-card">
-              <h3>How to crop</h3>
-              <p>1. Upload your image</p>
-              <p>2. Adjust the crop area</p>
-              <p>3. Download selected or all cropped images</p>
-            </div>
+            </label>}
           </aside>
 
-          <section className="crop-editor-card">
+          <section className="crop-editor-card" ref={cropPanel}>
             <div className="crop-editor-toolbar">
               <div>
-                <strong>{files[0]?.name ?? 'Upload an image'}</strong>
+                <strong>{files[0]?.name ?? t.tool.uploadImage}</strong>
                 {files[0] && <span>{settings.width} × {settings.height} · {formatSize(files[0].size)}</span>}
               </div>
               <div>
-                <button className="secondary" type="button" disabled={!settings.width} onClick={() => splitCropGrid(3, 3)}><HomeIcon name="grid" /> 3×3 IG Grid</button>
-                <button className="secondary" type="button" disabled={!settings.width} onClick={() => splitCropGrid(3, 1)}><HomeIcon name="grid" /> 3×1 Banner</button>
-                {cropMode === 'multiple' && <button className="secondary" type="button" onClick={addCropArea}><HomeIcon name="crop" /> Add Area</button>}
-                {cropMode === 'multiple' && <button className="secondary" type="button" onClick={() => deleteCropArea()}><HomeIcon name="trash" /> Delete Area</button>}
-                <button className="secondary" type="button">−</button>
-                <span>100%</span>
-                <button className="secondary" type="button">+</button>
+                <button className="secondary" type="button" disabled={w < 3 || h < 3} onClick={() => splitCropGrid(3, 3)}><HomeIcon name="grid" /> 3×3</button>
+                <button className="secondary" type="button" disabled={w < 3} onClick={() => splitCropGrid(3, 1)}><HomeIcon name="grid" /> 3×1</button>
+                {cropMode === 'multiple' && <button className="secondary" disabled={!w} type="button" onClick={addCropArea}>{cropUi.add}</button>}
+                <button className="secondary" type="button" disabled={!w || cropZoom <= 50} onClick={() => setCropZoom(z => z - 25)}>−</button>
+                <button className="crop-zoom" disabled={!w} type="button" onClick={() => setCropZoom(100)}>{cropZoom}%</button>
+                <button className="secondary" type="button" disabled={!w || cropZoom >= 300} onClick={() => setCropZoom(z => z + 25)}>+</button>
               </div>
             </div>
             {previewUrl ? (
               <div className="crop-canvas">
-                <div className="crop-image-stage" style={cropStageStyle}>
-                  <img src={previewUrl} alt="Crop preview" />
+                <div className="crop-scroll"><div className="crop-image-stage" style={cropStageStyle}>
+                  <img src={previewUrl} alt={files[0]?.name ?? ''} draggable={false} />
                   <div className="crop-mask"></div>
                   {visibleCropAreas.map((area, index) => (
                     <div
                       className={`crop-box ${area.id === activeCropId ? 'active-crop-box primary-box' : index % 2 === 0 ? 'yellow-box' : 'green-box'}`}
                       key={area.id}
-                      style={{ ...cropAreaStyle(area), touchAction: 'none' }}
+                      style={{ ...cropAreaStyle(area), touchAction: area.width === w && area.height === h ? 'auto' : 'none' }}
                       onPointerDown={(event) => handleCropPointerDown(area, event)}
                     >
                       <span>{index + 1}</span>
@@ -2440,43 +2400,43 @@ export function ImageToolWorkspace({
                       <i onPointerDown={(event) => handleCropPointerDown(area, event, 'resize', 'br')}></i>
                     </div>
                   ))}
-                </div>
-                <div className="crop-hint"><HomeIcon name="crop" /> Drag inside to move · drag corners to resize</div>
+                </div></div>
+                <div className="crop-hint"><HomeIcon name="crop" /> {cropUi.drag}</div>
               </div>
             ) : (
-              <div className="empty-preview">Upload an image to start cropping.</div>
+              <div className="empty-preview">{cropUi.start}</div>
             )}
+            {w > 0 && <p className="crop-output" aria-live="polite">{cropUi.output} · {activeCropArea.preset?.width ?? activeCropArea.width} × {activeCropArea.preset?.height ?? activeCropArea.height} px · {formatLabels[settings.format]}</p>}
             <div className="crop-bottom-bar">
-              <button className="secondary" type="button" onClick={resetCropSelection}><HomeIcon name="rotate" /> Reset</button>
-              <span className="privacy-note"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload your files.</span>
+              <button className="secondary" type="button" disabled={!w} onClick={resetCropSelection}><HomeIcon name="rotate" /> {t.tool.reset}</button>
+              <span className="privacy-note" role="status">{status || t.tool.worksBrowser}</span>
               {processed ? (
-                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('crop-image', processed.name.split('.').pop() ?? 'png', cropMode === 'multiple')}><HomeIcon name="download" /> {cropMode === 'multiple' ? 'Download All Areas' : 'Download Selected'}</a>
+                <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('crop-image', processed.name.split('.').pop() ?? 'png', cropMode === 'multiple')}><HomeIcon name="download" /> {modeLabel}</a>
               ) : (
-                <button className="primary" type="button" onClick={() => cropMode === 'multiple' ? processAllCropAreasAndDownload() : processCropAndDownload()}><HomeIcon name="download" /> {cropMode === 'multiple' ? 'Download All Areas' : 'Download Selected'}</button>
+                <button className="primary" type="button" disabled={!w || cropBusy} onClick={() => void exportSelection()}><HomeIcon name="download" /> {modeLabel}</button>
               )}
             </div>
           </section>
 
           {cropMode === 'multiple' && <aside className="cropped-areas-card">
             <div className="areas-heading">
-              <p className="panel-title cropped-areas-title">Cropped Areas ({cropAreas.length})</p>
-              <button type="button" onClick={addCropArea}>Add Area</button>
+              <p className="panel-title cropped-areas-title">{RESIZE_CROP_UI[currentLang].multiArea} ({cropAreas.length})</p>
             </div>
             {cropAreas.map((area, index) => (
               <div className={`cropped-area-item ${area.id === activeCropId ? 'active' : ''}`} key={area.id} onClick={() => selectCropArea(area)}>
                 <span className={area.id === activeCropId ? 'purple' : index % 2 === 0 ? 'yellow' : 'green'}>{index + 1}</span>
                 <div className="area-thumb"><HomeIcon name="image" /></div>
                 <div>
-                  <strong>Area {index + 1}</strong>
-                  <small>{area.width} × {area.height} <em>{area.x}, {area.y}</em></small>
+                  <strong>{cropUi.area} {index + 1}</strong>
+                  <small>{area.preset?.width ?? area.width} × {area.preset?.height ?? area.height} <em>{area.x}, {area.y}</em></small>
                 </div>
-                <button type="button" onClick={(event) => { event.stopPropagation(); selectCropArea(area); void processCropAndDownload(area) }}><HomeIcon name="download" /></button>
-                <button type="button" onClick={(event) => { event.stopPropagation(); deleteCropArea(area.id) }}><HomeIcon name="trash" /></button>
+                <button type="button" disabled={cropBusy} aria-label={`${t.tool.download} ${index+1}`} onClick={event => { event.stopPropagation(); selectCropArea(area); void exportSelection(area) }}><HomeIcon name="download" /></button>
+                <button type="button" aria-label={`${t.tool.remove} ${index+1}`} onClick={event => { event.stopPropagation(); deleteCropArea(area.id) }}><HomeIcon name="trash" /></button>
               </div>
             ))}
-            <p className="crop-tip">Tip: You can reorder the crops by dragging the items.</p>
           </aside>}
         </form>
+        <CropExample lang={currentLang} onApply={applyExample} />
       </div>
     )
   }

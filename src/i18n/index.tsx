@@ -12,6 +12,7 @@ import { pt } from './pt'
 import { ru } from './ru'
 import { hi } from './hi'
 import { id } from './id'
+import { withCropGuides } from '@/src/i18n/crop-guides'
 import { applyLocalePatch } from './locale-patches'
 
 export type LangCode = 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id'
@@ -42,6 +43,9 @@ const translations: Record<LangCode, Translations> = {
   'ru':    applyLocalePatch('ru', ru),
   'hi':    applyLocalePatch('hi', hi),
   'id':    applyLocalePatch('id', id),
+}
+for (const code of Object.keys(translations) as LangCode[]) {
+  translations[code] = withCropGuides(code, translations[code])
 }
 
 // Country code → language
