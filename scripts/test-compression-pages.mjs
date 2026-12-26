@@ -30,6 +30,8 @@ for (const prefix of locales) {
   }
   const batch = main(prefix + '/batch-compress')
   assert.match(text(batch.split('upload-zone')[1].split('</label>')[0]), /50/, prefix)
+  assert.match(batch, /type="range"[^>]*value="0\.82"/, prefix)
+  assert.doesNotMatch(batch, /Compress &amp; Download ZIP/, prefix)
   const inv = main(prefix + '/invert-image-colors')
   assert.ok(inv.includes('id="invert-example-title"') && inv.includes('#FFFF00') && inv.includes('#0000FF'), prefix)
   for (const path of ['/black-and-white-image', '/change-color']) {

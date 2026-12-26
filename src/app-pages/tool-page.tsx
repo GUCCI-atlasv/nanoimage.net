@@ -11,7 +11,7 @@ import { loadExifr, loadJSZip, loadPdfLib } from '@/src/lib/heavy-deps'
 import { BackgroundLab, backgroundWords } from '@/src/components/BackgroundLab'
 import { ThresholdLab, ToneProbe } from '@/src/components/ThresholdLab'
 import { InvertExample, INVERT_SAMPLE } from '@/components/InvertExample'
-import { BATCH_IMAGE_LIMIT, getTargetInfo, isTargetSizeSlug, invertRGB, uniqueArchiveName } from '@/src/lib/image-tools'
+import { BATCH_IMAGE_LIMIT, getTargetInfo, isTargetSizeSlug, invertRGB, sizeChange, uniqueArchiveName } from '@/src/lib/image-tools'
 import { tone } from '@/src/lib/threshold'
 import { maskBackdrop } from '@/src/lib/backdrop-edge'
 import { upscaleToCanvasSync } from '@/src/ai/lib/imageUpscaler'
@@ -1017,7 +1017,7 @@ export function ImageToolWorkspace({
   const watermarkImageOverlayRef = useRef<HTMLImageElement | null>(null)
   const [settings, setSettings] = useState<ToolSettingsState>({
     format: tool.slug === 'convert-to-webp' ? 'image/webp' : 'image/jpeg',
-    quality: 1,
+    quality: tool.slug === 'batch-compress' ? 0.82 : 1,
     width: 0,
     height: 0,
     resizeMode: 'pixels',
@@ -1256,6 +1256,8 @@ export function ImageToolWorkspace({
       }))
       return
     }
+    // The worker decodes every file. Keep the user's quality when adding more images.
+    if (tool.slug === 'batch-compress') return
     const bitmap = await loadBitmap(first)
     if (uploadJob && uploadJob !== backdropJob.current) { bitmap.close(); return }
     if (tool.slug === 'compress-image') {
@@ -1602,7 +1604,6 @@ export function ImageToolWorkspace({
           url: URL.createObjectURL(zipBlob),
         })
         setBatch(results)
-        setBatchProgress(null)
         trackToolProcessComplete('batch-compress', performance.now() - t0, totalInputKb, zipBlob.size / 1024, `q${Math.round(settings.quality * 100)}`)
       } else if (tool.slug === 'image-to-pdf') {
         const blob = await createPdf(files, pdfOptions)
@@ -1676,6 +1677,8 @@ export function ImageToolWorkspace({
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'Something went wrong while processing this image.')
       setStatus('')
+    } finally {
+      if (tool.slug === 'batch-compress') setBatchProgress(null)
     }
   }
 
@@ -1750,11 +1753,6 @@ export function ImageToolWorkspace({
       : (toolUi.runToDownload ?? 'Run the tool to prepare a download')
   const totalOriginalSize = files.reduce((sum, file) => sum + file.size, 0)
   const totalCompressedSize = batch.reduce((sum, item) => sum + item.size, 0)
-  const totalBatchSaved = totalCompressedSize > 0 ? Math.max(0, totalOriginalSize - totalCompressedSize) : 0
-  const totalBatchSavedPercent = totalOriginalSize > 0 && totalBatchSaved > 0
-    ? Math.round((totalBatchSaved / totalOriginalSize) * 100)
-    : 0
-
   if (tool.slug === 'passport-photo') {
     const pp = t.passportPhoto
     const selectedPreset = PASSPORT_PHOTO_PRESETS.find((preset) => preset.slug === passportPresetSlug) ?? PASSPORT_PHOTO_PRESETS[0]
@@ -5959,9 +5957,22 @@ export function ImageToolWorkspace({
   }
 
   if (tool.slug === 'batch-compress') {
+    const change = batch.length ? sizeChange(totalOriginalSize, totalCompressedSize) : null
+    const larger = change && change.delta > 0
+    const sizeLabel = !change ? '—' : change.delta === 0 ? '0 B' :
+      Math.abs(change.delta) < 1024 ? Math.abs(change.delta) + ' B' : formatSize(Math.abs(change.delta))
+    const updateBatch = (next: Partial<ToolSettingsState>) => {
+      clearOutputs()
+      setSettings(current => ({ ...current, ...next }))
+    }
+    const removeImage = (index: number) => {
+      if (files.length === 1) resetTool()
+      else void handleFiles(files.filter((_, i) => i !== index))
+    }
+    const lossless = settings.format === 'image/png'
     return (
-      <div className="workspace compress-workspace batch-workspace">
-        <div className="compress-top">
+      <div className="workspace compress-workspace batch-workspace" aria-busy={Boolean(batchProgress)}>
+        <div className="compress-top" inert={Boolean(batchProgress)}>
           <section className="compress-title-card">
             <span className="title-doodle"><HomeIcon name="stack" /></span>
             <h1>{localName}</h1>
@@ -5978,15 +5989,15 @@ export function ImageToolWorkspace({
             <p>✓ JPG is best for photos and complex images</p>
             <p>✓ PNG is best for graphics and transparency</p>
             <p>✓ Lower quality = smaller file size</p>
-            <p>✓ Preview before you download</p>
+            <p>✓ Compare file sizes before downloading</p>
           </aside>
         </div>
         <form className="batch-layout" onSubmit={process}>
-          <section className="batch-table-card">
+          <section className="batch-table-card" inert={Boolean(batchProgress)}>
             <div className="batch-toolbar">
               <div className="batch-tabs">
-                <button className="active" type="button">All Images ({files.length})</button>
-                <button type="button">Completed ({batch.length})</button>
+                <strong>{t.tool.uploadImages} ({files.length}/{BATCH_IMAGE_LIMIT})</strong>
+                {batch.length > 0 && <span>{t.tool.done} ({batch.length})</span>}
               </div>
               <div className="batch-actions">
                 <label className="secondary add-more-button">
@@ -5995,7 +6006,10 @@ export function ImageToolWorkspace({
                     type="file"
                     accept="image/*"
                     multiple
-                    onChange={(event) => handleFiles([...files, ...Array.from(event.target.files ?? [])])}
+                    onChange={(event) => {
+                      void handleFiles([...files, ...Array.from(event.target.files ?? [])])
+                      event.currentTarget.value = ''
+                    }}
                   />
                 </label>
                 <button className="secondary" type="button" onClick={resetTool}><HomeIcon name="trash" /> Remove all</button>
@@ -6003,14 +6017,14 @@ export function ImageToolWorkspace({
               <div className="batch-settings-inline">
                 <label>
                   {t.tool.format}
-                  <select value={settings.format} onChange={(event) => setSettings((value) => ({ ...value, format: event.target.value as OutputFormat }))}>
+                  <select value={settings.format} onChange={(event) => updateBatch({ format: event.target.value as OutputFormat })}>
                     {Object.entries(formatLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
-                <label>
+                {!lossless && <label>
                   {t.tool.quality} {Math.round(settings.quality * 100)}%
-                  <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => setSettings((value) => ({ ...value, quality: Number(event.target.value) }))} />
-                </label>
+                  <input min="0.35" max="1" step="0.01" type="range" value={settings.quality} onChange={(event) => updateBatch({ quality: Number(event.target.value) })} />
+                </label>}
               </div>
             </div>
             <div className="batch-table">
@@ -6025,20 +6039,21 @@ export function ImageToolWorkspace({
               </div>
               {files.length ? files.map((file, index) => {
                 const result = batch[index]
-                const saved = result ? Math.max(0, file.size - result.size) : 0
-                const savedPercent = result && saved > 0 ? Math.round((saved / file.size) * 100) : 0
+                const diff = result && sizeChange(file.size, result.size)
                 return (
                   <div className="batch-row" key={`${file.name}-${index}`}>
-                    <span><input type="checkbox" defaultChecked /></span>
+                    <span>{index + 1}</span>
                     <span className="batch-file">
                       <span className="batch-thumb"><HomeIcon name="image" /></span>
                       <span><strong>{file.name}</strong><small>{file.type.replace('image/', '').toUpperCase() || 'IMAGE'}</small></span>
                     </span>
                     <span>{formatSize(file.size)}</span>
-                    <span>{formatLabels[settings.format]} · {Math.round(settings.quality * 100)}%</span>
-                    <span>{result ? <><strong>{formatSize(result.size)}</strong> <em>-{savedPercent}%</em></> : '-'}</span>
+                    <span>{formatLabels[settings.format]}{!lossless && ` · ${Math.round(settings.quality * 100)}%`}</span>
+                    <span>{result && diff ? <><strong>{formatSize(result.size)}</strong> {diff.delta < 0 ? <em>{diff.label}</em> : diff.label}</> : '-'}</span>
                     <span className={result ? 'ready-status' : ''}>{result ? 'Ready' : 'Pending'}</span>
-                    <span className="batch-row-actions"><HomeIcon name="info" /><HomeIcon name="trash" /></span>
+                    <span className="batch-row-actions">
+                      <button type="button" aria-label={`${t.tool.remove} ${file.name}`} onClick={() => removeImage(index)}><HomeIcon name="trash" /></button>
+                    </span>
                   </div>
                 )
               }) : (
@@ -6046,10 +6061,10 @@ export function ImageToolWorkspace({
               )}
             </div>
             <div className="batch-table-footer">
-              <label><input type="checkbox" defaultChecked /> Select all</label>
+              <span>{files.length} / {BATCH_IMAGE_LIMIT}</span>
               <span>Total original size: {formatSize(totalOriginalSize)}</span>
               <span>Total compressed size: {totalCompressedSize ? formatSize(totalCompressedSize) : '-'}</span>
-              <strong>{totalBatchSaved ? `You'll save ${formatSize(totalBatchSaved)} (${totalBatchSavedPercent}%)` : 'Run compression to calculate savings'}</strong>
+              <strong>{change ? change.label : '—'}</strong>
             </div>
             {error && <p className="error">{error}</p>}
             <p className="privacy-note batch-privacy"><HomeIcon name="lock" /> Your images are processed in your browser. We never upload them to our servers.</p>
@@ -6060,11 +6075,15 @@ export function ImageToolWorkspace({
               <span>Total images <strong>{files.length}</strong></span>
               <span>Total original size <strong>{formatSize(totalOriginalSize)}</strong></span>
               <span>Total compressed size <strong>{totalCompressedSize ? formatSize(totalCompressedSize) : '-'}</strong></span>
-              <span>Space saved <strong>{totalBatchSaved ? `${formatSize(totalBatchSaved)} (${totalBatchSavedPercent}%)` : '-'}</strong></span>
+              <span>{larger ? 'Size increase' : 'Space saved'} <strong style={larger ? { color: 'var(--ink)' } : undefined}>{sizeLabel}</strong></span>
             </div>
-            <div className="summary-ring" style={{ '--progress': `${totalBatchSavedPercent || 0}%` } as CSSProperties}>
-              <strong>{totalBatchSavedPercent || 0}%</strong>
-            </div>
+            {larger ? (
+              <p role="status"><strong>{change.label}</strong> · The output is larger. Try another format or lower the JPG or WebP quality.</p>
+            ) : (
+              <div className="summary-ring" style={{ '--progress': `${change?.savedPercent ?? 0}%` } as CSSProperties}>
+                <strong>{change ? change.label.replace('−', '') : '—'}</strong>
+              </div>
+            )}
             {batchProgress && (
               <p className="status">
                 ⚡ Multi-thread compressing: {batchProgress.done} / {batchProgress.total}
@@ -6075,17 +6094,17 @@ export function ImageToolWorkspace({
                 className="download-button full"
                 href={processed.url}
                 download={processed.name}
-                onClick={() => trackBatchDownloadZip(files.length, totalBatchSavedPercent)}
+                onClick={() => trackBatchDownloadZip(files.length, change?.savedPercent ?? 0)}
               >
                 <HomeIcon name="download" /> Download All (ZIP)
               </a>
             ) : (
-              <button className="primary full" type="submit" disabled={Boolean(batchProgress)}>
-                <HomeIcon name="download" /> {batchProgress ? `Compressing (${batchProgress.done}/${batchProgress.total})…` : 'Compress & Download ZIP'}
+              <button className="primary full" type="submit" disabled={!files.length || Boolean(batchProgress)}>
+                {batchProgress ? `Compressing (${batchProgress.done}/${batchProgress.total})…` : lang === 'en' ? 'Compress Images' : t.tool.compress}
               </button>
             )}
-            <button className="secondary full" type="button" onClick={resetTool}><HomeIcon name="rotate" /> Reset</button>
-            <p>All images will be downloaded as a ZIP file.</p>
+            <button className="secondary full" type="button" disabled={Boolean(batchProgress)} onClick={resetTool}><HomeIcon name="rotate" /> {t.tool.reset}</button>
+            <p>Review the results, then download one ZIP.</p>
           </aside>
         </form>
       </div>
@@ -6847,7 +6866,7 @@ export function ImageToolWorkspace({
                   <figcaption>{t.tool.result} {formatSize(processed.size)}</figcaption>
                 </figure>
               ) : (
-                <div className="empty-preview">{monochrome && !error ? t.tool.processingBrowser : t.tool.noImageYet}</div>
+                <div className="empty-preview">{monochrome && !error ? t.tool.processingBrowser : tool.slug === 'invert-image-colors' ? actionSummary : t.tool.noImageYet}</div>
               )}
             </div>
           ) : (

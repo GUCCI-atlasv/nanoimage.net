@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
-import { BATCH_IMAGE_LIMIT, getTargetInfo, invertRGB, isTargetSizeSlug, uniqueArchiveName } from '../src/lib/image-tools.ts'
+import { BATCH_IMAGE_LIMIT, getTargetInfo, invertRGB, isTargetSizeSlug, sizeChange, uniqueArchiveName } from '../src/lib/image-tools.ts'
+
+assert.deepEqual(sizeChange(100, 127), { delta: 27, label: '+27%', savedPercent: 0 })
+assert.deepEqual(sizeChange(100, 100), { delta: 0, label: '0%', savedPercent: 0 })
+assert.deepEqual(sizeChange(100, 62), { delta: -38, label: '−38%', savedPercent: 38 })
+assert.equal(sizeChange(2000, 2001).label, '+<1%')
+assert.equal(sizeChange(0, 1).label, '—')
 
 const used = new Set()
 assert.deepEqual(['a.jpg', 'a.jpg', 'A.JPG', 'a.png', 'a (2).jpg'].map(name => uniqueArchiveName(name, used)),

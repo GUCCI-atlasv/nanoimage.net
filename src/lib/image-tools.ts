@@ -1,6 +1,15 @@
 // The form rejects files at the stated threshold, even if the OS rounds down.
 export const BATCH_IMAGE_LIMIT = 50
 
+// A format change can increase the size. Only report savings for a decrease.
+export function sizeChange(original: number, output: number) {
+  const delta = output - original
+  const percent = original > 0 ? Math.abs(delta) * 100 / original : 0
+  const sign = delta > 0 ? '+' : delta < 0 ? '−' : ''
+  const label = !original ? '—' : sign + (percent > 0 && percent < 1 ? '<1' : Math.round(percent)) + '%'
+  return { delta, label, savedPercent: delta < 0 ? Math.round(percent) : 0 }
+}
+
 const targets = {
   'compress-image-to-20kb': 20,
   'compress-image-to-50kb': 50,
