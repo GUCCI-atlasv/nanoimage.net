@@ -186,7 +186,7 @@
 }
 .root .hint { margin: 0; color: #655c6e; font: 500 13px/1.5 var(--sans); }
 .editor > .hint { margin-block: 9px 4px; text-align: center; }
-.zoom span { min-width: 4ch; font-variant-numeric: tabular-nums; font-weight: 700; }
+.zoom span { flex: none; min-width: 5ch; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
 .zoom button { flex-shrink: 0; max-width: 40%; }
 .previews { justify-content: space-evenly; gap: 4px; margin-top: 14px; }
 .previews figure { display: grid; justify-items: center; flex: 1; margin: 0; }

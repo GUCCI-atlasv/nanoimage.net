@@ -2237,7 +2237,7 @@ export const en = {
         blocks: [
           {
             title: 'Reproduce the wide lake photo by pixel coordinates',
-            body: 'On the 400 × 260 lake photo, select Free, then enter 384 for width and 216 for height. Set X to 8 and Y to 29, measured from the top left. This removes 8 pixels from each side and 29 from the top and bottom. The 16:9 crop keeps 79.8% of the original pixels.',
+            body: 'On the 400 × 260 lake photo, select Free, then enter 384 for width and 216 for height. Set X to 8 and Y to 29, measured from the top left. This removes 8 pixels from each side, 29 from the top and 15 from the bottom. The 16:9 crop keeps 79.8% of the original pixels.',
           },
           {
             title: 'Crop several areas of one photo',

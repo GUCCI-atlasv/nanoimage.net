@@ -13055,13 +13055,16 @@ button.hero-dropzone:focus-visible { outline: 3px solid #7753ee; outline-offset:
 .crop-workspace .size-pills button[aria-pressed="true"] { border-color: #ad90ff; background: #eee7ff; color: #5129b0; }
 .crop-workspace .crop-editor-toolbar, .crop-workspace .crop-editor-toolbar > div, .crop-workspace .crop-bottom-bar { flex-wrap: wrap; }
 .crop-workspace .crop-zoom { min-height: 2.25rem; border: 0; background: transparent; color: var(--purple); font-weight: 750; font-variant-numeric: tabular-nums; }
-.crop-workspace .crop-canvas { display: block; min-height: 0; padding: 0; }
-.crop-scroll { display: flex; overflow: auto; padding: 1rem; min-height: min(240px, 40vh); max-height: min(490px, 60vh); }
+.crop-workspace .crop-canvas { display: block; place-items: normal; min-height: 0; padding: 0; }
+/* The absolute preview has no intrinsic width. Size its scroller before resolving percentage zoom. */
+.crop-scroll { display: flex; width: 100%; min-width: 0; box-sizing: border-box; overflow: auto; padding: 1rem; min-height: min(240px, 40vh); max-height: min(490px, 60vh); }
 .crop-workspace .crop-image-stage { flex: none; overflow: visible; margin: auto; isolation: isolate; }
 .crop-workspace .crop-image-stage img { position: absolute; inset: 0; user-select: none; pointer-events: none; }
+.crop-workspace .crop-mask { background: none; }
 .crop-workspace .crop-box { box-shadow: none; }
 .crop-workspace .crop-box span { background: #252138; pointer-events: none; }
 .crop-workspace .active-crop-box { z-index: 1; box-shadow: 0 0 0 1px #fff9; }
+.crop-workspace .single-crop-layout .active-crop-box { box-shadow: 0 0 0 1px #fff9, 0 0 0 200vmax rgba(10, 12, 18, .42); }
 .crop-workspace .crop-box i { touch-action: none; }
 .crop-workspace .crop-box i::after { content: ''; position: absolute; inset: -9px; }
 .crop-workspace .crop-hint { position: static; justify-content: center; pointer-events: none; border-radius: 0; }
