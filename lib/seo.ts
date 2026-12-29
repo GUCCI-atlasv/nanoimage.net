@@ -83,10 +83,7 @@ const URL_TO_HREFLANG: Record<string, string> = {
 /**
  * Canonical + hreflang alternates.
  *
- * Strictly restricts emitted hreflang alternates to `INDEXED_URL_LANGS`
- * (`en` + `x-default`, `zh`, `ko`, `ru`) intersected with `availableLangs`
- * so Google never encounters hreflang links pointing to `noindex` or thin
- * unindexed locales.
+ * Emit English and x-default, plus the maintained locales available on this page.
  */
 export function buildAlternates(
   canonicalUrl: string,
@@ -117,9 +114,8 @@ export function buildAlternates(
 }
 
 /**
- * Helper for `[lang]/*` routes: returns reciprocal hreflang + indexable defaults
- * for `INDEXED_URL_LANGS` (`zh`, `ko`, `ru`), and `noindex, follow` + self-canonical
- * (without hreflang pollution) for non-indexed locales (`ja`, `fr`, `es`, `pt`, `zh-TW`).
+ * Keep legacy locales and untranslated pages accessible with noindex, follow
+ * and a self-canonical. Only indexed pages participate in hreflang.
  */
 export function buildLocaleRobotsAndAlternates(opts: {
   lang: string
@@ -436,7 +432,7 @@ export function buildBlogPostingJsonLd(opts: {
 
 /** Homepage provenance dates for GEO / E-E-A-T (machine-readable freshness). */
 export const HOME_DATE_PUBLISHED = '2025-06-01'
-export const HOME_DATE_MODIFIED = '2026-11-12'
+export const HOME_DATE_MODIFIED = '2026-12-29'
 
 /**
  * Homepage WebPage + SoftwareApplication graph with author/publisher dates.

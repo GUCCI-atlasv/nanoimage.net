@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 const read = file => readFileSync('out/' + file, 'utf8')
 const origin = 'https://nanoimage.net'
 const slugs = ['crop-image', 'batch-crop-images', 'circle-crop-image']
-const locales = { en: '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW', ja: '/ja', es: '/es', pt: '/pt', ko: '/ko', fr: '/fr', ru: '/ru' }
+const locales = { en: '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW', ja: '/ja', es: '/es', pt: '/pt', fr: '/fr', ru: '/ru' }
 const html = path => read(path.slice(1) + '.html')
 const body = path => html(path).split('<main>')[1].split('</main>')[0]
 const urls = file => {
@@ -26,7 +26,7 @@ for (const slug of slugs) {
   const languages = { 'x-default': origin + route }
   for (const [lang, prefix] of Object.entries(locales)) languages[lang] = origin + prefix + route
   const heading = content => content.match(/<h1[^>]*>([^<]+)<\/h1>/)?.[1]
-  for (const prefix of [...Object.values(locales), '/hi', '/id']) {
+  for (const prefix of [...Object.values(locales), '/hi', '/id', '/ko']) {
     const path = prefix + route
     const source = html(path)
     const main = body(path)
@@ -44,7 +44,7 @@ for (const slug of slugs) {
     if (!index) continue
     assert.ok(source.includes('rel="canonical" href="' + origin + path + '"'), path)
     const alt = [...source.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/gi)]
-    assert.equal(alt.length, 10, path)
+    assert.equal(alt.length, Object.keys(languages).length, path)
     assert.deepEqual(Object.fromEntries(alt.map(m => [m[1], m[2]])), languages, path)
     if (!prefix || (slug !== 'crop-image' && ['/zh', '/ja', '/es', '/pt'].includes(prefix))) {
       assert.ok(priority.has(origin + path), path)
@@ -57,4 +57,4 @@ for (const page of ['/resize-image', '/passport-photo', '/blog/how-to-crop-disco
 assert.ok(body('/crop-image').includes('79.8%'))
 assert.ok(body('/batch-crop-images').includes('1080 × 2160'))
 assert.ok(body('/circle-crop-image').includes('transparent corners'))
-console.log('Crop pages OK: 33 localized pages, 27 indexable URLs, reciprocal alternates, examples and internal links')
+console.log('Crop pages OK: 33 localized pages, 24 indexable URLs, reciprocal alternates, examples and internal links')

@@ -13,7 +13,8 @@ import { Breadcrumbs } from '@/src/shared/breadcrumbs'
 import { CategoryHubPage } from '@/src/components/CategoryHubPage'
 import { LocalHistoryDrawer } from '@/src/components/LocalHistoryDrawer'
 import { PwaInstallButton } from '@/src/components/PwaInstallButton'
-import { HomeIcon, HOMEPAGE_EXCLUDED_TOOL_SLUGS, HOME_TOOL_ICON_MAP, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
+import { HomeIcon, HOME_TOOL_ICON_MAP, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
+import { homeTools, menuTools } from '@/src/shared/home-tools'
 
 
 
@@ -238,7 +239,7 @@ type HomeGeoCopy = {
 }
 
 const HOME_DATE_PUBLISHED = '2025-06-01'
-const HOME_DATE_MODIFIED = '2026-08-22'
+const HOME_DATE_MODIFIED = '2026-12-29'
 
 const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
   en: {
@@ -250,7 +251,7 @@ const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
     bylinePrefix: 'By',
     authorName: 'NanoImage Team',
     publishedLabel: 'Published June 1, 2025',
-    updatedLabel: 'Updated August 22, 2026',
+    updatedLabel: 'Updated December 29, 2026',
     citationsTitle: 'Sources & further reading',
     citations: [
       {
@@ -282,7 +283,7 @@ const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
     bylinePrefix: '作者',
     authorName: 'NanoImage 团队',
     publishedLabel: '发布于 2025年6月1日',
-    updatedLabel: '更新于 2026年8月22日',
+    updatedLabel: '更新于 2026年12月29日',
     citationsTitle: '参考来源与延伸阅读',
     citations: [
       {
@@ -314,7 +315,7 @@ const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
     bylinePrefix: 'द्वारा',
     authorName: 'NanoImage टीम',
     publishedLabel: 'प्रकाशित: 1 जून 2025',
-    updatedLabel: 'अपडेट: 22 अगस्त 2026',
+    updatedLabel: 'अपडेट: 29 दिसंबर 2026',
     citationsTitle: 'स्रोत और आगे पढ़ें',
     citations: [
       {
@@ -346,7 +347,7 @@ const HOME_GEO_COPY: Partial<Record<LangCode, HomeGeoCopy>> = {
     bylinePrefix: 'Oleh',
     authorName: 'Tim NanoImage',
     publishedLabel: 'Diterbitkan 1 Juni 2025',
-    updatedLabel: 'Diperbarui 22 Agustus 2026',
+    updatedLabel: 'Diperbarui 29 Desember 2026',
     citationsTitle: 'Sumber & bacaan lanjutan',
     citations: [
       {
@@ -396,6 +397,7 @@ export function Header({ navigate }: { navigate: (to: string) => void }) {
   const [langOpen, setLangOpen] = useState(false)
   const isMobileNav = useMobileNav()
   const { t, lang, setLang } = useI18n()
+  const currentLanguage = LANGS.find(l => l.code === lang)
   const lp = useLangPath()
 
   const closeToolsMenu = useCallback(() => setOpen(false), [])
@@ -427,8 +429,8 @@ export function Header({ navigate }: { navigate: (to: string) => void }) {
       {categories.map((category) => (
         <div className="dropdown-group" key={category.id}>
           <p className="dropdown-group-label">{t.categories[category.id]?.title ?? category.title}</p>
-          {tools
-            .filter((tool) => tool.category === category.id && !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated)
+          {menuTools
+            .filter(tool => tool.category === category.id)
             .map((tool) => (
               <a
                 className="dropdown-tool"
@@ -543,7 +545,7 @@ export function Header({ navigate }: { navigate: (to: string) => void }) {
             aria-expanded={langOpen}
             onClick={() => setLangOpen((v) => !v)}
           >
-            {LANGS.find((l) => l.code === lang)?.flag ?? '🌐'} {LANGS.find((l) => l.code === lang)?.label ?? 'English'} ⌄
+            {currentLanguage?.flag ?? '🌐'} {currentLanguage?.label ?? t.lang} ⌄
           </button>
           {langOpen && (
             <div className="lang-dropdown">
@@ -587,10 +589,7 @@ export function HomePage({
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const uploadInput = useRef<HTMLInputElement>(null)
-  // Keep homepage "tool count" at core tools only (exclude exact-size SEO landing pages).
-  const toolCount = tools.filter(
-    (tool) => !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated,
-  ).length
+  const toolCount = homeTools.length
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
   const latestPosts = useMemo(() => {
     const urlLang = LANG_TO_URL[lang]
@@ -756,9 +755,8 @@ export function HomePage({
       </section>
 
       <section className="home-tool-grid" id="tools">
-        {[...tools]
+        {[...homeTools]
           // PRD Batch 1 T-5: 首页首屏下方优先推荐第一批改图类 5 个重点工具
-          .filter((tool) => !HOMEPAGE_EXCLUDED_TOOL_SLUGS.has(tool.slug) && !tool.deprecated)
           .sort((a, b) => {
             const pinned = [
               'change-color', 'add-text', 'enhance-image', 'change-background', 'black-and-white-image',
@@ -1765,15 +1763,9 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
       <div className="site-footer-bottom">
         <span>{(t.footer?.copyright ?? '© 2026 NanoImage. All rights reserved.').replace(/20\d\d/, String(new Date().getFullYear()))}</span>
         <div className="site-footer-langs" aria-label="Core languages">
-          <a href="/">English</a>
-          <a href="/zh">简体中文</a>
-          <a href="/es">Español</a>
-          <a href="/fr">Français</a>
-          <a href="/ja">日本語</a>
-          <a href="/pt">Português</a>
-          <a href="/ru">Русский</a>
-          <a href="/ko">한국어</a>
-          <a href="/zh-TW">繁體中文</a>
+          {LANGS.map(({ code, label }) => (
+            <a key={code} href={langPath(code, '') || '/'}>{label}</a>
+          ))}
         </div>
         <nav aria-label="Footer legal">
           <a href={lp('/tools')}>{t.nav?.tools ?? 'All Tools'}</a>

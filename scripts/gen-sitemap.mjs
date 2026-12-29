@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HOST = 'https://nanoimage.net'
-const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru']
+const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'fr', 'es', 'pt', 'ru']
 const ALLOWED_PREFIXES = new Set(LANG_ORDER)
 const ALL_LANG_PREFIXES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'])
 const OUT_DIR = join(ROOT, 'out')
@@ -101,6 +101,7 @@ const HIGH_INTENT_SLUGS = new Set([
 // date. Extend this map when content changes. Shared page source mtimes are
 // intentionally ignored. Changes to headers alone do not date the page anew.
 const contentUpdates = new Map([
+  ...['/', ...LANG_ORDER.map(lang => '/' + lang)].map(route => [route, '2026-12-29']),
   ...allLocales('/grid-maker').map((route) => [route, '2026-12-25']),
   ...[
     ...allLocales('/change-background'),

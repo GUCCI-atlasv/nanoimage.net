@@ -20,6 +20,7 @@ import { applyLocalePatch } from '@/src/i18n/locale-patches'
 import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
 import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
 import { tools } from '@/src/data'
+import { homeTools } from '@/src/shared/home-tools'
 import { TOOL_SEO_EXTRAS, buildToolsCategoryUrl, buildToolsIndexUrl, fitTitle, TITLE_MAX_LENGTH, type ToolSeoExtras } from './seo'
 
 type Translations = typeof en
@@ -362,47 +363,47 @@ type PageMeta = { title: string; description: string }
 
 export const HOME_META: Record<string, PageMeta> = {
   en: {
-    title: "NanoImage — 30 Free Image Tools. No Upload. No Account.",
+    title: `NanoImage — ${homeTools.length} Free Image Tools. No Upload. No Account.`,
     description: "Compress, resize, crop, convert, and AI-edit images — 100% in your browser, including on-device AI. Your files never leave your device. Free forever.",
   },
   'zh-CN': {
-    title: "NanoImage — 30 款免费图片工具，无需上传，无需账号",
-    description: "在线压缩、调整大小、裁剪、转换、AI 编辑图片——30 款工具（含端侧 AI），100% 在浏览器中运行，文件从不离开您的设备。永久免费。",
+    title: `NanoImage — ${homeTools.length} 款免费图片工具，无需上传，无需账号`,
+    description: `在线压缩、调整大小、裁剪、转换、AI 编辑图片——${homeTools.length} 款工具（含端侧 AI），100% 在浏览器中运行，文件从不离开您的设备。永久免费。`,
   },
   'zh-TW': {
-    title: "NanoImage — 30 款免費圖片工具，無需上傳，無需帳號",
-    description: "線上壓縮、調整大小、裁切、轉換、AI 編輯圖片——30 款工具（含裝置端 AI），100% 在瀏覽器中運行，檔案永不離開您的裝置。永久免費。",
+    title: `NanoImage — ${homeTools.length} 款免費圖片工具，無需上傳，無需帳號`,
+    description: `線上壓縮、調整大小、裁切、轉換、AI 編輯圖片——${homeTools.length} 款工具（含裝置端 AI），100% 在瀏覽器中運行，檔案永不離開您的裝置。永久免費。`,
   },
   ja: {
-    title: "NanoImage — 無料の画像ツール30種。アップロード不要。アカウント不要。",
+    title: `NanoImage — 無料の画像ツール${homeTools.length}種。アップロード不要。アカウント不要。`,
     description: "画像の圧縮・リサイズ・トリミング・変換・AI編集をブラウザで完結（オンデバイスAI搭載）。ファイルはデバイスから出ません。完全無料。",
   },
   ko: {
-    title: "NanoImage — 무료 이미지 도구 30가지. 업로드 없음. 계정 없음.",
+    title: `NanoImage — 무료 이미지 도구 ${homeTools.length}가지. 업로드 없음. 계정 없음.`,
     description: "브라우저에서 이미지 압축, 크기 조정, 자르기, 변환, AI 편집(온디바이스 AI). 파일이 기기를 벗어나지 않습니다. 영원히 무료.",
   },
   fr: {
-    title: "NanoImage — 30 outils image gratuits. Sans upload. Sans compte.",
+    title: `NanoImage — ${homeTools.length} outils image gratuits. Sans upload. Sans compte.`,
     description: "Compressez, redimensionnez, recadrez, convertissez et retouchez vos images par IA embarquée, dans le navigateur. Vos fichiers restent sur votre appareil. Gratuit à vie.",
   },
   es: {
-    title: "NanoImage — 30 herramientas de imagen gratuitas. Sin subida. Sin cuenta.",
+    title: `NanoImage — ${homeTools.length} herramientas de imagen gratuitas. Sin subida. Sin cuenta.`,
     description: "Comprime, redimensiona, recorta, convierte y edita con IA en el dispositivo, todo en el navegador. Tus archivos nunca salen de tu dispositivo. Gratis para siempre.",
   },
   pt: {
-    title: "NanoImage — 30 ferramentas de imagem gratuitas. Sem upload. Sem conta.",
+    title: `NanoImage — ${homeTools.length} ferramentas de imagem gratuitas. Sem upload. Sem conta.`,
     description: "Comprima, redimensione, corte, converta e edite com IA no dispositivo, tudo no navegador. Seus arquivos nunca saem do seu dispositivo. Gratuito para sempre.",
   },
   ru: {
-    title: "NanoImage — 30 бесплатных инструментов для изображений. Без загрузки. Без аккаунта.",
+    title: `NanoImage — ${homeTools.length} бесплатных инструментов для изображений. Без загрузки. Без аккаунта.`,
     description: "Сжимайте, изменяйте размер, обрезайте, конвертируйте и редактируйте изображения с ИИ на устройстве — всё в браузере. Ваши файлы никогда не покидают устройство. Бесплатно навсегда.",
   },
   hi: {
-    title: "NanoImage — 30 मुफ़्त इमेज टूल। कोई अपलोड नहीं। कोई खाता नहीं।",
+    title: `NanoImage — ${homeTools.length} मुफ़्त इमेज टूल। कोई अपलोड नहीं। कोई खाता नहीं।`,
     description: "ब्राउज़र में 100% स्थानीय रूप से इमेज कंप्रेस, रीसाइज़, क्रॉप, कन्वर्ट और ऑन-डिवाइस AI एडिट करें। आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं। हमेशा मुफ़्त।",
   },
   id: {
-    title: "NanoImage — 30 Alat Gambar Gratis. Tanpa Unggah. Tanpa Akun.",
+    title: `NanoImage — ${homeTools.length} Alat Gambar Gratis. Tanpa Unggah. Tanpa Akun.`,
     description: "Kompres, ubah ukuran, potong, konversi, dan edit gambar dengan AI — 100% di browser Anda. File Anda tidak pernah meninggalkan perangkat. Gratis selamanya.",
   },
 }

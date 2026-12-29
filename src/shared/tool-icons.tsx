@@ -1,14 +1,5 @@
 'use client'
 
-export const HOMEPAGE_EXCLUDED_TOOL_SLUGS = new Set([
-  'compress-image-to-20kb',
-  'compress-image-to-50kb',
-  'compress-image-to-200kb',
-  'compress-image-to-500kb',
-  'compress-image-to-1mb',
-  'compress-gif-for-discord',
-])
-
 export const categoryIconMap: Record<string, string> = {
   'optimize-images': 'trend',
   'edit-images': 'scissors',

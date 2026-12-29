@@ -1,7 +1,7 @@
 'use client'
 import { categories, tools, blogPosts } from '@/src/data'
-import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
-import { LANG_TO_URL } from '@/lib/i18n-utils'
+import { LANGS, useI18n, useLangPath, type LangCode } from '@/src/i18n'
+import { LANG_TO_URL, langPath } from '@/lib/i18n-utils'
 import { isBlogLangAvailable } from '@/lib/blog-langs'
 import { HomeIcon, HOME_TOOL_ICON_MAP, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
 import { Breadcrumbs } from '@/src/shared/breadcrumbs'
@@ -292,15 +292,9 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
 
       <nav className="tools-directory-langs" aria-label={copy.languagesTitle}>
         <strong>{copy.languagesTitle}:</strong>
-        <a href="/tools">English</a>
-        <a href="/zh/tools">简体中文</a>
-        <a href="/zh-TW/tools">繁體中文</a>
-        <a href="/ja/tools">日本語</a>
-        <a href="/ko/tools">한국어</a>
-        <a href="/es/tools">Español</a>
-        <a href="/fr/tools">Français</a>
-        <a href="/pt/tools">Português</a>
-        <a href="/ru/tools">Русский</a>
+        {LANGS.map(({ code, label }) => (
+          <a key={code} href={langPath(code, '/tools')}>{label}</a>
+        ))}
       </nav>
     </section>
   )

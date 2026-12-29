@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { langPath, stripLangPrefix } from '@/lib/i18n-utils'
+import { isIndexedUrlLang, LANG_TO_URL, langPath, stripLangPrefix } from '@/lib/i18n-utils'
 import { en, type Translations } from './en'
 import { zhCN } from './zh-CN'
 import { zhTW } from './zh-TW'
@@ -17,7 +17,7 @@ import { applyLocalePatch } from './locale-patches'
 
 export type LangCode = 'en' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'fr' | 'es' | 'pt' | 'ru' | 'hi' | 'id'
 
-export const LANGS: { code: LangCode; label: string; flag: string }[] = [
+const languageInfo: { code: LangCode; label: string; flag: string }[] = [
   { code: 'en',    label: 'English',           flag: '🇺🇸' },
   { code: 'zh-CN', label: '简体中文',          flag: '🇨🇳' },
   { code: 'zh-TW', label: '繁體中文',          flag: '🌏' },
@@ -30,6 +30,9 @@ export const LANGS: { code: LangCode; label: string; flag: string }[] = [
   { code: 'hi',    label: 'हिन्दी',             flag: '🇮🇳' },
   { code: 'id',    label: 'Bahasa Indonesia',  flag: '🇮🇩' },
 ]
+
+// Legacy URLs still use their original dictionary, but cannot become a preference.
+export const LANGS = languageInfo.filter(({ code }) => isIndexedUrlLang(LANG_TO_URL[code]))
 
 const translations: Record<LangCode, Translations> = {
   'en':    en,
@@ -53,15 +56,12 @@ const COUNTRY_TO_LANG: Record<string, LangCode> = {
   CN: 'zh-CN',
   TW: 'zh-TW', HK: 'zh-TW', MO: 'zh-TW',
   JP: 'ja',
-  KR: 'ko',
   FR: 'fr', BE: 'fr', LU: 'fr', MC: 'fr', SN: 'fr', CI: 'fr', CM: 'fr', MG: 'fr',
   ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', VE: 'es', EC: 'es',
   GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es',
   CR: 'es', PA: 'es', UY: 'es',
   BR: 'pt', PT: 'pt', AO: 'pt', MZ: 'pt',
   RU: 'ru', BY: 'ru', KZ: 'ru', UZ: 'ru',
-  IN: 'hi',
-  ID: 'id',
 }
 
 // Browser locale → language
@@ -70,13 +70,10 @@ function browserLocaleToLang(locale: string): LangCode {
   if (l.startsWith('zh-tw') || l.startsWith('zh-hant') || l.startsWith('zh-hk') || l.startsWith('zh-mo')) return 'zh-TW'
   if (l.startsWith('zh')) return 'zh-CN'
   if (l.startsWith('ja')) return 'ja'
-  if (l.startsWith('ko')) return 'ko'
   if (l.startsWith('fr')) return 'fr'
   if (l.startsWith('es')) return 'es'
   if (l.startsWith('pt')) return 'pt'
   if (l.startsWith('ru')) return 'ru'
-  if (l.startsWith('hi')) return 'hi'
-  if (l.startsWith('id') || l === 'in' || l.startsWith('in-')) return 'id'
   return 'en'
 }
 
@@ -85,12 +82,13 @@ const STORAGE_KEY = 'nanoimage_lang'
 function getStoredLang(): LangCode | null {
   try {
     const v = localStorage.getItem(STORAGE_KEY)
-    if (v && v in translations) return v as LangCode
+    return LANGS.find(({ code }) => code === v)?.code ?? null
   } catch { /* noop */ }
   return null
 }
 
 function storeLang(code: LangCode) {
+  if (!isIndexedUrlLang(LANG_TO_URL[code])) return
   try { localStorage.setItem(STORAGE_KEY, code) } catch { /* noop */ }
 }
 

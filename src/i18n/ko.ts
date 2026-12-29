@@ -49,7 +49,7 @@ const raw: Record<string, unknown> = {
   hero: {
     headline1: '가볍고 빠른 이미지 도구',
     headline2: '브라우저에서 바로 실행.',
-    subtext: '브라우저에서 바로 쓰는 무료 이미지 도구 30개로 몇 초 안에 크기 조정, 압축, 변환, 자르기, 정리하세요.',
+    subtext: '브라우저에서 바로 쓰는 무료 이미지 도구 {count}개로 몇 초 안에 크기 조정, 압축, 변환, 자르기, 정리하세요.',
     dropHere: '이미지를 여기에 드래그 앤 드롭',
     orClick: '또는 클릭하여 업로드',
     orDragDrop: '또는 아무 곳에나 드래그 앤 드롭',

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const origin = 'https://nanoimage.net'
 const live = process.argv.includes('--live')
-const locales = { en: '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW', ja: '/ja', ko: '/ko', fr: '/fr', es: '/es', pt: '/pt', ru: '/ru' }
+const locales = { en: '', 'zh-Hans': '/zh', 'zh-Hant': '/zh-TW', ja: '/ja', fr: '/fr', es: '/es', pt: '/pt', ru: '/ru' }
 const alternates = { 'x-default': origin + '/grid-maker' }
 for (const [lang, prefix] of Object.entries(locales)) alternates[lang] = origin + prefix + '/grid-maker'
 
@@ -80,8 +80,8 @@ for (const [language, prefix] of Object.entries(locales)) {
   }
 }
 if (!live) {
-  for (const lang of ['hi', 'id']) {
+  for (const lang of ['hi', 'id', 'ko']) {
     assert.match(await load('/' + lang + '/grid-maker'), /<meta name="robots" content="noindex/)
   }
 }
-console.log('Passed', live ? 'production' : 'static', 'Grid Maker checks for 9 locales, 36 inbound links, FAQ and HowTo parity, both sitemaps and homepages.')
+console.log('Passed', live ? 'production' : 'static', 'Grid Maker checks for', expected.length, 'locales, inbound links, FAQ and HowTo parity, both sitemaps and homepages.')

@@ -270,9 +270,6 @@ export function HtmlSitemapPage({ navigate }: { navigate: (to: string) => void }
           <a href="/ja/sitemap" className="tools-directory-card">
             <strong>日本語サイトマップ (/ja/sitemap)</strong>
           </a>
-          <a href="/ko/sitemap" className="tools-directory-card">
-            <strong>한국어 사이트맵 (/ko/sitemap)</strong>
-          </a>
           <a href="/es/sitemap" className="tools-directory-card">
             <strong>Mapa del sitio en español (/es/sitemap)</strong>
           </a>

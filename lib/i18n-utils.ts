@@ -8,15 +8,14 @@ export const URL_LANG_CODES = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'
 export type UrlLangCode = (typeof URL_LANG_CODES)[number]
 
 /**
- * Core locale prefixes actively indexed in Google Search & sitemap.xml.
- * Includes high-traffic verified locales (`es`, `fr`, `pt`, `ja`, `zh-TW`)
- * alongside `zh`, `ko`, `ru`, `hi`, `id`.
+ * Maintained locale prefixes for navigation, discovery and indexing.
+ * Keep ko, hi and id in URL_LANG_CODES so old links still render.
  * Individual routes that lack real localized content (e.g. untranslated blog
  * posts or static-only tools in unauthored locales) are excluded per-route via
  * `availableLangs` so untranslated stubs stay `noindex, follow` and out of
  * `sitemap.xml` / `hreflang`.
  */
-export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru'] as const
+export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'fr', 'es', 'pt', 'ru'] as const
 export type IndexedUrlLangCode = (typeof INDEXED_URL_LANGS)[number]
 
 export function isIndexedUrlLang(urlLang?: string | null): boolean {
