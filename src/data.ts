@@ -68,7 +68,7 @@ export const toolFaqs: Record<string, FaqItem[]> = {
     { q: 'Can I upscale anime images?', a: 'Yes. Anime, digital art, and illustrations often upscale well at 2x or 3x with Sharp resampling. Very low-resolution sources may still show softness at 4x — start with 2x for the best balance.' },
     { q: 'Can I batch upscale multiple images?', a: 'The web tool handles one image at a time. For batch image upscaling across folders, use NanoImage CLI from the command line.' },
     { q: 'Is this an AI image upscaler?', a: 'No. This is a browser-based enlarger with resampling and sharpening controls — not generative AI super-resolution. If AI upscaling is added later, it will be clearly labeled.' },
-    { q: 'How do I upscale an image in 2025?', a: 'Upload your file, pick 2x, 3x, or 4x (or a custom scale), choose Smooth for photos or Sharp for text and edges, adjust sharpen if needed, then download in PNG, JPG, or WebP.' },
+    { q: 'How do I enlarge a photo or diagram in my browser?', a: 'Upload your file, pick 2x, 3x, or 4x (or a custom scale), choose Smooth for photos or Sharp for text and edges, adjust sharpen if needed, then download in PNG, JPG, or WebP.' },
     { q: 'How much can I enlarge an image?', a: 'Preset scales are 2x, 3x, and 4x, with custom scaling up to 6x. Higher scales produce larger files and may soften very small originals — 2x is recommended for everyday use.' },
     { q: 'What images work best?', a: 'Photos, web graphics, product shots, and simple artwork that need moderate enlargement. Pair with Enhance Image for brightness tweaks or Compress Image after upscaling to reduce file size.' },
   ],

@@ -1673,12 +1673,67 @@ export function LegalPage({ markdown }: { markdown: string }) {
   )
 }
 
+const localizedFooter = {
+  ja: {
+    resize: '圧縮・サイズ変更',
+    privacy: 'AI・証明写真・プライバシー',
+    convert: '形式変換・GIF・画像作成',
+    resources: 'ツール一覧・ガイド',
+    all: 'すべてのツール',
+    sitemap: 'サイトマップ',
+    optimize: '画像の最適化',
+    edit: '画像の編集',
+    ai: '端末で使えるAIツール',
+    tagline: '画像はお使いの端末のブラウザで処理されます。写真をサーバーに送る必要はありません。',
+    siteNav: 'サイトマップ',
+    languages: '言語',
+    legal: 'サイト情報',
+    limit: '申請用の画像を100 KB未満に圧縮',
+    passport: '証明写真の切り抜きと印刷',
+    pdf: '画像を1つのPDFにまとめる',
+    labels: {
+      'watermark-remover': '透かしを消す',
+      'compress-gif-for-discord': 'Discord用GIF圧縮',
+      'batch-compress': '一括圧縮',
+      'heic-to-jpg': 'HEIC → JPG',
+      'avif-to-png': 'AVIF → PNG',
+    } as Record<string, string>,
+  },
+  es: {
+    resize: 'Compresión y tamaño',
+    privacy: 'IA, fotos de carné y privacidad',
+    convert: 'Conversión, GIF y diseño',
+    resources: 'Directorio y recursos',
+    all: 'Todas las herramientas',
+    sitemap: 'Mapa del sitio',
+    optimize: 'Optimizar imágenes',
+    edit: 'Editar imágenes',
+    ai: 'Herramientas de IA en el dispositivo',
+    tagline: 'Edita tus fotos en el navegador. Las imágenes se quedan en tu dispositivo.',
+    siteNav: 'Mapa del sitio',
+    languages: 'Idiomas',
+    legal: 'Información del sitio',
+    limit: 'Comprimir una imagen a menos de 100 KB para un formulario',
+    passport: 'Recortar e imprimir fotos de carné',
+    pdf: 'Unir imágenes en un PDF',
+    labels: {
+      'watermark-remover': 'Quitar marca de agua',
+      'compress-gif-for-discord': 'Comprimir GIF para Discord',
+      'batch-compress': 'Comprimir por lotes',
+      'heic-to-jpg': 'HEIC → JPG',
+      'avif-to-png': 'AVIF → PNG',
+    } as Record<string, string>,
+  },
+}
+
 export function Footer({ navigate: _navigate }: { navigate: (to: string) => void }) {
   const { t, lang } = useI18n()
   const lp = useLangPath()
+  const copy = lang === 'ja' || lang === 'es' ? localizedFooter[lang] : undefined
   const menuLabels = t.nav?.toolMenu as Record<string, string> | undefined
   const toolsData = t.toolsData as Record<string, { name?: string; breadcrumbName?: string }> | undefined
   const labelFor = (slug: string, fallback: string) =>
+    copy?.labels[slug] ??
     menuLabels?.[slug] ??
     toolsData?.[slug]?.breadcrumbName ??
     compressVariantName(t, slug) ??
@@ -1687,27 +1742,27 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
 
   return (
     <footer className="site-footer" id="contact">
-      <div className="site-footer-sitemap" aria-label="HTML Sitemap">
+      <div className="site-footer-sitemap" aria-label={copy?.siteNav ?? 'HTML Sitemap'}>
         <div className="site-footer-col brand-col">
           <a className="footer-brand-link" href={lp('/')}>
             <strong>NanoImage.net</strong>
           </a>
           <p className="site-footer-tagline">
-            {lang === 'zh-CN'
+            {copy?.tagline ?? (lang === 'zh-CN'
               ? '100% 浏览器本地图片处理工具箱 —— 零服务端上传、免登录、永久免费。'
               : lang === 'hi'
               ? '100% क्लाइंट-साइड इमेज टूलबॉक्स — कोई सर्वर अपलोड नहीं। आपकी फ़ोटो कभी आपके डिवाइस से बाहर नहीं जातीं।'
               : lang === 'id'
               ? 'Kotak Alat Gambar 100% Lokal di Browser — Tanpa Unggah Server. Foto Anda Tidak Pernah Meninggalkan Perangkat.'
-              : '100% Client-Side Image Toolbox — No Server Uploads. Your Photos Never Leave Your Device.'}
+              : '100% Client-Side Image Toolbox — No Server Uploads. Your Photos Never Leave Your Device.')}
           </p>
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '核心压缩与尺寸' : lang === 'hi' ? 'कम्प्रेशन और आकार' : lang === 'id' ? 'Kompresi & Ukuran' : 'Compress & Resize'}</h3>
+          <h3>{copy?.resize ?? (lang === 'zh-CN' ? '核心压缩与尺寸' : lang === 'hi' ? 'कम्प्रेशन और आकार' : lang === 'id' ? 'Kompresi & Ukuran' : 'Compress & Resize')}</h3>
           <ul>
             <li><a href={lp('/compress-image')}>{labelFor('compress-image', 'Compress Image')}</a></li>
-            <li><a href={lp('/compress-image-to-100kb')} title="Compress Image to 100KB for Exam & Government Portals"><strong>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</strong></a></li>
+            <li><a href={lp('/compress-image-to-100kb')} title={copy?.limit ?? 'Compress Image to 100KB for Exam & Government Portals'}><strong>{labelFor('compress-image-to-100kb', 'Compress to 100KB')}</strong></a></li>
             <li><a href={lp('/batch-compress')}>{labelFor('batch-compress', 'Batch Compress')}</a></li>
             <li><a href={lp('/resize-image')}>{labelFor('resize-image', 'Resize Image')}</a></li>
             <li><a href={lp('/crop-image')}>{labelFor('crop-image', 'Crop Image')}</a></li>
@@ -1716,13 +1771,13 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? 'AI、证件照与隐私' : lang === 'hi' ? 'AI, पासपोर्ट फ़ोटो और गोपनीयता' : lang === 'id' ? 'AI, Pasfoto & Privasi' : 'AI, ID & Privacy'}</h3>
+          <h3>{copy?.privacy ?? (lang === 'zh-CN' ? 'AI、证件照与隐私' : lang === 'hi' ? 'AI, पासपोर्ट फ़ोटो और गोपनीयता' : lang === 'id' ? 'AI, Pasfoto & Privasi' : 'AI, ID & Privacy')}</h3>
           <ul>
             <li><a href={lp('/background-remover')}>{labelFor('background-remover', 'AI Background Remover')}</a></li>
             <li><a href={lp('/watermark-remover')}>{labelFor('watermark-remover', 'Watermark Remover')}</a></li>
             <li><a href={lp('/object-remover')}>{labelFor('object-remover', 'Object Remover')}</a></li>
             <li><a href={lp('/photo-restore')}>{labelFor('photo-restore', 'Photo Restore')}</a></li>
-            <li><a href={lp('/passport-photo')} title="Crop and Print Passport Photos"><strong>{labelFor('passport-photo', 'Passport Photo Maker')}</strong></a></li>
+            <li><a href={lp('/passport-photo')} title={copy?.passport ?? 'Crop and Print Passport Photos'}><strong>{labelFor('passport-photo', 'Passport Photo Maker')}</strong></a></li>
             <li><a href={lp('/remove-exif')}>{labelFor('remove-exif', 'Remove EXIF & GPS')}</a></li>
             <li><a href={lp('/blur-image')}>{labelFor('blur-image', 'Blur Face & Image')}</a></li>
             <li><a href={lp('/pixelate-image')}>{labelFor('pixelate-image', 'Pixelate Sensitive Info')}</a></li>
@@ -1730,7 +1785,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '格式、动图与创作' : lang === 'hi' ? 'कन्वर्ट, GIF और क्रिएशन' : lang === 'id' ? 'Konversi, GIF & Kreasi' : 'Convert, GIF & Create'}</h3>
+          <h3>{copy?.convert ?? (lang === 'zh-CN' ? '格式、动图与创作' : lang === 'hi' ? 'कन्वर्ट, GIF और क्रिएशन' : lang === 'id' ? 'Konversi, GIF & Kreasi' : 'Convert, GIF & Create')}</h3>
           <ul>
             <li><a href={lp('/heic-to-jpg')}>{labelFor('heic-to-jpg', 'HEIC to JPG')}</a></li>
             <li><a href={lp('/avif-to-png')}>{labelFor('avif-to-png', 'AVIF to PNG')}</a></li>
@@ -1738,7 +1793,7 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
             <li><a href={lp('/jpg-to-webp')}>{labelFor('jpg-to-webp', 'JPG to WebP')}</a></li>
             <li><a href={lp('/convert-to-webp')}>{labelFor('convert-to-webp', 'Convert to WebP')}</a></li>
             <li><a href={lp('/convert-image')}>{labelFor('convert-image', 'Convert Image')}</a></li>
-            <li><a href={lp('/image-to-pdf')} title="Combine Images into a PDF"><strong>{labelFor('image-to-pdf', 'Image to PDF')}</strong></a></li>
+            <li><a href={lp('/image-to-pdf')} title={copy?.pdf ?? 'Combine Images into a PDF'}><strong>{labelFor('image-to-pdf', 'Image to PDF')}</strong></a></li>
             <li><a href={lp('/compress-gif-for-discord')}>{labelFor('compress-gif-for-discord', 'Discord GIF Compressor')}</a></li>
             <li><a href={lp('/gif-compressor')}>{labelFor('gif-compressor', 'GIF Compressor')}</a></li>
             <li><a href={lp('/grid-maker')}>{labelFor('grid-maker', 'Drawing & IG Grid Maker')}</a></li>
@@ -1746,13 +1801,13 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
         </div>
 
         <div className="site-footer-col">
-          <h3>{lang === 'zh-CN' ? '工具导航与资源' : lang === 'hi' ? 'निर्देशिका और संसाधन' : lang === 'id' ? 'Direktori & Sumber Daya' : 'Directory & Resources'}</h3>
+          <h3>{copy?.resources ?? (lang === 'zh-CN' ? '工具导航与资源' : lang === 'hi' ? 'निर्देशिका और संसाधन' : lang === 'id' ? 'Direktori & Sumber Daya' : 'Directory & Resources')}</h3>
           <ul>
-            <li><a href={lp('/tools')}><strong>{lang === 'zh-CN' ? '全部工具目录 (/tools)' : lang === 'hi' ? 'सभी टूल निर्देशिका (/tools)' : lang === 'id' ? 'Direktori Semua Alat (/tools)' : 'All Tools Directory (/tools)'}</strong></a></li>
-            <li><a href={lp('/sitemap')}>{lang === 'zh-CN' ? '全站 HTML 网站地图 (/sitemap)' : lang === 'hi' ? 'HTML साइटमैप (/sitemap)' : lang === 'id' ? 'Peta Situs HTML (/sitemap)' : 'HTML Sitemap (/sitemap)'}</a></li>
-            <li><a href={lp('/tools/optimize-images')}>{lang === 'zh-CN' ? '图片压缩优化分类' : lang === 'hi' ? 'इमेज ऑप्टिमाइज़ हब' : lang === 'id' ? 'Hub Optimasi Gambar' : 'Optimize Images Hub'}</a></li>
-            <li><a href={lp('/tools/edit-images')}>{lang === 'zh-CN' ? '图片裁剪编辑分类' : lang === 'hi' ? 'इमेज एडिट हब' : lang === 'id' ? 'Hub Edit Gambar' : 'Edit Images Hub'}</a></li>
-            <li><a href={lp('/tools/ai-tools')}>{lang === 'zh-CN' ? '端侧 AI 工具分类' : lang === 'hi' ? 'ऑन-डिवाइस AI हब' : lang === 'id' ? 'Hub AI di Perangkat' : 'On-Device AI Hub'}</a></li>
+            <li><a href={lp('/tools')}><strong>{copy?.all ?? (lang === 'zh-CN' ? '全部工具目录 (/tools)' : lang === 'hi' ? 'सभी टूल निर्देशिका (/tools)' : lang === 'id' ? 'Direktori Semua Alat (/tools)' : 'All Tools Directory (/tools)')}</strong></a></li>
+            <li><a href={lp('/sitemap')}>{copy?.sitemap ?? (lang === 'zh-CN' ? '全站 HTML 网站地图 (/sitemap)' : lang === 'hi' ? 'HTML साइटमैप (/sitemap)' : lang === 'id' ? 'Peta Situs HTML (/sitemap)' : 'HTML Sitemap (/sitemap)')}</a></li>
+            <li><a href={lp('/tools/optimize-images')}>{copy?.optimize ?? (lang === 'zh-CN' ? '图片压缩优化分类' : lang === 'hi' ? 'इमेज ऑप्टिमाइज़ हब' : lang === 'id' ? 'Hub Optimasi Gambar' : 'Optimize Images Hub')}</a></li>
+            <li><a href={lp('/tools/edit-images')}>{copy?.edit ?? (lang === 'zh-CN' ? '图片裁剪编辑分类' : lang === 'hi' ? 'इमेज एडिट हब' : lang === 'id' ? 'Hub Edit Gambar' : 'Edit Images Hub')}</a></li>
+            <li><a href={lp('/tools/ai-tools')}>{copy?.ai ?? (lang === 'zh-CN' ? '端侧 AI 工具分类' : lang === 'hi' ? 'ऑन-डिवाइस AI हब' : lang === 'id' ? 'Hub AI di Perangkat' : 'On-Device AI Hub')}</a></li>
             <li><a href={lp('/blog')}>{t.nav?.blog ?? 'Blog & Guides'}</a></li>
             <li><a href={lp('/cli')}>NanoImage CLI</a></li>
             <li><a href={lp('/how-it-works')}>{t.footer?.about ?? 'How It Works'}</a></li>
@@ -1762,12 +1817,12 @@ export function Footer({ navigate: _navigate }: { navigate: (to: string) => void
 
       <div className="site-footer-bottom">
         <span>{(t.footer?.copyright ?? '© 2026 NanoImage. All rights reserved.').replace(/20\d\d/, String(new Date().getFullYear()))}</span>
-        <div className="site-footer-langs" aria-label="Core languages">
+        <div className="site-footer-langs" aria-label={copy?.languages ?? 'Core languages'}>
           {LANGS.map(({ code, label }) => (
             <a key={code} href={langPath(code, '') || '/'}>{label}</a>
           ))}
         </div>
-        <nav aria-label="Footer legal">
+        <nav aria-label={copy?.legal ?? 'Footer legal'}>
           <a href={lp('/tools')}>{t.nav?.tools ?? 'All Tools'}</a>
           <a href={lp('/how-it-works')}>{t.footer?.about ?? 'About'}</a>
           <a href={lp('/privacy-policy')}>{t.footer?.privacy ?? 'Privacy Policy'}</a>

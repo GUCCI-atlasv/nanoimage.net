@@ -2,7 +2,7 @@ import type { MarketGuides } from './types'
 
 export const es = {
   'black-and-white-image': {
-    title: 'Imagen en blanco y negro o en escala de grises',
+    title: 'Convertir una imagen a blanco y negro o escala de grises',
     h1: 'Convertir una imagen a blanco y negro',
     description: 'Pasa una foto a escala de grises o ajusta el umbral para separar la tinta del papel. Comprueba las tildes y las cifras antes de guardar el PNG.',
     heading: 'Preparar una carta de menú para fotocopiar',
@@ -53,9 +53,9 @@ export const es = {
     },
   },
   'upscale-image': {
-    title: 'Ampliar una imagen al doble y ajustar la nitidez',
-    h1: 'Ampliar una imagen sin perder proporciones',
-    description: 'Amplía fotos e ilustraciones a 2×, 3× o 4×. Compara los modos Suave y Nítido, ajusta los bordes y revisa las dimensiones antes de descargar.',
+    title: 'Ampliar una imagen y aumentar su resolución',
+    h1: 'Ampliar una imagen',
+    description: 'Aumenta la resolución de fotos e ilustraciones a 2×, 3× o 4×. Compara los modos Suave y Nítido, ajusta los bordes y revisa las dimensiones antes de descargar.',
     heading: 'Agrandar el cartel de un concierto para una pantalla',
     scenario: 'Si el único cartel que te han enviado por WhatsApp mide 600 × 900 px, una ampliación de 2× te da 1200 × 1800 px. Las letras pequeñas del lugar y la hora son la mejor prueba de legibilidad.',
     steps: [
@@ -70,7 +70,7 @@ export const es = {
     },
   },
   'object-remover': {
-    title: 'Borrar objetos de una foto con un pincel',
+    title: 'Eliminar objetos de una foto online con un pincel',
     h1: 'Borrar objetos de una foto',
     description: 'Marca con el pincel lo que quieras quitar de la foto. Revisa el relleno en bordes y texturas antes de descargar la imagen en PNG.',
     heading: 'Quitar un cable de una foto de una plaza',

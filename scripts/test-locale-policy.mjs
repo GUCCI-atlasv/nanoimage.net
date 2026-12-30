@@ -88,3 +88,53 @@ const localized = report.rows.filter(row => row.lang !== 'en' && row.inSitemap &
 assert.equal(localized.length, 70)
 for (const row of localized) assert.deepEqual(row.warnings, [], row.path)
 console.log('Passed removal guard, mixed access tiers, ' + cases + ' guide comparisons and ' + localized.length + ' localized priority routes.')
+
+// A market example alone must not hide missing instructions, FAQs or related tools.
+const contentChecks = {
+  'black-and-white-image': { sections: 11, questions: 6, links: ['enhance-image', 'change-color', 'add-text', 'change-background', 'invert-image-colors'] },
+  'change-background': { sections: 13, questions: 9, links: ['passport-photo', 'background-remover', 'black-and-white-image'] },
+  'object-remover': { sections: 8, questions: 6, links: ['tools/ai-tools'] },
+  'upscale-image': { sections: 9, questions: 9, links: ['enhance-image', 'resize-image', 'compress-image'] },
+}
+const plain = text => text.replace(/<[^>]+>/g, ' ').replace(/&#x27;|&#39;/g, "'").replaceAll('&quot;', '"')
+  .replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replace(/\s+/g, ' ').trim()
+for (const [slug, spec] of Object.entries(contentChecks)) {
+  for (const lang of ['en', 'zh', 'ja', 'es']) {
+    const prefix = lang === 'en' ? '' : '/' + lang
+    const path = prefix + '/' + slug
+    const row = byPath.get(path)
+    const html = read('out' + path + '.html')
+    const main = html.split('<main>')[1].split('</main>')[0]
+    const visible = plain(main)
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(match => JSON.parse(match[1])['@graph'] ?? [])
+    const node = type => graph.find(item => item['@type'] === type)
+    const questions = [...main.matchAll(/<dt\b[^>]*>(.*?)<\/dt>\s*<dd\b[^>]*>(.*?)<\/dd>/gs)]
+      .map(([, q, a]) => [plain(q), plain(a)])
+    assert.ok((main.match(/<h2\b/g) ?? []).length >= spec.sections, path)
+    assert.ok(questions.length >= spec.questions, path)
+    assert.equal(new Set(questions.map(([q]) => q)).size, questions.length, path)
+    assert.deepEqual(node('FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]), questions, path)
+    for (const dest of spec.links) assert.ok(main.includes('href="' + prefix + '/' + dest + '"'), path + ' -> ' + dest)
+    if (slug === 'upscale-image') assert.doesNotMatch(visible, /2025/, path)
+    if (slug === 'change-background') {
+      for (const percent of [60,68,95,72,76,42]) assert.ok(visible.includes(percent + '%'), path + ' ' + percent)
+      if (lang === 'zh') assert.match(visible, /白瓷杯/)
+      if (lang === 'ja') assert.equal(node('BreadcrumbList').itemListElement.at(-1).name, row.h1)
+    }
+    if (slug === 'object-remover') {
+      assert.match(visible, /1[,. ]?592/, path)
+      assert.match(visible, /50\s?MB/i, path)
+    }
+    if (slug === 'black-and-white-image') {
+      for (const n of ['136','137','228','229']) assert.ok(visible.includes(n), path + ' ' + n)
+      if (lang === 'ja') assert.equal(node('HowTo').step.length, 4)
+    }
+    if (lang === 'ja' || lang === 'es') {
+      assert.doesNotMatch(main, />ai-tools<|>edit-images</)
+      const footer = html.split('<footer')[1].split('</footer>')[0]
+      assert.doesNotMatch(footer, /Compress &amp; Resize|AI, ID &amp; Privacy|Convert, GIF|Directory &amp; Resources|Watermark Remover|All Tools Directory|Client-Side Image Toolbox/, path)
+    }
+  }
+}
+console.log('Passed four-market content, visible answers, schema, sample measurements and links for 16 pages.')

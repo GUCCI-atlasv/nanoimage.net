@@ -53,7 +53,7 @@ export const examplesCopy: Record<LangCode, Copy> = {
     labels: ['Original', 'Selección', 'Resultado'],
     action: 'Probar el ejemplo', adjust: 'Ajustar la selección original',
     cases: ['La luna', 'El centro de la antena', 'Solo el bolígrafo', 'También el capuchón'],
-    tips: ['Un círculo de 8 px de radio cubre el halo. El cielo azul rellena el hueco casi sin dejar rastro.', 'Con el mismo círculo, el cielo interrumpe la antena. Quita la máscara roja de las líneas que quieras conservar.', 'El trazo de 16 px corta el capuchón en dos y deja una marca diagonal sobre la mesa.', 'Con 20 px y un segundo trazo sobre el capuchón y la sombra, el mármol queda algo más liso. Evita seleccionar superficie de más.'],
+    tips: ['Un círculo de 8 px de radio cubre el halo. El cielo azul rellena el hueco casi sin dejar rastro.', 'Con el mismo círculo, el cielo interrumpe la antena. Quita la máscara roja de las líneas que quieras conservar.', 'El trazo de 16 px corta el capuchón en dos y deja una marca diagonal sobre la mesa. Antes de borrar, recorre el borde rojo y comprueba si corta algún objeto por la mitad.', 'Con 20 px y un segundo trazo sobre el capuchón y la sombra, el mármol queda algo más liso. Evita seleccionar superficie de más.'],
   },
   fr: {
     title: 'Pourquoi les mêmes 208 pixels coupent-ils l’antenne ?',
@@ -69,7 +69,7 @@ export const examplesCopy: Record<LangCode, Copy> = {
     labels: ['元画像', '選択範囲', '処理結果'],
     action: 'この例を試す', adjust: '元の選択範囲を調整',
     cases: ['空に浮かぶ月', 'アンテナの中央', 'ペンの軸だけ', 'キャップと影も選択'],
-    tips: ['半径8 pxの円で月の光も覆います。周囲が青空なので境目がほとんど見えません。', '同じ円でアンテナを覆うと空の色で線が途切れます。残す線から赤いマスクを消してください。', '幅16 pxの線ではキャップが二つに割れ、斜めの跡も残ります。', '幅20 pxに広げ、キャップと影を横に塗ります。大理石の模様がぼけるので、余白は塗りすぎないようにします。'],
+    tips: ['半径8 pxの円で月の光も覆います。周囲が青空なので境目がほとんど見えません。', '同じ円でアンテナを覆うと空の色で線が途切れます。残す線から赤いマスクを消してください。', '幅16 pxの線ではキャップが二つに割れ、斜めの跡も残ります。消去する前に、赤い選択範囲の境目で物が途中までしか塗られていない箇所を探してください。', '幅20 pxに広げ、キャップと影を横に塗ります。大理石の模様がぼけるので、余白は塗りすぎないようにします。'],
   },
   ko: {
     title: '같은 208픽셀을 지웠는데 왜 안테나는 끊길까요?',

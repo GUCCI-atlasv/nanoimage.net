@@ -40,8 +40,8 @@ const copy: Record<LangCode, Words> = {
     title: '¿Qué se pierde al poner un fondo blanco?', method: 'Cada foto mide 400 × 260 píxeles. Se toman tres muestras de color a cada lado y se seleccionan tonos similares conectados al borde. El porcentaje indica el área seleccionada, no la precisión.',
     portrait: 'Retrato · mejilla y oreja', product: 'Rojo sobre rojo · la puntera', useEdge: 'Muestrear los bordes', edge: 'Muestreo de bordes activo. Toca el fondo restante para añadir una muestra. Restablece para borrarlas.',
     probe: 'Píxeles con menos del 50% de opacidad en el recuadro amarillo', try: 'Abrir la foto con estos ajustes', selected: 'Selección', detail: 'Detalle', failed: 'Error al cargar. Inténtalo de nuevo.',
-    face: 'Al 3% queda violeta junto al hombro. El 7% conserva el reflejo azul de la piel. El 16% borra parte de la cara. Vuelve al 7% y revisa la oreja con fondo azul.',
-    shoe: 'Al 7% queda una sombra roja bajo la suela. Al 13% se pierde el tejido de la puntera. Reduce la tolerancia o usa un fondo gris al tomar la foto.',
+    face: 'Al 3% queda una franja violeta junto al hombro. Al 7% se limpia el fondo, pero sigue el reflejo azul sobre la piel. Al subir la tolerancia del 7% al 16%, la selección pasa de aproximadamente el 60% al 68% de la foto. En el recuadro amarillo de la mejilla, cerca del 95% de los píxeles quedan por debajo del 50% de opacidad. Vuelve al 7% y comprueba la oreja sobre azul.',
+    shoe: 'Al 7% aún se ve una sombra roja bajo la suela. Al subir al 13%, la selección pasa de aproximadamente el 72% al 76% de la foto. En el recuadro amarillo de la puntera, cerca del 42% de los píxeles quedan por debajo del 50% de opacidad y el tejido se ve blanquecino. Baja la tolerancia o repite la foto con la zapatilla separada de un fondo gris.',
   },
   fr: {
     title: 'Quels détails disparaissent sur fond blanc ?', method: 'Sur chaque photo de 400 × 260 pixels, trois couleurs sont prélevées de chaque côté. Seuls les tons proches reliés au bord sont sélectionnés. Le pourcentage indique la surface sélectionnée, pas la précision.',
@@ -54,8 +54,8 @@ const copy: Record<LangCode, Words> = {
     title: '白背景にするとどこが消える？', method: '400 × 260 ピクセルの原画像の左右各 3 か所から色を取り、外周につながる近い色を選択します。割合は選択された面積で、精度ではありません。',
     portrait: '人物写真 · 頬と耳', product: '赤い背景と赤い靴 · つま先', useEdge: '端の色を使う', edge: '端の色で選択中。背景の残りを押すと色を追加できます。リセットで解除します。',
     probe: '黄色い枠内で不透明度が 50% 未満の画素', try: 'この写真と設定で試す', selected: '選択範囲', detail: '拡大', failed: '読み込めません。もう一度お試しください。',
-    face: '3% では肩に紫が残ります。7% では肌の青い反射を残せます。16% では頬も一部消えるので、7% に戻して青い背景で耳を確認しましょう。',
-    shoe: '7% では靴底に赤い影が残ります。13% ではつま先の布地も白くなります。許容値を下げるか、灰色の背景で撮り直してください。',
+    face: '許容値3%では肩の横に紫が残ります。7%で背景はほぼ消えますが、肌に当たった青い光は残ります。7%から16%に上げると選択範囲が写真全体の約60%から68%に広がり、頬の黄色い枠内では約95%の画素が不透明度50%未満になります。7%に戻し、青い背景で耳の形を確認してください。',
+    shoe: '7%では靴底の下に赤い影が残ります。13%に上げると選択範囲は全体の約72%から76%に広がり、つま先の黄色い枠内では約42%の画素が不透明度50%未満になって編み目が白く抜けます。許容値を下げるか、靴を灰色の背景から少し離して撮り直します。',
   },
   ko: {
     title: '흰색 배경을 쓰면 어디까지 지워질까요?', method: '400 × 260 사진의 양쪽에서 각각 세 가지 색을 추출해 가장자리와 연결된 비슷한 색만 선택합니다. 비율은 선택한 면적을 나타내며 정확도와는 다릅니다.',

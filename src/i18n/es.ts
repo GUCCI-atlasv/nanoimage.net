@@ -415,6 +415,7 @@ const raw: Record<string, unknown> = {
     'convert-formats': { title: 'Convertir formatos', description: 'Convierte tus imágenes a otros formatos.', viewAllLabel: 'Ver todas las herramientas de conversión' },
     'create-more': { title: 'Crear más', description: 'Crea imágenes divertidas y atractivas.', viewAllLabel: 'Ver todas las herramientas de creación' },
     'privacy-protection': { title: 'Privacidad y protección', description: 'Protege tu privacidad y mantén tus imágenes seguras.', viewAllLabel: 'Ver todas las herramientas de privacidad' },
+    'ai-tools': { title: 'Herramientas de IA', description: 'Recorta fondos y retoca fotos en el navegador.', viewAllLabel: 'Ver todas las herramientas de IA' },
     'video-tools': { title: 'Herramientas de vídeo', description: 'Convierte tus vídeos de forma rápida y sencilla.', viewAllLabel: 'Ver todas las herramientas de vídeo' },
   },
   toolsData: {
@@ -1111,6 +1112,11 @@ const raw: Record<string, unknown> = {
       'passport-photo': 'Crea fotos de pasaporte, visa e ID con tamaño, fondo, DPI y peso exactos.',
     } as Record<string, string>,
     relatedToolsHintsByPage: {
+      'upscale-image': {
+        'enhance-image': 'Ajusta el brillo y el contraste antes de ampliar',
+        'resize-image': 'Adapta las dimensiones al espacio de publicación',
+        'compress-image': 'Reduce el peso del archivo para enviarlo',
+      },
       'add-text': {
         'change-color': 'Cambiar color de imagen antes de añadir texto',
         'change-background': 'Cambiar fondo de foto o poner fondo blanco',
@@ -1172,6 +1178,37 @@ const raw: Record<string, unknown> = {
       'batch-compress': 'La compresión de imágenes no solo sirve para ahorrar espacio de almacenamiento. También puede mejorar la velocidad del sitio web, reducir el uso del ancho de banda y crear una mejor experiencia de visualización en computadoras de escritorio, tabletas y dispositivos móviles.',
     } as Record<string, string>,
     toolSections: {
+      'object-remover': {
+        introTitle: 'Hasta dónde pintar con el pincel',
+        desc: 'El relleno toma el color de los píxeles que rodean la zona roja. Amplía la foto y pinta un poco más allá del contorno del objeto, sin tocar las líneas que quieras conservar.',
+        howToTitle: 'Cómo eliminar objetos de una foto en tres pasos',
+        howToStepNames: ['Abre la foto', 'Marca el objeto y su sombra', 'Compara y guarda'],
+        howTo: [
+          'Elige un archivo JPG, PNG o WebP. Para practicar, abre el ejemplo de la luna antes de probar con la antena.',
+          'Ajusta el grosor del pincel y cubre también la sombra. Si el rojo invade una línea que quieres mantener, usa «Borrar selección» para dejarla fuera.',
+          'Pulsa «Borrar objeto». Mueve el deslizador para comparar el resultado con el original y descarga el PNG con las dimensiones originales.',
+        ],
+        blocks: [
+          { title: 'Revisa el fondo que rodea la selección', body: 'En la foto de la luna hay cielo azul alrededor de todo el círculo. Si colocas el mismo círculo de 208 píxeles sobre la antena, dos extremos oscuros tocan el borde. Al rellenar el centro con azul, la punta parece flotar. Para conservar la antena, trabaja por separado a cada lado de la línea.' },
+          { title: 'Busca restos fuera de la selección', body: 'En la mesa, el primer trazo cubre 2235 píxeles del bolígrafo. Al incluir el capuchón y la sombra se llega a 3827, es decir, 1592 píxeles más. Compara las vetas del mármol al 100% antes de elegir. Un trazo más ancho puede borrar la sombra y también suavizar demasiado la textura.' },
+        ],
+      },
+      'upscale-image': {
+        introTitle: 'Ampliador de imágenes online gratuito',
+        desc: 'Divide el ancho que necesitas entre el ancho de la imagen original. Si tienes una foto de 800 px y la necesitas a 1600 px, basta con ampliarla a 2×. Así evitas crear un archivo más pesado de lo necesario.',
+        howToTitle: 'Cómo ampliar una imagen en tres pasos',
+        howToStepNames: ['Abre el original', 'Elige la escala y el método', 'Comprueba el resultado'],
+        howTo: [
+          'Usa la foto o el gráfico original si lo tienes. Anota el ancho y el alto que aparecen en el editor.',
+          'Empieza por 2× o escribe el ancho que necesitas. Prueba Suave en fotos y degradados, y Nítido en letras, líneas y diagramas.',
+          'Revisa los bordes al 100%. Si aparecen halos claros, baja la nitidez. Elige PNG, JPG o WebP y descarga la imagen.',
+        ],
+        blocks: [
+          { title: '¿Qué hace un ampliador de imágenes?', body: 'Calcula el color de los nuevos píxeles a partir de los vecinos. Al duplicar el ancho y el alto, el archivo contiene cuatro veces más píxeles. Los detalles que ya faltaban en la imagen original, como el número de una calle borroso, no se pueden deducir con certeza.' },
+          { title: 'Cuándo conviene aumentar la resolución', body: 'Para un cartel, fíjate en la hora y el lugar. En una ficha de producto, revisa las costuras y la textura del tejido. En una presentación, comprueba que se distingan las flechas y los símbolos desde el fondo de la sala.' },
+          { title: 'Por qué ampliar la imagen con NanoImage', body: 'Puedes ajustar la escala y la nitidez por separado en el navegador, sin enviar la foto a un servidor. Para comparar dos versiones de un cartel, mantén el mismo ancho, cambia solo el método y observa el texto sobre la foto.' },
+        ],
+      },
       'grid-maker': {
         introTitle: 'Creador de cuadrículas de dibujo online gratis',
         desc:
@@ -1369,6 +1406,10 @@ const raw: Record<string, unknown> = {
           {
             title: 'Elige el método de recorte',
             body: 'Al abrir tu propia foto, el navegador intenta cargar un modelo de segmentación. Si no está disponible, puedes usar los colores del borde. Para un fondo transparente prueba [Quitar fondo](/background-remover). Para adaptar el encuadre usa [Foto de pasaporte](/passport-photo). Para modificar el tono de una prenda usa [Cambiar color](/change-color).',
+          },
+          {
+            title: '¿Fondo transparente o de color sólido?',
+            body: 'Si vas a colocar el producto sobre varios diseños, guarda una copia en PNG transparente. Ponla sobre una superficie oscura para detectar restos blancos en el borde. Si la tienda exige un fondo blanco, elige el color blanco antes de descargar. Un visor puede mostrar en blanco las zonas transparentes aunque el archivo no tenga fondo.',
           },
         ],
         tables: [
@@ -1702,10 +1743,22 @@ const raw: Record<string, unknown> = {
         { q: '¿Es mejor comprimir imágenes una a una o en lotes?', a: 'Si solo tienes una imagen, la compresión individual está bien. Pero si tienes varios archivos, la compresión por lotes es mucho más rápida. Ahorra tiempo, mantiene tu flujo de trabajo consistente y te ayuda a preparar múltiples imágenes optimizadas para tu sitio o proyecto en un solo paso.' },
         { q: '¿Puedo comprimir imágenes por lotes online de forma gratuita?', a: 'Sí. Con NanoImage, puedes comprimir imágenes por lotes online de forma gratuita directamente en tu navegador. Sube varias imágenes, comprímelascas juntas y descarga archivos optimizados para sitios más rápidos, mejor rendimiento y una visualización más fluida en diferentes dispositivos.' },
       ],
+      'object-remover': [
+        { q: '¿Es gratis eliminar objetos de las fotos?', a: 'Sí. Puedes usar el pincel y descargar el PNG sin registrarte y sin que se añada una marca de agua.' },
+        { q: '¿Se sube mi foto a un servidor?', a: 'La selección, el relleno y la exportación se procesan en el navegador de tu dispositivo. La foto se queda en él.' },
+        { q: '¿Cómo se rellena el hueco?', a: 'El pincel usa los píxeles vecinos para rellenar la zona marcada. No usa IA generativa para recrear lo que había detrás. En un muro de ladrillos, revisa que las juntas sigan alineadas.' },
+        { q: '¿Puedo quitar una marca de agua?', a: 'Usa esta función solo con fotos tuyas o que tengas permiso para editar. Si la marca cubre una cara o texto importante, busca primero el original sin la marca.' },
+        { q: '¿Qué formatos admite y en qué tamaño se guarda la foto?', a: 'Puedes abrir JPG, PNG y WebP. El selector indica un máximo de 50 MB. El resultado se guarda en PNG con el ancho y el alto originales.' },
+      ],
       'upscale-image': [
-        { q: '¿El escalado usa IA?', a: 'La versión básica es para un redimensionado simple en el navegador con nitidez. La IA se indicará claramente si se añade.' },
-        { q: '¿Cuánto puedo ampliar una imagen?', a: 'Las opciones comunes son 2x, 3x y 4x. Una escala mayor puede reducir la claridad.' },
-        { q: '¿Qué imágenes funcionan mejor?', a: 'Fotos, imágenes web y gráficos simples que solo necesitan una ligera ampliación.' },
+        { q: '¿Se usa inteligencia artificial para ampliar la imagen?', a: 'El navegador calcula los nuevos píxeles por interpolación y permite ajustar la nitidez. No usa IA generativa para inventar detalles.' },
+        { q: '¿Cuánto puedo ampliar una foto?', a: 'Puedes elegir 2×, 3× o 4×, o usar la escala personalizada hasta 6×. Elige el valor más bajo que cubra el tamaño de destino.' },
+        { q: '¿Qué método elijo para una foto con texto?', a: 'Compara Suave y Nítido con el mismo ancho. Busca una zona con letras pequeñas junto a un degradado y elige la versión en la que ambos se vean naturales.' },
+        { q: '¿Cómo consigo un ancho exacto en píxeles?', a: 'Escribe el valor en el campo de ancho y comprueba la altura resultante. Si el marco tiene otra proporción, recorta el original antes de ampliarlo.' },
+        { q: '¿En qué formato conviene guardar el resultado?', a: 'JPG suele funcionar bien para fotos. Elige PNG si necesitas transparencia o líneas bien definidas. Si tu web admite WebP, compara también su tamaño.' },
+        { q: '¿Por qué aparece un borde claro en las letras?', a: 'Un exceso de nitidez acentúa el contraste de los bordes. Baja el ajuste a cero y súbelo poco a poco hasta que las letras se lean sin halos.' },
+        { q: '¿Por qué tarda más al ampliar a 4×?', a: 'Multiplicar por cuatro el alto y el ancho produce dieciséis veces más píxeles. Si falta memoria, recorta los márgenes sobrantes o prueba a 2×.' },
+        { q: '¿Tengo que registrarme o subir la foto?', a: 'No necesitas cuenta. El navegador procesa la imagen en tu dispositivo y te permite guardarla sin enviarla al servidor.' },
       ],
       'crop-image': [
         { q: '¿Puedo recortar por proporción?', a: 'Sí. Modo libre o presets 1:1, 4:3, 16:9, 9:16. Mantén Shift al arrastrar para fijar la proporción.' },
