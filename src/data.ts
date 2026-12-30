@@ -2707,7 +2707,7 @@ This article is a serious comparison of the four tools we'd actually recommend i
 - **Just need to compress without uploading?** → NanoImage or Squoosh
 - **Need an API or WordPress plugin for production?** → TinyPNG
 - **Need a full Photoshop replacement in a browser tab?** → Photopea
-- **Want compress + resize + crop + convert + 11 other things, all client-side?** → NanoImage
+- **Need to resize, crop, compress and convert images in your browser?** → NanoImage
 - **Want absolute best compression with codec-level control?** → Squoosh
 
 ---
@@ -2719,15 +2719,15 @@ This article is a serious comparison of the four tools we'd actually recommend i
 | Upload to server? | No | Yes | No | Optional |
 | Account required? | No | Free tier limited | No | No |
 | Works offline? | Yes | No | Yes | Partial |
-| Number of tools | 15 | 1 | 1 | 50+ |
-| Batch processing | Yes (up to 10) | Yes (20 at a time, free) | One at a time | Yes |
+| Typical task | Prepare an image for upload | Compress a file | Compare codecs | Edit layers |
+| Batch processing | Yes (up to 50 for batch compression) | Yes (20 at a time, free) | One at a time | Yes |
 | Max file size | Browser RAM limit | 5 MB (free tier) | Browser RAM limit | Browser RAM limit |
-| API available | Coming soon | Yes (paid) | No | Yes (paid) |
+| API available | No hosted API (local CLI available) | Yes (paid) | No | Yes (paid) |
 | Cost | Free forever | Freemium | Free | Free with ads / $5/mo |
 
 ---
 
-## NanoImage: 15 Tools, All Running in Your Browser
+## Working with several images in NanoImage
 
 **Best for**: Anyone who needs several small image tasks in one session, privacy-sensitive users, mobile users, developers who want to recommend a single link to non-technical teammates.
 
@@ -2841,7 +2841,7 @@ Read our deep-dive comparisons:
 - **只需压缩、不想上传？** → NanoImage 或 Squoosh
 - **需要 API 或 WordPress 插件用于生产环境？** → TinyPNG
 - **需要浏览器版 Photoshop？** → Photopea
-- **要在一个地方完成压缩 + 调整尺寸 + 裁剪 + 转格式 + 其他 11 件事？** → NanoImage
+- **想在浏览器里完成压缩、缩放、裁剪和转格式？** → NanoImage
 - **想在一张重要图片上做精细编解码控制？** → Squoosh
 
 ---
@@ -2853,15 +2853,15 @@ Read our deep-dive comparisons:
 | 需要上传到服务器？ | 否 | 是 | 否 | 可选 |
 | 需要注册账号？ | 否 | 免费版有限制 | 否 | 否 |
 | 支持离线使用？ | 是 | 否 | 是 | 部分支持 |
-| 工具数量 | 15 | 1 | 1 | 50+ |
-| 批量处理 | 是（最多 10 张） | 是（免费版最多 20 张） | 逐张处理 | 是 |
+| 典型任务 | 准备上传用图 | 压缩文件 | 比较编码效果 | 编辑图层 |
+| 批量处理 | 是（批量压缩最多 50 张） | 是（免费版最多 20 张） | 逐张处理 | 是 |
 | 免费版文件大小限制 | 浏览器内存上限 | 5MB | 浏览器内存上限 | 浏览器内存上限 |
-| 提供 API？ | 即将推出 | 是（付费） | 否 | 是（付费） |
+| 提供 API？ | 无托管 API，可用本地 CLI | 是（付费） | 否 | 是（付费） |
 | 费用 | 永久免费 | Freemium | 免费 | 免费含广告 / $5/月无广告 |
 
 ---
 
-## NanoImage：15 款工具，全在浏览器中运行
+## 用 NanoImage 处理一组图片
 
 **适合人群**：需要在一次会话中完成多个图片任务的用户、注重隐私的用户（医疗、法律、NDA）、移动端用户、开发者。
 
@@ -2994,7 +2994,7 @@ But there's one thing TinyPNG does that you might not have thought about: it upl
 | Speed on a 5 MB photo | ~200ms locally | 2–5 seconds (upload + process + download) |
 | Works offline | Yes | No |
 | Tools beyond compression | 14 more (resize, crop, convert, …) | None |
-| API for production | Coming soon | Yes, mature ($0.009/image after 500/month) |
+| API for production | No hosted API (local CLI available) | Yes, mature ($0.009/image after 500/month) |
 | Privacy promise | Files never leave your device (verifiable) | Files deleted after processing (trust-based) |
 
 ---
@@ -3038,7 +3038,7 @@ On a flaky connection, TinyPNG can take 30 seconds or fail. NanoImage is unaffec
 
 ## The Feature Coverage Question
 
-TinyPNG does one thing: compress JPG, PNG, and WebP files. NanoImage does 15: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, [Invert Image Colors](/invert-image-colors), Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
+With NanoImage, you can [crop a product photo](/crop-image), [invert image colors](/invert-image-colors) for a dark slide or [compress a scan to 100KB](/compress-image-to-100kb) for a form. The [tool directory](/tools) lists the available workflows.
 
 Real image jobs are usually multi-step. With NanoImage you can complete an entire workflow — resize → compress → watermark — in one tab, without bouncing between tools.
 
@@ -3107,7 +3107,7 @@ NanoImage's privacy-first workflow starts with [Compress Image Online](/compress
 | 5MB 图片处理速度 | 本地约 200ms | 2–5 秒（上传+处理+下载） |
 | 离线可用 | 是 | 否 |
 | 额外功能 | 还有 14 种（调整尺寸、裁剪、转格式……） | 无 |
-| 生产环境 API | 即将推出 | 是，成熟（超出 500 张后约 $0.009/张） |
+| 生产环境 API | 无托管 API，可用本地 CLI | 是，成熟（超出 500 张后约 $0.009/张） |
 | 隐私保障 | 文件不离开设备（可验证） | 处理后删除（需信任对方） |
 
 ---
@@ -3151,7 +3151,7 @@ NanoImage 处理所有这些情况：文件不会离开设备。通过 DevTools 
 
 ## 功能覆盖
 
-TinyPNG 只做一件事：压缩 JPG、PNG 和 WebP。NanoImage 做 15 件事：压缩、压缩到 100KB、调整尺寸、裁剪、旋转、翻转、反色、黑白、模糊、添加边框、添加水印、转为 JPG、表情包生成器、分割图片、合并图片。
+在 NanoImage 里，你可以先[裁剪商品图](/crop-image)，为深色演示文稿制作[反色图](/invert-image-colors)，也可以把扫描件[压缩到 100KB 以内](/compress-image-to-100kb)。更多用法见[工具目录](/tools)。
 
 实际的图片处理任务通常是多步的。在 NanoImage 里，整个流程可以在一个标签页完成。
 
@@ -3225,7 +3225,7 @@ TinyPNG 只做一件事：压缩 JPG、PNG 和 WebP。NanoImage 做 15 件事：
     excerpt: `Both run 100% in your browser and respect your privacy. But they're built for different jobs. Here's when to use Squoosh and when to use NanoImage.`,
     date: '2026-05-14',
     readTime: '7 min read',
-    metaDescription: 'NanoImage vs Squoosh in 2026: both client-side and privacy-respecting, but one is a codec lab and the other is a 15-tool everyday suite.',
+    metaDescription: 'NanoImage vs Squoosh in 2026: both client-side and privacy-respecting, but one is a codec lab and the other is a collection of everyday image tools.',
     body: `# NanoImage vs Squoosh: Browser-Based Image Compression Compared (2026)
 
 Squoosh is one of our favorite tools. It's open source, built by the Google Chrome team, runs 100% in your browser, and has the deepest codec-comparison UI on the web.
@@ -3239,7 +3239,7 @@ So this comparison is a little different. There, the dividing line was philosoph
 ## TL;DR
 
 - **Squoosh** is a precision lab for compressing one image at a time with deep codec control. Right tool for hand-optimizing your landing-page hero image.
-- **NanoImage** is a 15-tool everyday suite. Right tool when you just need to compress, resize, crop, or convert without thinking too hard.
+- **NanoImage** is a collection of everyday image tools. Right tool when you just need to compress, resize, crop, or convert without thinking too hard.
 - Use both. They serve different needs.
 
 ---
@@ -3252,10 +3252,10 @@ So this comparison is a little different. There, the dividing line was philosoph
 | Upload required? | No | No |
 | Works offline? | Yes | Yes (PWA) |
 | Open source? | Partial | Yes (Apache 2.0) |
-| Number of tools | 15 | 1 (compression with codec choice) |
+| Main use | Prepare images for sharing or upload | Compare compression settings |
 | Codecs supported | JPEG, PNG, WebP (Canvas API defaults) | MozJPEG, WebP, AVIF, JPEG XL, OxiPNG |
 | Side-by-side codec comparison | No | Yes (signature feature) |
-| Batch processing | Yes (up to 10) | No (one image at a time) |
+| Batch processing | Yes (up to 50 for batch compression) | No (one image at a time) |
 | Crop, Watermark, Meme, Split, Merge | Yes | No |
 | Project status | Active development | Maintenance mode (last major release: 2024) |
 
@@ -3289,7 +3289,7 @@ Squoosh demonstrates best practices in client-side image processing. The credibi
 
 No batch mode. For 30 product photos you need to resize for an Etsy shop, it's an afternoon of repetitive work.
 
-NanoImage accepts up to 10 images at once and processes them in parallel.
+[Batch Compress](/batch-compress) accepts up to 50 images and lets you download the results in a ZIP file.
 
 ### 2. Compression-only feature scope
 
@@ -3358,7 +3358,7 @@ Squoosh 是我们最喜欢的工具之一。它开源，由 Google Chrome 团队
 ## 一句话总结
 
 - **Squoosh** 是精密实验室，适合对单张图片做深度编解码控制。
-- **NanoImage** 是 15 工具的日常套件，适合不想花太多时间、只需要压缩/调整尺寸/裁剪/转格式的场景。
+- **NanoImage** 是 日常图片处理工具集，适合不想花太多时间、只需要压缩/调整尺寸/裁剪/转格式的场景。
 - 两者都值得收藏，它们服务于不同需求。
 
 ---
@@ -3371,10 +3371,10 @@ Squoosh 是我们最喜欢的工具之一。它开源，由 Google Chrome 团队
 | 需要上传？ | 否 | 否 |
 | 支持离线？ | 是 | 是（PWA） |
 | 开源？ | 部分 | 是（Apache 2.0） |
-| 工具数量 | 15 | 1（带编解码选项的压缩） |
+| 主要用途 | 处理要分享或上传的图片 | 比较压缩设置 |
 | 支持的编解码器 | JPEG、PNG、WebP（Canvas API 默认） | MozJPEG、WebP、AVIF、JPEG XL、OxiPNG |
 | 编解码并排对比 | 否 | 是（核心特性） |
-| 批量处理 | 是（最多 10 张） | 否（逐张处理） |
+| 批量处理 | 是（批量压缩最多 50 张） | 否（逐张处理） |
 | 裁剪、水印、表情包、分割、合并 | 是 | 否 |
 | 项目状态 | 活跃开发中 | 维护模式（最近重大更新：2024 年） |
 
@@ -3497,13 +3497,13 @@ Squoosh 是实验室，NanoImage 是工作台。两者都值得收藏。
     slug: 'nanoimage-vs-photopea',
     category: 'Comparison / Reviews',
     title: 'NanoImage vs Photopea: Quick Tools vs Full Editor (2026)',
-    excerpt: `Photopea is a Photoshop replacement in your browser. NanoImage is a 15-tool quick-task suite. They're solving completely different problems — here's how to pick.`,
+    excerpt: `Photopea is a Photoshop replacement in your browser. NanoImage is a collection of quick editing tools. They're solving completely different problems — here's how to pick.`,
     date: '2026-05-15',
     readTime: '7 min read',
     metaDescription: 'NanoImage vs Photopea in 2026: when to use a quick image utility suite vs a full browser-based Photoshop replacement.',
     body: `# NanoImage vs Photopea: Quick Tools vs Full Editor (2026)
 
-This comparison is a little unusual. Most "tool A vs tool B" articles are about products that compete for the same user with the same need. NanoImage and Photopea don't, really. Photopea is a Photoshop replacement. NanoImage is a set of fifteen small utilities.
+Photopea opens an editor with layers and selection tools. In NanoImage, you start with the task you want to finish, such as cropping an avatar or reducing the size of a photo.
 
 But people genuinely ask "should I use Photopea or NanoImage?" — usually because they're not sure which one fits the job. This article is a decision guide.
 
@@ -3529,9 +3529,8 @@ Built and maintained by one developer (Ivan Kuckir) since 2013. Learning curve: 
 
 ### NanoImage
 
-Fifteen single-purpose image tools, all running on the Canvas API. Each tool does one thing in 1–3 clicks. No layer panel, no brush tool.
+Choose a task from the [tool directory](/tools). For example, you can [crop a photo](/crop-image) for a listing, [invert image colors](/invert-image-colors) for a dark slide, or [compress an image to 100KB](/compress-image-to-100kb) for a form.
 
-The 15 tools: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, [Invert Image Colors](/invert-image-colors), Black & White, Blur, Add Border, Add Watermark, Convert to JPG, Meme Generator, Split Image, Merge Images.
 
 ---
 
@@ -3544,7 +3543,7 @@ The 15 tools: Compress, Compress to 100KB, Resize, Crop, Rotate, Flip, [Invert I
 | Learning curve | Negligible | Steep (Photoshop-level) |
 | Layers, masks, brushes | No | Yes |
 | PSD support | No | Yes (excellent) |
-| Batch processing | Yes (up to 10) | Yes (via Actions, requires scripting) |
+| Batch processing | Yes (up to 50 for batch compression) | Yes (via Actions, requires scripting) |
 | Mobile usable? | Yes | Awkward |
 | Free tier | Unlimited, no ads | With ads / $5/mo no ads |
 | Files stay on device? | Yes | Yes |
@@ -3600,12 +3599,12 @@ Photopea is what you reach for when you sit down to *make something*. NanoImage 
       'zh-CN': {
         category: '工具对比',
         title: 'NanoImage vs Photopea：快速工具 vs 完整编辑器（2026）',
-        excerpt: 'Photopea 是浏览器端的 Photoshop 替代品，NanoImage 是 15 个小工具的集合。它们解决的是完全不同的问题——这里是选择指南。',
+        excerpt: 'Photopea 是浏览器端的 Photoshop 替代品，NanoImage 是 一套轻量图片工具。它们解决的是完全不同的问题——这里是选择指南。',
         readTime: '7 分钟阅读',
-        metaDescription: 'Photopea 是浏览器端的 Photoshop 替代品，NanoImage 是 15 个小工具的集合。它们解决的是完全不同的问题——这里是选择指南。',
+        metaDescription: 'Photopea 是浏览器端的 Photoshop 替代品，NanoImage 是 一套轻量图片工具。它们解决的是完全不同的问题——这里是选择指南。',
         body: `# NanoImage vs Photopea：快速工具 vs 完整编辑器（2026）
 
-这次对比有些特别。大多数"工具 A vs 工具 B"的文章，比较的是争夺同一用户、解决同一需求的产品。NanoImage 和 Photopea 并非如此。Photopea 是 Photoshop 的替代品，NanoImage 是 15 个小工具的集合。
+这次对比有些特别。大多数"工具 A vs 工具 B"的文章，比较的是争夺同一用户、解决同一需求的产品。NanoImage 和 Photopea 并非如此。Photopea 是 Photoshop 的替代品，NanoImage 是 一套轻量图片工具。
 
 但确实有人在问："应该用 Photopea 还是 NanoImage？"——通常是因为不确定哪个更适合当前任务。所以本文更像是一份决策指南。
 
@@ -3629,7 +3628,7 @@ Photopea is what you reach for when you sit down to *make something*. NanoImage 
 
 ### NanoImage
 
-15 个专注单一功能的图片工具，基于 Canvas API 在浏览器中运行。每个工具 1–3 次点击即可完成任务，没有图层面板，没有画笔工具。
+从[工具目录](/tools)选择要完成的任务，例如裁剪商品图、给图片反色或把报名照压到指定大小。
 
 ---
 
@@ -3642,7 +3641,7 @@ Photopea is what you reach for when you sit down to *make something*. NanoImage 
 | 学习曲线 | 几乎没有 | 陡峭（Photoshop 级别） |
 | 图层、蒙版、画笔 | 否 | 是 |
 | 支持 PSD | 否 | 是（出色） |
-| 批量处理 | 是（最多 10 张） | 是（需要 Actions 脚本） |
+| 批量处理 | 是（批量压缩最多 50 张） | 是（需要 Actions 脚本） |
 | 移动端可用？ | 是 | 勉强可用 |
 | 免费版 | 无限制，无广告 | 含广告 / $5/月去广告 |
 
@@ -3699,37 +3698,37 @@ Photopea 是你坐下来准备**创作**时打开的工具。NanoImage 是你需
       'zh-TW': {
         category: '工具對比',
         title: 'NanoImage vs Photopea：快速工具 vs 完整編輯器（2026）',
-        excerpt: 'Photopea 是瀏覽器端的 Photoshop 替代品，NanoImage 是 15 個小工具的集合。它們解決的是完全不同的問題。',
+        excerpt: 'Photopea 是瀏覽器端的 Photoshop 替代品，NanoImage 是 一套輕量圖片工具。它們解決的是完全不同的問題。',
       },
       ja: {
         category: '比較レビュー',
         title: 'NanoImage vs Photopea: クイックツール vs フルエディタ（2026）',
-        excerpt: 'PhotopeaはブラウザのPhotoshop代替。NanoImageは15ツールのユーティリティスイート。全く異なる問題を解決します。',
+        excerpt: 'PhotopeaはブラウザのPhotoshop代替。NanoImageは手軽に使える画像ツール集。全く異なる問題を解決します。',
       },
       ko: {
         category: '비교 리뷰',
         title: 'NanoImage vs Photopea: 빠른 도구 vs 완전한 편집기 (2026)',
-        excerpt: 'Photopea는 브라우저 기반 Photoshop 대안이고, NanoImage는 15개 소형 유틸리티 모음입니다. 완전히 다른 문제를 해결합니다.',
+        excerpt: 'Photopea는 브라우저 기반 Photoshop 대안이고, NanoImage는 간단한 이미지 도구 모음입니다. 완전히 다른 문제를 해결합니다.',
       },
       fr: {
         category: 'Comparaisons',
         title: `NanoImage vs Photopea : outils rapides vs éditeur complet (2026)`,
-        excerpt: `Photopea est un remplacement Photoshop dans votre navigateur. NanoImage est une suite de 15 utilitaires rapides. Ils résolvent des problèmes très différents.`,
+        excerpt: `Photopea est un remplacement Photoshop dans votre navigateur. NanoImage est une suite d’utilitaires rapides. Ils résolvent des problèmes très différents.`,
       },
       es: {
         category: 'Comparativas',
         title: `NanoImage vs Photopea: herramientas rápidas vs editor completo (2026)`,
-        excerpt: `Photopea es un reemplazo de Photoshop en tu navegador. NanoImage es una suite de 15 utilidades rápidas. Resuelven problemas completamente diferentes.`,
+        excerpt: `Photopea es un reemplazo de Photoshop en tu navegador. NanoImage es una suite de utilidades rápidas. Resuelven problemas completamente diferentes.`,
       },
       pt: {
         category: 'Comparativos',
         title: `NanoImage vs Photopea: ferramentas rápidas vs editor completo (2026)`,
-        excerpt: `Photopea é um substituto do Photoshop no navegador. NanoImage é um conjunto de 15 utilitários rápidos. Eles resolvem problemas completamente diferentes.`,
+        excerpt: `Photopea é um substituto do Photoshop no navegador. NanoImage é um conjunto de utilitários rápidos. Eles resolvem problemas completamente diferentes.`,
       },
       ru: {
         category: 'Сравнения',
         title: `NanoImage vs Photopea: быстрые инструменты vs полноценный редактор (2026)`,
-        excerpt: `Photopea — замена Photoshop в браузере. NanoImage — набор из 15 быстрых утилит. Они решают совершенно разные задачи.`,
+        excerpt: `Photopea — замена Photoshop в браузере. NanoImage — набор простых инструментов для изображений. Они решают совершенно разные задачи.`,
       },
     },
   },

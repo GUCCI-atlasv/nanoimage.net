@@ -24,7 +24,7 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 - **只需壓縮、不想上傳？** → NanoImage 或 Squoosh
 - **需要 API 或 WordPress 外掛用於生產環境？** → TinyPNG
 - **需要瀏覽器版 Photoshop？** → Photopea
-- **要在一個地方完成壓縮 + 調整尺寸 + 裁剪 + 轉格式 + 其他 11 件事？** → NanoImage
+- **想在瀏覽器內壓縮、縮放、裁切和轉換格式？** → NanoImage
 - **想在重要圖片上做精細編解碼控制？** → Squoosh
 
 ---
@@ -36,15 +36,15 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 | 需要上傳到伺服器？ | 否 | 是 | 否 | 可選 |
 | 需要註冊帳號？ | 否 | 免費版有限制 | 否 | 否 |
 | 支援離線使用？ | 是 | 否 | 是 | 部分支援 |
-| 工具數量 | 15 | 1 | 1 | 50+ |
-| 批次處理 | 是（最多 10 張） | 是（免費版最多 20 張） | 逐張處理 | 是 |
+| 典型任務 | 準備上傳用圖 | 壓縮檔案 | 比較編碼器 | 編輯圖層 |
+| 批次處理 | 是（一次可壓縮 50 張） | 是（免費版最多 20 張） | 逐張處理 | 是 |
 | 免費版檔案大小限制 | 瀏覽器記憶體上限 | 5MB | 瀏覽器記憶體上限 | 瀏覽器記憶體上限 |
-| 提供 API？ | 即將推出 | 是（付費） | 否 | 是（付費） |
+| 提供 API？ | 無託管 API，可用本機 CLI | 是（付費） | 否 | 是（付費） |
 | 費用 | 永久免費 | Freemium | 免費 | 免費含廣告 / $5/月無廣告 |
 
 ---
 
-## NanoImage：15 款工具，全在瀏覽器中執行
+## 用 NanoImage 處理一組圖片
 
 **適合人群**：需要在一次工作階段中完成多個圖片任務的使用者、注重隱私的使用者（醫療、法律、NDA）、行動端使用者、開發者。
 
@@ -159,7 +159,7 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 - **アップロードせずに圧縮だけ？** → NanoImage または Squoosh
 - **本番向け API や WordPress プラグイン？** → TinyPNG
 - **ブラウザで Photoshop 級の編集？** → Photopea
-- **圧縮＋リサイズ＋クロップ＋変換＋他11機能を1セッションで？** → NanoImage
+- **ブラウザで圧縮、サイズ変更、切り抜き、形式変換をしたい？** → NanoImage
 - **コーデック単位で最高の圧縮を詰めたい？** → Squoosh
 
 ---
@@ -171,15 +171,15 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 | サーバーへアップロード？ | いいえ | はい | いいえ | 任意 |
 | アカウント必須？ | いいえ | 無料枠に制限 | いいえ | いいえ |
 | オフライン動作？ | はい | いいえ | はい | 一部 |
-| ツール数 | 15 | 1 | 1 | 50+ |
-| バッチ処理 | はい（最大10枚） | はい（無料20枚） | 1枚ずつ | はい |
+| 主な用途 | アップロード用の画像作成 | ファイル圧縮 | コーデック比較 | レイヤー編集 |
+| バッチ処理 | 対応（一括圧縮は最大50枚） | はい（無料20枚） | 1枚ずつ | はい |
 | ファイルサイズ上限 | ブラウザRAM | 5MB（無料） | ブラウザRAM | ブラウザRAM |
-| API | 近日公開 | あり（有料） | なし | あり（有料） |
+| API | ホスト型 API なし。ローカル CLI あり | あり（有料） | なし | あり（有料） |
 | 料金 | 永久無料 | Freemium | 無料 | 広告付き無料 / $5/月 |
 
 ---
 
-## NanoImage：15ツール、すべてブラウザ内
+## NanoImage で複数の写真を加工する
 
 **向いている人**：1セッションで複数の小さな画像タスクをこなす人、プライバシー重視（医療・法律・NDA）、モバイルユーザー、非エンジニアに1リンクで勧めたい開発者。
 
@@ -294,7 +294,7 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 - **업로드 없이 압축만?** → NanoImage 또는 Squoosh
 - **프로덕션용 API나 WordPress 플러그인?** → TinyPNG
 - **브라우저에서 Photoshop급 편집?** → Photopea
-- **압축+리사이즈+크롭+변환+11가지 더, 한 세션에?** → NanoImage
+- **브라우저에서 압축, 크기 조절, 자르기, 형식 변환이 필요하신가요?** → NanoImage
 - **코덱 단위 최고 압축?** → Squoosh
 
 ---
@@ -306,15 +306,15 @@ export const fourWayExtraLocalizations: BlogLocMap = {
 | 서버 업로드? | 아니오 | 예 | 아니오 | 선택 |
 | 계정 필요? | 아니오 | 무료 한도 | 아니오 | 아니오 |
 | 오프라인? | 예 | 아니오 | 예 | 부분 |
-| 도구 수 | 15 | 1 | 1 | 50+ |
-| 일괄 처리 | 예(최대 10) | 예(무료 20) | 한 장씩 | 예 |
+| 주요 용도 | 업로드용 이미지 준비 | 파일 압축 | 코덱 비교 | 레이어 편집 |
+| 일괄 처리 | 지원 (한 번에 최대 50장 압축) | 예(무료 20) | 한 장씩 | 예 |
 | 파일 크기 한도 | 브라우저 RAM | 5MB(무료) | 브라우저 RAM | 브라우저 RAM |
-| API | 곧 출시 | 있음(유료) | 없음 | 있음(유료) |
+| API | 호스팅 API 없음. 로컬 CLI 제공 | 있음(유료) | 없음 | 있음(유료) |
 | 비용 | 영구 무료 | Freemium | 무료 | 광고 무료 / $5/월 |
 
 ---
 
-## NanoImage: 15개 도구, 모두 브라우저에서
+## NanoImage로 사진 여러 장 편집하기
 
 **적합**: 한 세션에 여러 작은 이미지 작업, 프라이버시 민감(의료·법률·NDA), 모바일, 비기술 동료에게 한 링크로 추천하는 개발자.
 
@@ -429,7 +429,7 @@ Cet article compare sérieusement les quatre outils que nous recommandons réell
 - **Compresser sans téléverser ?** → NanoImage ou Squoosh
 - **API ou plugin WordPress pour la production ?** → TinyPNG
 - **Un Photoshop complet dans l'onglet du navigateur ?** → Photopea
-- **Compresser + redimensionner + recadrer + convertir + 11 autres tâches, côté client ?** → NanoImage
+- **Compresser, redimensionner, recadrer et convertir dans le navigateur ?** → NanoImage
 - **Meilleure compression avec contrôle au niveau codec ?** → Squoosh
 
 ---
@@ -441,15 +441,15 @@ Cet article compare sérieusement les quatre outils que nous recommandons réell
 | Téléversement serveur ? | Non | Oui | Non | Optionnel |
 | Compte requis ? | Non | Limite gratuite | Non | Non |
 | Hors ligne ? | Oui | Non | Oui | Partiel |
-| Nombre d'outils | 15 | 1 | 1 | 50+ |
-| Traitement par lot | Oui (jusqu'à 10) | Oui (20 gratuits) | Un par un | Oui |
+| Usage courant | Préparer une image à publier | Compresser un fichier | Comparer des codecs | Modifier des calques |
+| Traitement par lot | Oui (compression par lots de 50 images maximum) | Oui (20 gratuits) | Un par un | Oui |
 | Taille max fichier | RAM navigateur | 5 Mo (gratuit) | RAM navigateur | RAM navigateur |
-| API | Bientôt | Oui (payant) | Non | Oui (payant) |
+| API | Pas d’API hébergée, CLI local disponible | Oui (payant) | Non | Oui (payant) |
 | Coût | Gratuit à vie | Freemium | Gratuit | Gratuit avec pubs / 5 $/mois |
 
 ---
 
-## NanoImage : 15 outils, tout dans le navigateur
+## Traiter plusieurs images avec NanoImage
 
 **Idéal pour** : plusieurs petites tâches image en une session, utilisateurs sensibles à la confidentialité, mobile, développeurs recommandant un seul lien.
 
@@ -564,7 +564,7 @@ Este artículo compara en serio las cuatro herramientas que realmente recomendam
 - **¿Comprimir sin subir?** → NanoImage o Squoosh
 - **¿API o plugin WordPress para producción?** → TinyPNG
 - **¿Un Photoshop completo en el navegador?** → Photopea
-- **¿Comprimir + redimensionar + recortar + convertir + 11 cosas más, todo en el cliente?** → NanoImage
+- **¿Comprimir, redimensionar, recortar y convertir en el navegador?** → NanoImage
 - **¿Máxima compresión con control de códec?** → Squoosh
 
 ---
@@ -576,15 +576,15 @@ Este artículo compara en serio las cuatro herramientas que realmente recomendam
 | ¿Subida al servidor? | No | Sí | No | Opcional |
 | ¿Cuenta requerida? | No | Límite gratis | No | No |
 | ¿Funciona offline? | Sí | No | Sí | Parcial |
-| N.º de herramientas | 15 | 1 | 1 | 50+ |
-| Procesamiento por lotes | Sí (hasta 10) | Sí (20 gratis) | De uno en uno | Sí |
+| Uso habitual | Preparar imágenes para subirlas | Comprimir archivos | Comparar códecs | Editar capas |
+| Procesamiento por lotes | Sí (hasta 50 imágenes por lote de compresión) | Sí (20 gratis) | De uno en uno | Sí |
 | Tamaño máx. archivo | RAM del navegador | 5 MB (gratis) | RAM del navegador | RAM del navegador |
-| API | Próximamente | Sí (de pago) | No | Sí (de pago) |
+| API | Sin API alojada, con CLI local | Sí (de pago) | No | Sí (de pago) |
 | Coste | Gratis para siempre | Freemium | Gratis | Gratis con anuncios / 5 $/mes |
 
 ---
 
-## NanoImage: 15 herramientas, todo en el navegador
+## Cómo preparar varias imágenes con NanoImage
 
 **Ideal para**: varias tareas pequeñas en una sesión, usuarios sensibles a la privacidad, móvil, desarrolladores que recomiendan un solo enlace.
 
@@ -699,7 +699,7 @@ Este artigo compara seriamente as quatro ferramentas que realmente recomendamos 
 - **Comprimir sem enviar?** → NanoImage ou Squoosh
 - **API ou plugin WordPress para produção?** → TinyPNG
 - **Um Photoshop completo no navegador?** → Photopea
-- **Comprimir + redimensionar + recortar + converter + 11 coisas, tudo no cliente?** → NanoImage
+- **Quer comprimir, redimensionar, recortar e converter no navegador?** → NanoImage
 - **Melhor compressão com controle de codec?** → Squoosh
 
 ---
@@ -711,15 +711,15 @@ Este artigo compara seriamente as quatro ferramentas que realmente recomendamos 
 | Envia ao servidor? | Não | Sim | Não | Opcional |
 | Conta obrigatória? | Não | Limite grátis | Não | Não |
 | Funciona offline? | Sim | Não | Sim | Parcial |
-| Nº de ferramentas | 15 | 1 | 1 | 50+ |
-| Processamento em lote | Sim (até 10) | Sim (20 grátis) | Um por vez | Sim |
+| Uso comum | Preparar imagens para envio | Comprimir arquivos | Comparar codecs | Editar camadas |
+| Processamento em lote | Sim (até 50 imagens por lote de compressão) | Sim (20 grátis) | Um por vez | Sim |
 | Tamanho máx. arquivo | RAM do navegador | 5 MB (grátis) | RAM do navegador | RAM do navegador |
-| API | Em breve | Sim (pago) | Não | Sim (pago) |
+| API | Sem API hospedada, com CLI local | Sim (pago) | Não | Sim (pago) |
 | Custo | Grátis para sempre | Freemium | Grátis | Grátis com anúncios / US$ 5/mês |
 
 ---
 
-## NanoImage: 15 ferramentas, tudo no navegador
+## Como preparar várias imagens com o NanoImage
 
 **Ideal para**: várias tarefas pequenas numa sessão, usuários sensíveis à privacidade, mobile, devs que recomendam um único link.
 
@@ -834,7 +834,7 @@ Comparativos detalhados:
 - **Сжать без загрузки на сервер?** → NanoImage или Squoosh
 - **API или плагин WordPress для продакшена?** → TinyPNG
 - **Полноценный Photoshop во вкладке браузера?** → Photopea
-- **Сжатие + ресайз + кроп + конвертация + ещё 11 задач, всё на клиенте?** → NanoImage
+- **Нужно сжать, уменьшить, обрезать или конвертировать фото в браузере?** → NanoImage
 - **Максимальное сжатие с контролем кодека?** → Squoosh
 
 ---
@@ -846,15 +846,15 @@ Comparativos detalhados:
 | Загрузка на сервер? | Нет | Да | Нет | Опционально |
 | Нужен аккаунт? | Нет | Лимит бесплатно | Нет | Нет |
 | Работает офлайн? | Да | Нет | Да | Частично |
-| Число инструментов | 15 | 1 | 1 | 50+ |
-| Пакетная обработка | Да (до 10) | Да (20 бесплатно) | По одному | Да |
+| Основная задача | Подготовка изображений к загрузке | Сжатие файла | Сравнение кодеков | Работа со слоями |
+| Пакетная обработка | Да (до 50 изображений при пакетном сжатии) | Да (20 бесплатно) | По одному | Да |
 | Макс. размер файла | RAM браузера | 5 МБ (бесплатно) | RAM браузера | RAM браузера |
-| API | Скоро | Да (платно) | Нет | Да (платно) |
+| API | Нет облачного API, есть локальный CLI | Да (платно) | Нет | Да (платно) |
 | Стоимость | Бесплатно навсегда | Freemium | Бесплатно | Бесплатно с рекламой / $5/мес |
 
 ---
 
-## NanoImage: 15 инструментов, всё в браузере
+## Обработка нескольких фотографий в NanoImage
 
 **Лучше всего для**: нескольких мелких задач за сессию, пользователей с высокими требованиями к приватности, мобильных, разработчиков с одной ссылкой для коллег.
 

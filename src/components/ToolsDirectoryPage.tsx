@@ -1,5 +1,6 @@
 'use client'
-import { categories, tools, blogPosts } from '@/src/data'
+import { categories, blogPosts } from '@/src/data'
+import { directoryTools } from '@/src/shared/home-tools'
 import { LANGS, useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import { LANG_TO_URL, langPath } from '@/lib/i18n-utils'
 import { isBlogLangAvailable } from '@/lib/blog-langs'
@@ -184,7 +185,6 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
   const copy = DIRECTORY_COPY[lang] ?? DIRECTORY_COPY.en!
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
   const catI18n = t.categories as Record<string, { title?: string; description?: string }>
-  const activeTools = tools.filter((tool) => !tool.deprecated)
   const urlLang = LANG_TO_URL[lang]
   const topGuides = [...blogPosts]
     .filter((post) => !urlLang || isBlogLangAvailable(urlLang, post.slug))
@@ -205,7 +205,7 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
         <p className="tools-directory-lead">{copy.highIntentDesc}</p>
         <div className="tools-directory-grid high-intent-grid">
           {HIGH_INTENT_LINKS.map((item) => {
-            const toolObj = activeTools.find((x) => x.slug === item.slug)
+            const toolObj = directoryTools.find((x) => x.slug === item.slug)
             const name = toolsData[item.slug]?.name ?? toolObj?.name ?? item.fallbackTitle
             const desc = toolsData[item.slug]?.description ?? toolObj?.description ?? item.fallbackDesc
             return (
@@ -222,9 +222,9 @@ export function ToolsDirectoryPage({ navigate }: { navigate: (to: string) => voi
       </section>
 
       <section className="tools-directory-section" aria-labelledby="categories-heading">
-        <h2 id="categories-heading">{copy.allCategoriesTitle} ({activeTools.length})</h2>
+        <h2 id="categories-heading">{copy.allCategoriesTitle} ({directoryTools.length})</h2>
         {categories.map((cat) => {
-          const catTools = activeTools.filter((tool) => tool.category === cat.id)
+          const catTools = directoryTools.filter((tool) => tool.category === cat.id)
           if (!catTools.length) return null
           const catTitle = catI18n?.[cat.id]?.title ?? cat.title
           const catDesc = catI18n?.[cat.id]?.description ?? cat.description

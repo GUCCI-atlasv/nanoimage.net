@@ -11,6 +11,7 @@ import '@/src/index.css'
 import '@/src/App.css'
 import AppShell from '@/components/AppShell'
 import { I18nProvider } from '@/src/i18n'
+import { directoryTools } from '@/src/shared/home-tools'
 
 /**
  * Bing Webmaster flagged out/404.html for a missing <title> and missing meta
@@ -27,7 +28,7 @@ import { I18nProvider } from '@/src/i18n'
 export const metadata: Metadata = {
   title: 'Page Not Found (404) | NanoImage',
   description:
-    'This NanoImage page could not be found. Browse 28 free image tools — compress, resize, crop, convert, and edit images entirely in your browser.',
+    `This NanoImage page could not be found. Browse ${directoryTools.length} free image tools to compress, resize, crop, convert, and edit images in your browser.`,
   robots: { index: false, follow: true },
 }
 

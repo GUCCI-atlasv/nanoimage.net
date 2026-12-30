@@ -24,6 +24,30 @@ for (const row of report.rows) {
 assert.equal(byPath.get('/zh/docs/cli').grade, 'C')
 assert.equal(byPath.get('/').grade, 'A')
 
+// The help page stays accessible in every language. The video hub only advertises live routes.
+const { menu, legacy } = JSON.parse(read('src/config/languages.json'))
+for (const lang of [...menu, ...legacy]) {
+  const prefix = lang === 'en' ? '' : '/' + lang
+  const guide = prefix + '/how-it-works'
+  const how = byPath.get(guide)
+  assert.ok(how?.noindex && !how.inSitemap && !how.priority, guide)
+  const category = prefix + '/tools/video-tools'
+  const html = read('out' + category + '.html')
+  const main = html.split('<main>')[1].split('</main>')[0]
+  const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .flatMap(m => JSON.parse(m[1])['@graph'] ?? [])
+  const listing = graph.find(item => item['@type'] === 'CollectionPage')
+  assert.deepEqual(listing?.mainEntity.itemListElement.map(item => item.url),
+    ['https://nanoimage.net' + prefix + '/video-to-gif'], category)
+  const questions = graph.find(item => item['@type'] === 'FAQPage')?.mainEntity
+  assert.ok(questions?.length, category)
+  assert.doesNotMatch(html.split('</head>')[0] + main + JSON.stringify(graph), /mp3/i, category)
+  for (const tool of ['/video-to-gif', '/gif-compressor', '/compress-gif-for-discord']) {
+    const path = prefix + tool
+    assert.ok(byPath.has(path) && main.includes('href="' + path + '"'), category + ' -> ' + path)
+  }
+}
+
 // Approvals are per URL. An exception for a different path cannot authorize a removal.
 assert.throws(() => validateChange(['/es/grid-maker'], new Set(), ['/grid-maker']), /Review required/)
 assert.doesNotThrow(() => validateChange(['/es/grid-maker'], new Set(), ['/es/grid-maker']))

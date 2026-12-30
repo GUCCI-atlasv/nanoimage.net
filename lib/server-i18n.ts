@@ -21,7 +21,7 @@ import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
 import indexing from '@/src/config/indexing.json'
 import { getMarketGuide } from '@/src/content/markets'
 import { tools } from '@/src/data'
-import { homeTools } from '@/src/shared/home-tools'
+import { directoryTools } from '@/src/shared/home-tools'
 import { TOOL_SEO_EXTRAS, buildToolsCategoryUrl, buildToolsIndexUrl, fitTitle, TITLE_MAX_LENGTH, type ToolSeoExtras } from './seo'
 
 type Translations = typeof en
@@ -373,47 +373,47 @@ type PageMeta = { title: string; description: string }
 
 export const HOME_META: Record<string, PageMeta> = {
   en: {
-    title: `NanoImage — ${homeTools.length} Free Image Tools. No Upload. No Account.`,
+    title: `NanoImage — ${directoryTools.length} Free Image Tools. No Upload. No Account.`,
     description: "Compress, resize, crop, convert, and AI-edit images — 100% in your browser, including on-device AI. Your files never leave your device. Free forever.",
   },
   'zh-CN': {
-    title: `NanoImage — ${homeTools.length} 款免费图片工具，无需上传，无需账号`,
-    description: `在线压缩、调整大小、裁剪、转换、AI 编辑图片——${homeTools.length} 款工具（含端侧 AI），100% 在浏览器中运行，文件从不离开您的设备。永久免费。`,
+    title: `NanoImage — ${directoryTools.length} 款免费图片工具，无需上传，无需账号`,
+    description: `在线压缩、调整大小、裁剪、转换、AI 编辑图片——${directoryTools.length} 款工具（含端侧 AI），100% 在浏览器中运行，文件从不离开您的设备。永久免费。`,
   },
   'zh-TW': {
-    title: `NanoImage — ${homeTools.length} 款免費圖片工具，無需上傳，無需帳號`,
-    description: `線上壓縮、調整大小、裁切、轉換、AI 編輯圖片——${homeTools.length} 款工具（含裝置端 AI），100% 在瀏覽器中運行，檔案永不離開您的裝置。永久免費。`,
+    title: `NanoImage — ${directoryTools.length} 款免費圖片工具，無需上傳，無需帳號`,
+    description: `線上壓縮、調整大小、裁切、轉換、AI 編輯圖片——${directoryTools.length} 款工具（含裝置端 AI），100% 在瀏覽器中運行，檔案永不離開您的裝置。永久免費。`,
   },
   ja: {
-    title: `NanoImage — 無料の画像ツール${homeTools.length}種。アップロード不要。アカウント不要。`,
+    title: `NanoImage — 無料の画像ツール${directoryTools.length}種。アップロード不要。アカウント不要。`,
     description: "画像の圧縮・リサイズ・トリミング・変換・AI編集をブラウザで完結（オンデバイスAI搭載）。ファイルはデバイスから出ません。完全無料。",
   },
   ko: {
-    title: `NanoImage — 무료 이미지 도구 ${homeTools.length}가지. 업로드 없음. 계정 없음.`,
+    title: `NanoImage — 무료 이미지 도구 ${directoryTools.length}가지. 업로드 없음. 계정 없음.`,
     description: "브라우저에서 이미지 압축, 크기 조정, 자르기, 변환, AI 편집(온디바이스 AI). 파일이 기기를 벗어나지 않습니다. 영원히 무료.",
   },
   fr: {
-    title: `NanoImage — ${homeTools.length} outils image gratuits. Sans upload. Sans compte.`,
+    title: `NanoImage — ${directoryTools.length} outils image gratuits. Sans upload. Sans compte.`,
     description: "Compressez, redimensionnez, recadrez, convertissez et retouchez vos images par IA embarquée, dans le navigateur. Vos fichiers restent sur votre appareil. Gratuit à vie.",
   },
   es: {
-    title: `NanoImage — ${homeTools.length} herramientas de imagen gratuitas. Sin subida. Sin cuenta.`,
+    title: `NanoImage — ${directoryTools.length} herramientas de imagen gratuitas. Sin subida. Sin cuenta.`,
     description: "Comprime, redimensiona, recorta, convierte y edita con IA en el dispositivo, todo en el navegador. Tus archivos nunca salen de tu dispositivo. Gratis para siempre.",
   },
   pt: {
-    title: `NanoImage — ${homeTools.length} ferramentas de imagem gratuitas. Sem upload. Sem conta.`,
+    title: `NanoImage — ${directoryTools.length} ferramentas de imagem gratuitas. Sem upload. Sem conta.`,
     description: "Comprima, redimensione, corte, converta e edite com IA no dispositivo, tudo no navegador. Seus arquivos nunca saem do seu dispositivo. Gratuito para sempre.",
   },
   ru: {
-    title: `NanoImage — ${homeTools.length} бесплатных инструментов для изображений. Без загрузки. Без аккаунта.`,
+    title: `NanoImage — бесплатные инструменты для фото (${directoryTools.length}). Без загрузки и регистрации.`,
     description: "Сжимайте, изменяйте размер, обрезайте, конвертируйте и редактируйте изображения с ИИ на устройстве — всё в браузере. Ваши файлы никогда не покидают устройство. Бесплатно навсегда.",
   },
   hi: {
-    title: `NanoImage — ${homeTools.length} मुफ़्त इमेज टूल। कोई अपलोड नहीं। कोई खाता नहीं।`,
+    title: `NanoImage — ${directoryTools.length} मुफ़्त इमेज टूल। कोई अपलोड नहीं। कोई खाता नहीं।`,
     description: "ब्राउज़र में 100% स्थानीय रूप से इमेज कंप्रेस, रीसाइज़, क्रॉप, कन्वर्ट और ऑन-डिवाइस AI एडिट करें। आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं। हमेशा मुफ़्त।",
   },
   id: {
-    title: `NanoImage — ${homeTools.length} Alat Gambar Gratis. Tanpa Unggah. Tanpa Akun.`,
+    title: `NanoImage — ${directoryTools.length} Alat Gambar Gratis. Tanpa Unggah. Tanpa Akun.`,
     description: "Kompres, ubah ukuran, potong, konversi, dan edit gambar dengan AI — 100% di browser Anda. File Anda tidak pernah meninggalkan perangkat. Gratis selamanya.",
   },
 }
@@ -422,57 +422,57 @@ export const TOOLS_INDEX_META: Record<string, PageMeta> = {
   en: {
     title: 'All Free Online Image Tools Directory – 100% In-Browser | NanoImage',
     description:
-      'Browse all 30+ free client-side image tools on NanoImage: compress to 100KB, Discord GIF compressor, passport photo maker, AI background remover, WebP converter, and EXIF stripper.',
+      `Browse all ${directoryTools.length} free tools for compressing images to 100KB, making passport photos, removing backgrounds, converting to WebP and stripping EXIF in your browser.`,
   },
   'zh-CN': {
     title: '全部免费在线图片工具目录 — 100% 浏览器本地处理 | NanoImage',
     description:
-      '浏览 NanoImage 全部 30+ 款免上传本地图片工具：压缩至 100KB、Discord 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。',
+      `浏览 NanoImage 全部 ${directoryTools.length} 款免上传图片工具，包括压缩至 100KB、Discord 动图压缩、证件照制作、端侧 AI 抠图、PNG 转 WebP 与 EXIF 隐私擦除。`,
   },
   'zh-TW': {
     title: '全部免費線上圖片工具目錄 — 100% 瀏覽器本地處理 | NanoImage',
     description:
-      '瀏覽 NanoImage 全部 30+ 款免上傳本地圖片工具：壓縮至 100KB、證件照製作、端側 AI 去背、格式轉換與 EXIF 隱私清除。',
+      `瀏覽 NanoImage 全部 ${directoryTools.length} 款免上傳圖片工具，包括壓縮至 100KB、證件照製作、裝置端 AI 去背、格式轉換與 EXIF 隱私清除。`,
   },
   ja: {
     title: '無料オンライン画像ツール一覧 — 100%ブラウザ完結 | NanoImage',
     description:
-      'アップロード不要・完全無料のブラウザ画像ツール一覧：100KB圧縮、証明写真作成、オンデバイスAI背景透過、WebP変換、EXIF削除など30種以上。',
+      `NanoImage の無料画像ツール全 ${directoryTools.length} 種を一覧で確認。100KB への圧縮、証明写真作成、AI 背景透過、WebP 変換、EXIF 削除などをブラウザで行えます。`,
   },
   ko: {
     title: '전체 무료 온라인 이미지 도구 모음 — 100% 브라우저 처리 | NanoImage',
     description:
-      '100KB 이미지 압축, Discord GIF 압축, 여권 사진 만들기, 온디바이스 AI 배경제거, WebP 변환 등 NanoImage의 모든 무료 도구를 한눈에 확인하세요.',
+      `NanoImage의 무료 이미지 도구 ${directoryTools.length}개를 살펴보세요. 100KB 압축, 여권 사진 만들기, AI 배경 제거, WebP 변환, EXIF 삭제 등을 브라우저에서 처리합니다.`,
   },
   fr: {
     title: 'Annuaire de tous les outils image gratuits – 100% navigateur | NanoImage',
     description:
-      'Parcourez plus de 30 outils image locaux sur NanoImage : compression, redimensionnement, photo passeport, suppression d’arrière-plan IA, WebP et suppression EXIF.',
+      `Découvrez les ${directoryTools.length} outils gratuits de NanoImage pour compresser, recadrer et convertir des images ou supprimer un arrière-plan dans votre navigateur.`,
   },
   es: {
     title: 'Directorio de herramientas de imagen gratis – 100% navegador | NanoImage',
     description:
-      'Explora más de 30 herramientas de imagen locales en NanoImage: comprimir, redimensionar, foto de pasaporte, borrar fondo con IA, WebP y eliminar EXIF.',
+      `Explora las ${directoryTools.length} herramientas gratuitas de NanoImage para comprimir, recortar y convertir imágenes, quitar fondos y borrar datos EXIF en tu navegador.`,
   },
   pt: {
     title: 'Diretório de ferramentas de imagem grátis – 100% navegador | NanoImage',
     description:
-      'Explore mais de 30 ferramentas de imagem locais no NanoImage: comprimir, redimensionar, foto de passaporte, remover fundo com IA, WebP e remover EXIF.',
+      `Conheça as ${directoryTools.length} ferramentas gratuitas do NanoImage para comprimir, recortar e converter imagens, remover fundos e apagar dados EXIF no navegador.`,
   },
   ru: {
     title: 'Все бесплатные онлайн-инструменты для фото — 100% в браузере | NanoImage',
     description:
-      'Полный каталог бесплатных браузерных инструментов NanoImage: сжатие до 100 КБ, GIF для Discord, фото на паспорт, ИИ-удаление фона, WebP и очистка EXIF.',
+      `Бесплатные инструменты NanoImage (${directoryTools.length}) для работы в браузере. Сжимайте изображения до 100 КБ, готовьте фото на паспорт и удаляйте фон или данные EXIF.`,
   },
   hi: {
     title: 'सभी मुफ़्त ऑनलाइन इमेज टूल निर्देशिका — 100% ब्राउज़र में | NanoImage',
     description:
-      'NanoImage के सभी 30+ क्लाइंट-साइड इमेज टूल देखें: 100KB कम्प्रेशन, Discord GIF कंप्रेसर, पासपोर्ट फ़ोटो मेकर, ऑन-डिवाइस AI बैकग्राउंड रिमूवर, WebP कन्वर्टर और EXIF रिमूवर।',
+      `NanoImage के सभी ${directoryTools.length} मुफ़्त टूल देखें। ब्राउज़र में तस्वीर को 100KB तक कंप्रेस करें, पासपोर्ट फ़ोटो बनाएँ, बैकग्राउंड हटाएँ या WebP में बदलें।`,
   },
   id: {
     title: 'Direktori Semua Alat Gambar Online Gratis – 100% di Browser | NanoImage',
     description:
-      'Jelajahi 30+ alat gambar lokal gratis di NanoImage: kompres ke 100KB, kompresor GIF Discord, pembuat foto paspor, hapus latar belakang AI, konverter WebP, dan hapus EXIF.',
+      `Jelajahi ${directoryTools.length} alat gratis NanoImage untuk mengompres gambar hingga 100KB, membuat foto paspor, menghapus latar belakang, mengonversi ke WebP dan menghapus EXIF.`,
   },
 }
 

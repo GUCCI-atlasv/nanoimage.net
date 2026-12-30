@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import AppShell from '@/components/AppShell'
-import { buildAlternates, buildOG, buildTwitter } from '@/lib/seo'
+import { buildOG, buildTwitter } from '@/lib/seo'
 
 const title = 'How NanoImage Works - Free Image Tools'
 const description =
@@ -10,7 +10,8 @@ const url = 'https://nanoimage.net/how-it-works'
 export const metadata: Metadata = {
   title: { absolute: title },
   description,
-  alternates: buildAlternates(url),
+  robots: { index: false, follow: true },
+  alternates: { canonical: url },
   openGraph: buildOG({ title, description, url, urlLang: 'en' }),
   twitter: buildTwitter({ title, description }),
 }

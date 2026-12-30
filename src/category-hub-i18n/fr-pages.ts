@@ -238,39 +238,34 @@ Cas courants : masquer des visages sur photos de classe, retirer le GPS des phot
   },
   'video-tools': {
     seo: {
-      title: 'Outils vidéo en ligne gratuits – Convertir vidéo en GIF ou MP3',
+      title: 'Outils vidéo pour créer des GIF légers',
       description:
-        'Utilisez des outils vidéo en ligne gratuits pour convertir des clips en GIF ou extraire l\'audio MP3. Outils rapides dans le navigateur, sans inscription, téléchargements simples.',
-      h1: 'Outils vidéo en ligne gratuits',
+        'Choisissez la durée, la largeur et la cadence de votre GIF selon le mouvement. Réduisez ensuite son poids si le fichier dépasse la limite autorisée.',
+      h1: 'Outils vidéo pour créer des GIF légers',
       hero:
-        'Convertissez de courts clips vidéo en GIF partageables ou extrayez l\'audio en MP3. Outils vidéo simples et gratuits pour des flux rapides dans le navigateur.',
+        'Gardez le changement d’expression pour une réaction ou le clic et son résultat pour un tutoriel. Coupez les temps morts avant de réduire la qualité.',
     },
-    introMarkdown: `## Outils vidéo en ligne simples pour GIF, audio et conversions rapides
+    introMarkdown: `## Quels réglages pour quel mouvement ?
 
-Les fichiers vidéo sont utiles, mais pas toujours les plus faciles à partager. Un court clip peut mieux fonctionner en GIF animé, tandis qu'un enregistrement peut être plus utile en MP3. Les [outils vidéo en ligne gratuits](/tools/video-tools) de NanoImage offrent des conversions simples et ciblées sans logiciel d'édition complexe.
+Dans [Vidéo en GIF](/video-to-gif), sélectionnez jusqu’à 15 secondes. Pour une réaction, essayez 2 secondes, 320 px de large et 10 images par seconde. Si la boucle saute, choisissez une fin qui ressemble à la première image.
 
-Utilisez [Convertisseur vidéo en GIF](/video-to-gif) pour réactions, tutoriels, aperçus produits, posts sociaux et explications visuelles rapides. Les GIF bouclent automatiquement et s'intègrent souvent plus facilement que les vidéos.
+Pour un menu, essayez 480 px et 5 images par seconde afin de garder le texte lisible. Pour un geste rapide, passez à 15. À vitesse normale, 3 secondes à 5, 10 ou 15 images par seconde donnent 15, 30 ou 45 images. Une animation plus fluide pèse souvent plus lourd.
 
-Cette catégorie est un utilitaire léger — importer ou sélectionner une vidéo, choisir la sortie, traiter et télécharger. Les outils vidéo se connectent au reste de NanoImage : convertir en GIF puis [compresser](/compress-image) ou [recadrer](/crop-image) ; optimiser avec [compresser un GIF pour Discord](/compress-gif-for-discord).
-
-Les GIF conviennent aux clips courts et mouvements simples. Si le traitement se fait dans le navigateur pour les fichiers pris en charge, les fichiers restent sur votre appareil — consultez l'avis de confidentialité de chaque outil.`,
+Vous avez déjà un GIF ? Réduisez ses dimensions ou le nombre de couleurs avec le [compresseur de GIF](/gif-compressor). Vérifiez les petits caractères et les dégradés avant de sauvegarder.`,
     scenarios: [
-      { question: 'Besoin d\'une boucle pour chat ou réseaux ?', toolSlug: 'video-to-gif' },
-      { question: 'Besoin de compresser un GIF pour Discord ?', toolSlug: 'compress-gif-for-discord' },
-      { question: 'GIF trop lourd après conversion ?', toolSlug: 'compress-image' },
-      { question: 'Besoin de texte mème sur une image ?', toolSlug: 'add-text' },
+      { question: 'Vous partez d’une vidéo ?', toolSlug: 'video-to-gif' },
+      { question: 'Votre GIF est trop lourd ?', toolSlug: 'gif-compressor' },
+      { question: 'Vous préparez un émoji ou un autocollant Discord ?', toolSlug: 'compress-gif-for-discord' },
     ],
     faqs: [
-      { q: 'Quelle durée de vidéo pour un GIF ?', a: 'Les clips courts (quelques secondes à ~15 s) fonctionnent le mieux. Les clips plus longs produisent des GIF très volumineux.' },
-      { q: 'Vidéo en MP3 — la vidéo est-elle conservée ?', a: 'Non. L\'export MP3 est audio uniquement. Conservez le fichier vidéo original si vous avez besoin des deux.' },
-      { q: 'Les outils vidéo sont-ils gratuits ?', a: 'Oui. Les outils de conversion essentiels sont gratuits, sans inscription.' },
-      { q: 'Quels formats sont pris en charge ?', a: 'Formats courants pris en charge par le navigateur comme MP4 et WebM. Voir chaque page d\'outil pour les détails.' },
-      { q: 'Modifier le GIF après conversion ?', a: 'Oui. Utilisez les outils image — recadrage, redimensionnement, compression ou texte — sur les images exportées ou flux associés.' },
+      { q: 'Une largeur supérieure rend-elle le texte plus net ?', a: 'Elle préserve les détails d’une capture nette. Si le texte est flou à la source, agrandissez la zone et refaites la capture.' },
+      { q: 'Faut-il réduire la cadence ou la largeur ?', a: 'Pour du texte, réduisez d’abord la cadence. Pour un geste rapide, essayez une largeur plus petite.' },
+      { q: 'Le nombre d’images suffit-il pour estimer le poids ?', a: 'Le contenu compte aussi. Un fond fixe se compresse généralement mieux qu’une foule en mouvement. Vérifiez le poids après export.' },
     ],
     howItWorks: [
-      'Ouvrez Vidéo en GIF ou Vidéo en MP3 et importez votre clip.',
-      'Ajustez qualité, timing ou paramètres audio si nécessaire.',
-      'Téléchargez le GIF ou MP3. Utilisez les outils image pour optimiser davantage.',
+      'Choisissez la vidéo et délimitez une action.',
+      'Réglez la largeur et la cadence, puis regardez deux boucles.',
+      'Téléchargez le GIF et compressez-le si nécessaire.',
     ],
   },
 }

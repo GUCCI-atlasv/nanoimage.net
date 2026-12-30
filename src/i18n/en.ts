@@ -171,7 +171,7 @@ export const en = {
     ready: 'Your image is ready!',
     download: 'Download',
     steps: [
-      ['Pick a tool', 'Choose the tool you need from over 20 free image tools.'],
+      ['Pick a tool', 'Choose a tool for the result you need, such as a smaller file, a square crop or a different format.'],
       ['Upload your image', 'Upload or drag and drop your image. We support PNG, JPG, WebP, GIF and more.'],
       ['Adjust the settings', 'Fine-tune the options, preview in real time, and get the result you want.'],
       ['Download the result', 'Download your image instantly. No waiting, no watermark.'],
@@ -1086,7 +1086,7 @@ export const en = {
       description: 'Automatically compress passport, exam, and portal photos to under 50KB locally in your browser with progressive resize. Free, no upload.',
     },
     'compress-image-to-100kb': {
-      name: 'Compress an Image Below 100 KB',
+      name: 'Compress Image to 100KB',
       breadcrumbName: 'Compress to 100KB',
       description: 'Target fewer than 100,000 bytes for each JPG, PNG or WebP image. Review the exact size, dimensions and format before downloading.',
     },

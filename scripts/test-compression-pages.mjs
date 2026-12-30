@@ -51,7 +51,7 @@ assert.match(html('/batch-compress'), /<title>Batch Compress Images Online — F
 assert.match(main('/batch-compress'), /<h1>Batch Compress Images<\/h1>/)
 assert.match(main('/compress-gif-for-discord'), /<h1>Compress GIF for Discord<\/h1>/)
 assert.match(html('/compress-image'), /name="description" content="Compress images online for free\./)
-assert.match(main('/compress-image-to-100kb'), /<h1>Compress an Image Below 100 KB<\/h1>/)
+assert.match(main('/compress-image-to-100kb'), /<h1>Compress Image to 100KB<\/h1>/)
 assert.doesNotMatch(main('/invert-image-colors'), /blue becomes orange/i)
 for (const post of ['nanoimage-vs-photopea', 'nanoimage-vs-tinypng']) {
   assert.match(main('/blog/' + post), /href="\/invert-image-colors"/)

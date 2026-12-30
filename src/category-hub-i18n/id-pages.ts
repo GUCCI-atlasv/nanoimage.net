@@ -195,31 +195,34 @@ Foto sering menyimpan lokasi GPS, detail kamera, dan informasi sensitif yang ter
   },
   'video-tools': {
     seo: {
-      title: 'Alat Video Online Gratis – Video ke GIF & Video ke MP3',
+      title: 'Alat video untuk membuat GIF berukuran kecil',
       description:
-        'Ubah klip video pendek menjadi GIF atau ekstrak audio MP3 secara gratis di browser tanpa daftar akun.',
-      h1: 'Alat Video Online Gratis',
+        'Pilih durasi, lebar, dan laju bingkai untuk klip reaksi atau rekaman layar. Kompres GIF jika ukurannya melebihi batas unggahan.',
+      h1: 'Alat video untuk membuat GIF berukuran kecil',
       hero:
-        'Konversi klip video menjadi GIF animasi siap bagikan atau ekstrak suara sebagai MP3 langsung di browser Anda.',
+        'Untuk GIF reaksi, pertahankan momen saat ekspresi berubah. Untuk tutorial, tunjukkan klik dan hasilnya. Potong jeda sebelum menurunkan kualitas.',
     },
-    introMarkdown: `## Alat video ringan langsung di browser
+    introMarkdown: `## Pilih pengaturan sesuai gerakan
 
-Gunakan [Video ke GIF](/video-to-gif) untuk membuat klip reaksi atau tutorial singkat langsung di browser Anda.`,
+Buka [Video ke GIF](/video-to-gif) dan pilih cuplikan hingga 15 detik. Untuk obrolan, coba 2 detik, lebar 320 piksel, dan 10 fps. Jika gerakan tampak meloncat saat diulang, pilih akhir yang mirip dengan bingkai pertama.
+
+Untuk teks menu, coba lebar 480 piksel dan 5 fps. Untuk gerakan tangan yang cepat, coba 15 fps. Pada kecepatan normal, klip 3 detik dengan 5, 10, atau 15 fps menghasilkan 15, 30, atau 45 bingkai. Semakin banyak bingkai, biasanya semakin besar berkasnya.
+
+Sudah punya GIF? Gunakan [Kompres GIF](/gif-compressor) untuk memperkecil dimensi atau mengurangi jumlah warna. Periksa teks kecil dan gradasi sebelum menyimpan.`,
     scenarios: [
-      { question: 'Butuh klip GIF berulang untuk chat atau sosmed?', toolSlug: 'video-to-gif' },
-      { question: 'Perlu kompres GIF untuk Discord?', toolSlug: 'compress-gif-for-discord' },
-      { question: 'Ukuran GIF terlalu besar setelah dikonversi?', toolSlug: 'compress-image' },
-      { question: 'Ingin menambah teks meme?', toolSlug: 'add-text' },
+      { question: 'Ingin membuat GIF dari video?', toolSlug: 'video-to-gif' },
+      { question: 'Ukuran GIF terlalu besar?', toolSlug: 'gif-compressor' },
+      { question: 'Butuh emoji atau stiker Discord?', toolSlug: 'compress-gif-for-discord' },
     ],
     faqs: [
-      { q: 'Berapa durasi video ideal untuk konversi GIF?', a: 'Klip singkat (beberapa detik hingga ~15 detik) paling optimal agar ukuran GIF tetap ringan.' },
-      { q: 'Video ke MP3 — apakah video ikut tersimpan?', a: 'Tidak, ekspor MP3 hanya menyimpan file audionya saja.' },
-      { q: 'Apakah alat video ini gratis?', a: 'Ya, gratis tanpa pendaftaran.' },
+      { q: 'Apakah menambah lebar bisa memperjelas teks yang buram?', a: 'Lebar yang lebih besar bisa mempertahankan detail rekaman yang tajam. Jika sumbernya buram, perbesar area yang diinginkan lalu rekam ulang.' },
+      { q: 'Mana yang perlu dikurangi lebih dulu, lebar atau fps?', a: 'Untuk teks, turunkan fps terlebih dahulu. Untuk gerakan cepat, coba kurangi lebar.' },
+      { q: 'Bisakah ukuran berkas dihitung dari jumlah bingkai?', a: 'Isi gambar juga berpengaruh. Latar diam biasanya lebih mudah dikompres daripada kerumunan yang bergerak. Periksa ukuran hasil ekspor.' },
     ],
     howItWorks: [
-      'Buka Video ke GIF atau Video ke MP3 dan pilih klip video Anda.',
-      'Atur kualitas, durasi, atau setelan audio.',
-      'Unduh file GIF atau MP3 secara instan.',
+      'Pilih video dan tandai awal serta akhir gerakan.',
+      'Atur lebar dan fps, lalu lihat dua putaran.',
+      'Unduh GIF dan kompres jika melebihi batas unggahan.',
     ],
   },
 }

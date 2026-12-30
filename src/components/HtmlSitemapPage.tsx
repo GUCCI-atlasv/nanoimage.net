@@ -1,5 +1,6 @@
 'use client'
-import { categories, tools, blogPosts } from '@/src/data'
+import { categories, blogPosts } from '@/src/data'
+import { directoryTools } from '@/src/shared/home-tools'
 import { useI18n, useLangPath, type LangCode } from '@/src/i18n'
 import { LANG_TO_URL } from '@/lib/i18n-utils'
 import { isBlogLangAvailable } from '@/lib/blog-langs'
@@ -141,7 +142,6 @@ export function HtmlSitemapPage({ navigate }: { navigate: (to: string) => void }
   const copy = SITEMAP_COPY[lang] ?? SITEMAP_COPY.en!
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
   const catI18n = t.categories as Record<string, { title?: string }>
-  const activeTools = tools.filter((tool) => !tool.deprecated)
   const sortedPosts = [...blogPosts]
     .filter((post) => urlLang === 'en' || isBlogLangAvailable(urlLang, post.slug))
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -191,10 +191,10 @@ export function HtmlSitemapPage({ navigate }: { navigate: (to: string) => void }
 
       <section className="tools-directory-section" aria-labelledby="sm-tools">
         <h2 id="sm-tools">
-          {copy.toolsTitle} ({activeTools.length})
+          {copy.toolsTitle} ({directoryTools.length})
         </h2>
         {categories.map((cat) => {
-          const catTools = activeTools.filter((tool) => tool.category === cat.id)
+          const catTools = directoryTools.filter((tool) => tool.category === cat.id)
           if (!catTools.length) return null
           const catTitle = catI18n?.[cat.id]?.title ?? cat.title
           return (

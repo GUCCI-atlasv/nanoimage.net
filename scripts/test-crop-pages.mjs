@@ -56,5 +56,15 @@ for (const page of ['/resize-image', '/batch-compress', '/blog/instagram-image-s
 for (const page of ['/resize-image', '/passport-photo', '/blog/how-to-crop-discord-profile-picture']) links(page, ['/circle-crop-image'])
 assert.ok(body('/crop-image').includes('79.8%'))
 assert.ok(body('/batch-crop-images').includes('1080 × 2160'))
-assert.ok(body('/circle-crop-image').includes('transparent corners'))
+const circle = body('/circle-crop-image')
+for (const example of ['transparent corners', '400 × 260', '130 × 130', 'portrait-circle.png', 'nanoimage-avatars.zip']) {
+  assert.ok(circle.includes(example), example)
+}
+const faq = [...html('/circle-crop-image').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)]
+  .flatMap(([, json]) => JSON.parse(json)['@graph'] ?? [])
+  .find(item => item['@type'] === 'FAQPage')
+const visible = [...circle.matchAll(/<dt class="tool-faq-question">([^<]+)<\/dt><dd class="tool-faq-answer"><p>([^<]+)<\/p>/g)]
+  .map(([, q, a]) => [q, a].map(s => s.replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&')))
+assert.ok(visible.length >= 6, 'Missing circle crop FAQ')
+assert.deepEqual(faq?.mainEntity.map(item => [item.name, item.acceptedAnswer.text]), visible, 'Circle crop FAQ schema and visible text differ')
 console.log('Crop pages OK: 33 localized pages, 24 indexable URLs, reciprocal alternates, examples and internal links')

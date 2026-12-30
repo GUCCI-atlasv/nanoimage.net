@@ -14,7 +14,7 @@ import { CategoryHubPage } from '@/src/components/CategoryHubPage'
 import { LocalHistoryDrawer } from '@/src/components/LocalHistoryDrawer'
 import { PwaInstallButton } from '@/src/components/PwaInstallButton'
 import { HomeIcon, HOME_TOOL_ICON_MAP, toolIconMap, categoryIconMap } from '@/src/shared/tool-icons'
-import { homeTools, menuTools } from '@/src/shared/home-tools'
+import { directoryTools, homeTools, menuTools } from '@/src/shared/home-tools'
 
 
 
@@ -589,7 +589,7 @@ export function HomePage({
   const { t, lang } = useI18n()
   const lp = useLangPath()
   const uploadInput = useRef<HTMLInputElement>(null)
-  const toolCount = homeTools.length
+  const toolCount = directoryTools.length
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string }>
   const latestPosts = useMemo(() => {
     const urlLang = LANG_TO_URL[lang]
@@ -630,7 +630,7 @@ export function HomePage({
           <p className="hero-desc">{t.hero.subtext.replace('{count}', String(toolCount))}</p>
           <div className="hero-actions">
             <a className="hero-cta-primary" href={lp('/compress-image')}>{t.hero.ctaPrimary}</a>
-            <a className="hero-cta-secondary" href="#tools">{(t.hero.ctaSecondary ?? 'Browse all {count} tools').replace('{count}', String(toolCount))}</a>
+            <a className="hero-cta-secondary" href={lp('/tools')}>{(t.hero.ctaSecondary ?? 'Browse all {count} tools').replace('{count}', String(toolCount))}</a>
           </div>
         </div>
         <input ref={uploadInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden
@@ -750,7 +750,7 @@ export function HomePage({
         </div>
         <div className="why-cta">
           <p>{t.why.trustedBy}</p>
-          <a href="#tools" className="why-cta-link">{t.why.seeAll.replace('{count}', String(toolCount))}</a>
+          <a href={lp('/tools')} className="why-cta-link">{t.why.seeAll.replace('{count}', String(toolCount))}</a>
         </div>
       </section>
 
@@ -1141,7 +1141,7 @@ export function HowItWorksPage({ navigate }: { navigate: (to: string) => void })
           </h1>
           <p>{t.how?.subtitle ?? 'Simple image tools that run in your browser.'}</p>
           <div className="how-actions">
-            <a className="primary" href={lp('/#tools')}>{t.how?.exploreAll ?? 'Explore All Tools'}</a>
+            <a className="primary" href={lp('/tools')}>{t.how?.exploreAll ?? 'Explore All Tools'}</a>
             <a className="secondary" href={lp('/compress-image')}>{t.how?.tryCompress ?? 'Try Compress Image'}</a>
           </div>
         </div>
@@ -1226,9 +1226,9 @@ export function HowItWorksPage({ navigate }: { navigate: (to: string) => void })
             <small>{toolsData[tool.slug]?.name ?? compressVariantName(t, tool.slug) ?? tool.name}</small>
           </a>
         ))}
-        <a href={lp('/#tools')}>
+        <a href={lp('/tools')}>
           <span><HomeIcon name="dots" /></span>
-          <small>And many more</small>
+          <small>{t.how?.exploreAll ?? 'Explore All Tools'}</small>
         </a>
       </div>
 
@@ -1238,7 +1238,7 @@ export function HowItWorksPage({ navigate }: { navigate: (to: string) => void })
           <h2>{t.how?.ctaTitle ?? 'Ready to fix an image?'}</h2>
           <p>{t.how?.ctaDesc ?? 'Pick a tool and get started in seconds.'}</p>
         </div>
-        <a className="primary" href={lp('/#tools')}>{t.how?.exploreAll ?? 'Explore All Tools'}</a>
+        <a className="primary" href={lp('/tools')}>{t.how?.exploreAll ?? 'Explore All Tools'}</a>
         <a className="secondary" href={lp('/compress-image')}>{t.how?.tryCompress ?? 'Try Compress Image'}</a>
       </div>
 

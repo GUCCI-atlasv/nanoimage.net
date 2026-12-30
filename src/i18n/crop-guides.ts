@@ -1,7 +1,7 @@
 import type { Translations } from './en'
 
 type Pair = [string, string]
-type Guide = {
+type Guide = Pick<Translations['faqs']['toolSections'][string], 'blocks' | 'tables'> & {
   name: string
   description: string
   example: Pair
@@ -31,16 +31,51 @@ const guides: Record<string, { batch: Guide; circle: Guide }> = {
     circle: {
       name: 'Circle Crop Image',
       description: 'Crop a photo into a circle with transparent corners or save a square profile picture.',
-      example: ['Keep faces aligned in a team directory', 'Use the same eye level and leave a little space above each head. For portraits displayed at 256 pixels, a 512 × 512 PNG provides twice the display resolution.'],
+      example: ['Keep faces aligned in a team directory', 'Start with the tightest headshot in the set. Leave a little space above the hair, then use the eyes and chin as reference points for the other portraits. Check the row at the size people will see on the page. A slight difference in head size is easier to spot when the faces sit side by side.'],
       tutorial: 'How to make a round profile picture',
       steps: [
-        ['Choose a photo', 'Use a portrait with room around the subject so you can move it inside the circle.'],
-        ['Adjust the framing', 'Center the face, zoom in or out and check the hair and chin against the edge. Add a thin border if needed.'],
-        ['Save the image', 'Choose 128, 256, 512 or 1024 pixels. Use a transparent PNG for slides or a square avatar for a site that masks the corners.'],
+        ['Choose a photo', 'Open a JPG, PNG or WebP with some room around the subject. Choose Circle for a round cutout or Square avatar if the destination already displays photos in a circle.'],
+        ['Adjust the framing', 'Drag the photo to center the face. Pinch or use the Zoom slider to bring it closer. Check both sides of the head in the small previews, especially if the person wears glasses.'],
+        ['Save the image', 'Choose an image size and select Download PNG. For slides, try Transparent and place the file over a colored shape to check the edge.'],
+      ],
+      blocks: [
+        {
+          title: 'Try a 256 × 256 cutout with the sample portrait',
+          body: 'Choose Try sample. The photo measures 400 × 260 pixels. At 100% zoom, select Center. The frame takes the middle 260 × 260 pixels, leaving 70 pixels off each side. Choose Circle, set Image size to 256, leave Background on Transparent and set Border to 0 px. Download portrait-circle.png. Now switch to Square avatar and save portrait-avatar.png. Place both files on the same slide. The face stays in the same position, but the second file keeps the photograph in all four corners.',
+        },
+        {
+          title: 'What changes when you zoom in?',
+          body: 'Set the sample to 200% zoom. The eyes move close to the curved edge. Drag the photo down and slightly left to bring both eyes back toward the middle. Only 130 × 130 pixels of the original now fit inside the frame. A 512 × 512 export stretches that area to almost four times its width. If eyelashes look soft, reduce the zoom or start with a larger original. Changing Image size alone keeps the framing you chose.',
+        },
+        {
+          title: 'Make a matching set of up to 50 avatars',
+          body: 'Select the portraits together. Open each thumbnail to adjust that person’s position and zoom. The editor remembers those adjustments separately. Everyone shares the export shape, image size, background and border. To check the style, download one portrait and place it in your directory before exporting the rest. With two or more photos loaded, choose Download all to save nanoimage-avatars.zip. If you also need square versions of those crops, switch to Square avatar, set Border to 0 px and download the set again.',
+        },
+        {
+          title: 'Keep a logo inside the circle',
+          body: 'A logo can fit the square preview and still lose the ends of a word when the corners disappear. For a 512-pixel circle without a border, a centered 360 × 360 square fits just inside the rim. Keep any essential lettering within that area and leave extra space for a border. If the artwork already fills the entire source image at 100% zoom, add padding to the original before loading it again.',
+        },
+      ],
+      tables: [
+        {
+          title: 'Which PNG size should I choose?',
+          lead: 'For a sharp portrait on a screen with two device pixels per CSS pixel, aim for twice the displayed width. These examples assume you have enough detail left after zooming.',
+          headers: ['PNG size', 'Display width at 2×', 'Example use'],
+          rows: [
+            ['128 × 128', '64 px', 'A small author photo next to a comment'],
+            ['256 × 256', '128 px', 'A headshot in a compact contact list'],
+            ['512 × 512', '256 px', 'A portrait on a team directory card'],
+            ['1024 × 1024', '512 px', 'A large speaker photo on an event page'],
+          ],
+        },
       ],
       faq: [
-        ['Why does the downloaded image still have a square outline?', 'A PNG stores a rectangular grid of pixels. With a transparent circle crop, the corner pixels are invisible. Place it on a colored background to check.'],
-        ['When should I save a square avatar?', 'Choose the square version when the app displays profile photos in a circle. Keep the whole face inside the preview circle so the app can safely hide the corners.'],
+        ['Why does the downloaded image still have a square outline?', 'A PNG stores a rectangular grid of pixels. Your file manager may show a white square behind the transparent corners. Place the PNG on a dark background. If you still see white corners, check that you chose Circle and Transparent and that the app kept the file as a PNG.'],
+        ['When should I save a square avatar?', 'Use Square avatar when a site applies its own round mask or shows the same photo in both square and circular layouts. Keep the face inside the dashed guide. The guide disappears on export, but any border you add stays in the file.'],
+        ['Does Transparent remove the background behind my face?', 'Transparent hides the corners outside the circle. The room, wall or scenery inside the circle stays visible. To isolate a person, remove the background first, then open the resulting transparent PNG here.'],
+        ['How can I move the photo a tiny amount?', 'Click the large editing area and press an arrow key to nudge the photo by one source pixel. Hold Shift while pressing an arrow key for a larger move. At a photo edge, movement stops so that no empty strip appears. Center resets the position and keeps the current zoom.'],
+        ['Why does my border look thicker on the smaller version?', 'Border width is measured in output pixels. A 4 px ring on a 512 px image takes up the same proportion as a 2 px ring on a 256 px image. Halve the border width when you halve the export size to keep the two versions looking alike.'],
+        ['Can I export a 400 × 400 circle?', 'The editor offers four preset sizes. If you need exactly 400 × 400 pixels, save a 512 × 512 PNG, then use Resize Image to reduce both sides to 400 pixels. Keep PNG as the output format to preserve the transparent corners.'],
       ],
     },
   },
@@ -393,6 +428,8 @@ export function withCropGuides(lang: string, base: Translations): Translations {
       howToTitle: tutorial,
       howToStepNames: steps.map(([title]) => title),
       howTo: steps.map(([, text]) => text),
+      ...(guide.blocks && { blocks: guide.blocks }),
+      ...(guide.tables && { tables: guide.tables }),
     }
   }
   return {

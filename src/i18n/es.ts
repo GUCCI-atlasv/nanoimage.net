@@ -155,7 +155,7 @@ const raw: Record<string, unknown> = {
     ready: '¡Tu imagen está lista!',
     download: 'Descargar',
     steps: [
-      ['Elige una herramienta', 'Elige la herramienta que necesitas entre más de 20 herramientas gratuitas.'],
+      ['Elige una herramienta', 'Elige una herramienta para comprimir la imagen, recortarla en un cuadrado o cambiar su formato.'],
       ['Sube tu imagen', 'Sube o arrastra tu imagen. Soportamos PNG, JPG, WebP, GIF y más.'],
       ['Ajusta la configuración', 'Ajusta las opciones, previsualiza en tiempo real y obtén el resultado que deseas.'],
       ['Descarga el resultado', 'Descarga tu imagen al instante. Sin esperas, sin marcas de agua.'],

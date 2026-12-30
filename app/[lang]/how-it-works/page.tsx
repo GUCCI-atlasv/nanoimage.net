@@ -17,7 +17,7 @@ export async function generateMetadata(
   return {
     title,
     description,
-    ...buildLocaleRobotsAndAlternates({ lang, canonicalUrl, basePath: '/how-it-works' }),
+    ...buildLocaleRobotsAndAlternates({ lang, canonicalUrl, basePath: '/how-it-works', forceNoindex: true }),
     openGraph: buildOG({ title, description, url: canonicalUrl, urlLang: lang }),
     twitter: buildTwitter({ title, description }),
   }

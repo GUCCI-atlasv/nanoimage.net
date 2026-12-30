@@ -104,7 +104,6 @@ const HIGH_INTENT_SLUGS = new Set([
 // date. Extend this map when content changes. Shared page source mtimes are
 // intentionally ignored. Changes to headers alone do not date the page anew.
 const contentUpdates = new Map([
-  ...['/', ...LANG_ORDER.map(lang => '/' + lang)].map(route => [route, '2026-12-29']),
   ...allLocales('/grid-maker').map((route) => [route, '2026-12-25']),
   ...[
     ...allLocales('/change-background'),
@@ -140,6 +139,18 @@ const contentUpdates = new Map([
     '/blog/how-to-compress-gif',
     '/blog/how-to-crop-discord-profile-picture',
   ].map((route) => [route, '2026-12-26']),
+  ...[
+    '/', ...LANG_ORDER.map(lang => '/' + lang),
+    ...allLocales('/tools'),
+    ...allLocales('/tools/video-tools'),
+    '/circle-crop-image',
+    '/compress-image-to-100kb',
+    ...allLocales('/blog/nanoimage-vs-tinypng-vs-squoosh-vs-photopea'),
+    ...allLocales('/blog/nanoimage-vs-tinypng'),
+    ...['nanoimage-vs-squoosh', 'nanoimage-vs-photopea'].flatMap(slug =>
+      ['/blog/' + slug, '/zh/blog/' + slug]),
+    '/blog/image-compression-benchmark-2026-nanoimage-vs-tinypng-vs-squoosh',
+  ].map(route => [route, '2026-12-30']),
 ])
 
 // Release dates apply only to the edited language/tool pairs.
@@ -205,7 +216,7 @@ function stripAllowedLang(route) {
 function classifyRoute(cleanPath) {
   if (cleanPath === '/') return { group: 0, changefreq: 'weekly', priority: '1.0' }
   if (cleanPath === '/tools') return { group: 1, changefreq: 'weekly', priority: '0.9' }
-  if (cleanPath === '/sitemap' || cleanPath === '/how-it-works' || cleanPath === '/blog') {
+  if (cleanPath === '/sitemap' || cleanPath === '/blog') {
     return { group: 1, changefreq: 'weekly', priority: '0.8' }
   }
   if (cleanPath === '/cli' || cleanPath === '/docs/cli') return { group: 1, changefreq: 'monthly', priority: '0.7' }

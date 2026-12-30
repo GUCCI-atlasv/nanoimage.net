@@ -270,39 +270,34 @@ Common use cases include hiding faces in classroom photos, removing GPS from pho
   },
   'video-tools': {
     seo: {
-      title: 'Free Online Video Tools – Convert Video to GIF or MP3',
+      title: 'Video tools for small GIFs: timing, width and frame rate',
       description:
-        'Use free online video tools to convert video clips to GIFs or extract MP3 audio. Fast browser-based tools with no signup and simple downloads.',
-      h1: 'Free Online Video Tools',
+        'Make a short loop from a video. Compare 320 and 480 px, choose a frame rate for reactions or screen recordings, and shrink the GIF if it exceeds your upload limit.',
+      h1: 'Video tools for small GIFs',
       hero:
-        'Convert short video clips into shareable GIFs or extract audio as MP3. Simple free video tools built for quick browser-based workflows.',
+        'For a reaction, keep the instant the expression changes. For a screen recording, keep the click and the result. Trim the waiting time before reducing detail.',
     },
-    introMarkdown: `## Simple online video tools for GIFs, audio, and quick conversions
+    introMarkdown: `## How much motion does your GIF need?
 
-Video files are useful, but they are not always the easiest format to share. A short clip may work better as an animated GIF, while a recording may be more useful as an MP3 audio file. NanoImage’s [free online video tools](/tools/video-tools) give users simple, focused conversion without complicated editing software.
+Open [Video to GIF](/video-to-gif) and select up to 15 seconds. For chat, try a two-second loop at 320 px and 10 fps. Watch the point where it starts over. If the movement jumps, shift the end closer to a pose that matches the start.
 
-Use [Video to GIF Converter](/video-to-gif) for reactions, tutorials, product previews, social posts, and quick visual explanations. GIFs loop automatically and are often easier to embed than video files.
+For a menu walkthrough, try 480 px and 5 fps so the labels stay legible. For a fast hand gesture, try 15 fps. At normal speed, three seconds at 5, 10 or 15 fps means 15, 30 or 45 frames. Extra frames help with motion but usually increase file size.
 
-This category is a lightweight utility — upload or select a video, choose the output, process, and download. Video tools connect to the rest of NanoImage: convert to GIF, then [compress](/compress-image) or [crop](/crop-image) frames.
-
-GIFs work best for short clips and simple motion. If processing is browser-based for supported files, files stay on your device — see each tool’s privacy notice for details.`,
+Already have a GIF? Open [GIF Compressor](/gif-compressor) to reduce its dimensions or color count. Compare small text and gradients in the preview before saving.`,
     scenarios: [
-      { question: 'Need a looping clip for chat or social?', toolSlug: 'video-to-gif' },
-      { question: 'Need to compress a GIF for chat?', toolSlug: 'compress-gif-for-discord' },
-      { question: 'GIF too large after convert?', toolSlug: 'compress-image' },
-      { question: 'Need meme text on a frame?', toolSlug: 'add-text' },
+      { question: 'Starting with a clip?', toolSlug: 'video-to-gif' },
+      { question: 'Already have a GIF that is too large?', toolSlug: 'gif-compressor' },
+      { question: 'Preparing a Discord emoji or sticker?', toolSlug: 'compress-gif-for-discord' },
     ],
     faqs: [
-      { q: 'How long should a video be for GIF conversion?', a: 'Short clips (a few seconds to ~15 seconds) work best. Longer clips produce very large GIFs.' },
-      { q: 'Video to MP3 — does it keep the video?', a: 'No. MP3 export is audio only. Keep the original video file if you need both.' },
-      { q: 'Are video tools free?', a: 'Yes. Core video conversion tools are free with no signup required.' },
-      { q: 'What formats are supported?', a: 'Common browser-supported video formats such as MP4 and WebM. See each tool page for details.' },
-      { q: 'Can I edit the GIF after conversion?', a: 'Yes. Use image tools like crop, resize, compress, or add text on exported frames or related image workflows.' },
+      { q: 'Will a wider GIF make blurry text clear?', a: 'A wider export can preserve detail in a sharp recording. If the source is blurry, zoom in on the relevant area and record it again.' },
+      { q: 'Should I lower the frame rate or the width?', a: 'Keep the width for text and reduce the frame rate first. For quick movements, keep the frame rate and try a smaller width.' },
+      { q: 'Can I predict the file size from the number of frames?', a: 'Only roughly. A still background usually compresses better than a moving crowd. Check the exported file against your upload limit.' },
     ],
     howItWorks: [
-      'Open Video to GIF or Video to MP3 and upload your clip.',
-      'Adjust quality, timing, or audio settings as needed.',
-      'Download the GIF or MP3. Use image tools for further optimization.',
+      'Select the video and mark the start and end of one action.',
+      'Set the width and frame rate, then preview two loops.',
+      'Download the GIF and compress it if it exceeds the size limit.',
     ],
   },
 }

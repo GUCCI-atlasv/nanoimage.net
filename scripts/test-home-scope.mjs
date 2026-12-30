@@ -28,14 +28,27 @@ for (const prefix of [...languages, ...legacy]) {
   const cards = [...page.matchAll(/<article class="home-tool-card"><a href="([^"]+)"/g)].map(m => m[1])
   assert.equal(new Set(cards).size, 35, prefix)
   assert.equal(cards.length, 35, prefix)
-  assert.match(page, /class="hero-desc">[^<]*35/, prefix)
-  if (prefix) assert.match(page, /<title>[^<]*35/, prefix)
   const footer = page.match(/<div class="site-footer-langs"[^>]*>(.*?)<\/div>/s)?.[1]
   assert.deepEqual(links(footer).sort(), languages.map(l => l || '/').sort(), prefix)
   const directory = html(prefix + '/tools')
   const entries = [...directory.matchAll(/<a href="([^"]+)" class="tools-directory-card"><span class="tools-directory-icon"/g)].map(m => m[1])
   assert.equal(new Set(entries).size, 44, prefix)
   assert.equal(entries.length, 44, prefix)
+  // The homepage is curated. Site totals and "all tools" links refer to the directory.
+  const count = String(entries.length)
+  assert.ok(page.match(/class="hero-desc">([^<]+)/)?.[1].includes(count), prefix + ' hero')
+  if (prefix) assert.ok(page.match(/<title>([^<]+)/)?.[1].includes(count), prefix + ' title')
+  for (const name of ['hero-cta-secondary', 'why-cta-link']) {
+    const button = page.match(new RegExp(`<a (?=[^>]*class="${name}")[^>]*href="([^"]+)"[^>]*>([^<]+)</a>`))
+    assert.equal(button?.[1], prefix + '/tools', prefix + ' ' + name)
+    assert.ok(button[2].includes(count), prefix + ' ' + name)
+  }
+  const description = source => source.match(/name="description" content="([^"]+)"/)?.[1] ?? ''
+  assert.ok(description(directory).includes(count), prefix + ' directory description')
+  if (!prefix) assert.ok(description(html('/404')).includes(count), '404 description')
+  const guide = html(prefix + '/how-it-works')
+  assert.ok(links(guide).includes(prefix + '/tools'), prefix + ' guide directory link')
+  assert.doesNotMatch(guide, /class="how-steps-grid"><article>.*?<h3>[^<]*<\/h3><p>[^<]*(?:20|30[+])/, prefix + ' stale count')
   for (const slug of converters) {
     const path = prefix + slug
     assert.ok(!cards.includes(path), path)

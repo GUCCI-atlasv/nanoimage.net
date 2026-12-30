@@ -169,7 +169,7 @@ const raw: Record<string, unknown> = {
     ready: 'Gambar Anda siap!',
     download: 'Unduh',
     steps: [
-      ['Pilih alat', 'Pilih alat yang Anda butuhkan dari 30+ alat gambar gratis.'],
+      ['Pilih alat', 'Pilih alat untuk mengompres gambar, memotongnya menjadi persegi, atau mengubah formatnya.'],
       ['Unggah gambar', 'Pilih atau seret gambar Anda. Mendukung PNG, JPG, WebP, GIF, dan lainnya.'],
       ['Sesuaikan pengaturan', 'Atur opsi, lihat pratinjau langsung, dan dapatkan hasil yang diinginkan.'],
       ['Unduh hasilnya', 'Unduh gambar secara instan. Tanpa menunggu, tanpa watermark.'],

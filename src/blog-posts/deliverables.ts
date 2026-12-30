@@ -1426,7 +1426,7 @@ With NanoImage's \`OffscreenCanvas\` Web Worker pool ([Batch Compress](/batch-co
 | **Verify in DevTools → Network?** | Shows outbound \`POST\` payload | 0 image bytes uploaded | **0 image bytes uploaded** |
 | **Free tier limits** | 5 MB max file / 20 batch / 500/mo API | Unlimited (1 file at a time) | **Unlimited** (up to 50 files/batch, browser RAM cap) |
 | **Works offline (PWA)?** | No | Yes | **Yes** (Installable PWA + IndexedDB Local History) |
-| **Multi-step chaining** | Compress only | Compress / resize / convert only | **37 tools** with in-memory handoff (EXIF strip, Passport, Blur, PDF, AI BG Removal) |
+| **Multi-step chaining** | Compress only | Compress / resize / convert only | In-memory handoff between compatible tools (EXIF strip, Passport, Blur, PDF, AI BG Removal) |
 | **Automation / CI-CD** | Mature paid REST API & WP plugin | None | **Free MIT [NanoImage CLI](/cli)** (\`npx nanoimage\`) |
 
 ## Which tool should you pick in 2026?

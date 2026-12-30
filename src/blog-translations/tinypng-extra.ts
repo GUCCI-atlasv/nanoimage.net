@@ -30,7 +30,7 @@ export const tinypngExtraLocalizations: BlogLocMap = {
 | 5MB 照片處理速度 | 本機約 200ms | 2–5 秒（上傳+處理+下載） |
 | 離線可用 | 是 | 否 |
 | 額外功能 | 還有 14 種（調整尺寸、裁剪、轉格式……） | 無 |
-| 生產環境 API | 即將推出 | 是，成熟（超出 500 張後約 $0.009/張） |
+| 生產環境 API | 無託管 API，可用本機 CLI | 是，成熟（超出 500 張後約 $0.009/張） |
 | 隱私保障 | 檔案不離開裝置（可驗證） | 處理後刪除（需信任對方） |
 
 ---
@@ -74,7 +74,7 @@ NanoImage 全部在本機處理：DevTools → Network 可驗證壓縮過程無�
 
 ## 功能覆蓋
 
-TinyPNG 只做壓縮 JPG、PNG、WebP。NanoImage 提供 15 種工具：壓縮、壓縮到 100KB、調整尺寸、裁剪、旋轉、翻轉、反色、黑白、模糊、邊框、浮水印、轉 JPG、迷因產生器、分割、合併。
+用 NanoImage 可以裁切商品圖、調整尺寸，或將掃描檔壓縮到 100 KB 以內。
 
 實務常是多步流程。NanoImage 可在同一分頁完成調整尺寸 → 壓縮 → 加水印。
 
@@ -137,7 +137,7 @@ TinyPNG 只做壓縮 JPG、PNG、WebP。NanoImage 提供 15 種工具：壓縮�
 | 5MB 写真の速度 | ローカル約 200ms | 2–5 秒 |
 | オフライン | 可 | 不可 |
 | その他ツール | 14 種（リサイズ、クロップ等） | なし |
-| 本番 API | 近日公開 | 成熟（500 枚超 $0.009/枚） |
+| 本番 API | ホスト型 API なし。ローカル CLI あり | 成熟（500 枚超 $0.009/枚） |
 | プライバシー | 端末から出ない（検証可） | 処理後削除（信頼ベース） |
 
 ---
@@ -181,7 +181,7 @@ NanoImage はすべて端末内処理。DevTools → Network で通信なしを�
 
 ## 機能カバレッジ
 
-TinyPNG は JPG/PNG/WebP の圧縮のみ。NanoImage は 15 ツール：圧縮、100KB 圧縮、リサイズ、クロップ、回転、反転、白黒、ぼかし、枠、透かし、JPG 変換、ミーム、分割、結合。
+NanoImage では、商品写真の切り抜きやサイズ変更、スキャン画像の 100 KB 未満への圧縮などができます。
 
 実務は多段階が多い。NanoImage なら 1 タブでリサイズ → 圧縮 → 透かしまで。
 
@@ -244,7 +244,7 @@ TinyPNG は JPG/PNG/WebP の圧縮のみ。NanoImage は 15 ツール：圧縮�
 | 5MB 사진 속도 | 로컬 ~200ms | 2–5초 |
 | 오프라인 | 가능 | 불가 |
 | 추가 도구 | 14개(리사이즈, 자르기 등) | 없음 |
-| 프로덕션 API | 곧 출시 | 성숙(500장 초과 $0.009/장) |
+| 프로덕션 API | 호스팅 API 없음. 로컬 CLI 제공 | 성숙(500장 초과 $0.009/장) |
 | 프라이버시 | 기기 밖으로 안 나감(검증 가능) | 처리 후 삭제(신뢰 기반) |
 
 ---
@@ -288,7 +288,7 @@ NanoImage는 모두 기기 내 처리. DevTools → Network로 확인 가능.
 
 ## 기능 범위
 
-TinyPNG는 JPG/PNG/WebP 압축만. NanoImage는 15가지: 압축, 100KB 압축, 리사이즈, 자르기, 회전, 뒤집기, 흑백, 블러, 테두리, 워터마크, JPG 변환, 밈, 분할, 병합.
+NanoImage에서 상품 사진을 자르거나 크기를 바꾸고 스캔한 이미지를 100KB 미만으로 압축할 수 있습니다.
 
 실무는 다단계가 많습니다. NanoImage에서 한 탭으로 리사이즈 → 압축 → 워터마크.
 
@@ -351,7 +351,7 @@ Mais une chose est facile à oublier : **TinyPNG envoie votre image sur un serve
 | Photo 5 Mo | ~200 ms en local | 2–5 s |
 | Hors ligne | Oui | Non |
 | Autres outils | 14 de plus (redimensionner, recadrer…) | Aucun |
-| API production | Bientôt | Oui, mature (~0,009 $/image après 500/mois) |
+| API production | Pas d’API hébergée, CLI local disponible | Oui, mature (~0,009 $/image après 500/mois) |
 | Confidentialité | Fichiers sur l'appareil (vérifiable) | Suppression après traitement (confiance) |
 
 ---
@@ -395,7 +395,7 @@ Sur une connexion instable, TinyPNG peut prendre 30 s ou échouer. NanoImage non
 
 ## Couverture fonctionnelle
 
-TinyPNG ne compresse que JPG, PNG et WebP. NanoImage en propose 15 : compression, 100 Ko, redimensionner, recadrer, pivoter, retourner, N&B, flou, bordure, filigrane, JPG, mème, diviser, fusionner.
+Avec NanoImage, vous pouvez recadrer une photo de produit, la redimensionner ou compresser un document numérisé à moins de 100 Ko.
 
 Les tâches réelles sont souvent multi-étapes. NanoImage permet redimensionner → compresser → filigrane dans un seul onglet.
 
@@ -458,7 +458,7 @@ Pero conviene recordar: **TinyPNG sube tu imagen a un servidor en Ámsterdam. Si
 | Foto 5 MB | ~200 ms local | 2–5 s |
 | Sin conexión | Sí | No |
 | Más herramientas | 14 (redimensionar, recortar…) | Ninguna |
-| API producción | Próximamente | Sí, madura (~$0,009/img tras 500/mes) |
+| API producción | Sin API alojada, con CLI local | Sí, madura (~$0,009/img tras 500/mes) |
 | Privacidad | No sale del dispositivo (verificable) | Borrado tras procesar (confianza) |
 
 ---
@@ -502,7 +502,7 @@ Con conexión inestable TinyPNG puede tardar 30 s o fallar. NanoImage no.
 
 ## Cobertura de funciones
 
-TinyPNG solo comprime JPG, PNG y WebP. NanoImage ofrece 15: comprimir, 100 KB, redimensionar, recortar, rotar, voltear, B/N, desenfoque, borde, marca de agua, JPG, meme, dividir, unir.
+Con NanoImage puedes recortar la foto de un producto, cambiar su tamaño o comprimir un documento escaneado a menos de 100 KB.
 
 Los flujos reales suelen ser multietapa. NanoImage permite redimensionar → comprimir → marca de agua en una pestaña.
 
@@ -565,7 +565,7 @@ Mas vale lembrar: **o TinyPNG envia sua imagem para um servidor em Amsterdã. Se
 | Foto 5 MB | ~200 ms local | 2–5 s |
 | Offline | Sim | Não |
 | Outras ferramentas | 14 (redimensionar, recortar…) | Nenhuma |
-| API produção | Em breve | Sim, madura (~US$ 0,009/img após 500/mês) |
+| API produção | Sem API hospedada, com CLI local | Sim, madura (~US$ 0,009/img após 500/mês) |
 | Privacidade | Arquivo não sai do dispositivo (verificável) | Excluído após processar (confiança) |
 
 ---
@@ -609,7 +609,7 @@ Em conexão instável o TinyPNG pode levar 30 s ou falhar. NanoImage não.
 
 ## Cobertura de recursos
 
-TinyPNG só comprime JPG, PNG e WebP. NanoImage oferece 15: comprimir, 100 KB, redimensionar, recortar, girar, espelhar, P&B, desfoque, borda, marca d'água, JPG, meme, dividir, mesclar.
+Com o NanoImage, você pode recortar a foto de um produto, redimensionar a imagem ou comprimir um documento digitalizado para menos de 100 KB.
 
 Fluxos reais são multietapas. NanoImage permite redimensionar → comprimir → marca d'água em uma aba.
 
@@ -672,7 +672,7 @@ Se trabalha imagens com frequência, precisa de várias ferramentas ou não quer
 | Фото 5 МБ | ~200 мс локально | 2–5 с |
 | Офлайн | Да | Нет |
 | Другие инструменты | 14 (ресайз, кроп и т.д.) | Нет |
-| API для продакшена | Скоро | Да, зрелый (~$0,009/фото после 500/мес) |
+| API для продакшена | Нет облачного API, есть локальный CLI | Да, зрелый (~$0,009/фото после 500/мес) |
 | Приватность | Файл не покидает устройство (проверяемо) | Удаление после обработки (на доверии) |
 
 ---
@@ -716,7 +716,7 @@ NanoImage обрабатывает всё локально. DevTools → Network
 
 ## Охват функций
 
-TinyPNG только сжимает JPG, PNG и WebP. У NanoImage 15 инструментов: сжатие, до 100 КБ, ресайз, кроп, поворот, отражение, Ч/Б, размытие, рамка, водяной знак, JPG, мем, разделение, слияние.
+В NanoImage можно обрезать фотографию товара, изменить её размер или сжать скан до размера менее 100 КБ.
 
 Реальные задачи часто многошаговые. В NanoImage: ресайз → сжатие → водяной знак в одной вкладке.
 
