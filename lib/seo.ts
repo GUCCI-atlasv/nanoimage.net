@@ -9,6 +9,7 @@ export const TOOL_OG_SLUGS = new Set([
   'add-text',
   'add-watermark',
   'batch-compress',
+  'black-and-white-image',
   'blur-image',
   'change-background',
   'change-color',
@@ -23,6 +24,7 @@ export const TOOL_OG_SLUGS = new Set([
   'image-collage',
   'image-to-pdf',
   'meme-generator',
+  'object-remover',
   'passport-photo',
   'photo-grid',
   'pixelate-image',
@@ -597,9 +599,18 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       'Download transparent PNG or pick a background color',
     ],
   },
+  'black-and-white-image': {
+    ogImage: buildToolOgImageUrl('black-and-white-image'),
+    screenshot: buildToolOgImageUrl('black-and-white-image'),
+    featureList: ['Grayscale conversion', 'Adjustable threshold', 'Black and white document conversion'],
+    // Earliest production sitemap snapshot containing these URLs (65259f0).
+    datePublished: '2026-10-08',
+    dateModified: '2026-12-30',
+    howToTotalTime: 'PT1M',
+  },
   'object-remover': {
-    ogImage: OG_IMAGE,
-    screenshot: OG_IMAGE,
+    ogImage: buildToolOgImageUrl('object-remover'),
+    screenshot: buildToolOgImageUrl('object-remover'),
     ogTitle: 'Free Object Remover Online – Erase Unwanted Objects Locally | NanoImage',
     ogDescription:
       'Brush out distractions in your browser. Replay four masks on real photos to see where a line breaks or a shadow remains, then adjust the selection and save a PNG.',

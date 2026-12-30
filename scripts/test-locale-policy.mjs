@@ -138,3 +138,62 @@ for (const [slug, spec] of Object.entries(contentChecks)) {
   }
 }
 console.log('Passed four-market content, visible answers, schema, sample measurements and links for 16 pages.')
+
+// Inspect generated HTML, including locales that have no market guide.
+const spanishFeatures = {
+  'black-and-white-image': 'Convertir a escala de grises o a blanco y negro puro',
+  'change-background': 'Cambiar el fondo a blanco, color o transparente',
+  'object-remover': 'Eliminar objetos y sombras',
+  'upscale-image': 'Ampliar a 2×, 3× o 4×',
+}
+const featureScript = { zh: /\p{Script=Han}/u, 'zh-TW': /\p{Script=Han}/u, ja: /[ぁ-ヿ]/, ru: /[а-я]/i }
+for (const [slug, phrase] of Object.entries(spanishFeatures)) {
+  for (const lang of menu) {
+    const path = (lang === 'en' ? '' : '/' + lang) + '/' + slug
+    const html = read('out' + path + '.html')
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap(match => JSON.parse(match[1])['@graph'] ?? [])
+    const node = type => graph.find(item => item['@type'] === type)
+    const app = node('SoftwareApplication')
+    const third = app.featureList[2]
+    assert.ok(third && third.length <= 64 && !/[。！？.!?]$/.test(third), path)
+    assert.match(third, featureScript[lang] ?? /[a-z]/i, path)
+    if (lang === 'es') assert.equal(third, phrase, path)
+    if (slug === 'change-background' && ['es','ja'].includes(lang)) {
+      const label = byPath.get(path).h1
+      assert.equal(html.match(/class="breadcrumbs".*?aria-current="page">([^<]+)/s)?.[1], label, path)
+      assert.equal(node('BreadcrumbList').itemListElement.at(-1).name, label, path)
+    }
+    if (slug === 'object-remover' || slug === 'black-and-white-image') {
+      const url = 'https://nanoimage.net/OG/' + slug + '.png'
+      for (const meta of ['property="og:image"', 'name="twitter:image"']) {
+        assert.ok(html.includes(meta + ' content="' + url + '"'), path)
+      }
+      assert.equal(app.screenshot, url, path)
+      if (path === '/es/object-remover') assert.equal(node('HowTo').step.length, 3)
+      for (const step of node('HowTo')?.step ?? []) assert.equal(step.image, url, path)
+      const page = node('WebPage')
+      assert.match(page.datePublished, /^\d{4}-\d{2}-\d{2}$/, path)
+      assert.ok(page.datePublished <= page.dateModified, path)
+      if (path === '/ja/black-and-white-image') assert.equal(page.dateModified, policy.reviewedOn)
+    }
+  }
+}
+for (const slug of ['black-and-white-image','object-remover']) {
+  const png = readFileSync('out/OG/' + slug + '.png')
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200,630])
+}
+const japanese = pages.filter(path => path === '/ja' || path.startsWith('/ja/'))
+for (const path of japanese) {
+  const html = read('out' + path + '.html')
+  const entries = [...html.matchAll(/<a class="dropdown-tool" href="\/ja\/([^"]+)".*?<strong>([^<]+)/gs)]
+  for (const [slug, name] of Object.entries({
+    'heic-to-jpg': 'HEICからJPGに変換',
+    'avif-to-png': 'AVIFからPNGに変換',
+    'watermark-remover': '透かし・日付を消す',
+  })) {
+    const labels = entries.filter(m => m[1] === slug)
+    assert.ok(labels.length && labels.every(m => m[2] === name), path + ' ' + slug)
+  }
+}
+console.log('Passed localized schema for ' + (menu.length * 4) + ' pages and dropdowns on ' + japanese.length + ' Japanese pages.')

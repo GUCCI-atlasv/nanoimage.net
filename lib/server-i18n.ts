@@ -20,6 +20,7 @@ import { applyLocalePatch } from '@/src/i18n/locale-patches'
 import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
 import indexing from '@/src/config/indexing.json'
 import { getMarketGuide } from '@/src/content/markets'
+import { localizedFeatures } from './tool-features'
 import { tools } from '@/src/data'
 import { directoryTools } from '@/src/shared/home-tools'
 import { TOOL_SEO_EXTRAS, buildToolsCategoryUrl, buildToolsIndexUrl, fitTitle, TITLE_MAX_LENGTH, type ToolSeoExtras } from './seo'
@@ -778,6 +779,8 @@ export function getToolSchemaData(
   const homeLabel = t.breadcrumbs.home ?? 'Home'
   const toolsLabel = t.breadcrumbs.tools ?? 'Tools'
   const extras = TOOL_SEO_EXTRAS[slug]
+  const features = localizedFeatures(urlLang, slug, market)
+    ?? (market ? [market.h1, market.heading, market.check] : undefined)
   const toolEntry = (t.toolsData as Record<string, { name: string; description: string; breadcrumbName?: string }>)?.[slug]
   const enEntry = (en.toolsData as Record<string, { name: string; description: string; breadcrumbName?: string }>)?.[slug]
   const card = slug === 'compress-image-to-20kb' ? t.compressImageHub?.to20
@@ -803,10 +806,10 @@ export function getToolSchemaData(
     toolsLabel,
     toolsUrl,
     breadcrumbName,
-    toolSeo: market && extras ? {
+    toolSeo: features && extras ? {
       ...extras,
-      dateModified: indexing.reviewedOn,
-      featureList: [market.h1, market.heading, market.check],
+      dateModified: market ? indexing.reviewedOn : extras.dateModified,
+      featureList: features,
       howToStepNames: undefined,
     } : grid && urlLang !== 'en' && extras ? {
       ...extras,

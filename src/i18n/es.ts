@@ -456,6 +456,7 @@ const raw: Record<string, unknown> = {
     },
     'change-background': {
       name: 'Cambiar color de fondo de imagen online — herramienta gratis',
+      breadcrumbName: 'Cambiar el fondo de una foto',
       description:
         'Cambia el color de fondo de la imagen, pon blanco, añade degradados o sube una imagen personalizada — gratis online. Sin registro. En tu navegador. JPG, PNG y WebP.',
     },
