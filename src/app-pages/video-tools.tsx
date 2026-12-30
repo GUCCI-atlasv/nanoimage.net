@@ -1265,6 +1265,7 @@ export function VideoToMp3Page({ tool, navigate }: { tool: Tool; navigate: (to: 
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function VideoDropzone({ onFiles, accept, hint, note }: { onFiles: (files: File[]) => void; accept: string; hint: string; note?: string }) {
+  const { t } = useI18n()
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -1294,7 +1295,7 @@ export function VideoDropzone({ onFiles, accept, hint, note }: { onFiles: (files
         onChange={(e) => { const files = Array.from(e.target.files ?? []); if (files.length) onFiles(files); e.target.value = '' }}
       />
       <div className="video-dropzone-icon"><HomeIcon name="play" /></div>
-      <strong>Click to upload or drag and drop</strong>
+      <strong>{t.how.uploadDrop}</strong>
       <small>{hint}</small>
       {note && <span className="video-dropzone-note"><HomeIcon name="shield" /> {note}</span>}
     </div>

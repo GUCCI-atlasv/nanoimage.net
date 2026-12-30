@@ -255,49 +255,49 @@
   </url>
   <url>
     <loc>https://nanoimage.net/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/add-text</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/add-text</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -513,13 +513,13 @@
   </url>
   <url>
     <loc>https://nanoimage.net/black-and-white-image</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/black-and-white-image</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -531,7 +531,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/ja/black-and-white-image</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -543,7 +543,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/es/black-and-white-image</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -609,13 +609,13 @@
   </url>
   <url>
     <loc>https://nanoimage.net/change-background</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/change-background</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -627,7 +627,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/ja/change-background</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -639,7 +639,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/es/change-background</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -657,13 +657,13 @@
   </url>
   <url>
     <loc>https://nanoimage.net/change-color</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/change-color</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -675,7 +675,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/ja/change-color</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -687,7 +687,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/es/change-color</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1143,55 +1143,55 @@
   </url>
   <url>
     <loc>https://nanoimage.net/zh/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/crop-image</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/enhance-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/enhance-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1203,7 +1203,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/ja/enhance-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1215,7 +1215,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/es/enhance-image</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1293,61 +1293,61 @@
   </url>
   <url>
     <loc>https://nanoimage.net/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/gif-maker</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/grid-maker</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/grid-maker</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1359,7 +1359,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/ja/grid-maker</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1371,7 +1371,7 @@
   </url>
   <url>
     <loc>https://nanoimage.net/es/grid-maker</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1575,49 +1575,49 @@
   </url>
   <url>
     <loc>https://nanoimage.net/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/object-remover</loc>
-    <lastmod>2026-12-24</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1827,49 +1827,49 @@
   </url>
   <url>
     <loc>https://nanoimage.net/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/resize-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2259,97 +2259,97 @@
   </url>
   <url>
     <loc>https://nanoimage.net/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/upscale-image</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/zh-TW/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ja/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/fr/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/es/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/pt/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nanoimage.net/ru/video-to-gif</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

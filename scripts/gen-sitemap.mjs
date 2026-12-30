@@ -15,12 +15,15 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { join, dirname, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { audit } from './audit-locales.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const HOST = 'https://nanoimage.net'
-const LANG_ORDER = ['zh', 'zh-TW', 'ja', 'fr', 'es', 'pt', 'ru']
+const languages = JSON.parse(readFileSync(join(ROOT, 'src/config/languages.json'), 'utf8'))
+const policy = JSON.parse(readFileSync(join(ROOT, 'src/config/indexing.json'), 'utf8'))
+const LANG_ORDER = languages.searchPrefixes
 const ALLOWED_PREFIXES = new Set(LANG_ORDER)
-const ALL_LANG_PREFIXES = new Set(['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'])
+const ALL_LANG_PREFIXES = new Set([...languages.menu.filter(l => l !== 'en'), ...LANG_ORDER, ...languages.legacy])
 const OUT_DIR = join(ROOT, 'out')
 const PUBLIC_SM = join(ROOT, 'public', 'sitemap.xml')
 const OUT_SM = join(OUT_DIR, 'sitemap.xml')
@@ -138,6 +141,15 @@ const contentUpdates = new Map([
     '/blog/how-to-crop-discord-profile-picture',
   ].map((route) => [route, '2026-12-26']),
 ])
+
+// Release dates apply only to the edited language/tool pairs.
+for (const [slug, variants] of Object.entries(policy.tools)) {
+  for (const [lang, tier] of Object.entries(variants)) {
+    if (tier === 'S' || ['upscale-image', 'gif-maker', 'object-remover', 'video-to-gif'].includes(slug) || (lang !== 'en' && ['crop-image', 'resize-image', 'add-text'].includes(slug))) {
+      contentUpdates.set((lang === 'en' ? '' : '/' + lang) + '/' + slug, policy.reviewedOn)
+    }
+  }
+}
 
 function publishedLastmods() {
   const dates = new Map()
@@ -257,6 +269,9 @@ export function collectEntries() {
 
 function generateFromOut() {
   const entries = collectEntries()
+  const googleEntries = entries.filter((item) => GOOGLE_ROUTES.has(item.route))
+  // Check exported HTML against both published lists before replacing either.
+  audit({ urls: entries.map(e => e.route), priority: googleEntries.map(e => e.route) })
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -278,7 +293,6 @@ function generateFromOut() {
   }
   console.log(`[gen-sitemap] verified & wrote ${entries.length} indexable 200 URLs (with <lastmod>) to public/sitemap.xml and out/sitemap.xml`)
 
-  const googleEntries = entries.filter((item) => GOOGLE_ROUTES.has(item.route))
   const googleLines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

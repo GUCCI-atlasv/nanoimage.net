@@ -1,4 +1,5 @@
 'use client'
+import { useMarketGuide } from '@/src/content/markets/context'
 /**
  * AI tool pages — merged from ai.nanoimage.net (2026-07) + expanded with
  * WatermarkRemoverPage (2026-11).
@@ -30,7 +31,7 @@ function AiToolShell({
   const toolsData = t.toolsData as Record<string, { name?: string; description?: string; breadcrumbName?: string }>
   const entry = toolsData?.[tool.slug]
   const crumb = entry?.breadcrumbName ?? entry?.name ?? tool.name
-  const h1 = lang === 'en' ? tool.title : (entry?.name ?? tool.title)
+  const h1 = useMarketGuide()?.h1 ?? (lang === 'en' ? tool.title : (entry?.name ?? tool.title))
   const subtitle = lang === 'en' ? tool.subtitle : (entry?.description ?? tool.subtitle)
 
   return (

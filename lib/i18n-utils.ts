@@ -3,19 +3,17 @@
  * No imports from src/i18n to avoid circular dependencies.
  */
 
+import languages from '../src/config/languages.json' with { type: 'json' }
+
 /** URL slug codes used as path prefixes (English has no prefix) */
 export const URL_LANG_CODES = ['zh', 'zh-TW', 'ja', 'ko', 'fr', 'es', 'pt', 'ru', 'hi', 'id'] as const
 export type UrlLangCode = (typeof URL_LANG_CODES)[number]
 
-/**
- * Maintained locale prefixes for navigation, discovery and indexing.
- * Keep ko, hi and id in URL_LANG_CODES so old links still render.
- * Individual routes that lack real localized content (e.g. untranslated blog
- * posts or static-only tools in unauthored locales) are excluded per-route via
- * `availableLangs` so untranslated stubs stay `noindex, follow` and out of
- * `sitemap.xml` / `hreflang`.
- */
-export const INDEXED_URL_LANGS = ['zh', 'zh-TW', 'ja', 'fr', 'es', 'pt', 'ru'] as const
+// Valid URL prefixes include archived locales. Menu and search eligibility are separate.
+export const INDEXED_URL_LANGS: readonly string[] = languages.searchPrefixes
+export function isMenuLanguage(urlLang?: string | null) {
+  return languages.menu.includes(urlLang ?? 'en')
+}
 export type IndexedUrlLangCode = (typeof INDEXED_URL_LANGS)[number]
 
 export function isIndexedUrlLang(urlLang?: string | null): boolean {

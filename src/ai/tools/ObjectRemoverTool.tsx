@@ -23,7 +23,7 @@ type PendingUpload = { id: number; files: File[] }
 const BRUSH_SIZES = [8, 18, 32, 50] as const
 
 const COPY: Record<
-  'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id',
+  LangCode,
   {
     brush: string
     box: string
@@ -59,7 +59,7 @@ const COPY: Record<
     localSub: '100% on-device in your browser — nothing is uploaded',
     rightsNote: 'Note: Please only remove watermarks, timestamps, or proof marks from photos you own or are authorized to edit.',
   },
-  zh: {
+  'zh-CN': {
     brush: '🖌 自由涂抹',
     box: '▭ 矩形框选（去角落水印/日期）',
     erase: '◻ 橡皮擦选区',
@@ -75,6 +75,46 @@ const COPY: Record<
     filling: '正在本地智能重建背景纹理…',
     localSub: '100% 在浏览器本机内存完成 —— 零服务器上传',
     rightsNote: '合规提示：请仅对您拥有版权或已获授权的照片（如自有相机日期戳、样片预览字样）使用去水印功能。',
+  },
+  'zh-TW': {
+    brush: '🖌 筆刷', box: '▭ 矩形選取', erase: '◻ 擦除選取範圍', undo: '↩ 復原', clear: '🗑 清除選取',
+    hintObject: '用筆刷塗抹或框選要移除的物件。紅色代表選取範圍，可按 [ 或 ] 調整筆刷大小。',
+    hintWatermark: '塗抹文字或標誌，也可以用矩形框選日期戳記。紅色代表選取範圍。',
+    runObject: '移除物件', runWatermark: '移除浮水印', newImg: '更換圖片', keepEdit: '繼續修飾', download: '下載 PNG',
+    filling: '正在修補背景…', localSub: '全程在裝置的瀏覽器中處理，圖片不會上傳。',
+    rightsNote: '請只移除自己擁有或已獲授權編輯的圖片上的浮水印、日期或樣張標記。',
+  },
+  ja: {
+    brush: '🖌 ブラシ', box: '▭ 矩形選択', erase: '◻ 選択を消す', undo: '↩ 元に戻す', clear: '🗑 選択を解除',
+    hintObject: '消したい部分を塗るか、四角で囲んでください。赤い部分が選択範囲です。[ と ] でブラシの大きさを変えられます。',
+    hintWatermark: '文字やロゴを塗るか、日付を四角で囲んでください。赤い部分が選択範囲です。',
+    runObject: '選択部分を消去', runWatermark: '透かしを消去', newImg: '別の画像を選ぶ', keepEdit: 'さらに修正', download: 'PNGをダウンロード',
+    filling: '背景を補完しています…', localSub: 'ブラウザ内で処理します。画像はアップロードされません。',
+    rightsNote: '透かしや日付、見本のマークを消す場合は、自分の画像または編集の許可を得た画像のみを使用してください。',
+  },
+  es: {
+    brush: '🖌 Pincel', box: '▭ Rectángulo', erase: '◻ Borrar selección', undo: '↩ Deshacer', clear: '🗑 Quitar selección',
+    hintObject: 'Pinta o traza un rectángulo sobre el objeto. La selección se ve en rojo. Ajusta el pincel con [ y ].',
+    hintWatermark: 'Pinta el texto o el logotipo, o encuadra la fecha con un rectángulo. La selección se ve en rojo.',
+    runObject: 'Borrar objeto', runWatermark: 'Quitar marca de agua', newImg: 'Otra imagen', keepEdit: 'Seguir retocando', download: 'Descargar PNG',
+    filling: 'Reconstruyendo el fondo…', localSub: 'El proceso se realiza en tu navegador sin subir la imagen.',
+    rightsNote: 'Retira marcas de agua, fechas o marcas de prueba solo de imágenes tuyas o que tengas permiso para editar.',
+  },
+  fr: {
+    brush: '🖌 Pinceau', box: '▭ Rectangle', erase: '◻ Gomme', undo: '↩ Annuler', clear: '🗑 Désélectionner',
+    hintObject: 'Peignez sur l’objet ou encadrez-le. La zone sélectionnée apparaît en rouge. Réglez le pinceau avec [ et ].',
+    hintWatermark: 'Peignez sur le texte ou le logo, ou encadrez la date. La zone sélectionnée apparaît en rouge.',
+    runObject: 'Effacer l’objet', runWatermark: 'Retirer le filigrane', newImg: 'Autre image', keepEdit: 'Continuer la retouche', download: 'Télécharger le PNG',
+    filling: 'Reconstitution du fond…', localSub: 'Le traitement se fait dans votre navigateur, sans envoi de l’image.',
+    rightsNote: 'Ne retirez les filigranes, dates et marques d’épreuve que sur vos propres photos ou celles que vous pouvez modifier avec autorisation.',
+  },
+  pt: {
+    brush: '🖌 Pincel', box: '▭ Retângulo', erase: '◻ Borracha', undo: '↩ Desfazer', clear: '🗑 Limpar seleção',
+    hintObject: 'Pinte ou desenhe um retângulo sobre o objeto. A seleção aparece em vermelho. Use [ e ] para ajustar o pincel.',
+    hintWatermark: 'Pinte o texto ou logotipo ou selecione a data com um retângulo. A seleção aparece em vermelho.',
+    runObject: 'Remover objeto', runWatermark: 'Remover marca-d’água', newImg: 'Outra imagem', keepEdit: 'Continuar editando', download: 'Baixar PNG',
+    filling: 'Reconstruindo o fundo…', localSub: 'Tudo é processado no navegador, sem enviar a imagem.',
+    rightsNote: 'Remova marcas-d’água, datas ou marcas de prova apenas de imagens suas ou que tenha autorização para editar.',
   },
   ko: {
     brush: '🖌 브러시 칠하기',
@@ -146,13 +186,15 @@ const COPY: Record<
   },
 }
 
-function resolveLang(lang: LangCode): 'en' | 'zh' | 'ko' | 'ru' | 'hi' | 'id' {
-  if (lang === 'zh-CN' || lang === 'zh-TW') return 'zh'
-  if (lang === 'ko') return 'ko'
-  if (lang === 'ru') return 'ru'
-  if (lang === 'hi') return 'hi'
-  if (lang === 'id') return 'id'
-  return 'en'
+const repairError: Partial<Record<LangCode, string>> = {
+  en: 'Could not repair the image. Try a smaller image or selection.',
+  'zh-CN': '修复失败，请换用较小的图片或缩小选区重试。',
+  'zh-TW': '修補失敗，請改用較小的圖片或縮小選取範圍後再試。',
+  ja: '修復できませんでした。画像または選択範囲を小さくしてお試しください。',
+  es: 'No se pudo retocar la imagen. Prueba con una imagen o selección más pequeña.',
+  fr: 'La retouche a échoué. Réduisez la taille de l’image ou de la sélection.',
+  pt: 'Não foi possível retocar a imagem. Reduza o tamanho da imagem ou da seleção.',
+  ru: 'Не удалось восстановить фон. Уменьшите изображение или область выделения.',
 }
 
 export function ObjectRemoverTool({
@@ -168,12 +210,12 @@ export function ObjectRemoverTool({
   pendingUpload?: PendingUpload | null
   onPendingUploadConsumed?: () => void
 } = {}) {
-  const { lang } = useI18n()
-  const ui = COPY[resolveLang(lang)]
+  const { t, lang } = useI18n()
+  const ui = COPY[lang]
   const activeSlug = toolSlug ?? (variant === 'watermark' ? 'watermark-remover' : 'object-remover')
 
   const [phase, setPhase] = useState<Phase>('idle')
-  const [error, setError] = useState('')
+  const [error, setError] = useState<'load' | 'repair'>('load')
   const [pct, setPct] = useState(0)
   const [brushMode, setBrushMode] = useState<BrushMode>('paint')
   const [brushSize, setBrushSize] = useState(18)
@@ -300,9 +342,9 @@ export function ObjectRemoverTool({
         trackToolFileLoaded(activeSlug, source, file.type, file.size / 1024)
         if (!example) setPhase('painting')
         return true
-      } catch (e) {
+      } catch {
         if (loadId.current === request) {
-          setError(String(e))
+          setError('load')
           setPhase('error')
         }
         return false
@@ -443,9 +485,9 @@ export function ObjectRemoverTool({
       setAfterCanvas(result)
       setPhase('done')
       trackToolProcessComplete(activeSlug, performance.now() - t0, inputBytes.current / 1024, png.size / 1024, preset)
-    } catch (e) {
+    } catch {
       if (request !== loadId.current) return
-      setError(String(e))
+      setError('repair')
       setPhase('error')
     }
   }
@@ -509,7 +551,7 @@ export function ObjectRemoverTool({
       {phase === 'painting' && (
         <>
           <div className="controls-bar">
-            <div className="pill-group" role="group" aria-label="Selection mode">
+            <div className="pill-group" role="group" aria-label={t.tool.select}>
               <button
                 className={`pill${brushMode === 'paint' ? ' active' : ''}`}
                 onClick={() => setBrushMode('paint')}
@@ -530,7 +572,7 @@ export function ObjectRemoverTool({
               </button>
             </div>
             {brushMode !== 'box' && (
-              <div className="pill-group" role="group" aria-label="Brush size">
+              <div className="pill-group" role="group" aria-label={t.tool.brushSize}>
                 {BRUSH_SIZES.map((s) => (
                   <button
                     key={s}
@@ -544,10 +586,10 @@ export function ObjectRemoverTool({
               </div>
             )}
             <div className="pill-group">
-              <button className="pill" onClick={undo} title="Undo">
+              <button className="pill" onClick={undo} title={t.tool.undo}>
                 {ui.undo}
               </button>
-              <button className="pill" onClick={clear} title="Clear mask">
+              <button className="pill" onClick={clear} title={ui.clear}>
                 {ui.clear}
               </button>
             </div>
@@ -598,9 +640,9 @@ export function ObjectRemoverTool({
 
       {phase === 'error' && (
         <div className="error-panel">
-          <p>Something went wrong: {error}</p>
+          <p>{error === 'load' ? t.tool.errorNotImage : (repairError[lang] ?? repairError.en)}</p>
           <button className="btn" onClick={reset}>
-            Try again
+            {ui.newImg}
           </button>
         </div>
       )}

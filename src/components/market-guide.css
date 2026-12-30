@@ -1,0 +1,40 @@
+.market-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.3rem clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1rem, 3vw, 2rem);
+  margin: 0 0 2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: #35425a;
+  font-size: 1rem;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.market-guide h2 {
+  margin: 0 0 .8rem;
+  color: var(--ink);
+  line-height: 1.23;
+  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.market-guide p, .market-guide ol { margin: 0; }
+.market-guide ol { padding-inline-start: 1.35rem; }
+.market-guide li { padding-inline-start: .45rem; }
+.market-guide li + li { margin-top: .7rem; }
+.market-guide li::marker { color: #6442c0; font-weight: 750; }
+.market-check {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: .65rem;
+  color: #145540;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+  font-weight: 550;
+}
+.market-check svg { flex: none; margin-top: .2em; }
+@media (max-width: 760px) {
+  .market-guide { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}

@@ -1,7 +1,9 @@
 'use client'
+import { useMarketGuide } from '@/src/content/markets/context'
 import dynamic from 'next/dynamic'
 import { cropBlob, fitCrop, type Rect } from '@/src/lib/crop-engine'
 import { editPixels, resizeCorner, tileRegions, type CropSelection } from '@/src/lib/crop-selection'
+import { imageWorkspaceCopy } from './image-workspace-copy'
 import { cropControls } from '@/src/i18n/crop-controls'
 import CropExample, { CROP_EXAMPLE_URL } from '@/components/CropExample'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -261,12 +263,16 @@ const formatLabels: Record<OutputFormat, string> = {
 }
 
 const QUICK_CANVAS_PRESETS = [
-  { id: 'ig-post', label: 'Instagram Post (1080×1350)', width: 1080, height: 1350 },
-  { id: 'yt-thumb', label: 'YouTube Thumb (1280×720)', width: 1280, height: 720 },
-  { id: 'passport', label: 'Passport (600×600)', width: 600, height: 600 },
-  { id: 'etsy', label: 'Etsy Listing (2000×2000)', width: 2000, height: 2000 },
-  { id: 'discord-pfp', label: 'Discord PFP (512×512)', width: 512, height: 512 },
+  { id: 'ig-post', width: 1080, height: 1350 },
+  { id: 'yt-thumb', width: 1280, height: 720 },
+  { id: 'passport', width: 600, height: 600 },
+  { id: 'etsy', width: 2000, height: 2000 },
+  { id: 'discord-pfp', width: 512, height: 512 },
 ] as const
+
+function canvasPresetLabel(lang: LangCode, preset: (typeof QUICK_CANVAS_PRESETS)[number]) {
+  return `${imageWorkspaceCopy(lang).canvas[preset.id]} (${preset.width}×${preset.height})`
+}
 
 const QUICK_PRESETS_LABEL: Record<LangCode, string> = {
   en: 'One-Click Size Presets',
@@ -941,7 +947,8 @@ export function ImageToolWorkspace({
   const { t, lang } = useI18n()
   const currentLang = lang as LangCode
   const b1 = BATCH1_UI_TEXTS[currentLang] ?? BATCH1_UI_TEXTS.en
-  const localName = t.toolsData[tool.slug]?.name ?? tool.name
+  const defaultText = currentLang === 'en' ? 'Adventure Awaits' : b1.textPresets[0]
+  const localName = useMarketGuide()?.h1 ?? t.toolsData[tool.slug]?.name ?? tool.name
   const localSubtitle = t.toolsData[tool.slug]?.description ?? tool.subtitle
   const localTips = (t.toolsData[tool.slug] as { tips?: string[] } | undefined)?.tips ?? tool.tips
   const [files, setFiles] = useState<File[]>([])
@@ -969,7 +976,7 @@ export function ImageToolWorkspace({
   const [nextCropId, setNextCropId] = useState(2)
   const [rotateZoom, setRotateZoom] = useState(100)
   const [textZoom, setTextZoom] = useState(100)
-  const [textLayers, setTextLayers] = useState<TextLayer[]>([{ id: 1, text: 'Adventure Awaits' }])
+  const [textLayers, setTextLayers] = useState<TextLayer[]>([{ id: 1, text: defaultText }])
   const [activeTextLayerId, setActiveTextLayerId] = useState(1)
   const [nextTextLayerId, setNextTextLayerId] = useState(2)
   const [textHistory, setTextHistory] = useState<ToolSettingsState[]>([])
@@ -1086,7 +1093,7 @@ export function ImageToolWorkspace({
     angle: tool.slug === 'rotate-image' ? 90 : 0,
     flipX: tool.slug === 'flip-image',
     flipY: false,
-    text: tool.slug === 'add-text' ? 'Adventure Awaits' : 'NanoImage',
+    text: tool.slug === 'add-text' ? defaultText : 'NanoImage',
     textSize: tool.slug === 'add-text' ? 120 : 54,
     textColor: '#ffffff',
     textXPercent: 50,
@@ -1405,7 +1412,7 @@ export function ImageToolWorkspace({
     if (tool.slug === 'add-text') {
       setTextLayers([textLayerFromSettings(1, {
         ...settings,
-        text: 'Adventure Awaits',
+        text: defaultText,
         textSize: 120,
         textXPercent: 50,
         textYPercent: 47,
@@ -1757,7 +1764,13 @@ export function ImageToolWorkspace({
         setMemeHistory((history) => ['Meme created', ...history].slice(0, 5))
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Something went wrong while processing this image.')
+      if ((tool.slug === 'gif-maker' || tool.slug === 'upscale-image') && files.length) {
+        const copy = imageWorkspaceCopy(currentLang)
+        setError(tool.slug === 'upscale-image' ? copy.upscale.error
+          : files.length < 2 ? t.tool.errorTwoImages : copy.gif.error)
+      } else {
+        setError(caught instanceof Error ? caught.message : 'Something went wrong while processing this image.')
+      }
       setStatus('')
     } finally {
       if (tool.slug === 'batch-compress') setBatchProgress(null)
@@ -2333,7 +2346,7 @@ export function ImageToolWorkspace({
                   <button key={preset.id} type="button" disabled={!w}
                     aria-pressed={activeCropArea.preset?.id === preset.id}
                     onClick={() => setFrame(preset.width / preset.height, preset)}>
-                    {lang === 'en' ? preset.label : `${preset.id === 'passport' ? (t.nav.toolMenu['passport-photo'] || 'ID') : preset.label.split(' ')[0]} (${preset.width}×${preset.height})`}
+                    {canvasPresetLabel(currentLang, preset)}
                   </button>
                 ))}
               </div>
@@ -3236,7 +3249,7 @@ export function ImageToolWorkspace({
       setTextZoom(100)
       setSettings((current) => ({
         ...current,
-        text: 'Adventure Awaits',
+        text: defaultText,
         textSize: 120,
         textColor: '#ffffff',
         textXPercent: 50,
@@ -3259,7 +3272,7 @@ export function ImageToolWorkspace({
       }))
       setTextLayers([textLayerFromSettings(1, {
         ...settings,
-        text: 'Adventure Awaits',
+        text: defaultText,
         textSize: 120,
         textColor: '#ffffff',
         textXPercent: 50,
@@ -4524,7 +4537,7 @@ export function ImageToolWorkspace({
   }
 
   if (tool.slug === 'gif-maker') {
-    const gm = t.gifMakerPage
+    const gm = imageWorkspaceCopy(currentLang).gif
     const gifCanvasSizes = [
       [1280, 720, '1280 × 720 (16:9)'],
       [1080, 1080, '1080 × 1080 (1:1)'],
@@ -4565,13 +4578,13 @@ export function ImageToolWorkspace({
           <section className="compress-title-card">
             <h1>{localName}</h1>
             <p>{localSubtitle}</p>
-            <h3 className="pixelate-help-intro-title">{gm.heroTitle}</h3>
-            <p className="pixelate-help-intro">{gm.heroIntro}</p>
+            <h3 className="pixelate-help-intro-title">{gm.title}</h3>
+            <p className="pixelate-help-intro">{gm.intro}</p>
             <div className="privacy-card">
               <span><HomeIcon name="smile" /> {t.tool.free100}</span>
               <span><HomeIcon name="lock" /> {t.tool.noSignup}</span>
               <span><HomeIcon name="shield" /> {t.tool.staysPrivate}</span>
-              <span><HomeIcon name="bolt" /> Works in your browser</span>
+              <span><HomeIcon name="bolt" /> {t.tool.worksBrowser}</span>
             </div>
           </section>
           <UploadDropzone multiple hintSmall={t.tool.orDragGifImages} onFiles={handleFiles} />
@@ -4579,51 +4592,51 @@ export function ImageToolWorkspace({
 
         <form className="gif-layout" onSubmit={process}>
           <aside className="gif-frames-card">
-            <div className="areas-heading"><p className="panel-title">Images ({files.length})</p><button type="button" onClick={() => { clearOutputs(); setFiles([]); setPreviewUrl(''); setGifPreviewIndex(0) }}>Clear All</button></div>
+            <div className="areas-heading"><p className="panel-title">{t.tool.images} ({files.length})</p><button type="button" onClick={() => { clearOutputs(); setFiles([]); setPreviewUrl(''); setGifPreviewIndex(0) }}>{t.tool.clearAll}</button></div>
             <div className="gif-frame-list">
-              {files.map((file, index) => <div className={index === gifPreviewIndex ? 'gif-frame-row active' : 'gif-frame-row'} key={`${file.name}-${index}`} onClick={() => setGifPreviewIndex(index)}><button type="button" onClick={(event) => { event.stopPropagation(); moveGifFile(index, -1) }}>⌃</button><img src={filePreviewUrls[index]} alt="" /><span>{index + 1}</span><div><strong>{file.name}</strong><small>Frame {index + 1}</small></div><button type="button" onClick={(event) => { event.stopPropagation(); removeGifFile(index) }}>×</button></div>)}
-              {!files.length && <div className="convert-empty-list">Upload images to build your GIF.</div>}
+              {files.map((file, index) => <div className={index === gifPreviewIndex ? 'gif-frame-row active' : 'gif-frame-row'} key={`${file.name}-${index}`} onClick={() => setGifPreviewIndex(index)}><button type="button" aria-label={gm.move} onClick={(event) => { event.stopPropagation(); moveGifFile(index, -1) }}>⌃</button><img src={filePreviewUrls[index]} alt="" /><span>{index + 1}</span><div><strong>{file.name}</strong><small>{t.tool.frame} {index + 1}</small></div><button type="button" aria-label={t.tool.deleteItem} onClick={(event) => { event.stopPropagation(); removeGifFile(index) }}>×</button></div>)}
+              {!files.length && <div className="convert-empty-list">{t.tool.uploadOrDropMultiple}</div>}
             </div>
-            <UploadButton label="Add More Images" multiple onFiles={addGifFiles} />
-            <button className="secondary full" type="button" onClick={resetTool}><HomeIcon name="rotate" /> Reset</button>
+            <UploadButton label={t.tool.addMore} multiple onFiles={addGifFiles} />
+            <button className="secondary full" type="button" onClick={resetTool}><HomeIcon name="rotate" /> {t.tool.reset}</button>
           </aside>
 
           <section className="gif-preview-card">
-            <div className="gif-preview-toolbar"><p className="preview-title">Preview</p><div><span>Preview Speed</span><select value={gifSpeed} onChange={(event) => setGifSpeed(Number(event.target.value))}><option value={0.5}>0.5x</option><option value={1}>1x</option><option value={1.5}>1.5x</option><option value={2}>2x</option></select><button type="button" onClick={() => setGifPlaying(true)}><HomeIcon name="play" /> Play</button><button type="button" onClick={() => setGifPlaying(false)}>Pause</button></div></div>
+            <div className="gif-preview-toolbar"><p className="preview-title">{t.tool.preview}</p><div><span>{gm.speed}</span><select aria-label={t.tool.previewSpeed} value={gifSpeed} onChange={(event) => setGifSpeed(Number(event.target.value))}><option value={0.5}>0.5x</option><option value={1}>1x</option><option value={1.5}>1.5x</option><option value={2}>2x</option></select><button type="button" onClick={() => setGifPlaying(true)}><HomeIcon name="play" /> {t.tool.play}</button><button type="button" onClick={() => setGifPlaying(false)}>{t.tool.pause}</button></div></div>
             {files.length ? (
               <>
-                <div className="gif-stage" style={{ aspectRatio: `${gifOptions.width} / ${gifOptions.height}` }}><img src={filePreviewUrls[gifPreviewIndex] ?? filePreviewUrls[0]} alt="GIF preview frame" /></div>
+                <div className="gif-stage" style={{ aspectRatio: `${gifOptions.width} / ${gifOptions.height}` }}><img src={filePreviewUrls[gifPreviewIndex] ?? filePreviewUrls[0]} alt={t.tool.frame + " " + (gifPreviewIndex + 1)} /></div>
                 <strong className="gif-counter">{gifPreviewIndex + 1} / {files.length}</strong>
                 <div className="gif-timeline">
-                  <button type="button" onClick={() => setGifPreviewIndex((index) => clamp(index - 1, 0, files.length - 1))}>‹</button>
-                  <div>{files.map((file, index) => <button className={index === gifPreviewIndex ? 'active' : ''} key={`${file.name}-thumb-${index}`} type="button" onClick={() => setGifPreviewIndex(index)}><img src={filePreviewUrls[index]} alt="" /><small>{gifOptions.frameDuration}s</small></button>)}</div>
-                  <button type="button" onClick={() => setGifPreviewIndex((index) => (index + 1) % files.length)}>›</button>
+                  <button type="button" aria-label={gm.previous} onClick={() => setGifPreviewIndex((index) => clamp(index - 1, 0, files.length - 1))}>‹</button>
+                  <div>{files.map((file, index) => <button className={index === gifPreviewIndex ? 'active' : ''} key={`${file.name}-thumb-${index}`} type="button" onClick={() => setGifPreviewIndex(index)}><img src={filePreviewUrls[index]} alt={t.tool.frame + " " + (index + 1)} /><small>{gifOptions.frameDuration}s</small></button>)}</div>
+                  <button type="button" aria-label={gm.next} onClick={() => setGifPreviewIndex((index) => (index + 1) % files.length)}>›</button>
                 </div>
               </>
-            ) : <div className="empty-preview">Upload images to preview your GIF.</div>}
+            ) : <div className="empty-preview">{gm.empty}</div>}
             {error && <p className="error">{error}</p>}
             {status && <p className="status">{status}</p>}
-            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> Tip: Drag order is represented by the frame list. Use the arrow controls to reorder images.</p>
+            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {gm.order}</p>
           </section>
 
           <aside className="gif-settings-card">
-            <p className="panel-title">GIF Settings</p>
-            <label>Canvas Size<select value={`${gifOptions.width}x${gifOptions.height}`} onChange={(event) => {
+            <p className="panel-title">{t.tool.gifSettings}</p>
+            <label>{t.tool.canvasSize}<select value={`${gifOptions.width}x${gifOptions.height}`} onChange={(event) => {
               const [width, height] = event.target.value.split('x').map(Number)
               updateGifOptions({ width, height })
             }}>{gifCanvasSizes.map(([width, height, label]) => <option key={label} value={`${width}x${height}`}>{label}</option>)}</select></label>
-            <div className="dimension-grid"><label><input type="number" value={gifOptions.width} onChange={(event) => updateGifOptions({ width: Number(event.target.value) })} /> px</label><label><input type="number" value={gifOptions.height} onChange={(event) => updateGifOptions({ height: Number(event.target.value) })} /> px</label></div>
-            <label>Fit<select value={gifOptions.fit} onChange={(event) => updateGifOptions({ fit: event.target.value as GifOptions['fit'] })}><option value="contain">Contain (Fit whole image)</option><option value="cover">Cover (Fill canvas)</option><option value="stretch">Stretch</option></select></label>
-            <label>Frame Duration <span>{gifOptions.frameDuration}s</span><input min="0.1" max="2" step="0.1" type="range" value={gifOptions.frameDuration} onChange={(event) => updateGifOptions({ frameDuration: Number(event.target.value) })} /></label>
-            <label>Loop<select value={gifOptions.loop} onChange={(event) => updateGifOptions({ loop: event.target.value as GifOptions['loop'] })}><option value="forever">Forever</option><option value="once">Once</option><option value="three">3 times</option></select></label>
-            <p className="panel-title">Advanced Options</p>
-            <label>Quality / Colors <span>{gifOptions.colors}</span><input min="32" max="256" step="32" type="range" value={gifOptions.colors} onChange={(event) => updateGifOptions({ colors: Number(event.target.value) })} /></label>
-            <label className="checkbox-row"><input type="checkbox" checked={gifOptions.optimize} onChange={(event) => updateGifOptions({ optimize: event.target.checked })} /> Optimize for smaller file size</label>
+            <div className="dimension-grid"><label><input type="number" aria-label={t.tool.width} value={gifOptions.width} onChange={(event) => updateGifOptions({ width: Number(event.target.value) })} /> px</label><label><input type="number" aria-label={t.tool.height} value={gifOptions.height} onChange={(event) => updateGifOptions({ height: Number(event.target.value) })} /> px</label></div>
+            <label>{t.tool.fit}<select value={gifOptions.fit} onChange={(event) => updateGifOptions({ fit: event.target.value as GifOptions['fit'] })}><option value="contain">{t.tool.fitContain}</option><option value="cover">{t.tool.fitCover}</option><option value="stretch">{t.tool.fitStretch}</option></select></label>
+            <label>{t.tool.frameDuration} <span>{gifOptions.frameDuration}s</span><input min="0.1" max="2" step="0.1" type="range" value={gifOptions.frameDuration} onChange={(event) => updateGifOptions({ frameDuration: Number(event.target.value) })} /></label>
+            <label>{t.tool.loop}<select value={gifOptions.loop} onChange={(event) => updateGifOptions({ loop: event.target.value as GifOptions['loop'] })}><option value="forever">{t.tool.loopForever}</option><option value="once">{t.tool.loopOnce}</option><option value="three">{t.tool.loopThrice}</option></select></label>
+            <p className="panel-title">{t.tool.advancedOptions}</p>
+            <label>{t.tool.qualityColors} <span>{gifOptions.colors}</span><input min="32" max="256" step="32" type="range" value={gifOptions.colors} onChange={(event) => updateGifOptions({ colors: Number(event.target.value) })} /></label>
+            <label className="checkbox-row"><input type="checkbox" checked={gifOptions.optimize} onChange={(event) => updateGifOptions({ optimize: event.target.checked })} /> {t.tool.optimize}</label>
           </aside>
 
           <div className="gif-bottom-bar">
-            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> GIFs with more frames or higher quality may result in larger file sizes.</p>
-            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('gif-maker', 'gif', false)}><HomeIcon name="download" /> Download GIF</a> : <button className="primary" type="submit"><HomeIcon name="download" /> Create GIF</button>}
+            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {t.tool.tipGifSize}</p>
+            {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('gif-maker', 'gif', false)}><HomeIcon name="download" /> {t.tool.downloadGif}</a> : <button className="primary" type="submit"><HomeIcon name="download" /> {t.tool.createGif}</button>}
           </div>
         </form>
       </div>
@@ -4780,7 +4793,7 @@ export function ImageToolWorkspace({
   }
 
   if (tool.slug === 'upscale-image') {
-    const up = t.upscaleImagePage
+    const up = imageWorkspaceCopy(currentLang).upscale
     const originalWidth = settings.cropWidth || Math.max(1, Math.round(settings.width / Math.max(settings.upscaleScale, 1)))
     const originalHeight = settings.cropHeight || Math.max(1, Math.round(settings.height / Math.max(settings.upscaleScale, 1)))
     const previewImage = processed && !processed.name.endsWith('.zip') && !processed.name.endsWith('.pdf') ? processed.url : previewUrl
@@ -4898,7 +4911,7 @@ export function ImageToolWorkspace({
             ) : <div className="empty-preview">{t.tool.noImageYet}</div>}
             {error && <p className="error">{error}</p>}
             {status && <div className="change-bg-success"><span><HomeIcon name="shield" /></span><div>{processed && <strong>{t.tool.done}</strong>}<p>{status}</p></div><HomeIcon name="sparkle" /></div>}
-            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {localTips[0]}</p>
+            <p className="privacy-note add-text-tip"><HomeIcon name="sparkle" /> {up.tip}</p>
           </section>
 
           <div className="upscale-bottom-bar">
@@ -7059,7 +7072,7 @@ export function ToolSettings({
                   trackToolPresetClick('resize-image', preset.id)
                 }}
               >
-                {preset.label}
+                {canvasPresetLabel(lang as LangCode, preset)}
               </button>
             ))}
           </div>
@@ -7118,7 +7131,7 @@ export function ToolSettings({
             <button type="button" onClick={() => setDimensions(1280, 720)}>1280 × 720</button>
             <button type="button" onClick={() => setDimensions(1024, 768)}>1024 × 768</button>
             <button type="button" onClick={() => setDimensions(800, 600)}>800 × 600</button>
-            <button type="button" onClick={() => setDimensions(settings.width, settings.height)}>Custom</button>
+            <button type="button" onClick={() => setDimensions(settings.width, settings.height)}>{t.tool.custom}</button>
           </div>
         </div>
 

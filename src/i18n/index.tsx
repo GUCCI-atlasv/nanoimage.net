@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-import { isIndexedUrlLang, LANG_TO_URL, langPath, stripLangPrefix } from '@/lib/i18n-utils'
+import { isMenuLanguage, LANG_TO_URL, langPath, stripLangPrefix } from '@/lib/i18n-utils'
 import { en, type Translations } from './en'
 import { zhCN } from './zh-CN'
 import { zhTW } from './zh-TW'
@@ -32,7 +32,7 @@ const languageInfo: { code: LangCode; label: string; flag: string }[] = [
 ]
 
 // Legacy URLs still use their original dictionary, but cannot become a preference.
-export const LANGS = languageInfo.filter(({ code }) => isIndexedUrlLang(LANG_TO_URL[code]))
+export const LANGS = languageInfo.filter(({ code }) => isMenuLanguage(LANG_TO_URL[code]))
 
 const translations: Record<LangCode, Translations> = {
   'en':    en,
@@ -88,7 +88,7 @@ function getStoredLang(): LangCode | null {
 }
 
 function storeLang(code: LangCode) {
-  if (!isIndexedUrlLang(LANG_TO_URL[code])) return
+  if (!isMenuLanguage(LANG_TO_URL[code])) return
   try { localStorage.setItem(STORAGE_KEY, code) } catch { /* noop */ }
 }
 
@@ -96,7 +96,8 @@ async function detectLangFromIp(): Promise<LangCode | null> {
   try {
     const res = await fetch('https://ipapi.co/country/', { signal: AbortSignal.timeout(3000) })
     const country = (await res.text()).trim().toUpperCase()
-    return COUNTRY_TO_LANG[country] ?? null
+    const code = COUNTRY_TO_LANG[country]
+    return code && isMenuLanguage(LANG_TO_URL[code]) ? code : null
   } catch {
     return null
   }
@@ -127,6 +128,7 @@ export function I18nProvider({
   const [lang, setLangState] = useState<LangCode>(initialLang ?? 'en')
 
   const setLang = useCallback((code: LangCode) => {
+    if (!isMenuLanguage(LANG_TO_URL[code])) return
     setLangState(code)
     storeLang(code)
   }, [])
@@ -144,7 +146,7 @@ export function I18nProvider({
       return
     }
     const detected = browserLocaleToLang(navigator.language ?? 'en')
-    setLangState(detected)
+    setLangState(isMenuLanguage(LANG_TO_URL[detected]) ? detected : 'en')
     detectLangFromIp().then((ipDetected) => {
       if (ipDetected && !getStoredLang()) {
         setLangState(ipDetected)

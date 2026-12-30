@@ -1,5 +1,7 @@
 'use client'
 import { tools } from '@/src/data'
+import { useMarketGuide } from '@/src/content/markets/context'
+import './market-guide.css'
 import { gridGuide } from '@/src/i18n/grid-guide'
 import { GridExamples } from './GridExamples'
 
@@ -10,7 +12,9 @@ import { stripLangPrefix, useI18n, useLangPath, type LangCode } from '@/src/i18n
 export function ToolFaqSection({ slug }: { slug: string }) {
   const { t, lang } = useI18n()
   const items = t.faqs.items[slug] ?? []
-  const faqs = slug === 'grid-maker' ? [gridGuide[lang].printFaq, ...items] : items
+  const market = useMarketGuide()
+  const baseFaqs = slug === 'grid-maker' ? [gridGuide[lang].printFaq, ...items] : items
+  const faqs = market ? [market.faq, ...baseFaqs] : baseFaqs
   if (!faqs || faqs.length === 0) return null
   return (
     <section className="tool-faq-section">
@@ -199,6 +203,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
     relatedToolsHints?: Record<string, string>
     relatedToolsHintsByPage?: Record<string, Record<string, string>>
   }).toolSections
+  const market = useMarketGuide()
   const guide = slug === 'grid-maker' ? gridGuide[lang] : undefined
   const section = toolSections?.[slug]
   const tables = guide
@@ -240,13 +245,31 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
   const howToHeading = section?.howToTitle ?? defaultSteps.title
 
   return (
-    <section className={guide ? 'tool-seo-content drawing-guide' : 'tool-seo-content'} aria-label={`${toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug} guide`}>
+    <section className={guide ? 'tool-seo-content drawing-guide' : 'tool-seo-content'} aria-label={market?.heading ?? toolsData[slug]?.breadcrumbName ?? toolsData[slug]?.name ?? slug}>
+      {market && (
+        <article className="market-guide" aria-labelledby="case-heading">
+          <div className="market-scenario">
+            <h2 id="case-heading">{market.heading}</h2>
+            <p>{market.scenario}</p>
+          </div>
+          <ol>
+            {market.steps.map((step, n) => <li key={n}>{step}</li>)}
+          </ol>
+          <p className="market-check">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.5" />
+              <path d="m6.5 10 2.3 2.4 4.7-5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            {market.check}
+          </p>
+        </article>
+      )}
       {guide && <GridExamples lang={lang} />}
       {!guide && section?.introTitle ? <h2>{section.introTitle}</h2> : null}
       {!guide && section?.desc ? <p className="tool-seo-lead">{renderBodyWithLinks(section.desc, lp)}</p> : null}
 
       {/* 3-Step Visual Guide Card Strip (eliminates thin content & boosts scannability) */}
-      <article className="tool-seo-block tool-visual-howto">
+      {(!market || !!section?.howTo?.length) && <article className="tool-seo-block tool-visual-howto">
         <h2>{howToHeading}</h2>
         <div className="tool-howto-cards">
           {visualSteps.map((step, index) => (
@@ -261,7 +284,7 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
             </div>
           ))}
         </div>
-      </article>
+      </article>}
 
       {!guide && section?.blocks?.map((block) => (
         <article className="tool-seo-block" key={block.title}>

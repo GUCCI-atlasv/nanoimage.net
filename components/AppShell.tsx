@@ -15,6 +15,8 @@ import {
   DocsCliPage,
 } from '@/src/App'
 import { ToolPage } from '@/src/app-pages/tool-page'
+import { GuideProvider } from '@/src/content/markets/context'
+import type { MarketGuide } from '@/src/content/markets/types'
 import { ToolsDirectoryPage } from '@/src/components/ToolsDirectoryPage'
 import { HtmlSitemapPage } from '@/src/components/HtmlSitemapPage'
 import { tools, blogPosts } from '@/src/data'
@@ -31,7 +33,7 @@ type PendingUpload = { id: number; files: File[] }
 
 export type AppShellProps =
   | { page: 'home' }
-  | { page: 'tool'; toolSlug: string }
+  | { page: 'tool'; toolSlug: string; market?: MarketGuide }
   | { page: 'tools-index' }
   | { page: 'sitemap' }
   | { page: 'blog-list' }
@@ -95,13 +97,15 @@ export default function AppShell(props: AppShellProps) {
           <HomePage navigate={navigate} onCompressUpload={openCompressWithFiles} />
         )}
         {props.page === 'tool' && activeTool && (
-          <ToolPage
-            key={activeTool.slug}
-            tool={activeTool}
-            navigate={navigate}
-            pendingUpload={pendingUpload}
-            onPendingUploadConsumed={clearPendingUpload}
-          />
+          <GuideProvider value={props.market}>
+            <ToolPage
+              key={activeTool.slug}
+              tool={activeTool}
+              navigate={navigate}
+              pendingUpload={pendingUpload}
+              onPendingUploadConsumed={clearPendingUpload}
+            />
+          </GuideProvider>
         )}
         {props.page === 'tools-index' && <ToolsDirectoryPage navigate={navigate} />}
         {props.page === 'sitemap' && <HtmlSitemapPage navigate={navigate} />}

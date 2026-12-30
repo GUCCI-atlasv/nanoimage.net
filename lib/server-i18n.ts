@@ -18,7 +18,8 @@ import { id } from '@/src/i18n/id'
 import { withCropGuides } from '@/src/i18n/crop-guides'
 import { applyLocalePatch } from '@/src/i18n/locale-patches'
 import { INDEXED_URL_LANGS, URL_TO_LANG } from './i18n-utils'
-import { isStaticToolSlug } from '@/src/app-pages/static-tools/content'
+import indexing from '@/src/config/indexing.json'
+import { getMarketGuide } from '@/src/content/markets'
 import { tools } from '@/src/data'
 import { homeTools } from '@/src/shared/home-tools'
 import { TOOL_SEO_EXTRAS, buildToolsCategoryUrl, buildToolsIndexUrl, fitTitle, TITLE_MAX_LENGTH, type ToolSeoExtras } from './seo'
@@ -228,24 +229,33 @@ export function getToolMeta(
 ): { title: string; description: string } {
   const langCode = URL_TO_LANG[urlLang] ?? 'en'
   const t = TRANSLATIONS[langCode] ?? en
+  const market = getMarketGuide(urlLang, slug)
+  if (market) return { title: market.title + ' | NanoImage', description: market.description }
+
+  if (slug === 'video-to-gif') {
+    const entry = t.toolsData[slug]
+    const descriptions: Record<string, string> = {
+      zh: '在浏览器中选择视频片段，设置起止时间、宽度和帧率，预览后导出动态 GIF。视频在本机处理，无需上传。',
+      'zh-TW': '在瀏覽器選取影片片段，調整起訖時間、寬度與影格率。先預覽再匯出 GIF，影片全程留在裝置上。',
+      ja: '動画の開始位置と終了位置を指定し、横幅とフレームレートを調整。プレビューを確認して、ブラウザ内でアニメーション GIF として保存できます。',
+      es: 'Elige el inicio y el final del vídeo, ajusta el ancho y los fotogramas por segundo y revisa la vista previa. Guarda el GIF sin subir el vídeo a un servidor.',
+      fr: 'Choisissez un extrait de la vidéo, réglez la largeur et le nombre d’images par seconde, puis prévisualisez le GIF. La conversion se fait dans votre navigateur.',
+      pt: 'Escolha o trecho do vídeo, ajuste a largura e a taxa de quadros e confira a prévia antes de salvar o GIF. O vídeo fica no seu dispositivo.',
+      ru: 'Выберите фрагмент видео, задайте ширину и частоту кадров. Проверьте анимацию перед сохранением GIF. Видео обрабатывается в браузере без отправки на сервер.',
+    }
+    return { title: buildToolTitle(entry.name, langCode), description: descriptions[urlLang] ?? entry.description }
+  }
 
   if (slug === 'batch-crop-images' || slug === 'circle-crop-image') {
     const entry = t.toolsData[slug]
     return { title: entry.name + ' - NanoImage', description: entry.description }
   }
-  if (slug === 'grid-maker') {
-    if (langCode === 'en') {
-      const grid = tools.find((tool) => tool.slug === slug)!
-      return { title: grid.title, description: grid.subtitle }
-    }
-    if (langCode === 'zh-CN') {
-      return {
-        title: '免费在线绘画打格工具 — 照片加网格与空白网格纸 PDF 生成 | NanoImage',
-        description: '给照片加方形、矩形、三角形或等距网格，用 A1、B2 坐标逐格临摹。按厘米或英寸设置格距，生成 A4、Letter 或 8×10 英寸空白网格纸，导出 PDF、PNG 或 JPG。图片在浏览器本地处理，无需上传或注册。',
-      }
+  if (langCode === 'zh-CN' && slug === 'compress-image-to-100kb') {
+    return {
+      title: '在线压缩图片至 100 KB｜查看实际大小和尺寸 - NanoImage',
+      description: '选择 JPG、PNG 或 WebP 图片，在本机压缩。下载前查看文件大小、格式和像素尺寸。目标为严格小于 100,000 字节。',
     }
   }
-
   const staticMeta = STATIC_TOOL_META[langCode]?.[slug]
   if (staticMeta) return staticMeta
 
@@ -761,7 +771,9 @@ export function getToolSchemaData(
   const t = getTranslations(urlLang)
   const items = (t.faqs.items as Record<string, { q: string; a: string }[]>)[slug] ?? []
   const grid = slug === 'grid-maker' ? gridGuide[(URL_TO_LANG[urlLang] ?? 'en') as LangCode] : undefined
-  const faqs = grid ? [grid.printFaq, ...items] : items
+  const market = getMarketGuide(urlLang, slug)
+  const baseFaqs = grid ? [grid.printFaq, ...items] : items
+  const faqs = market ? [market.faq, ...baseFaqs] : baseFaqs
   const toolSection = t.faqs.toolSections?.[slug]
   const homeLabel = t.breadcrumbs.home ?? 'Home'
   const toolsLabel = t.breadcrumbs.tools ?? 'Tools'
@@ -778,19 +790,25 @@ export function getToolSchemaData(
 
   return {
     faqs,
-    toolSection: toolSection
-      ? {
+    toolSection: market && !toolSection?.howTo?.length
+      ? { howToTitle: market.heading, howTo: market.steps }
+      : toolSection ? {
           howToTitle: toolSection.howToTitle,
           howTo: toolSection.howTo,
           howToStepNames: toolSection.howToStepNames,
         }
       : undefined,
-    appDescription: toolSection?.desc,
+    appDescription: market?.description ?? toolSection?.desc,
     homeLabel,
     toolsLabel,
     toolsUrl,
     breadcrumbName,
-    toolSeo: grid && urlLang !== 'en' && extras ? {
+    toolSeo: market && extras ? {
+      ...extras,
+      dateModified: indexing.reviewedOn,
+      featureList: [market.h1, market.heading, market.check],
+      howToStepNames: undefined,
+    } : grid && urlLang !== 'en' && extras ? {
       ...extras,
       featureList: [
         toolEntry?.description ?? grid.backlink,
@@ -802,18 +820,16 @@ export function getToolSchemaData(
   }
 }
 
-/**
- * Return the subset of INDEXED_URL_LANGS where `slug` actually has localized
- * tool metadata/copy (so untranslated stubs never get indexed or pollute hreflang).
- */
+// Only reviewed entries participate in search. Unknown pairs stay accessible (tier C).
+// Never infer approval from a translated tool name or a fallback percentage.
+export function toolTier(lang: string, slug: string): 'S' | 'A' | 'B' | 'C' {
+  const table: Record<string, Record<string, string>> = indexing.tools
+  const tier = table[slug]?.[lang]
+  return tier === 'S' || tier === 'A' || tier === 'B' ? tier : 'C'
+}
+
 export function getAvailableToolLangs(slug: string): readonly string[] {
-  if (isStaticToolSlug(slug)) return ['zh', 'hi', 'id']
-  return INDEXED_URL_LANGS.filter((urlLang) => {
-    const langCode = URL_TO_LANG[urlLang]
-    const t = langCode ? TRANSLATIONS[langCode] : undefined
-    const entry = (t?.toolsData as Record<string, { name?: string }> | undefined)?.[slug]
-    return Boolean(entry?.name)
-  })
+  return INDEXED_URL_LANGS.filter(lang => toolTier(lang, slug) !== 'C')
 }
 
 /**

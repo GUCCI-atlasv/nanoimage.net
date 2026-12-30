@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import AppShell from '@/components/AppShell'
+import { getMarketGuide } from '@/src/content/markets'
 import { tools } from '@/src/data'
 import { buildAlternates, buildOG, buildTwitter, buildToolJsonLd, getToolOgImage, getToolOpenGraphType, getToolSocialMeta, stripBrandSuffix, URL_TO_BCP47, withBrandTitle, BASE } from '@/lib/seo'
-import { getAvailableToolLangs, getToolSchemaData } from '@/lib/server-i18n'
+import { getAvailableToolLangs, getToolSchemaData, toolTier } from '@/lib/server-i18n'
 
 export function generateStaticParams() {
   return tools.filter((t) => !t.deprecated).map((t) => ({ tool: t.slug }))
@@ -20,10 +21,6 @@ export async function generateMetadata(
   let pageTitle = stripBrandSuffix(tool.title)
   const brandedTitle = withBrandTitle(tool.title)
   let description = tool.subtitle
-  if (slug === 'black-and-white-image') {
-    pageTitle = 'Convert Images to Black and White or Grayscale Online'
-    description = 'Pick a faint stroke and blank paper to find a black and white threshold for your scan. Compare three settings on one résumé and download a PNG.'
-  }
   if (slug === 'compress-image-to-20kb') { pageTitle = 'Compress Image to 20KB Online – Free, Auto-Resize'; description = 'Compress JPG, PNG, or WebP images and signatures to under 20KB automatically in your browser. Ideal for strict exam & government upload portals — free, no upload.' }
   if (slug === 'compress-image-to-50kb') { pageTitle = 'Compress Image to 50KB Online – Free, No Upload'; description = 'Compress JPG, PNG, or WebP photos to under 50KB automatically in your browser. Built for exam forms, passport portals, and ID uploads — free, private.' }
   if (slug === 'passport-photo') { pageTitle = 'Passport Photo Maker – Crop to Size and Print a 4 × 6 Sheet'; description = 'Crop a portrait to 600 × 600 px or 35 × 45 mm, adjust the framing and export a JPG, PNG or 4 × 6 inch print sheet. Check the requirements before submitting.' }
@@ -38,21 +35,22 @@ export async function generateMetadata(
   const url = `${BASE}/${slug}`
   const ogImage = getToolOgImage(slug)
   const social = getToolSocialMeta(slug)
-  const ogTitle = social.ogTitle ?? brandedTitle
-  const ogDescription = social.ogDescription ?? description
+  const market = getMarketGuide('en', slug)
+  const ogTitle = market ? withBrandTitle(market.title) : social.ogTitle ?? brandedTitle
+  const ogDescription = market?.description ?? social.ogDescription ?? description
   const metaDescription = ogDescription
   const availableLangs = getAvailableToolLangs(slug)
 
   return {
-    title: pageTitle,
+    title: market?.title ?? pageTitle,
     description: metaDescription,
     // PRD Phase 1 站点瘦身:deprecated 工具进入下线观察期,noindex 但保持可访问。
     // 观察 2 周后启用 _redirects 中预置的 301 并删除页面。
-    ...(tool.deprecated
+    ...(tool.deprecated || toolTier('en', slug) === 'C'
       ? { robots: { index: false, follow: true }, alternates: { canonical: url } }
       : { alternates: buildAlternates(url, `/${slug}`, availableLangs) }),
     openGraph: buildOG({ title: ogTitle, description: ogDescription, url, image: ogImage, urlLang: 'en', type: getToolOpenGraphType(slug) }),
-    twitter: buildTwitter({ title: ogTitle, description: ogDescription, image: ogImage, imageAlt: pageTitle }),
+    twitter: buildTwitter({ title: ogTitle, description: ogDescription, image: ogImage, imageAlt: market?.title ?? pageTitle }),
   }
 }
 
@@ -64,6 +62,7 @@ export default async function ToolPage(
   if (!tool || tool.deprecated) notFound()
 
   const url = `${BASE}/${slug}`
+  const market = getMarketGuide('en', slug)
   const { faqs, toolSection, appDescription, homeLabel, toolsLabel, toolsUrl, breadcrumbName, toolSeo } =
     getToolSchemaData('en', slug)
 
@@ -106,8 +105,9 @@ export default async function ToolPage(
   } else {
     jsonLd = buildToolJsonLd({
       url,
-      title: withBrandTitle(tool.title),
-      description: tool.subtitle,
+      title: withBrandTitle(market?.title ?? tool.title),
+      description: market?.description ?? tool.subtitle,
+      useSeoTitleAsName: !market,
       appDescription,
       bcp47: URL_TO_BCP47['en'],
       homeLabel,
@@ -126,7 +126,7 @@ export default async function ToolPage(
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AppShell page="tool" toolSlug={slug} />
+      <AppShell page="tool" toolSlug={slug} market={market} />
     </>
   )
 }

@@ -1,0 +1,5 @@
+{
+  "menu": ["en", "zh", "zh-TW", "ja", "fr", "es", "pt", "ru"],
+  "searchPrefixes": ["zh", "zh-TW", "ja", "fr", "es", "pt", "ru"],
+  "legacy": ["ko", "hi", "id"]
+}
