@@ -9,6 +9,20 @@ const report = JSON.parse(read('.next/localization-audit.json'))
 assert.deepEqual(report.errors, [])
 const byPath = new Map(report.rows.map(row => [row.path, row]))
 const policy = JSON.parse(read('src/config/indexing.json'))
+const manifest = JSON.parse(read('.next/prerender-manifest.json'))
+const pages = Object.keys(manifest.routes).filter(p => !['/rss.xml', '/_not-found'].includes(p))
+assert.deepEqual([...byPath.keys()].sort(), pages.sort())
+assert.equal(report.rows.length, pages.length)
+assert.equal(Object.values(report.pageTotals).reduce((sum, n) => sum + n, 0), pages.length)
+for (const row of report.rows) {
+  const isTool = manifest.routes[row.path].srcRoute?.endsWith('/[tool]')
+  assert.equal(row.gradeSource, isTool ? 'tool-policy' : 'page-review', row.path)
+  assert.equal(row.grade === 'C', row.noindex, row.path)
+  assert.equal(row.grade !== 'C', row.inSitemap, row.path)
+  assert.equal(row.grade, isTool ? row.tier : row.noindex ? 'C' : row.warnings.length ? 'B' : 'A', row.path)
+}
+assert.equal(byPath.get('/zh/docs/cli').grade, 'C')
+assert.equal(byPath.get('/').grade, 'A')
 
 // Approvals are per URL. An exception for a different path cannot authorize a removal.
 assert.throws(() => validateChange(['/es/grid-maker'], new Set(), ['/grid-maker']), /Review required/)

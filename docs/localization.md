@@ -16,6 +16,8 @@
 
 ## Release checks
 
+The local report covers every content page in the prerender manifest, excluding the error page and RSS feed. Use `grade` and `pageTotals` for the full inventory. Existing `tier` and `totals` refer only to tools. The `gradeSource` distinguishes explicit tool policy from editorial labels for other pages. On non-tool pages the report assigns C to noindex, B to eligible pages with review findings and A to the remaining eligible pages. These labels have no effect on routing, indexing directives or sitemap membership.
+
 Run `npm run build`, then `node --experimental-strip-types scripts/test-locale-policy.mjs` on Node 22. Run the other test scripts with the same flag. To recheck a finished export, use `node scripts/audit-locales.mjs`.
 
 The build audits rendered HTML before writing either public XML file. It checks the main sitemap and Google subset, tool statuses, robots, canonicals, return links, document languages, headings and unresolved variables. Priority guides have additional content and structured-data checks. The local report in `.next/localization-audit.json` lists the affected paths and sample matches. Do not publish the report.

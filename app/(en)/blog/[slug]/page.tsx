@@ -28,7 +28,9 @@ export async function generateMetadata(
   return {
     title,
     description,
-    alternates: buildAlternates(url, `/blog/${slug}`, blogLangsFor(slug)),
+    alternates: NOINDEX_SLUGS.has(slug)
+      ? { canonical: url }
+      : buildAlternates(url, `/blog/${slug}`, blogLangsFor(slug)),
     openGraph: buildOG({ title, description, url, image, urlLang: 'en', type: 'article' }),
     twitter: buildTwitter({ title, description, image }),
     ...(NOINDEX_SLUGS.has(slug) ? { robots: { index: false, follow: true } } : {}),

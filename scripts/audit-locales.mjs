@@ -48,11 +48,15 @@ export function audit({ urls, priority, protect = true }) {
   }
   const { routes } = JSON.parse(read('.next/prerender-manifest.json'))
   const tools = new Set(Object.keys(routes).filter(p => routes[p].srcRoute?.endsWith('/[tool]')))
-  const paths = new Set([...listed, ...tools])
+  // Include unlisted articles, support pages and archived languages in the report.
+  // Framework error output and the RSS feed are not content pages.
+  const paths = new Set(Object.keys(routes).filter(p => p !== '/_not-found' && p !== '/rss.xml'))
+  for (const path of listed) check(paths.has(path), path, 'Sitemap URL missing from page inventory')
   const rows = []
   const clusters = new Map()
   const guideCases = new Map()
   const totals = { S: 0, A: 0, B: 0, C: 0 }
+  const pageTotals = { S: 0, A: 0, B: 0, C: 0 }
   const keyFor = lang => ({ zh: 'zh-Hans', 'zh-TW': 'zh-Hant' })[lang] ?? lang
   const normalizedUrl = href => new URL(href).href
   for (const path of paths) {
@@ -126,7 +130,11 @@ export function audit({ urls, priority, protect = true }) {
         check(norm(head.split(type + ' content="')[1]?.split('"')[0] ?? '') === description, path, 'Social description differs from meta')
       }
     }
-    rows.push({path, lang, tier, inSitemap: published, priority: priority.includes(path), title, h1, description, caseHeading, warnings})
+    // Non-tool grades describe the exported page. They never change the robots policy.
+    const grade = tier ?? (noindex ? 'C' : warnings.length ? 'B' : 'A')
+    pageTotals[grade]++
+    rows.push({path, lang, tier, grade, gradeSource: tool ? 'tool-policy' : 'page-review',
+      noindex, inSitemap: published, priority: priority.includes(path), title, h1, description, caseHeading, warnings})
   }
   for (const [path, links] of clusters) {
     const [lang, base] = baseOf(path)
@@ -152,11 +160,11 @@ export function audit({ urls, priority, protect = true }) {
       check(tools.has(dest) && Object.hasOwn(totals, tier), dest, 'Unrecognized language/tool policy')
     }
   }
-  const report = { sitemap: listed.size, priority: priority.length, tools: tools.size, totals,
+  const report = { sitemap: listed.size, priority: priority.length, tools: tools.size, totals, pageTotals,
     warnings: rows.filter(r => r.warnings.length).length, errors, rows }
   mkdirSync(join(root,'.next'), {recursive:true})
   writeFileSync(join(root, '.next/localization-audit.json'), JSON.stringify(report, null, 2))
-  console.log('[locales]', listed.size, 'published URLs,', tools.size, 'tool routes,', totals,
+  console.log('[locales]', rows.length, 'content pages,', pageTotals, listed.size, 'published URLs,', tools.size, 'tool routes,', totals,
     report.warnings, 'review candidates. See .next/localization-audit.json')
   if (errors.length) throw Error(errors.length + ' check(s) failed:\n' + errors.slice(0,20).join('\n'))
   return report
