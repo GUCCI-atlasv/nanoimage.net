@@ -80,7 +80,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature1: 'Lifts dark shadows (+12)',
     enhanceAutoFeature2: 'Boosts contrast & clarity (+18)',
     enhanceAutoFeature3: 'Sharpens edges (+30)',
-    enhanceChainUpscale: 'Upscale & Sharpen 2×',
+    enhanceChainUpscale: 'Upscale 2×',
 
     bgPresetTitle: 'E-Commerce & ID Presets',
     bgPresetWhite: 'White #FFFFFF',
@@ -128,7 +128,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature1: '提升暗部曝光 (+12)',
     enhanceAutoFeature2: '通透对比优化 (+18)',
     enhanceAutoFeature3: '微对比边缘锐化 (+30)',
-    enhanceChainUpscale: '提升清晰度 2×',
+    enhanceChainUpscale: '放大图片 2×',
 
     bgPresetTitle: '常用背景色',
     bgPresetWhite: '白底 #FFFFFF',
@@ -224,7 +224,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature1: 'Levanta sombras oscuras (+12)',
     enhanceAutoFeature2: 'Mejora contraste y claridad (+18)',
     enhanceAutoFeature3: 'Afina bordes y detalles (+30)',
-    enhanceChainUpscale: 'Aumentar nitidez 2×',
+    enhanceChainUpscale: 'Ampliar 2×',
 
     bgPresetTitle: 'Fondos para DNI y E-Commerce',
     bgPresetWhite: 'Blanco #FFFFFF',
@@ -320,7 +320,7 @@ export const BATCH1_UI_TEXTS: Record<LangCode, Batch1UiTexts> = {
     enhanceAutoFeature1: 'シャドウの露出補正 (+12)',
     enhanceAutoFeature2: 'コントラストと透明感向上 (+18)',
     enhanceAutoFeature3: 'エッジのシャープネス向上 (+30)',
-    enhanceChainUpscale: '解像度と鮮明度を2倍に拡大',
+    enhanceChainUpscale: '画像を2倍に拡大',
 
     bgPresetTitle: '証明写真・EC背景色',
     bgPresetWhite: '白 #FFFFFF',

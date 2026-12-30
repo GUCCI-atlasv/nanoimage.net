@@ -37,7 +37,7 @@ export const es = {
   },
   'enhance-image': {
     title: 'Mejorar la calidad de una imagen y aclarar fotos',
-    h1: 'Mejorar la luz y el color de una foto',
+    h1: 'Mejorar la calidad de una foto',
     description: 'Aclara una foto oscura con ajustes de brillo, contraste y saturación. Compara el resultado con el original para conservar las texturas y los tonos naturales.',
     heading: 'Aclarar la foto de un piso con una ventana al fondo',
     scenario: 'En una foto de un salón a contraluz, la ventana suele verse clara y el sofá demasiado oscuro. La trama de la tapicería y los pliegues de la cortina te sirven para saber hasta dónde subir el brillo.',
@@ -104,7 +104,7 @@ export const es = {
     },
   },
   'grid-maker': {
-    title: 'Poner una cuadrícula a una imagen para dibujar',
+    title: 'Cuadrícula para dibujar — cuadricular una imagen online',
     h1: 'Crear una cuadrícula para dibujar a escala',
     description: 'Añade una cuadrícula a tu foto, elige filas y columnas y usa coordenadas para copiar el dibujo en papel. Descarga la referencia o imprime una plantilla.',
     heading: 'Pasar un motivo de azulejo a una lámina de 18 cm',

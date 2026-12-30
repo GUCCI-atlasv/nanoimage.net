@@ -757,7 +757,7 @@ export const TOOL_SEO_EXTRAS: Partial<Record<string, ToolSeoExtras>> = {
       '100% browser-based — no upload',
     ],
     datePublished: '2025-07-01',
-    dateModified: '2026-12-24',
+    dateModified: '2026-12-30',
     howToTotalTime: 'PT2M',
   },
   'resize-image': {

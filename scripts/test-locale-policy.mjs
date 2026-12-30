@@ -197,3 +197,74 @@ for (const path of japanese) {
   }
 }
 console.log('Passed localized schema for ' + (menu.length * 4) + ' pages and dropdowns on ' + japanese.length + ' Japanese pages.')
+
+// Check the visible workflow and the machine-readable version together.
+const workflowSpecs = {
+  'enhance-image': [9, 3, 5],
+  'image-to-pdf': [10, 4, 4],
+  'resize-image': [16, 4, 6],
+  'grid-maker': [8, 4, 4],
+}
+for (const lang of ['en', 'zh', 'es', 'ja']) {
+  const prefix = lang === 'en' ? '' : '/' + lang
+  for (const [slug, [count, steps, links]] of Object.entries(workflowSpecs)) {
+    const path = prefix + '/' + slug
+    const html = read('out' + path + '.html')
+    const main = html.split('<main>')[1].split('</main>')[0]
+    const text = plain(main)
+    const graph = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+      .flatMap(m => JSON.parse(m[1])['@graph'] ?? [])
+    const node = type => graph.find(n => n['@type'] === type)
+    const questions = [...main.matchAll(/<dt\b[^>]*>(.*?)<\/dt>\s*<dd\b[^>]*>(.*?)<\/dd>/gs)]
+      .map(([, q, a]) => [plain(q), plain(a)])
+    assert.equal(questions.length, count, path)
+    assert.equal(new Set(questions.map(x => x[0])).size, count, path)
+    assert.deepEqual(node('FAQPage').mainEntity.map(q => [q.name, q.acceptedAnswer.text]), questions, path)
+    const instructions = node('HowTo').step.map(s => s.text)
+    assert.equal(instructions.length, steps, path)
+    assert.deepEqual([...main.matchAll(/<div class="tool-howto-card">.*?<p>(.*?)<\/p>/gs)].map(m => plain(m[1])), instructions, path)
+    const related = main.split('class="tool-related-grid">')[1].split('</div>')[0]
+    const targets = [...related.matchAll(/href="([^"]+)"/g)].map(m => m[1])
+    assert.equal(new Set(targets).size, links, path)
+    for (const dest of targets) {
+      assert.ok(dest.startsWith(prefix + '/'), path)
+      assert.ok(byPath.has(dest), dest)
+    }
+    const features = (node('WebApplication') ?? node('SoftwareApplication')).featureList
+    assert.ok(features[2].length <= 64 && !/[。.!?]$/.test(features[2]), path)
+    if (slug === 'image-to-pdf') {
+      assert.equal(features.length, 6)
+      assert.doesNotMatch(text, /ad-free|no tracking|無広告|広告なし|無追跡|无广告|无追踪|sin anuncios|sin rastreo/i)
+      if (lang !== 'en') assert.doesNotMatch(text, /PDF preview will|Upload images|Compress PDF structure|Check the output size|Letter \(|Images \(/)
+      const rows = [...main.matchAll(/<tr>(<td>.*?)<\/tr>/gs)].map(m => plain(m[1]))
+      assert.deepEqual(rows, [10,20,30].map(m => m + ' mm ' + (210-2*m) + ' mm ' + (297-2*m) + ' mm'), path)
+      assert.equal((main.match(/<a href="https:\/\/(www.iso.org|developer.mozilla.org)\//g) ?? []).length, 2, path)
+    }
+    if (slug === 'grid-maker' && (lang === 'es' || lang === 'ja')) {
+      for (const s of [lang === 'ja' ? '幅240 × 高さ160 cm' : '240 × 160 cm', '20 cm', '4:5', '8 × 10']) assert.ok(text.includes(s), path + ' ' + s)
+      assert.match(instructions[2], /cm/)
+      assert.match(instructions[3], /100\s*%/)
+      assert.doesNotMatch(text, /Presets/)
+    }
+    if (slug === 'resize-image') {
+      assert.match(questions[4][1], /800/)
+      assert.match(questions[10][0], /LinkedIn/)
+      if (lang !== 'en') assert.equal(node('BreadcrumbList').itemListElement.at(-1).name, byPath.get(path).h1)
+    }
+    if (slug === 'enhance-image') {
+      assert.doesNotMatch(text, /凭空凭空|无损放大|Vibratilidad|Aumentar nitidez 2×|neural upscaler/)
+      assert.equal((main.match(/class="comparison-card"/g) ?? []).length, 2, path)
+      assert.match(text, /\+25/)
+    }
+  }
+}
+const spanishPages = pages.filter(path => path === '/es' || path.startsWith('/es/'))
+for (const path of spanishPages) {
+  const html = read('out' + path + '.html')
+  for (const [slug, label] of [['heic-to-jpg','Convertir HEIC a JPG'],['avif-to-png','Convertir AVIF a PNG'],['watermark-remover','Quitar marcas de agua y fechas']]) {
+    const menuLinks = [...html.matchAll(/<a class="dropdown-tool" href="\/es\/([^"]+)".*?<strong>([^<]+)/gs)]
+    const matches = menuLinks.filter(m => m[1] === slug)
+    assert.ok(matches.length && matches.every(m => m[2] === label), path + ' ' + slug)
+  }
+}
+console.log('Verified 16 localized workflows and dropdowns on ' + spanishPages.length + ' Spanish pages.')

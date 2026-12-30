@@ -242,6 +242,8 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
   }
   const defaultSteps = DEFAULT_STEPS_BY_LANG[lang] ?? DEFAULT_STEPS_BY_LANG.en!
   const visualSteps = section?.howTo?.length ? section.howTo : defaultSteps.steps
+  const beforeLabel = lang === 'zh-CN' || lang === 'zh-TW' ? '处理前' : lang === 'es' ? 'Antes' : lang === 'fr' ? 'Avant' : lang === 'ja' ? '補正前' : 'Before'
+  const afterLabel = lang === 'zh-CN' || lang === 'zh-TW' ? '处理后' : lang === 'es' ? 'Después' : lang === 'fr' ? 'Après' : lang === 'ja' ? '補正後' : 'After'
   const howToHeading = section?.howToTitle ?? defaultSteps.title
 
   return (
@@ -331,12 +333,12 @@ export function ToolSeoContent({ slug, hideRelated = false }: { slug: string; hi
               <figure className="comparison-card" key={idx}>
                 <div className="comparison-images">
                   <div className="comparison-side">
-                    <span className="comparison-tag">{item.beforeLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理前' : lang === 'es' ? 'Antes' : lang === 'fr' ? 'Avant' : 'Before')}</span>
-                    <img src={item.beforeImage} alt={`Before: ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
+                    <span className="comparison-tag">{item.beforeLabel ?? beforeLabel}</span>
+                    <img src={item.beforeImage} alt={`${item.beforeLabel ?? beforeLabel} · ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
                   </div>
                   <div className="comparison-side">
-                    <span className="comparison-tag after">{item.afterLabel ?? (lang === 'zh-CN' || lang === 'zh-TW' ? '处理后' : lang === 'es' ? 'Después' : lang === 'fr' ? 'Après' : 'After')}</span>
-                    <img src={item.afterImage} alt={`After: ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
+                    <span className="comparison-tag after">{item.afterLabel ?? afterLabel}</span>
+                    <img src={item.afterImage} alt={`${item.afterLabel ?? afterLabel} · ${item.alt}`} width={400} height={260} loading="lazy" decoding="async" />
                   </div>
                 </div>
                 <figcaption>

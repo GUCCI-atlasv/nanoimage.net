@@ -233,6 +233,15 @@ export function getToolMeta(
   const market = getMarketGuide(urlLang, slug)
   if (market) return { title: market.title + ' | NanoImage', description: market.description }
 
+  if (slug === 'image-to-pdf') {
+    const titles: Record<string, string> = {
+      zh: '图片转PDF｜JPG、PNG 在线合并为一个 PDF（免费）',
+      ja: 'JPG・PNG画像をPDFに変換｜オンライン無料・登録不要',
+      es: 'Convertir imagen a PDF online — JPG, PNG y WebP gratis',
+    }
+    if (titles[urlLang]) return { title: titles[urlLang] + ' | NanoImage', description: t.toolsData[slug].description }
+  }
+
   if (slug === 'video-to-gif') {
     const entry = t.toolsData[slug]
     const descriptions: Record<string, string> = {

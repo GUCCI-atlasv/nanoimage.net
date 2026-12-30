@@ -1,4 +1,5 @@
 'use client'
+import { en as english } from '@/src/i18n/en'
 import { useMarketGuide } from '@/src/content/markets/context'
 import dynamic from 'next/dynamic'
 import { cropBlob, fitCrop, type Rect } from '@/src/lib/crop-engine'
@@ -493,9 +494,9 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   ja: {
     gridTypes: { square: '正方形', rectangular: '長方形', triangular: '三角形', isometric: 'アイソメトリック' },
-    uploadTitle: '参考画像をアップロード',
-    uploadHint: 'アップロードせずに空白の印刷用グリッドも書き出せます。',
-    uploadImage: '画像をアップロード',
+    uploadTitle: '端末から写真を選ぶ',
+    uploadHint: '写真を選ばずに印刷用の空白グリッドも作れます。',
+    uploadImage: '画像を選ぶ',
     replaceImage: '画像を置き換え',
     createBlank: '空白グリッドを作成',
     gridTypeTitle: 'グリッド種類',
@@ -568,13 +569,13 @@ const GRID_MAKER_UI: Record<LangCode, GridMakerUiCopy> = {
   },
   es: {
     gridTypes: { square: 'Cuadrada', rectangular: 'Rectangular', triangular: 'Triangular', isometric: 'Isométrica' },
-    uploadTitle: 'Sube una imagen de referencia',
-    uploadHint: 'O salta la subida para exportar una cuadrícula en blanco imprimible.',
-    uploadImage: 'Subir imagen',
+    uploadTitle: 'Elige una foto de tu dispositivo',
+    uploadHint: 'También puedes crear una cuadrícula en blanco para imprimir.',
+    uploadImage: 'Elegir imagen',
     replaceImage: 'Reemplazar imagen',
     createBlank: 'Crear cuadrícula en blanco',
     gridTypeTitle: 'Tipo de cuadrícula',
-    presetsTitle: 'Presets',
+    presetsTitle: 'Plantillas',
     previewLabel: 'Vista previa de cuadrícula de dibujo',
     fit: 'Ajustar',
     reset: 'Restablecer',
@@ -5352,6 +5353,7 @@ export function ImageToolWorkspace({
   }
 
   if (tool.slug === 'image-to-pdf') {
+    const pdf = t.tool.pdfLabels ?? english.tool.pdfLabels
     const sortedPdfFiles = files
       .map((file, index) => ({ file, originalIndex: index, preview: filePreviewUrls[index] }))
       .sort((left, right) => {
@@ -5372,7 +5374,7 @@ export function ImageToolWorkspace({
       clearOutputs()
       const accepted = nextFiles.filter((file) => file.type.startsWith('image/'))
       if (!accepted.length) {
-        setError("We couldn't read these images. Please upload JPG, PNG, WebP, GIF, BMP, or TIFF files.")
+        setError(t.tool.errorNotImage)
         return
       }
       if (files.length + accepted.length > 20) {
@@ -5400,9 +5402,9 @@ export function ImageToolWorkspace({
     const convertPdfFiles = async (event: FormEvent) => {
       event.preventDefault()
       setError('')
-      setStatus('Creating your PDF in your browser...')
+      setStatus(pdf.creating)
       try {
-        if (!files.length) throw new Error('Please upload images first.')
+        if (!files.length) throw new Error(pdf.empty)
         const orderedFiles = sortedPdfFiles.map((item) => item.file)
         const blob = await exportPdfWithMetrics(orderedFiles, pdfOptions)
         setProcessed({
@@ -5411,9 +5413,9 @@ export function ImageToolWorkspace({
           size: blob.size,
           url: URL.createObjectURL(blob),
         })
-        setStatus((lang === 'zh-CN' ? 'PDF 已生成' : 'PDF ready') + ' · ' + formatSize(blob.size) + ' (' + blob.size.toLocaleString() + ' B)')
-      } catch (caught) {
-        setError(caught instanceof Error ? caught.message : 'Something went wrong while creating your PDF.')
+        setStatus(pdf.ready + ' · ' + formatSize(blob.size) + ' (' + blob.size.toLocaleString() + ' B)')
+      } catch {
+        setError(pdf.failed)
         setStatus('')
       }
     }
@@ -5421,7 +5423,7 @@ export function ImageToolWorkspace({
       clearOutputs()
       setPdfOptions((current) => ({ ...current, [key]: value }))
     }
-    const pageLabel = pdfOptions.pageSize === 'a4' ? 'A4 (210 × 297 mm)' : 'Letter (8.5 × 11 in)'
+    const pageLabel = pdfOptions.pageSize === 'a4' ? 'A4 (210 × 297 mm)' : pdf.letter
     const pdfPreviewPageStyle = {
       aspectRatio: pdfOptions.orientation === 'landscape'
         ? pdfOptions.pageSize === 'letter' ? '11 / 8.5' : '297 / 210'
@@ -5462,7 +5464,7 @@ export function ImageToolWorkspace({
         <form className="pdf-layout" onSubmit={convertPdfFiles}>
           <section className="pdf-list-card">
             <div className="convert-list-heading">
-              <strong>Images ({files.length})</strong>
+              <strong>{pdf.images} ({files.length})</strong>
               <div>
                 <span>{t.tool.sortBy}</span>
                 <select value={pdfSort} onChange={(event) => { clearOutputs(); setPdfSort(event.target.value as typeof pdfSort) }}>
@@ -5487,15 +5489,15 @@ export function ImageToolWorkspace({
                   }}
                 >
                   <span style={{ display: 'grid' }}>
-                    <button type="button" aria-label={`Move ${file.name} up`} disabled={!index} onClick={() => movePdfPage(index, index - 1)}>↑</button>
-                    <button type="button" aria-label={`Move ${file.name} down`} disabled={index === files.length - 1} onClick={() => movePdfPage(index, index + 1)}>↓</button>
+                    <button type="button" aria-label={pdf.up.replace('{name}', file.name)} disabled={!index} onClick={() => movePdfPage(index, index - 1)}>↑</button>
+                    <button type="button" aria-label={pdf.down.replace('{name}', file.name)} disabled={index === files.length - 1} onClick={() => movePdfPage(index, index + 1)}>↓</button>
                   </span>
                   <img src={preview} alt="" draggable={false} />
                   <div><strong>{index + 1} {file.name}</strong><small>{formatSize(file.size)}</small></div>
                   <button type="button" aria-label={`${t.tool.remove} ${file.name}`} onClick={() => removePdfFile(originalIndex)}>×</button>
                 </div>
               ))}
-              {!files.length && <div className="convert-empty-list">Upload images to create a PDF.</div>}
+              {!files.length && <div className="convert-empty-list">{pdf.empty}</div>}
             </div>
             <UploadButton label={t.tool.addMore} multiple onFiles={addPdfFiles} />
           </section>
@@ -5504,14 +5506,14 @@ export function ImageToolWorkspace({
             <div className="pdf-preview-toolbar"><strong>{t.tool.preview} · {pageLabel} × {files.length}</strong></div>
             <div className="pdf-page-preview">
               {sortedPdfFiles.map(({ preview, file, originalIndex }) => <figure key={originalIndex} style={pdfPreviewPageStyle}><img src={preview} alt="" style={pdfPreviewImageStyle} />{pdfOptions.caption && <figcaption>{file.name}</figcaption>}</figure>)}
-              {!sortedPdfFiles.length && <span>PDF preview will appear here.</span>}
+              {!sortedPdfFiles.length && <span>{pdf.preview}</span>}
             </div>
           </section>
 
           <aside className="pdf-settings-card">
             <fieldset className="pdf-settings-fieldset">
               <legend className="pdf-settings-legend">{t.tool.pdfPageSettings}</legend>
-            <label>{t.tool.pageSize}<select value={pdfOptions.pageSize} onChange={(event) => updatePdfOption('pageSize', event.target.value as PdfOptions['pageSize'])}><option value="a4">A4 (210 × 297 mm)</option><option value="letter">Letter (8.5 × 11 in)</option></select></label>
+            <label>{t.tool.pageSize}<select value={pdfOptions.pageSize} onChange={(event) => updatePdfOption('pageSize', event.target.value as PdfOptions['pageSize'])}><option value="a4">A4 (210 × 297 mm)</option><option value="letter">{pdf.letter}</option></select></label>
             <div className="pdf-radio-row"><span>{t.tool.orientation}</span><label><input checked={pdfOptions.orientation === 'portrait'} type="radio" onChange={() => updatePdfOption('orientation', 'portrait')} /> {t.tool.portrait}</label><label><input checked={pdfOptions.orientation === 'landscape'} type="radio" onChange={() => updatePdfOption('orientation', 'landscape')} /> {t.tool.landscape}</label></div>
             <label>{t.tool.margin}<select value={pdfOptions.margin} onChange={(event) => updatePdfOption('margin', Number(event.target.value))}><option value={10}>10 mm</option><option value={20}>20 mm</option><option value={30}>30 mm</option></select></label>
             <label>{t.tool.imageFit}<select value={pdfOptions.imageFit} onChange={(event) => updatePdfOption('imageFit', event.target.value as PdfOptions['imageFit'])}><option value="fit">{t.tool.fitMode}</option><option value="fill">{t.tool.fillMode}</option><option value="actual">{t.tool.actualSizeMode}</option></select></label>
@@ -5519,14 +5521,14 @@ export function ImageToolWorkspace({
               <strong>{t.tool.advancedOptions}</strong>
               <label><input checked={pdfOptions.caption} type="checkbox" onChange={(event) => updatePdfOption('caption', event.target.checked)} /> {t.tool.caption}</label>
               {pdfOptions.caption && <label>{t.tool.spacing} <span>{pdfOptions.spacing} mm</span><input min="0" max="40" type="range" value={pdfOptions.spacing} onChange={(event) => updatePdfOption('spacing', Number(event.target.value))} /></label>}
-              <label><input checked={pdfOptions.compress} type="checkbox" onChange={(event) => updatePdfOption('compress', event.target.checked)} /> {lang === 'zh-CN' ? '压缩 PDF 结构（保留图片分辨率）' : 'Compress PDF structure (keeps image resolution)'}</label>
+              <label><input checked={pdfOptions.compress} type="checkbox" onChange={(event) => updatePdfOption('compress', event.target.checked)} /> {pdf.structure}</label>
             </div>
             </fieldset>
           </aside>
 
           <div className="pdf-bottom-bar">
             <button className="secondary" type="button" onClick={clearPdfFiles}><HomeIcon name="rotate" /> {t.tool.reset}</button>
-            <span className="privacy-note"><HomeIcon name="sparkle" /> {lang === 'zh-CN' ? '导出后核对文件大小。若超出限制，先压缩原图。' : 'Check the output size. Compress the source images first if needed.'}</span>
+            <span className="privacy-note"><HomeIcon name="sparkle" /> {pdf.size}</span>
             {processed ? <a className="download-button" href={processed.url} download={processed.name} onClick={() => trackToolDownload('image-to-pdf', 'pdf', false)}><HomeIcon name="download" /> {t.tool.downloadPdf}</a> : <button className="primary" type="submit" disabled={!files.length}><HomeIcon name="file" /> {t.tool.convertToPdf}</button>}
           </div>
           {error && <p className="error">{error}</p>}

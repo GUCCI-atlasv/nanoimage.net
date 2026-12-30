@@ -1,8 +1,25 @@
 import type { MarketGuide } from '@/src/content/markets/types'
 
 // Keep full instructions and sample checks in the visible guide. A feature is a short capability.
-type Features = [string, string, string]
+type Features = [string, string, string, ...string[]]
 const lists: Record<string, Record<string, string | Features>> = {
+  'image-to-pdf': {
+    zh: ['最多合并 20 张图片', 'A4 和美式信纸', '纵向或横向排版', '设置页边距和图片适配方式', '支持 JPG、PNG、WebP、GIF', '浏览器本地生成 PDF'],
+    ja: ['最大20枚を1つのPDFに結合', 'A4・レターに対応', '縦向き・横向きの選択', '余白と画像の配置を調整', 'JPG・PNG・WebP・GIF対応', 'ブラウザ内でPDFを作成'],
+    es: ['Unir hasta 20 imágenes en un PDF', 'Papel A4 o Carta', 'Orientación vertical u horizontal', 'Márgenes y ajuste de imagen', 'Archivos JPG, PNG, WebP y GIF', 'Conversión local en el navegador'],
+  },
+  'grid-maker': {
+    en: 'Print grids at actual size', zh: '按实际尺寸打印网格纸',
+    ja: '模写用の方眼を実寸で印刷', es: 'Imprimir cuadrículas a tamaño real',
+  },
+  'enhance-image': {
+    en: 'Adjust brightness, contrast and color', zh: '调整亮度、对比度和色彩',
+    ja: '明るさ・コントラスト・彩度の調整', es: 'Ajustar el brillo, el contraste y el color',
+  },
+  'resize-image': {
+    en: 'Resize by pixels or percentage', zh: '按像素或百分比缩放',
+    ja: 'ピクセル数や割合でサイズ変更', es: 'Redimensionar por píxeles o porcentaje',
+  },
   'black-and-white-image': {
     en: 'Convert to grayscale or pure black and white',
     zh: '转换为灰度图或黑白二值图',
